@@ -34,9 +34,9 @@ final class SettlementTest extends WP_UnitTestCase {
 	/* ── The gate ─────────────────────────────────────────────── */
 
 	/**
-	 * The module is registered and its bootstrap has already run — it just
-	 * returned early. So the assertion is about effects, not about loading it
-	 * again: none of the WooCommerce hooks may be wired up.
+	 * The module starts off, so switch it on and load it here, as boot() would.
+	 * It returns early with no WooCommerce, so the assertion is about effects:
+	 * none of the WooCommerce hooks may be wired up.
 	 */
 	public function test_the_module_stays_out_of_the_way_without_woocommerce(): void {
 		$this->assertFalse(
@@ -44,10 +44,14 @@ final class SettlementTest extends WP_UnitTestCase {
 			'This test asserts the no-WooCommerce path; the environment should not have it.'
 		);
 
+		update_option( \ProducerKit\Modules\OPTION, [] );
+
 		$this->assertTrue(
 			\ProducerKit\is_module_active( 'woocommerce' ),
-			'The module should still be registered and active — it gates itself internally.'
+			'Switched on, the module should be active — it gates itself internally.'
 		);
+
+		require_once dirname( __DIR__, 2 ) . '/modules/woocommerce/bootstrap.php';
 
 		foreach (
 			[
@@ -59,6 +63,19 @@ final class SettlementTest extends WP_UnitTestCase {
 		) {
 			$this->assertFalse( has_action( $hook ), "{$hook} should not have been wired up." );
 		}
+	}
+
+	/**
+	 * The module's own marker is how an update tells a store that was already
+	 * settling through WooCommerce from a site that never has.
+	 */
+	public function test_having_settled_before_keeps_the_module_on(): void {
+		delete_option( \ProducerKit\Modules\OPTION );
+		delete_option( Settlement\OPTION );
+		$this->assertFalse( \ProducerKit\is_module_active( 'woocommerce' ) );
+
+		update_option( Settlement\OPTION, Settlement\DB_VERSION );
+		$this->assertTrue( \ProducerKit\is_module_active( 'woocommerce' ) );
 	}
 
 	public function test_generating_a_product_refuses_without_woocommerce(): void {

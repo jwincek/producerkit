@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-30T22:57:47+00:00\n"
+"POT-Creation-Date: 2026-12-30T23:06:59+00:00\n"
 "Project-Id-Version: ProducerKit 2.9.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -16,7 +16,7 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: producerkit.php:3
-#: producerkit.php:365
+#: producerkit.php:366
 #: includes/admin-dashboard.php:32
 #: includes/admin-dashboard.php:33
 #: includes/admin-dashboard.php:145
@@ -622,7 +622,7 @@ msgstr ""
 
 #: includes/admin-dashboard.php:291
 #, php-format
-msgid "%s is switched back on."
+msgid "%s is switched on."
 msgstr ""
 
 #: includes/admin-dashboard.php:300
@@ -647,25 +647,25 @@ msgstr ""
 msgid "Action"
 msgstr ""
 
-#: includes/admin-dashboard.php:338
+#: includes/admin-dashboard.php:342
 msgid "Active"
 msgstr ""
 
-#: includes/admin-dashboard.php:339
+#: includes/admin-dashboard.php:343
 msgid "Off"
 msgstr ""
 
-#: includes/admin-dashboard.php:346
+#: includes/admin-dashboard.php:350
 #: modules/core/includes/product-import-export.php:473
 msgid "Required"
 msgstr ""
 
-#: includes/admin-dashboard.php:347
+#: includes/admin-dashboard.php:351
 msgid "Optional"
 msgstr ""
 
 #. translators: %s: what the module is currently holding.
-#: includes/admin-dashboard.php:364
+#: includes/admin-dashboard.php:368
 #, php-format
 msgid ""
 "Switch this off?\n"
@@ -675,139 +675,139 @@ msgid ""
 "Nothing is deleted, and switching it back on restores everything."
 msgstr ""
 
-#: includes/admin-dashboard.php:378
+#: includes/admin-dashboard.php:382
 msgid "Switch off"
 msgstr ""
 
-#: includes/admin-dashboard.php:379
+#: includes/admin-dashboard.php:383
 msgid "Switch on"
 msgstr ""
 
-#: includes/admin-dashboard.php:392
+#: includes/admin-dashboard.php:396
 msgid "Platform"
 msgstr ""
 
 #. translators: %s: WordPress version number.
-#: includes/admin-dashboard.php:397
+#: includes/admin-dashboard.php:401
 #, php-format
 msgid "WordPress %s"
 msgstr ""
 
 #. translators: %s: PHP version number.
-#: includes/admin-dashboard.php:403
+#: includes/admin-dashboard.php:407
 #, php-format
 msgid "PHP %s"
 msgstr ""
 
-#: includes/admin-dashboard.php:407
+#: includes/admin-dashboard.php:411
 msgid "Interactivity API:"
 msgstr ""
 
-#: includes/admin-dashboard.php:409
-#: includes/admin-dashboard.php:417
+#: includes/admin-dashboard.php:413
+#: includes/admin-dashboard.php:421
 #: modules/core/includes/availability-table.php:118
 #: blocks/availability-board/index.js:42
 #: blocks/product-card/index.js:33
 msgid "Available"
 msgstr ""
 
-#: includes/admin-dashboard.php:413
+#: includes/admin-dashboard.php:417
 msgid "Abilities API:"
 msgstr ""
 
-#: includes/admin-dashboard.php:418
+#: includes/admin-dashboard.php:422
 msgid "Not available (requires WP 6.9+)"
 msgstr ""
 
 #. translators: %d: number of products without a featured photo.
-#: includes/admin-dashboard.php:472
+#: includes/admin-dashboard.php:476
 #, php-format
 msgid "%d product without a photo"
 msgid_plural "%d products without photos"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:473
+#: includes/admin-dashboard.php:477
 msgid "Products look better on the availability board with images."
 msgstr ""
 
-#: includes/admin-dashboard.php:476
-#: includes/admin-dashboard.php:495
+#: includes/admin-dashboard.php:480
+#: includes/admin-dashboard.php:499
 msgid "View Products"
 msgstr ""
 
 #. translators: %d: number of products without a price.
-#: includes/admin-dashboard.php:491
+#: includes/admin-dashboard.php:495
 #, php-format
 msgid "%d product without a price"
 msgid_plural "%d products without prices"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:492
+#: includes/admin-dashboard.php:496
 msgid "Visitors see the price on the availability board and product pages."
 msgstr ""
 
 #. translators: %d: number of events without a start date.
-#: includes/admin-dashboard.php:510
+#: includes/admin-dashboard.php:514
 #, php-format
 msgid "%d event without a start date"
 msgid_plural "%d events without start dates"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:511
+#: includes/admin-dashboard.php:515
 msgid "Events need a start date to appear in the event list."
 msgstr ""
 
-#: includes/admin-dashboard.php:514
+#: includes/admin-dashboard.php:518
 msgid "View Events"
 msgstr ""
 
 #. translators: %d: number of locations without an address.
-#: includes/admin-dashboard.php:529
+#: includes/admin-dashboard.php:533
 #, php-format
 msgid "%d location without an address"
 msgid_plural "%d locations without addresses"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:530
+#: includes/admin-dashboard.php:534
 msgid "The address shows on location cards and the stand banner."
 msgstr ""
 
-#: includes/admin-dashboard.php:533
+#: includes/admin-dashboard.php:537
 msgid "View Locations"
 msgstr ""
 
 #. translators: %d: number of products with availability over a week old.
-#: includes/admin-dashboard.php:562
+#: includes/admin-dashboard.php:566
 #, php-format
 msgid "%d product with availability over a week old"
 msgid_plural "%d products with availability over a week old"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:563
+#: includes/admin-dashboard.php:567
 msgid "Consider refreshing the availability board."
 msgstr ""
 
-#: includes/admin-dashboard.php:566
-#: includes/admin-dashboard.php:592
+#: includes/admin-dashboard.php:570
+#: includes/admin-dashboard.php:596
 #: modules/availability-board/includes/admin-quick-entry.php:24
 #: modules/availability-board/includes/admin-quick-entry.php:78
 msgid "Update Availability"
 msgstr ""
 
 #. translators: %d: number of products not on the availability board.
-#: includes/admin-dashboard.php:588
+#: includes/admin-dashboard.php:592
 #, php-format
 msgid "%d product not on the availability board"
 msgid_plural "%d products not on the availability board"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:589
+#: includes/admin-dashboard.php:593
 msgid "These products won't show up for visitors until you set their status."
 msgstr ""
 
@@ -906,7 +906,7 @@ msgid "none by default"
 msgstr ""
 
 #. translators: 1: total pre-orders. 2: how many are not yet collected.
-#: includes/modules.php:94
+#: includes/modules.php:144
 #, php-format
 msgid "%1$d order, %2$d still to collect"
 msgid_plural "%1$d orders, %2$d still to collect"
@@ -914,27 +914,35 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: total requests. 2: how many are still open.
-#: includes/modules.php:112
+#: includes/modules.php:162
 #, php-format
 msgid "%1$d request, %2$d still open"
 msgid_plural "%1$d requests, %2$d still open"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/modules.php:125
+#: includes/modules.php:175
 msgid "Customers stop receiving email about their orders and requests. Nothing else changes."
 msgstr ""
 
-#: includes/modules.php:130
+#: includes/modules.php:180
 msgid "WooCommerce is not active, so this module is already doing nothing."
 msgstr ""
 
-#: includes/modules.php:134
+#: includes/modules.php:184
 msgid "Accepted quotes and pre-orders stop being sent to WooCommerce for payment. You would arrange payment directly instead."
 msgstr ""
 
+#: includes/modules.php:206
+msgid "Takes payment through WooCommerce, which is not active on this site."
+msgstr ""
+
+#: includes/modules.php:209
+msgid "Takes payment through WooCommerce for accepted quotes, and for pre-orders of anything you mark for a deposit or full payment up front."
+msgstr ""
+
 #. translators: %d: number of published pages using the block.
-#: includes/modules.php:215
+#: includes/modules.php:283
 #, php-format
 msgid "%d published page uses its block, and would render nothing there."
 msgid_plural "%d published pages use its block, and would render nothing there."

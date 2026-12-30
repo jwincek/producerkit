@@ -26,6 +26,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Price and status can be placed in any Query Loop or product template, as a
   block bindings source called "Product details".
 
+### Changed
+
+- **WooCommerce Settlement starts off.** The readme always said it did, but it
+  was on, so a new site with no store opened with a notice about WooCommerce
+  not being active. To take payment through WooCommerce, press **Switch on**
+  beside it in the **Modules** table on the ProducerKit dashboard. The table
+  now says what it does while it's off.
+
+  A site where it has already run with WooCommerce keeps it on, and so does one
+  where you have used the module switches and left it on. A site that has never
+  had WooCommerce active alongside ProducerKit gets it switched off, so if you
+  add a store later, switch it on then.
+
 ### Fixed
 
 - A new site no longer starts out as a farm. Produce, Bread, Pizza Night and

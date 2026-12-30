@@ -34,7 +34,7 @@ ProducerKit gives small farms, makers, beekeepers and market gardeners a complet
 * **QR codes** — show a scannable code for your payment link right in the location card; the print stylesheet enlarges it for stand signage. Generated locally by a bundled library — no external service.
 * **Pre-orders** — visitors reserve products for a pickup date and pay at the stand, and can view or cancel their own order from a link in the confirmation. Orders are rate-limited and spam-protected, staff manage them from a dedicated admin screen (pending → confirmed → ready → picked up), and email notifications keep both sides informed. No payment processing, no checkout.
 * **Harvest list** — active pre-orders aggregated into per-pickup-date totals of each product to have ready. Print it and take it to the field.
-* **Deposits, per product** — some things a producer will not hold without money down. Mark a product to take a deposit (a fixed amount per item, or a percentage) or the full amount when someone pre-orders it, and leave everything else as a reservation. A $50 deposit on a nucleus colony takes $100 for two and leaves $300 for pickup; the jars in the same order ask for nothing. The balance is yours to collect either way — send a payment link, or take it at the table and mark it paid. Requires the WooCommerce module.
+* **Deposits, per product** — some things a producer will not hold without money down. Mark a product to take a deposit (a fixed amount per item, or a percentage) or the full amount when someone pre-orders it, and leave everything else as a reservation. A $50 deposit on a nucleus colony takes $100 for two and leaves $300 for pickup; the jars in the same order ask for nothing. The balance is yours to collect either way — send a payment link, or take it at the table and mark it paid. Requires WooCommerce, and the WooCommerce Settlement module switched on.
 * **Smart pickup dates** — pre-order dates are validated against the location's weekly schedule, season dates, and a per-location closed-dates list, so nobody orders for a day the stand is shut.
 
 = Producer profiles =
@@ -96,7 +96,7 @@ The availability board and stand status banner are server-rendered and then kept
 
 = Can I turn off features I don't use? =
 
-Yes. Pre-Orders, Commissions, Notifications and WooCommerce Settlement can be switched off from the ProducerKit dashboard. It tells you what each one is holding before you switch it off, and never deletes anything, so switching one back on restores everything.
+Yes. Pre-Orders, Commissions, Notifications and WooCommerce Settlement can be switched off from the ProducerKit dashboard. It tells you what each one is holding before you switch it off, and never deletes anything, so switching one back on restores everything. WooCommerce Settlement starts off, and the other three start on.
 
 In code, every feature module except the core data layer — producer profiles, stand status, availability board, event manager, notifications, pre-orders, commissions and WooCommerce — can be disabled via the `pkit_active_modules` filter, which takes precedence over the dashboard.
 
@@ -116,7 +116,7 @@ A guest who leaves an email address gets a link to their own booking and can can
 
 Not on their own. A pre-order is a reservation: products, quantities, a pickup date, and contact details, with payment happening at pickup — the confirmation shows the location's accepted payment methods, including any payment links.
 
-If WooCommerce is active you can additionally enable the WooCommerce module, which raises a pending order and hands the customer a payment link — for an accepted commission, and for a pre-order of anything you have marked as taking a deposit or full payment up front. That is opt-in and off by default; with the module off, or WooCommerce absent, nothing about the plugin touches payment processing, and a pre-order stays a reservation paid at pickup.
+If WooCommerce is active you can also switch on the WooCommerce Settlement module, from the Modules table on the ProducerKit dashboard. It raises a pending order and hands the customer a payment link — for an accepted commission, and for a pre-order of anything you have marked as taking a deposit or full payment up front. It is off by default; with the module off, or WooCommerce absent, nothing about the plugin touches payment processing, and a pre-order stays a reservation paid at pickup.
 
 = Where do the QR codes come from? =
 
