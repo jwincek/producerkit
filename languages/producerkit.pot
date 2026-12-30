@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-30T23:06:59+00:00\n"
+"POT-Creation-Date: 2026-12-30T23:38:05+00:00\n"
 "Project-Id-Version: ProducerKit 2.9.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -45,12 +45,12 @@ msgid "https://github.com/jwincek"
 msgstr ""
 
 #. translators: %s: product name.
-#: blocks/availability-badge/render.php:43
+#: blocks/availability-badge/render.php:46
 #, php-format
 msgid "%s availability:"
 msgstr ""
 
-#: blocks/availability-badge/render.php:45
+#: blocks/availability-badge/render.php:48
 msgid "Availability:"
 msgstr ""
 
@@ -119,10 +119,10 @@ msgstr ""
 #: blocks/availability-board/render.php:284
 #: includes/admin-dashboard.php:308
 #: modules/availability-board/includes/admin-quick-entry.php:116
-#: modules/core/includes/admin-columns.php:276
-#: modules/core/includes/single-content.php:113
-#: modules/core/includes/single-content.php:306
-#: modules/core/includes/single-content.php:471
+#: modules/core/includes/admin-columns.php:275
+#: modules/core/includes/single-content.php:127
+#: modules/core/includes/single-content.php:320
+#: modules/core/includes/single-content.php:485
 #: modules/notifications/includes/commission-notifications.php:63
 msgid "Type"
 msgstr ""
@@ -153,12 +153,12 @@ msgid "Clear everything"
 msgstr ""
 
 #: blocks/availability-board/render.php:483
-#: blocks/product-card/render.php:115
+#: blocks/product-card/render.php:116
 msgid "Price:"
 msgstr ""
 
 #: blocks/availability-board/render.php:498
-#: blocks/product-card/render.php:124
+#: blocks/product-card/render.php:125
 msgid "Available seasons"
 msgstr ""
 
@@ -217,7 +217,7 @@ msgid "Needed by (optional)"
 msgstr ""
 
 #: blocks/commission-form/render.php:159
-#: blocks/preorder-form/render.php:188
+#: blocks/preorder-form/render.php:196
 msgid "Website"
 msgstr ""
 
@@ -252,7 +252,7 @@ msgstr ""
 
 #: blocks/location-info/render.php:73
 #: blocks/stand-status-banner/render.php:67
-#: modules/core/includes/single-content.php:299
+#: modules/core/includes/single-content.php:313
 #: blocks/location-info/index.js:224
 #: blocks/stand-status-banner/index.js:177
 msgid "Open Now"
@@ -263,7 +263,7 @@ msgstr ""
 #: blocks/stand-status-banner/render.php:68
 #: includes/admin-dashboard.php:160
 #: modules/commissions/includes/admin-commissions.php:272
-#: modules/core/includes/single-content.php:299
+#: modules/core/includes/single-content.php:313
 #: blocks/location-info/index.js:225
 #: blocks/stand-hours-schedule/index.js:337
 #: blocks/stand-status-banner/index.js:178
@@ -283,9 +283,9 @@ msgstr ""
 #: blocks/location-info/render.php:101
 #: blocks/location-info/render.php:139
 #: blocks/stand-status-banner/render.php:261
-#: modules/core/includes/single-content.php:349
-#: modules/core/includes/single-content.php:548
-#: modules/core/includes/single-content.php:588
+#: modules/core/includes/single-content.php:363
+#: modules/core/includes/single-content.php:562
+#: modules/core/includes/single-content.php:602
 #: modules/event-manager/includes/render-helpers.php:167
 msgid "(opens in a new tab)"
 msgstr ""
@@ -303,7 +303,7 @@ msgstr ""
 
 #. translators: 1: payment service name, 2: account handle.
 #: blocks/location-info/render.php:131
-#: modules/core/includes/single-content.php:341
+#: modules/core/includes/single-content.php:355
 #, php-format
 msgid "%1$s (@%2$s)"
 msgstr ""
@@ -322,83 +322,83 @@ msgstr ""
 msgid "Scan to pay with %s"
 msgstr ""
 
-#: blocks/preorder-form/render.php:112
+#: blocks/preorder-form/render.php:120
 msgid "Pre-order form"
 msgstr ""
 
-#: blocks/preorder-form/render.php:119
+#: blocks/preorder-form/render.php:127
 msgid "What would you like to reserve?"
 msgstr ""
 
-#: blocks/preorder-form/render.php:131
+#: blocks/preorder-form/render.php:139
 #: modules/core/includes/availability-table.php:119
 #: blocks/availability-board/index.js:43
 #: blocks/product-card/index.js:34
 msgid "Limited"
 msgstr ""
 
-#: blocks/preorder-form/render.php:151
+#: blocks/preorder-form/render.php:159
 #: modules/event-manager/includes/admin-rsvps.php:136
 #: blocks/commission-form/index.js:35
 msgid "Name"
 msgstr ""
 
-#: blocks/preorder-form/render.php:156
+#: blocks/preorder-form/render.php:164
 msgid "Email (for confirmation)"
 msgstr ""
 
-#: blocks/preorder-form/render.php:161
+#: blocks/preorder-form/render.php:169
 msgid "Phone"
 msgstr ""
 
-#: blocks/preorder-form/render.php:166
+#: blocks/preorder-form/render.php:174
 msgid "Pickup date"
 msgstr ""
 
 #. translators: %s: comma-separated list of weekday names.
-#: blocks/preorder-form/render.php:175
+#: blocks/preorder-form/render.php:183
 #, php-format
 msgid "Pickup days: %s."
 msgstr ""
 
-#: blocks/preorder-form/render.php:183
+#: blocks/preorder-form/render.php:191
 msgid "Note (optional)"
 msgstr ""
 
-#: blocks/preorder-form/render.php:197
+#: blocks/preorder-form/render.php:205
 msgid "Place Pre-Order"
 msgstr ""
 
-#: blocks/preorder-form/render.php:198
+#: blocks/preorder-form/render.php:206
 msgid "Sending…"
 msgstr ""
 
-#: blocks/preorder-form/render.php:202
+#: blocks/preorder-form/render.php:210
 msgid "No payment now — pay when you pick up."
 msgstr ""
 
-#: blocks/preorder-form/render.php:207
+#: blocks/preorder-form/render.php:215
 msgid "Pre-order received!"
 msgstr ""
 
-#: blocks/preorder-form/render.php:209
+#: blocks/preorder-form/render.php:217
 msgid "We'll have it ready on your pickup date. If your plans change, you can view or cancel it here:"
 msgstr ""
 
-#: blocks/preorder-form/render.php:215
+#: blocks/preorder-form/render.php:223
 msgid "Payment is at pickup. We accept:"
 msgstr ""
 
-#: blocks/preorder-form/render.php:229
+#: blocks/preorder-form/render.php:237
 msgid "Payment is at pickup."
 msgstr ""
 
-#: blocks/product-card/render.php:145
+#: blocks/product-card/render.php:146
 msgid "Current availability"
 msgstr ""
 
-#: blocks/product-card/render.php:159
-#: blocks/product-card/index.js:466
+#: blocks/product-card/render.php:160
+#: blocks/product-card/index.js:496
 msgid "Sourced from:"
 msgstr ""
 
@@ -468,7 +468,7 @@ msgid "Day"
 msgstr ""
 
 #: blocks/stand-hours-schedule/render.php:85
-#: modules/core/includes/single-content.php:320
+#: modules/core/includes/single-content.php:334
 #: assets/js/editor-location.js:99
 msgid "Hours"
 msgstr ""
@@ -550,7 +550,7 @@ msgstr ""
 #: includes/admin-dashboard.php:80
 #: modules/core/includes/post-types.php:204
 #: modules/core/includes/post-types.php:213
-#: assets/js/editor-product.js:256
+#: assets/js/editor-product.js:285
 msgid "Sources"
 msgstr ""
 
@@ -602,8 +602,8 @@ msgstr ""
 #: includes/admin-dashboard.php:232
 #: modules/availability-board/includes/admin-quick-entry.php:25
 #: modules/core/includes/admin-columns.php:33
-#: modules/core/includes/product-fields.php:47
-#: modules/core/includes/single-content.php:176
+#: modules/core/includes/product-fields.php:48
+#: modules/core/includes/single-content.php:190
 msgid "Availability"
 msgstr ""
 
@@ -636,8 +636,8 @@ msgstr ""
 #: includes/admin-dashboard.php:307
 #: modules/availability-board/includes/admin-quick-entry.php:117
 #: modules/commissions/includes/admin-commissions.php:158
-#: modules/core/includes/admin-columns.php:277
-#: modules/core/includes/single-content.php:296
+#: modules/core/includes/admin-columns.php:276
+#: modules/core/includes/single-content.php:310
 #: modules/pre-order/includes/admin-orders.php:215
 #: modules/pre-order/includes/order-response.php:131
 msgid "Status"
@@ -732,82 +732,82 @@ msgid "Products look better on the availability board with images."
 msgstr ""
 
 #: includes/admin-dashboard.php:480
-#: includes/admin-dashboard.php:499
+#: includes/admin-dashboard.php:506
 msgid "View Products"
 msgstr ""
 
 #. translators: %d: number of products without a price.
-#: includes/admin-dashboard.php:495
+#: includes/admin-dashboard.php:502
 #, php-format
 msgid "%d product without a price"
 msgid_plural "%d products without prices"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:496
+#: includes/admin-dashboard.php:503
 msgid "Visitors see the price on the availability board and product pages."
 msgstr ""
 
 #. translators: %d: number of events without a start date.
-#: includes/admin-dashboard.php:514
+#: includes/admin-dashboard.php:521
 #, php-format
 msgid "%d event without a start date"
 msgid_plural "%d events without start dates"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:515
+#: includes/admin-dashboard.php:522
 msgid "Events need a start date to appear in the event list."
 msgstr ""
 
-#: includes/admin-dashboard.php:518
+#: includes/admin-dashboard.php:525
 msgid "View Events"
 msgstr ""
 
 #. translators: %d: number of locations without an address.
-#: includes/admin-dashboard.php:533
+#: includes/admin-dashboard.php:540
 #, php-format
 msgid "%d location without an address"
 msgid_plural "%d locations without addresses"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:534
+#: includes/admin-dashboard.php:541
 msgid "The address shows on location cards and the stand banner."
 msgstr ""
 
-#: includes/admin-dashboard.php:537
+#: includes/admin-dashboard.php:544
 msgid "View Locations"
 msgstr ""
 
 #. translators: %d: number of products with availability over a week old.
-#: includes/admin-dashboard.php:566
+#: includes/admin-dashboard.php:573
 #, php-format
 msgid "%d product with availability over a week old"
 msgid_plural "%d products with availability over a week old"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:567
+#: includes/admin-dashboard.php:574
 msgid "Consider refreshing the availability board."
 msgstr ""
 
-#: includes/admin-dashboard.php:570
-#: includes/admin-dashboard.php:596
+#: includes/admin-dashboard.php:577
+#: includes/admin-dashboard.php:603
 #: modules/availability-board/includes/admin-quick-entry.php:24
 #: modules/availability-board/includes/admin-quick-entry.php:78
 msgid "Update Availability"
 msgstr ""
 
 #. translators: %d: number of products not on the availability board.
-#: includes/admin-dashboard.php:592
+#: includes/admin-dashboard.php:599
 #, php-format
 msgid "%d product not on the availability board"
 msgid_plural "%d products not on the availability board"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:593
+#: includes/admin-dashboard.php:600
 msgid "These products won't show up for visitors until you set their status."
 msgstr ""
 
@@ -933,16 +933,24 @@ msgstr ""
 msgid "Accepted quotes and pre-orders stop being sent to WooCommerce for payment. You would arrange payment directly instead."
 msgstr ""
 
-#: includes/modules.php:206
-msgid "Takes payment through WooCommerce, which is not active on this site."
+#: includes/modules.php:207
+msgid "Sells your products and takes payment through WooCommerce, which is not active on this site."
 msgstr ""
 
-#: includes/modules.php:209
-msgid "Takes payment through WooCommerce for accepted quotes, and for pre-orders of anything you mark for a deposit or full payment up front."
+#: includes/modules.php:210
+msgid "Sells your products through WooCommerce, and takes payment for accepted quotes and for pre-orders of anything you mark for a deposit or full payment up front."
 msgstr ""
+
+#. translators: %d: number of products linked to a WooCommerce product.
+#: includes/modules.php:278
+#, php-format
+msgid "%d product is linked to your online shop. Its page would lose the button to buy it, and show the price typed in ProducerKit."
+msgid_plural "%d products are linked to your online shop. Their pages would lose the button to buy them, and show the prices typed in ProducerKit."
+msgstr[0] ""
+msgstr[1] ""
 
 #. translators: %d: number of published pages using the block.
-#: includes/modules.php:283
+#: includes/modules.php:317
 #, php-format
 msgid "%d published page uses its block, and would render nothing there."
 msgid_plural "%d published pages use its block, and would render nothing there."
@@ -1105,20 +1113,20 @@ msgstr ""
 msgid "Current"
 msgstr ""
 
-#: modules/availability-board/includes/admin-quick-entry.php:162
+#: modules/availability-board/includes/admin-quick-entry.php:161
 msgid "— Not listed —"
 msgstr ""
 
-#: modules/availability-board/includes/admin-quick-entry.php:179
+#: modules/availability-board/includes/admin-quick-entry.php:178
 msgid "e.g. ~3 bunches left"
 msgstr ""
 
-#: modules/availability-board/includes/admin-quick-entry.php:188
+#: modules/availability-board/includes/admin-quick-entry.php:187
 msgid "Not listed"
 msgstr ""
 
 #. translators: %s: URL of the "Add New Product" admin screen.
-#: modules/availability-board/includes/admin-quick-entry.php:202
+#: modules/availability-board/includes/admin-quick-entry.php:201
 #, php-format
 msgid "No products found. <a href=\"%s\">Add your first product</a> to get started."
 msgstr ""
@@ -1142,7 +1150,7 @@ msgstr ""
 msgid "We accept"
 msgstr ""
 
-#: modules/availability-board/includes/rest-extensions.php:237
+#: modules/availability-board/includes/rest-extensions.php:239
 #: assets/js/editor-location.js:74
 msgid "Other"
 msgstr ""
@@ -1271,9 +1279,9 @@ msgstr ""
 #: modules/commissions/includes/admin-commissions.php:250
 #: modules/commissions/includes/quote-response.php:177
 #: modules/core/includes/admin-columns.php:32
-#: modules/core/includes/product-fields.php:46
-#: modules/core/includes/single-content.php:101
-#: assets/js/editor-product.js:119
+#: modules/core/includes/product-fields.php:47
+#: modules/core/includes/single-content.php:103
+#: assets/js/editor-product.js:142
 msgid "Price"
 msgstr ""
 
@@ -1345,7 +1353,7 @@ msgstr ""
 
 #: modules/commissions/includes/commissions-table.php:252
 #: modules/event-manager/includes/rsvp-table.php:160
-#: modules/pre-order/includes/orders-table.php:342
+#: modules/pre-order/includes/orders-table.php:362
 msgid "Please provide your name."
 msgstr ""
 
@@ -1377,7 +1385,7 @@ msgstr ""
 #: modules/commissions/includes/commissions-table.php:576
 #: modules/commissions/includes/rest-extensions.php:207
 #: modules/woocommerce/includes/checkout.php:76
-#: modules/woocommerce/includes/checkout.php:406
+#: modules/woocommerce/includes/checkout.php:409
 msgid "Commission not found."
 msgstr ""
 
@@ -1540,46 +1548,46 @@ msgstr ""
 msgid "Retrieve a list of all published farm products with their type, season, price, and unit."
 msgstr ""
 
-#: modules/core/includes/abilities.php:176
+#: modules/core/includes/abilities.php:175
 msgid "Get Product Sources"
 msgstr ""
 
-#: modules/core/includes/abilities.php:177
+#: modules/core/includes/abilities.php:176
 msgid "Retrieve the grain origins and partner farms linked to a product."
 msgstr ""
 
-#: modules/core/includes/abilities.php:236
+#: modules/core/includes/abilities.php:235
 msgid "Get Current Availability"
 msgstr ""
 
-#: modules/core/includes/abilities.php:237
+#: modules/core/includes/abilities.php:236
 msgid "Retrieve the current availability status of all products, optionally filtered by product or location."
 msgstr ""
 
-#: modules/core/includes/abilities.php:302
+#: modules/core/includes/abilities.php:301
 msgid "Update Product Availability"
 msgstr ""
 
-#: modules/core/includes/abilities.php:303
+#: modules/core/includes/abilities.php:302
 msgid "Set the availability status of a product at a location for a given date."
 msgstr ""
 
-#: modules/core/includes/abilities.php:377
+#: modules/core/includes/abilities.php:376
 msgid "List Locations"
 msgstr ""
 
-#: modules/core/includes/abilities.php:378
+#: modules/core/includes/abilities.php:377
 msgid "Retrieve all published sales locations with address, type, hours, and open/closed status."
 msgstr ""
 
-#: modules/core/includes/admin-columns.php:133
+#: modules/core/includes/admin-columns.php:132
 msgid "Event Date"
 msgstr ""
 
-#: modules/core/includes/admin-columns.php:134
+#: modules/core/includes/admin-columns.php:133
 #: modules/core/includes/meta-labels.php:49
 #: modules/core/includes/post-types.php:243
-#: modules/core/includes/single-content.php:480
+#: modules/core/includes/single-content.php:494
 #: modules/pre-order/includes/admin-orders.php:214
 #: assets/js/editor-event.js:244
 #: assets/js/editor-source.js:134
@@ -1589,16 +1597,16 @@ msgstr ""
 msgid "Location"
 msgstr ""
 
-#: modules/core/includes/admin-columns.php:135
-#: modules/core/includes/single-content.php:563
+#: modules/core/includes/admin-columns.php:134
+#: modules/core/includes/single-content.php:577
 #: modules/event-manager/includes/admin-rsvps.php:34
 #: modules/event-manager/includes/admin-rsvps.php:35
 #: modules/event-manager/includes/admin-rsvps.php:81
 msgid "RSVPs"
 msgstr ""
 
-#: modules/core/includes/admin-columns.php:278
-#: modules/core/includes/single-content.php:313
+#: modules/core/includes/admin-columns.php:277
+#: modules/core/includes/single-content.php:327
 #: assets/js/editor-location.js:83
 msgid "Address"
 msgstr ""
@@ -1680,7 +1688,7 @@ msgid "What was done to it in between — grind, cure, age, finish."
 msgstr ""
 
 #: modules/core/includes/meta-labels.php:61
-#: assets/js/editor-product.js:161
+#: assets/js/editor-product.js:190
 msgid "Growing / Baking Notes"
 msgstr ""
 
@@ -2067,84 +2075,92 @@ msgstr ""
 msgid "Tip: export your existing products first to see the format, then edit the CSV and re-import."
 msgstr ""
 
-#: modules/core/includes/single-content.php:128
+#: modules/core/includes/single-content.php:119
+msgid "Buy online"
+msgstr ""
+
+#: modules/core/includes/single-content.php:122
+msgid "Sold out online"
+msgstr ""
+
+#: modules/core/includes/single-content.php:142
 msgid "Where to find it"
 msgstr ""
 
-#: modules/core/includes/single-content.php:154
+#: modules/core/includes/single-content.php:168
 #: modules/core/includes/taxonomies.php:262
 msgid "Season"
 msgstr ""
 
-#: modules/core/includes/single-content.php:197
+#: modules/core/includes/single-content.php:211
 msgid "Sourced from"
 msgstr ""
 
-#: modules/core/includes/single-content.php:265
+#: modules/core/includes/single-content.php:279
 msgid "Used in"
 msgstr ""
 
-#: modules/core/includes/single-content.php:327
-#: modules/core/includes/single-content.php:584
+#: modules/core/includes/single-content.php:341
+#: modules/core/includes/single-content.php:598
 msgid "Payment"
 msgstr ""
 
-#: modules/core/includes/single-content.php:367
+#: modules/core/includes/single-content.php:381
 msgid "Available here"
 msgstr ""
 
-#: modules/core/includes/single-content.php:378
+#: modules/core/includes/single-content.php:392
 msgid "Running low"
 msgstr ""
 
-#: modules/core/includes/single-content.php:449
+#: modules/core/includes/single-content.php:463
 #: modules/event-manager/includes/rsvp-table.php:145
 msgid "This event has been cancelled."
 msgstr ""
 
-#: modules/core/includes/single-content.php:455
+#: modules/core/includes/single-content.php:469
 #: assets/js/editor-event.js:176
 #: assets/js/editor-event.js:217
 msgid "Date"
 msgstr ""
 
-#: modules/core/includes/single-content.php:459
+#: modules/core/includes/single-content.php:473
 #: assets/js/editor-event.js:188
 #: assets/js/editor-event.js:229
 msgid "Time"
 msgstr ""
 
-#: modules/core/includes/single-content.php:537
+#: modules/core/includes/single-content.php:551
 msgid "Cost"
 msgstr ""
 
-#: modules/core/includes/single-content.php:547
+#: modules/core/includes/single-content.php:561
 msgid "Buy tickets"
 msgstr ""
 
-#: modules/core/includes/single-content.php:556
+#: modules/core/includes/single-content.php:570
 msgid "What to bring"
 msgstr ""
 
 #. translators: %d: number of people who have RSVPed.
-#: modules/core/includes/single-content.php:567
+#: modules/core/includes/single-content.php:581
 #: modules/event-manager/includes/render-helpers.php:178
 #, php-format
 msgid "%d people coming"
 msgstr ""
 
 #. translators: %d: total number of RSVP spots.
-#: modules/core/includes/single-content.php:572
+#: modules/core/includes/single-content.php:586
 #, php-format
 msgid "(%d spots total)"
 msgstr ""
 
-#: modules/core/includes/single-content.php:576
+#: modules/core/includes/single-content.php:590
 #: modules/event-manager/includes/admin-rsvps.php:121
 msgid "Full"
 msgstr ""
 
-#: modules/core/includes/single-content.php:587
+#: modules/core/includes/single-content.php:601
 #: modules/event-manager/includes/render-helpers.php:166
 msgid "Donate / Pay"
 msgstr ""
@@ -2761,7 +2777,7 @@ msgid "Collected"
 msgstr ""
 
 #: modules/pre-order/includes/orders-table.php:148
-#: modules/pre-order/includes/orders-table.php:184
+#: modules/pre-order/includes/orders-table.php:204
 msgid "Please choose at least one product."
 msgstr ""
 
@@ -2773,49 +2789,55 @@ msgstr ""
 msgid "One of the selected products is unavailable."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:273
+#. translators: %s: product name.
+#: modules/pre-order/includes/orders-table.php:173
+#, php-format
+msgid "“%s” comes in more than one option, so please choose one in the online shop."
+msgstr ""
+
+#: modules/pre-order/includes/orders-table.php:293
 msgid "Please choose a pickup date within the next month."
 msgstr ""
 
 #. translators: %s: comma-separated list of weekday names.
-#: modules/pre-order/includes/orders-table.php:285
+#: modules/pre-order/includes/orders-table.php:305
 #, php-format
 msgid "That day isn't a pickup day. Pickups are available on: %s."
 msgstr ""
 
 #. translators: 1: season start date, 2: season end date.
-#: modules/pre-order/includes/orders-table.php:299
+#: modules/pre-order/includes/orders-table.php:319
 #, php-format
 msgid "That date is outside our season (%1$s – %2$s)."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:307
+#: modules/pre-order/includes/orders-table.php:327
 msgid "We're closed that day — please choose another date."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:349
+#: modules/pre-order/includes/orders-table.php:369
 msgid "Pickup location not found."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:378
+#: modules/pre-order/includes/orders-table.php:398
 msgid "Too many pre-orders from this connection. Please try again later."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:400
+#: modules/pre-order/includes/orders-table.php:420
 msgid "Could not save the pre-order."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:458
-#: modules/pre-order/includes/orders-table.php:486
+#: modules/pre-order/includes/orders-table.php:478
+#: modules/pre-order/includes/orders-table.php:506
 #: modules/pre-order/includes/rest-extensions.php:180
 msgid "Pre-order not found."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:461
+#: modules/pre-order/includes/orders-table.php:481
 msgid "This pre-order can no longer be cancelled online."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:479
+#: modules/pre-order/includes/orders-table.php:499
 msgid "Unknown pre-order status."
 msgstr ""
 
@@ -4080,13 +4102,13 @@ msgstr ""
 msgid "Tomorrow at %s"
 msgstr ""
 
-#: modules/woocommerce/bootstrap.php:54
+#: modules/woocommerce/bootstrap.php:55
 msgid "The WooCommerce module is enabled but WooCommerce is not active, so requests settle directly (cash, Venmo, or an invoice you send). Everything else works as normal."
 msgstr ""
 
 #: modules/woocommerce/includes/checkout.php:71
-#: modules/woocommerce/includes/checkout.php:305
-#: modules/woocommerce/includes/checkout.php:523
+#: modules/woocommerce/includes/checkout.php:308
+#: modules/woocommerce/includes/checkout.php:526
 msgid "WooCommerce is not available."
 msgstr ""
 
@@ -4111,77 +4133,83 @@ msgid "Could not create the product."
 msgstr ""
 
 #. translators: %s: product name.
-#: modules/woocommerce/includes/checkout.php:222
+#: modules/woocommerce/includes/checkout.php:225
 #, php-format
 msgid "“%s” has no numeric price, so this order cannot be paid for online. Give it a price like \"4.00\" and try again."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:258
+#: modules/woocommerce/includes/checkout.php:261
 msgid "That order has no items to charge for."
 msgstr ""
 
 #. translators: 1: product name, 2: full line amount.
-#: modules/woocommerce/includes/checkout.php:285
+#: modules/woocommerce/includes/checkout.php:288
 #, php-format
 msgid "Deposit — %1$s (of %2$s)"
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:352
+#: modules/woocommerce/includes/checkout.php:355
 msgid "Nothing on this order is payable up front, so no payment is needed."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:367
+#: modules/woocommerce/includes/checkout.php:370
 msgid "Awaiting payment for a ProducerKit request."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:383
+#: modules/woocommerce/includes/checkout.php:386
 msgid "Could not link this order to its ProducerKit request."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:388
+#: modules/woocommerce/includes/checkout.php:391
 msgid "Could not link the order to this request, so it was cancelled rather than left unpayable. Please try again."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:453
+#: modules/woocommerce/includes/checkout.php:456
 msgid "That pre-order does not exist."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:504
-#: modules/woocommerce/includes/checkout.php:584
+#: modules/woocommerce/includes/checkout.php:507
+#: modules/woocommerce/includes/checkout.php:587
 msgid "That request does not exist."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:508
-#: modules/woocommerce/includes/checkout.php:588
+#: modules/woocommerce/includes/checkout.php:511
+#: modules/woocommerce/includes/checkout.php:591
 msgid "The balance on this has already been paid."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:514
+#: modules/woocommerce/includes/checkout.php:517
 msgid "A balance payment link already exists for this. Cancel that order first if you need a new one."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:519
+#: modules/woocommerce/includes/checkout.php:522
 msgid "There is no balance outstanding on this."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:532
+#: modules/woocommerce/includes/checkout.php:535
 msgid "Balance due at pickup"
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:549
+#: modules/woocommerce/includes/checkout.php:552
 msgid "Awaiting the balance on a ProducerKit request."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:557
+#: modules/woocommerce/includes/checkout.php:560
 msgid "Could not link this balance order to its request."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:562
+#: modules/woocommerce/includes/checkout.php:565
 msgid "Could not link the balance order to this request, so it was cancelled rather than left unpayable. Please try again."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:592
+#: modules/woocommerce/includes/checkout.php:595
 msgid "Could not record that payment. Please reload and try again."
+msgstr ""
+
+#. translators: 1: lowest price, 2: highest price.
+#: modules/woocommerce/includes/shop-link.php:117
+#, php-format
+msgid "%1$s – %2$s"
 msgstr ""
 
 #. translators: 1: required PHP version. 2: the PHP version this site is running.
@@ -4230,15 +4258,16 @@ msgstr ""
 #: assets/js/editor-event.js:121
 #: assets/js/editor-event.js:576
 #: assets/js/editor-event.js:611
-#: assets/js/editor-product.js:298
-#: assets/js/editor-product.js:328
+#: assets/js/editor-product.js:327
+#: assets/js/editor-product.js:357
+#: assets/js/editor-product.js:610
 #: blocks/availability-badge/index.js:58
 #: blocks/availability-badge/index.js:70
 #: blocks/availability-board/index.js:157
 #: blocks/event-card/index.js:160
 #: blocks/location-info/index.js:112
 #: blocks/preorder-form/index.js:60
-#: blocks/product-card/index.js:191
+#: blocks/product-card/index.js:209
 #: blocks/stand-hours-schedule/index.js:159
 #: blocks/stand-status-banner/index.js:165
 #: blocks/stand-toggle/index.js:97
@@ -4367,7 +4396,7 @@ msgstr ""
 #: assets/js/editor-location.js:421
 #: assets/js/editor-location.js:493
 #: assets/js/editor-location.js:846
-#: assets/js/editor-product.js:304
+#: assets/js/editor-product.js:333
 msgid "Remove"
 msgstr ""
 
@@ -4668,167 +4697,195 @@ msgstr ""
 msgid "Nothing here yet. Check back soon."
 msgstr ""
 
-#: assets/js/editor-product.js:56
+#: assets/js/editor-product.js:79
 msgid "— Select —"
 msgstr ""
 
-#: assets/js/editor-product.js:57
+#: assets/js/editor-product.js:80
 msgid "bunch"
 msgstr ""
 
-#: assets/js/editor-product.js:58
+#: assets/js/editor-product.js:81
 msgid "bag"
 msgstr ""
 
-#: assets/js/editor-product.js:59
+#: assets/js/editor-product.js:82
 msgid "loaf"
 msgstr ""
 
-#: assets/js/editor-product.js:60
+#: assets/js/editor-product.js:83
 msgid "half dozen"
 msgstr ""
 
-#: assets/js/editor-product.js:61
+#: assets/js/editor-product.js:84
 msgid "dozen"
 msgstr ""
 
-#: assets/js/editor-product.js:62
+#: assets/js/editor-product.js:85
 msgid "pint"
 msgstr ""
 
-#: assets/js/editor-product.js:63
+#: assets/js/editor-product.js:86
 msgid "pint jar"
 msgstr ""
 
-#: assets/js/editor-product.js:64
+#: assets/js/editor-product.js:87
 msgid "quart"
 msgstr ""
 
-#: assets/js/editor-product.js:65
+#: assets/js/editor-product.js:88
 msgid "half pound"
 msgstr ""
 
-#: assets/js/editor-product.js:66
+#: assets/js/editor-product.js:89
 msgid "pound"
 msgstr ""
 
-#: assets/js/editor-product.js:67
+#: assets/js/editor-product.js:90
 msgid "each"
 msgstr ""
 
-#: assets/js/editor-product.js:68
+#: assets/js/editor-product.js:91
 msgid "plant"
 msgstr ""
 
-#: assets/js/editor-product.js:69
+#: assets/js/editor-product.js:92
 msgid "flat"
 msgstr ""
 
-#: assets/js/editor-product.js:70
+#: assets/js/editor-product.js:93
 msgid "other (type below)"
 msgstr ""
 
-#: assets/js/editor-product.js:113
+#: assets/js/editor-product.js:136
 msgid "Product Details"
 msgstr ""
 
-#: assets/js/editor-product.js:125
+#: assets/js/editor-product.js:150
+msgid "Linked to a shop product, so visitors see the shop’s price. This one is used only if the shop has none."
+msgstr ""
+
+#: assets/js/editor-product.js:154
 msgid "Display price. Can be \"$5\", \"Donation\", \"$3–5\", etc."
 msgstr ""
 
-#: assets/js/editor-product.js:132
+#: assets/js/editor-product.js:161
 msgid "Unit of Sale"
 msgstr ""
 
-#: assets/js/editor-product.js:143
+#: assets/js/editor-product.js:172
 msgid "How this product is sold."
 msgstr ""
 
-#: assets/js/editor-product.js:148
+#: assets/js/editor-product.js:177
 msgid "Custom Unit"
 msgstr ""
 
-#: assets/js/editor-product.js:153
+#: assets/js/editor-product.js:182
 msgid "e.g. 4 oz bag"
 msgstr ""
 
-#: assets/js/editor-product.js:167
+#: assets/js/editor-product.js:196
 msgid "Heirloom variety, cold-hardy. No-till grown."
 msgstr ""
 
-#: assets/js/editor-product.js:171
+#: assets/js/editor-product.js:200
 msgid "Shown on the product card and single product page."
 msgstr ""
 
-#: assets/js/editor-product.js:267
+#: assets/js/editor-product.js:296
 msgid "Link this product to grain origins or partner farms."
 msgstr ""
 
-#: assets/js/editor-product.js:320
+#: assets/js/editor-product.js:349
 msgid "— Add a source —"
 msgstr ""
 
-#: assets/js/editor-product.js:349
+#: assets/js/editor-product.js:378
 msgid "No sources created yet. Add them under Sources in the sidebar."
 msgstr ""
 
-#: assets/js/editor-product.js:416
+#: assets/js/editor-product.js:445
 msgid "Trade Details"
 msgstr ""
 
-#: assets/js/editor-product.js:534
+#: assets/js/editor-product.js:631
+msgid "Online Shop"
+msgstr ""
+
+#: assets/js/editor-product.js:636
+msgid "Sold as"
+msgstr ""
+
+#: assets/js/editor-product.js:647
+msgid "Choose a published WooCommerce product to show its price here, with a button to buy it."
+msgstr ""
+
+#: assets/js/editor-product.js:658
+msgid "That shop product isn’t published, so visitors don’t see its price or a button."
+msgstr ""
+
+#: assets/js/editor-product.js:674
+msgid "Edit sizes, prices and stock"
+msgstr ""
+
+#: assets/js/editor-product.js:675
+msgid "Add a WooCommerce product"
+msgstr ""
+
+#: assets/js/editor-product.js:715
 msgid "When a customer pre-orders this"
 msgstr ""
 
-#: assets/js/editor-product.js:538
+#: assets/js/editor-product.js:719
 msgid "Reserve only — pay at pickup"
 msgstr ""
 
-#: assets/js/editor-product.js:545
+#: assets/js/editor-product.js:726
 msgid "Take a deposit now"
 msgstr ""
 
-#: assets/js/editor-product.js:549
+#: assets/js/editor-product.js:730
 msgid "Take the full amount now"
 msgstr ""
 
-#: assets/js/editor-product.js:558
+#: assets/js/editor-product.js:739
 msgid "No money changes hands online. This is the default."
 msgstr ""
 
-#: assets/js/editor-product.js:562
+#: assets/js/editor-product.js:743
 msgid "Raises a pending WooCommerce order and emails the customer a payment link."
 msgstr ""
 
-#: assets/js/editor-product.js:573
+#: assets/js/editor-product.js:754
 msgid "Deposit is"
 msgstr ""
 
-#: assets/js/editor-product.js:577
+#: assets/js/editor-product.js:758
 msgid "A fixed amount per item"
 msgstr ""
 
-#: assets/js/editor-product.js:584
+#: assets/js/editor-product.js:765
 msgid "A percentage of the line"
 msgstr ""
 
-#: assets/js/editor-product.js:602
+#: assets/js/editor-product.js:783
 msgid "Percent to take now"
 msgstr ""
 
-#: assets/js/editor-product.js:603
+#: assets/js/editor-product.js:784
 msgid "Amount per item"
 msgstr ""
 
-#: assets/js/editor-product.js:616
+#: assets/js/editor-product.js:797
 msgid "A deposit above 100% is charged as the full amount."
 msgstr ""
 
-#: assets/js/editor-product.js:620
+#: assets/js/editor-product.js:801
 msgid "Multiplied by quantity — $50 on two items takes $100. A deposit above the item price is charged as the full amount."
 msgstr ""
 
-#: assets/js/editor-product.js:632
+#: assets/js/editor-product.js:813
 msgid "Pre-Order Payment"
 msgstr ""
 
@@ -5152,36 +5209,36 @@ msgstr ""
 msgid "Could not load product data."
 msgstr ""
 
-#: blocks/product-card/index.js:259
-#: blocks/product-card/index.js:306
+#: blocks/product-card/index.js:289
+#: blocks/product-card/index.js:336
 msgid "Product Card"
 msgstr ""
 
-#: blocks/product-card/index.js:262
+#: blocks/product-card/index.js:292
 msgid "Select a product"
 msgstr ""
 
-#: blocks/product-card/index.js:309
+#: blocks/product-card/index.js:339
 msgid "Product data unavailable."
 msgstr ""
 
-#: blocks/product-card/index.js:450
+#: blocks/product-card/index.js:480
 msgid "No availability set"
 msgstr ""
 
-#: blocks/product-card/index.js:514
+#: blocks/product-card/index.js:544
 msgid "Product Settings"
 msgstr ""
 
-#: blocks/product-card/index.js:518
+#: blocks/product-card/index.js:548
 msgid "Select Product"
 msgstr ""
 
-#: blocks/product-card/index.js:528
+#: blocks/product-card/index.js:558
 msgid "Show availability status"
 msgstr ""
 
-#: blocks/product-card/index.js:538
+#: blocks/product-card/index.js:568
 msgid "Show source / grain info"
 msgstr ""
 

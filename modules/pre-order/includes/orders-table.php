@@ -164,19 +164,39 @@ function normalize_items( mixed $items ): array|\WP_Error {
 			return new \WP_Error( 'invalid_product', __( 'One of the selected products is unavailable.', 'producerkit' ) );
 		}
 
+		$shop = \ProducerKit\Core\Shop\listing( $product_id );
+		if ( null !== $shop && $shop['has_options'] ) {
+			return new \WP_Error(
+				'has_options',
+				sprintf(
+					/* translators: %s: product name. */
+					__( '“%s” comes in more than one option, so please choose one in the online shop.', 'producerkit' ),
+					$product->post_title
+				)
+			);
+		}
+
 		// Merge duplicate lines for the same product.
 		if ( isset( $normalized[ $product_id ] ) ) {
 			$normalized[ $product_id ]['qty'] = min( MAX_QTY, $normalized[ $product_id ]['qty'] + $qty );
 			continue;
 		}
 
+		$price_parts = \ProducerKit\Core\Shop\price_parts( $product_id );
+
 		$normalized[ $product_id ] = [
 			'product_id' => $product_id,
 			'qty'        => $qty,
 			'title'      => $product->post_title,
-			'unit'       => (string) get_post_meta( $product_id, '_pkit_unit', true ),
-			'price'      => (string) get_post_meta( $product_id, '_pkit_price', true ),
+			'unit'       => $price_parts['unit'],
+			'price'      => $price_parts['price'],
 		];
+
+		// The shop knows the number, so keep it. Reading it back out of
+		// "12,00 €" is what a typed price has to go through.
+		if ( null !== $shop && null !== $shop['low'] ) {
+			$normalized[ $product_id ]['amount'] = $shop['low'];
+		}
 	}
 
 	return $normalized ? array_values( $normalized ) : new \WP_Error(

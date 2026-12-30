@@ -42,15 +42,23 @@ foreach ( \ProducerKit\Core\Availability\get_all_current() as $row ) {
 
 $orderable = [];
 foreach ( $products as $product ) {
-	$status = $status_by_product[ $product->ID ] ?? '';
+	$shop = \ProducerKit\Core\Shop\listing( $product->ID );
+	if ( null !== $shop && $shop['has_options'] ) {
+		// There is nowhere here to say which size, so it is ordered in the shop.
+		continue;
+	}
+
+	$status = $status_by_product[ $product->ID ] ?? ( null !== $shop && $shop['sold_out'] ? 'sold_out' : '' );
 	if ( $only_available && in_array( $status, [ 'sold_out', 'unavailable' ], true ) ) {
 		continue;
 	}
+
+	$price_parts = \ProducerKit\Core\Shop\price_parts( $product->ID );
 	$orderable[] = [
 		'id'     => $product->ID,
 		'title'  => $product->post_title,
-		'price'  => (string) get_post_meta( $product->ID, '_pkit_price', true ),
-		'unit'   => (string) get_post_meta( $product->ID, '_pkit_unit', true ),
+		'price'  => $price_parts['price'],
+		'unit'   => $price_parts['unit'],
 		'status' => $status,
 	];
 }

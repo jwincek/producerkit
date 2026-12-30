@@ -201,6 +201,8 @@ function get_board( \WP_REST_Request $request ): \WP_REST_Response {
 		// server render, the editor preview and any REST consumer all agree.
 		$thumb_url = \ProducerKit\Core\Product_Images\thumbnail_url( $pid, 'thumbnail' );
 
+		$price_parts = \ProducerKit\Core\Shop\price_parts( $pid );
+
 		$items[] = [
 			'availability_id' => (int) $row->availability_id,
 			'product_id'      => $pid,
@@ -211,8 +213,8 @@ function get_board( \WP_REST_Request $request ): \WP_REST_Response {
 			'quantity_note'   => $row->quantity_note,
 			'effective_date'  => $row->effective_date,
 			'notes'           => $row->notes,
-			'price'           => get_post_meta( $pid, '_pkit_price', true ) ?: '',
-			'unit'            => get_post_meta( $pid, '_pkit_unit', true ) ?: '',
+			'price'           => $price_parts['price'],
+			'unit'            => $price_parts['unit'],
 			'product_types'   => array_values( $type_names ),
 			'product_slugs'   => array_values( $type_slugs ),
 			'seasons'         => array_values( $season_names ),

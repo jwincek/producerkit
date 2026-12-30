@@ -15,7 +15,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 return [
-	'source_hash' => 'd276b98c19c7e8539e156fcd4d2dd0b7f9b8ae3f6e29540a854a85f325ddfed6',
+	'source_hash' => '01997132fbfc997c1b550f915c9ccdaea469eb708d91e3f621afd543b3290ea1',
 	'html'        => <<<'PKITGUIDE'
 <h1>Getting Started with ProducerKit</h1>
 <p>Welcome! This guide walks you through setting up your website's tools — your {{place_lower}} status, availability board, events, and more. You don't need to know how to code. Everything here happens through the WordPress admin.</p>
@@ -33,6 +33,7 @@ inside the <strong>ProducerKit</strong> menu.</p>
 <p><strong>QR code</strong>: in the Location Info block's settings, turn on <strong>Show payment QR code</strong>. Visitors scan it to open your first payment link — and if you print the page, the code enlarges for stand signage.</p>
 <p><strong>Pre-orders</strong>: add the <strong>Pre-Order Form</strong> block to a page. Visitors pick products and a pickup date and pay when they collect. Manage orders under <strong>ProducerKit → Pre-Orders</strong>: confirm them, mark them ready (the customer gets an email if they left one), and mark them picked up. Sold-out products are hidden from the form automatically. Pickup dates respect the location's weekly schedule and season, and you can block specific dates (holidays, closures) under <strong>Schedule &amp; Season → Closed Dates</strong> when editing the location.</p>
 <p><strong>Taking money up front</strong>: by default a pre-order is a reservation and nothing is charged. If you use WooCommerce, you can mark a product to take a <strong>deposit</strong> or the <strong>full price</strong> when someone orders it. First go to <strong>ProducerKit</strong> and press <strong>Switch on</strong> beside <strong>WooCommerce Settlement</strong> in the <strong>Modules</strong> table; it starts off. Then open the <strong>Pre-Order Payment</strong> panel when editing that product. A $50 deposit on a nucleus colony takes $100 for two and leaves $300 for pickup; anything else in the same order still asks for nothing. The balance is yours to collect either way: send a payment link, or take it at the table and mark it paid.</p>
+<p><strong>Selling online</strong>: pre-orders are for pickup. To sell something you ship, or that comes in sizes, set it up as a WooCommerce product first, with its sizes, prices, stock and shipping. With <strong>WooCommerce Settlement</strong> switched on, edit the product in ProducerKit, open the <strong>Online Shop</strong> panel and choose the WooCommerce product under <strong>Sold as</strong>. Its page then shows the shop's price and a <strong>Buy online</strong> button, and &quot;Sold out online&quot; once it's gone. Change the price in WooCommerce and it changes everywhere. A product with sizes is left off the pre-order form, because the form has no way to ask which one.</p>
 <p><strong>Harvest list</strong>: on the Pre-Orders screen, click <strong>Harvest List</strong> for per-pickup-date totals of everything to have ready — print it and take it to the field.</p>
 <p><strong>Fresh Sheet</strong>: under <strong>ProducerKit → Fresh Sheet</strong>, print a one-pager of today's availability with prices, your hours, payment options, and a payment QR code — the morning sign for your {{place_lower}}.</p>
 <hr>

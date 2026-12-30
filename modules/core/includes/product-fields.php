@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace ProducerKit\Core\ProductFields;
 
 use ProducerKit\Core\Availability;
+use ProducerKit\Core\Shop;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -65,8 +66,7 @@ function value( int $product_id, string $field ): string {
  * A unit with no price is not a price, so it says nothing on its own.
  */
 function price( int $product_id ): string {
-	$price = trim( (string) get_post_meta( $product_id, '_pkit_price', true ) );
-	$unit  = trim( (string) get_post_meta( $product_id, '_pkit_unit', true ) );
+	[ 'price' => $price, 'unit' => $unit ] = Shop\price_parts( $product_id );
 
 	if ( '' === $price || '' === $unit ) {
 		return $price;
@@ -79,7 +79,7 @@ function price( int $product_id ): string {
  * The current availability status, in words.
  */
 function status( int $product_id ): string {
-	$rows = Availability\get_current( $product_id );
+	$rows = Shop\status_rows( $product_id );
 
 	return $rows ? Availability\status_label( (string) $rows[0]->status ) : '';
 }

@@ -482,11 +482,18 @@ function get_content_gaps(): array {
 	}
 
 	// Products without a price.
-	$no_price_count = (int) $wpdb->get_var(
-		"SELECT COUNT(*) FROM {$wpdb->posts} p
+	$no_price = $wpdb->get_col(
+		"SELECT p.ID FROM {$wpdb->posts} p
          LEFT JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id AND pm.meta_key = '_pkit_price'
          WHERE p.post_type = 'pkit_product' AND p.post_status = 'publish'
            AND (pm.meta_value IS NULL OR pm.meta_value = '')"
+	);
+	// One sold in the online shop has its price there.
+	$no_price_count = count(
+		array_filter(
+			$no_price,
+			static fn ( string $id ): bool => '' === \ProducerKit\Core\Shop\price_parts( (int) $id )['price']
+		)
 	);
 	if ( $no_price_count > 0 ) {
 		$gaps[] = [

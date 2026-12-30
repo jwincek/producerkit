@@ -55,8 +55,10 @@ function enhance_single_content( string $content ): string {
 
 function render_product_details( \WP_Post $post ): string {
 	$id            = $post->ID;
-	$price         = get_post_meta( $id, '_pkit_price', true );
-	$unit          = get_post_meta( $id, '_pkit_unit', true );
+	$shop          = \ProducerKit\Core\Shop\listing( $id );
+	$price_parts   = \ProducerKit\Core\Shop\price_parts( $id );
+	$price         = $price_parts['price'];
+	$unit          = $price_parts['unit'];
 	$growing_notes = get_post_meta( $id, '_pkit_production_notes', true );
 	$types         = get_the_terms( $id, 'pkit_product_type' );
 	$seasons       = get_the_terms( $id, 'pkit_season' );
@@ -106,6 +108,18 @@ function render_product_details( \WP_Post $post ): string {
 					<?php endif; ?>
 				</span>
 			</div>
+		<?php endif; ?>
+
+		<?php
+		// Outside the rows, whose links are styled as text. Both classes,
+		// because a classic theme styles one and a block theme the other.
+		?>
+		<?php if ( null !== $shop && $shop['can_buy'] && '' !== $shop['url'] ) : ?>
+			<p class="pkit-single-details__buy">
+				<a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $shop['url'] ); ?>"><?php esc_html_e( 'Buy online', 'producerkit' ); ?></a>
+			</p>
+		<?php elseif ( null !== $shop && $shop['sold_out'] ) : ?>
+			<p class="pkit-single-details__buy"><?php esc_html_e( 'Sold out online', 'producerkit' ); ?></p>
 		<?php endif; ?>
 
 		<?php if ( $types && ! is_wp_error( $types ) ) : ?>

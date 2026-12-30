@@ -115,8 +115,7 @@ function register_product_abilities(): void {
 							'seasons' => $seasons && ! is_wp_error( $seasons )
 								? wp_list_pluck( $seasons, 'name' )
 								: [],
-							'price'   => get_post_meta( $p->ID, '_pkit_price', true ),
-							'unit'    => get_post_meta( $p->ID, '_pkit_unit', true ),
+							...\ProducerKit\Core\Shop\price_parts( $p->ID ),
 						];
 					},
 					$products

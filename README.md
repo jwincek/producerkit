@@ -44,6 +44,7 @@ producerkit/
 │   │       ├── taxonomies.php         # product_type, season, event_type (auto-seeded)
 │   │       ├── meta-fields.php        # All post meta (show_in_rest)
 │   │       ├── availability-table.php # Custom DB table + CRUD + expiration cron
+│   │       ├── shop.php               # The price and status to show, shop first
 │   │       ├── product-fields.php     # Price and status as a block bindings source
 │   │       ├── rest-api.php           # REST routes under producerkit/v1
 │   │       ├── abilities.php          # WP 6.9+ Abilities API
@@ -69,7 +70,8 @@ producerkit/
 │   │   └── includes/
 │   │       ├── settlement.php         # Settlement columns on both tables
 │   │       ├── checkout.php           # Product + pending order + pay URL
-│   │       └── order-sync.php         # Order paid -> request settled
+│   │       ├── order-sync.php         # Order paid -> request settled
+│   │       └── shop-link.php          # A product sold as a WooCommerce product
 │   ├── stand-status/
 │   │   ├── bootstrap.php
 │   │   └── includes/
@@ -185,6 +187,13 @@ Both request tables gain four columns (`settlement`, `wc_order_id`, `wc_product_
 - **A commission becomes** a hidden product at the quoted price plus a pending order, and the customer gets a pay link. Hidden, not published — "Dana's walnut bowl, $185" is not something another customer should be able to find and buy.
 - **A pre-order is priced** from the catalogue. Catalogue prices are free text on purpose ("$4/bunch", "market price"), so any line that does not parse to a clean number **refuses the whole checkout and names the product** rather than guessing — "2 for $5" reads as 2.00, and charging that would undercharge silently.
 - **Payment flows one way.** WooCommerce is the authority on whether money arrived; the request follows. A paid commission moves to In Progress through the same transition table everything else uses, so it cannot resurrect a cancelled one. A refund deliberately does *not* cancel the request — that is a human's call.
+
+**Selling a product through the shop.** A pre-order is a reservation for pickup, with no sizes and no shipping. For anything that needs those, a product can point at a published WooCommerce product, stored in `_pkit_shop_product_id`. The shop is then the only place its price is kept: `Core\Shop\price_parts()` is what every price on the site is read through, and it puts the shop's price ahead of the typed one. The product's page gains a **Buy online** button, or "Sold out online".
+
+- **Only what a visitor could already open.** A draft, private, scheduled or password-protected shop product, or a single variation, gives nothing away. The typed price is used instead.
+- **A status set by hand wins.** Selling out online shows as "Sold out" only when the product has no current status of its own.
+- **Something with sizes can't be pre-ordered**, because a pre-order has nowhere to record which one.
+- **Core doesn't know about WooCommerce.** It asks through the `pkit_shop_listing` filter, so another shop can answer. `Core\Shop\NOTHING` lists the parts of an answer.
 
 Loading is gated on the `WooCommerce` class rather than `is_plugin_active()`, which needs an admin include, reads an option that lies on multisite, and would still be true during the request in which WooCommerce is being deactivated.
 

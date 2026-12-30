@@ -182,6 +182,7 @@ function usage( string $slug ): array {
 			}
 
 			$lines[] = __( 'Accepted quotes and pre-orders stop being sent to WooCommerce for payment. You would arrange payment directly instead.', 'producerkit' );
+			$lines   = array_merge( $lines, shop_link_usage() );
 			break;
 	}
 
@@ -203,10 +204,10 @@ function offer( string $slug ): string {
 	}
 
 	if ( ! class_exists( '\\WooCommerce' ) ) {
-		return __( 'Takes payment through WooCommerce, which is not active on this site.', 'producerkit' );
+		return __( 'Sells your products and takes payment through WooCommerce, which is not active on this site.', 'producerkit' );
 	}
 
-	return __( 'Takes payment through WooCommerce for accepted quotes, and for pre-orders of anything you mark for a deposit or full payment up front.', 'producerkit' );
+	return __( 'Sells your products through WooCommerce, and takes payment for accepted quotes and for pre-orders of anything you mark for a deposit or full payment up front.', 'producerkit' );
 }
 
 /**
@@ -249,6 +250,39 @@ function row_counts( string $table, array $open_statuses ): array {
 	return [
 		'total' => $total,
 		'open'  => $open,
+	];
+}
+
+/**
+ * Published products sold as a WooCommerce one.
+ *
+ * @return array<int, string>
+ */
+function shop_link_usage(): array {
+	global $wpdb;
+
+	$count = (int) $wpdb->get_var(
+		"SELECT COUNT(*) FROM {$wpdb->posts} p
+		 INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID AND pm.meta_key = '_pkit_shop_product_id'
+		 WHERE p.post_type = 'pkit_product' AND p.post_status = 'publish'
+		 AND CAST( pm.meta_value AS UNSIGNED ) > 0"
+	);
+
+	if ( 0 === $count ) {
+		return [];
+	}
+
+	return [
+		sprintf(
+			/* translators: %d: number of products linked to a WooCommerce product. */
+			_n(
+				'%d product is linked to your online shop. Its page would lose the button to buy it, and show the price typed in ProducerKit.',
+				'%d products are linked to your online shop. Their pages would lose the button to buy them, and show the prices typed in ProducerKit.',
+				$count,
+				'producerkit'
+			),
+			$count
+		),
 	];
 }
 

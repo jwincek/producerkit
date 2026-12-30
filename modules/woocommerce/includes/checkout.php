@@ -212,7 +212,10 @@ function price_preorder( array $order ): array|\WP_Error {
 	$balance = 0.0;
 
 	foreach ( (array) ( $order['items'] ?? [] ) as $item ) {
-		$parsed = chargeable_price( (string) ( $item['price'] ?? '' ) );
+		// An amount is only there when it came from the shop as a number.
+		$parsed = isset( $item['amount'] ) && (float) $item['amount'] > 0
+			? (float) $item['amount']
+			: chargeable_price( (string) ( $item['price'] ?? '' ) );
 
 		if ( null === $parsed ) {
 			return new \WP_Error(
