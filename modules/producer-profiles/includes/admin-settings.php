@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace ProducerKit\ProducerProfiles\Admin;
 
+use ProducerKit\ProducerProfiles\FirstRun;
 use ProducerKit\ProducerProfiles\Profiles;
 
 defined( 'ABSPATH' ) || exit;
@@ -76,7 +77,9 @@ function handle_save(): void {
 			exit;
 		}
 
-		if ( $requested !== Profiles\active_slugs() ) {
+		// An unset site already reports farm as active, so choosing farm looks
+		// like no change. It still has to be stored, or the question stays open.
+		if ( ! FirstRun\profile_chosen() || $requested !== Profiles\active_slugs() ) {
 			update_option( Profiles\OPTION, $requested );
 			// Taxonomy rewrite slugs come and go with the set.
 			update_option( FLUSH_FLAG, 1 );
@@ -113,7 +116,10 @@ function maybe_flush(): void {
 }
 
 function render_page(): void {
-	$active   = Profiles\active_slugs();
+	$active = Profiles\active_slugs();
+	// Farm is only the fallback until somebody chooses. Showing it ticked
+	// meant a potter who ticked Pottery got a farm that also makes pots.
+	$ticked   = FirstRun\trade_settled() ? $active : [];
 	$mine     = Profiles\user_slug( get_current_user_id() );
 	$optional = Profiles\optional_taxonomies();
 	$can_site = current_user_can( 'manage_options' );
@@ -164,7 +170,7 @@ function render_page(): void {
 										name="site_profiles[]"
 										id="pkit-site-<?php echo esc_attr( $slug ); ?>"
 										value="<?php echo esc_attr( $slug ); ?>"
-										<?php checked( in_array( $slug, $active, true ) ); ?>
+										<?php checked( in_array( $slug, $ticked, true ) ); ?>
 									>
 									<strong><?php echo esc_html( $label ); ?></strong>
 								</label>

@@ -70,6 +70,23 @@ function build_labels( string $taxonomy, string $singular, string $plural ): arr
 }
 
 /**
+ * Is it time to seed this taxonomy?
+ *
+ * Seeding only ever adds, so terms seeded too early are there for good. Core
+ * has one vocabulary and no reason to wait. The producer-profiles module does:
+ * until somebody has said what they make, the terms would be a guess.
+ */
+function should_seed( string $taxonomy ): bool {
+	/**
+	 * Filters whether a taxonomy's default terms may be seeded yet.
+	 *
+	 * @param bool   $seed     Whether to seed.
+	 * @param string $taxonomy Taxonomy slug.
+	 */
+	return (bool) apply_filters( 'pkit_should_seed_terms', true, $taxonomy );
+}
+
+/**
  * Seed a taxonomy's default terms, once, without ever removing existing ones.
  *
  * Admin-only and self-healing: a term deleted on purpose stays deleted until
@@ -79,6 +96,10 @@ function build_labels( string $taxonomy, string $singular, string $plural ): arr
  * @param string[] $defaults Term names to ensure exist.
  */
 function seed_terms( string $taxonomy, array $defaults ): void {
+	if ( ! should_seed( $taxonomy ) ) {
+		return;
+	}
+
 	/**
 	 * Filters the default terms seeded into one of the plugin's taxonomies.
 	 *

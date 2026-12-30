@@ -64,7 +64,7 @@ combine, and further down the same screen each person can pick which trade's
 wording *they* read — so a farm that also bakes can have one of you reading
 Milling Notes and the other reading Baking Notes.
 
-The plugin also pre-loads default terms for your trade — for Farm that is Product Types (Produce, Bread, Baked Good, Pantry Good, Seedling), Seasons (Spring, Summer, Fall, Winter), and Event Types (Pizza Night, Potluck, Farm Dinner, Workshop, Farm Tour, Seed Exchange, Mini Market). You can use these as-is or rename them.
+Once you have chosen, the plugin adds default terms for your trade — for Farm that is Product Types (Produce, Bread, Baked Good, Pantry Good, Seedling), Seasons (Spring, Summer, Fall, Winter), and Event Types (Pizza Night, Potluck, Farm Dinner, Workshop, Farm Tour, Seed Exchange, Mini Market). You can use these as-is or rename them.
 
 ---
 
@@ -275,10 +275,11 @@ from your own delivery notes.
 
 If you want to see how everything looks with example products, events, and availability before entering your real data:
 
-1. Go to **ProducerKit** dashboard.
-2. Click **Load Sample Data**.
-3. Explore the blocks on your pages to see how they look.
-4. When you're ready, click **Remove Sample Data** to clear it all out.
+1. Choose your **producer profile** first, so the examples match what you make.
+2. Go to **ProducerKit** dashboard.
+3. Click **Load Sample Data**.
+4. Explore the blocks on your pages to see how they look.
+5. When you're ready, click **Remove Sample Data** to clear it all out.
 
 Sample content is labeled with amber "Sample" badges on the front end and a notice in the editor so you won't confuse it with real content.
 

@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-30T22:08:22+00:00\n"
+"POT-Creation-Date: 2026-12-30T22:38:42+00:00\n"
 "Project-Id-Version: ProducerKit 2.9.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -892,12 +892,12 @@ msgid "Event"
 msgstr ""
 
 #: includes/guide.php:63
-#: modules/core/includes/taxonomies.php:153
+#: modules/core/includes/taxonomies.php:174
 msgid "Product Types"
 msgstr ""
 
 #: includes/guide.php:64
-#: modules/core/includes/taxonomies.php:216
+#: modules/core/includes/taxonomies.php:237
 msgid "Event Types"
 msgstr ""
 
@@ -982,37 +982,77 @@ msgstr ""
 msgid "Sample Data"
 msgstr ""
 
-#: includes/sample-data.php:199
+#: includes/sample-data.php:188
 msgid "Saturday Market (Sample)"
 msgstr ""
 
 #. translators: %s: the product name.
-#: includes/sample-data.php:257
+#: includes/sample-data.php:285
 #, php-format
 msgid "A sample %s, so you can see how the board and the blocks look with something in them."
 msgstr ""
 
-#: includes/sample-data.php:317
+#: includes/sample-data.php:370
 #: modules/producer-profiles/profiles/farm.php:37
 #: assets/js/editor-location.js:62
 msgid "Farm Stand"
 msgstr ""
 
-#: includes/sample-data.php:318
-#: modules/producer-profiles/profiles/farm.php:51
+#: includes/sample-data.php:372
+#: modules/producer-profiles/profiles/farm.php:52
 msgid "Our honor-system roadside stand. Cash and Venmo accepted."
 msgstr ""
 
-#: includes/sample-data.php:353
+#: includes/sample-data.php:384
+msgid "New this week"
+msgstr ""
+
+#: includes/sample-data.php:384
+msgid "4 left"
+msgstr ""
+
+#: includes/sample-data.php:384
+msgid "3 left"
+msgstr ""
+
+#: includes/sample-data.php:417
 msgid "Pizza Night"
 msgstr ""
 
-#: includes/sample-data.php:382
+#: includes/sample-data.php:426
 msgid "Seed Exchange + Potluck"
 msgstr ""
 
-#: includes/sample-data.php:407
+#: includes/sample-data.php:435
 msgid "Farm Tour + Workshop"
+msgstr ""
+
+#: includes/sample-data.php:447
+msgid "Pay what you can — $10 suggested"
+msgstr ""
+
+#: includes/sample-data.php:447
+msgid "A friend"
+msgstr ""
+
+#: includes/sample-data.php:448
+msgid "Free"
+msgstr ""
+
+#: includes/sample-data.php:449
+msgid "$15 per person"
+msgstr ""
+
+#: includes/sample-data.php:449
+msgid "Comfortable shoes"
+msgstr ""
+
+#: includes/sample-data.php:461
+msgid "A sample event, so you can see how the date, cost and RSVP button look."
+msgstr ""
+
+#: includes/sample-data.php:462
+msgid "This is where you say what is happening, who it is for and what to expect. The details below come from the event’s own settings."
 msgstr ""
 
 #: modules/availability-board/includes/abilities.php:25
@@ -1263,7 +1303,7 @@ msgid "Saving…"
 msgstr ""
 
 #: modules/commissions/includes/admin-commissions.php:345
-#: modules/producer-profiles/includes/admin-settings.php:137
+#: modules/producer-profiles/includes/admin-settings.php:143
 msgid "Saved."
 msgstr ""
 
@@ -2024,7 +2064,7 @@ msgid "Where to find it"
 msgstr ""
 
 #: modules/core/includes/single-content.php:154
-#: modules/core/includes/taxonomies.php:184
+#: modules/core/includes/taxonomies.php:205
 msgid "Season"
 msgstr ""
 
@@ -2125,15 +2165,15 @@ msgstr ""
 msgid "New %s Name"
 msgstr ""
 
-#: modules/core/includes/taxonomies.php:152
+#: modules/core/includes/taxonomies.php:173
 msgid "Product Type"
 msgstr ""
 
-#: modules/core/includes/taxonomies.php:185
+#: modules/core/includes/taxonomies.php:206
 msgid "Seasons"
 msgstr ""
 
-#: modules/core/includes/taxonomies.php:215
+#: modules/core/includes/taxonomies.php:236
 msgid "Event Type"
 msgstr ""
 
@@ -2783,108 +2823,108 @@ msgstr ""
 msgid "Status updated."
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:38
 #: modules/producer-profiles/includes/admin-settings.php:39
-#: modules/producer-profiles/includes/admin-settings.php:129
+#: modules/producer-profiles/includes/admin-settings.php:40
+#: modules/producer-profiles/includes/admin-settings.php:135
 msgid "Producer Profile"
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:55
+#: modules/producer-profiles/includes/admin-settings.php:56
 msgid "You do not have permission to change producer profiles."
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:133
+#: modules/producer-profiles/includes/admin-settings.php:139
 msgid "Updated. New vocabulary has been added; nothing was removed."
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:141
+#: modules/producer-profiles/includes/admin-settings.php:147
 msgid "Pick at least one trade — with none, every field loses its name."
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:150
+#: modules/producer-profiles/includes/admin-settings.php:156
 msgid "What this site makes"
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:152
+#: modules/producer-profiles/includes/admin-settings.php:158
 msgid "Tick every trade practised here. This decides which product fields exist and which vocabulary is suggested. Ticking more only ever adds — existing terms and products are never removed."
 msgstr ""
 
 #. translators: %s: comma-separated list of extra product field names.
-#: modules/producer-profiles/includes/admin-settings.php:188
+#: modules/producer-profiles/includes/admin-settings.php:194
 #, php-format
 msgid "Adds fields: %s"
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:192
+#: modules/producer-profiles/includes/admin-settings.php:198
 msgid "No extra product fields."
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:204
+#: modules/producer-profiles/includes/admin-settings.php:210
 msgid "If you delete this plugin"
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:208
+#: modules/producer-profiles/includes/admin-settings.php:214
 msgid "Your data"
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:218
+#: modules/producer-profiles/includes/admin-settings.php:224
 msgid "Delete everything when the plugin is deleted"
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:221
+#: modules/producer-profiles/includes/admin-settings.php:227
 msgid "Off by default, because deleting a plugin to troubleshoot something should not destroy a catalogue. Version numbers, scheduled jobs and rate-limit records are always cleaned up either way; this decides the rest — products, sources, locations, events, and the RSVPs, pre-orders and commissions that go with them."
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:224
+#: modules/producer-profiles/includes/admin-settings.php:230
 msgid "There is no undo."
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:225
+#: modules/producer-profiles/includes/admin-settings.php:231
 msgid "Deactivating the plugin never deletes anything; only deleting it does, and only with this ticked."
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:233
+#: modules/producer-profiles/includes/admin-settings.php:239
 msgid "What you call things"
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:235
+#: modules/producer-profiles/includes/admin-settings.php:241
 msgid "When a site practises more than one trade the fields are shared, but the words need not be. Pick the trade you work in and the admin uses its vocabulary for you — everyone else keeps theirs."
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:242
+#: modules/producer-profiles/includes/admin-settings.php:248
 msgid "My vocabulary"
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:246
+#: modules/producer-profiles/includes/admin-settings.php:252
 msgid "— Follow the site —"
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:256
+#: modules/producer-profiles/includes/admin-settings.php:262
 msgid "Only matters once the site practises more than one trade."
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:264
+#: modules/producer-profiles/includes/admin-settings.php:270
 #: modules/stand-status/includes/admin-bar.php:194
 msgid "Save"
 msgstr ""
 
-#: modules/producer-profiles/includes/first-run.php:134
+#: modules/producer-profiles/includes/first-run.php:142
 msgid "What do you make?"
 msgstr ""
 
-#: modules/producer-profiles/includes/first-run.php:139
+#: modules/producer-profiles/includes/first-run.php:147
 msgid "ProducerKit names things after your trade. Until you choose one it uses a farm’s words, because that is where the plugin started — so a beekeeper sees “Growing / Baking Notes” where they mean hive notes, and a potter sees a “Farm Stand” where they mean a studio."
 msgstr ""
 
-#: modules/producer-profiles/includes/first-run.php:148
+#: modules/producer-profiles/includes/first-run.php:156
 msgid "It is one dropdown, it takes a moment, and it is easier now than after you have typed a season’s worth of products."
 msgstr ""
 
-#: modules/producer-profiles/includes/first-run.php:157
+#: modules/producer-profiles/includes/first-run.php:165
 msgid "Choose your trade"
 msgstr ""
 
-#: modules/producer-profiles/includes/first-run.php:160
+#: modules/producer-profiles/includes/first-run.php:168
 msgid "I’m a farm — don’t ask again"
 msgstr ""
 

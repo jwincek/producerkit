@@ -32,7 +32,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * The hints for the trade whose wording is in force.
  *
- * @return array{unit: string, price: string, place: string, place_blurb: string}
+ * @return array{unit: string, price: string, place: string, place_blurb: string, products: array, pair_material: bool, farm_content: bool}
  */
 function hints(): array {
 	$defaults = [
@@ -48,6 +48,10 @@ function hints(): array {
 		// describe the same axis: for a musician, format and product type
 		// both mean vinyl, and pairing them gives "Colored Vinyl Cassette".
 		'pair_material' => true,
+		// Whether to use the notes, events, address and payment methods the
+		// sample data was first written with. They describe a farm, so only
+		// the farm profile asks for them.
+		'farm_content'  => false,
 	];
 
 	$profile = Profiles\labelling_profile();
@@ -81,15 +85,15 @@ function hints(): array {
  * once, and the list is trimmed to $count so a trade with forty terms does
  * not seed forty products.
  *
- * @return array<int, array{name: string, type: string, material: string}>
+ * @return array<int, array{name: string, type: string, material: string, for_sale: bool}>
  */
 function product_names( int $count = 8 ): array {
 	$hints = hints();
 
 	// A trade that supplies its own names uses them and generates nothing.
-	// An entry is a plain name, [ name, product type ], or
-	// [ name, product type, material ] — assigning types by position instead
-	// gave "Country Sourdough" the type "Seedling".
+	// An entry is a plain name, or [ name, product type, material, for sale ]
+	// with the last three optional — assigning types by position instead gave
+	// "Country Sourdough" the type "Seedling".
 	if ( $hints['products'] ) {
 		$out = [];
 
@@ -100,6 +104,7 @@ function product_names( int $count = 8 ): array {
 				'name'     => (string) ( $entry[0] ?? '' ),
 				'type'     => (string) ( $entry[1] ?? '' ),
 				'material' => (string) ( $entry[2] ?? '' ),
+				'for_sale' => (bool) ( $entry[3] ?? true ),
 			];
 		}
 
@@ -130,6 +135,7 @@ function product_names( int $count = 8 ): array {
 			'name'     => ( '' !== $material && $material !== $type ) ? $material . ' ' . $type : $type,
 			'type'     => $type,
 			'material' => $material,
+			'for_sale' => true,
 		];
 	}
 

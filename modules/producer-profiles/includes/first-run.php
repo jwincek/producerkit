@@ -48,12 +48,20 @@ function profile_chosen(): bool {
 }
 
 /**
+ * Has the question been answered, one way or the other?
+ *
+ * The prompt's second button reads "I'm a farm — don't ask again", so a
+ * dismissal is an answer too.
+ */
+function trade_settled(): bool {
+	return profile_chosen() || (bool) get_option( DISMISSED, false );
+}
+
+/**
  * Should the prompt appear at all?
  */
 function should_prompt(): bool {
-	return ! profile_chosen()
-		&& ! get_option( DISMISSED, false )
-		&& current_user_can( 'edit_posts' );
+	return ! trade_settled() && current_user_can( 'edit_posts' );
 }
 
 /**

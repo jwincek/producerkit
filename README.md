@@ -150,7 +150,7 @@ Switching is **additive** — it seeds new terms and never deletes a term or a p
 
 Both are set under **ProducerKit → Producer Profile** — the site list needs `manage_options`, the personal choice only `edit_posts`.
 
-Core knows nothing about this module: it exposes two filters, `pkit_taxonomy_names` and `pkit_taxonomy_default_terms`, and the module answers them. Deactivate it and core falls back to its own farm vocabulary unchanged.
+Core knows nothing about this module: it exposes filters, chiefly `pkit_taxonomy_names`, `pkit_taxonomy_default_terms` and `pkit_should_seed_terms`, and the module answers them. The last one holds seeding back until somebody has chosen a trade, because a seeded term is never taken away again. Deactivate it and core falls back to its own farm vocabulary unchanged.
 
 ### Pre-Orders
 
@@ -346,7 +346,7 @@ All filterable via `pkit_notify_*` hooks. Recipients default to the site admin e
 
 ## Sample Data
 
-The admin dashboard provides a one-click toggle to load 8 products, 2 locations, 3 events, and availability entries. Sample content is tagged with `_pkit_sample_data` meta for clean removal. Front-end shows amber "Sample" badges via `the_title` filter.
+The admin dashboard provides a one-click toggle to load 8 products, 2 locations, 3 events, and availability entries, worded for the site's trade. Sample content is tagged with `_pkit_sample_data` meta for clean removal, including any terms it had to create, unless real content has started using them. Front-end shows amber "Sample" badges via `the_title` filter.
 
 ## Translations
 
