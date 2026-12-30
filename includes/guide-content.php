@@ -15,7 +15,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 return [
-	'source_hash' => '1896570dabdbcc2426cb2829ca2e4f5cd5f44bb2c51f46b846c56017e11db224',
+	'source_hash' => '9a667862e173067b416748cc47c6a9d6c8ae28183c3cae7e95981b616d1d1a34',
 	'html'        => <<<'PKITGUIDE'
 <h1>Getting Started with ProducerKit</h1>
 <p>Welcome! This guide walks you through setting up your website's tools — your {{place_lower}} status, availability board, events, and more. You don't need to know how to code. Everything here happens through the WordPress admin.</p>
@@ -43,8 +43,8 @@ of the plugin calls things.</p>
 <li>Go to <strong>ProducerKit → Producer Profile</strong>.</li>
 <li>Pick the <strong>producer profile</strong> that matches what you make — Farm, Bakery,
 Beekeeping, Pottery, Woodworking, Jewelry, Leather, Fiber Arts, Metalwork,
-Screen Printing, Painting &amp; Drawing, Taxidermy, Author, Comics, Musician,
-or General.</li>
+Screen Printing, Painting &amp; Drawing, Visual Arts Studio, Taxidermy, Author,
+Comics, Musician, or General.</li>
 <li>Save.</li>
 </ol>
 <p>Everything downstream follows from it. Where a farm records a <strong>{{source_field}}</strong> and <strong>Milling / Process Notes</strong>, a beekeeper records an <strong>Apiary</strong> and

@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-30T22:11:54+00:00\n"
+"POT-Creation-Date: 2026-12-30T22:12:22+00:00\n"
 "Project-Id-Version: ProducerKit 2.9.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -1859,6 +1859,7 @@ msgstr ""
 #: modules/producer-profiles/profiles/jewelry.php:21
 #: modules/producer-profiles/profiles/leather.php:21
 #: modules/producer-profiles/profiles/pottery.php:22
+#: modules/producer-profiles/profiles/visual-arts.php:43
 #: modules/producer-profiles/profiles/woodworking.php:21
 msgid "Made by"
 msgstr ""
@@ -2929,12 +2930,14 @@ msgstr ""
 #: modules/producer-profiles/profiles/author.php:20
 #: modules/producer-profiles/profiles/comics.php:32
 #: modules/producer-profiles/profiles/musician.php:33
+#: modules/producer-profiles/profiles/visual-arts.php:27
 msgid "Edition"
 msgstr ""
 
 #: modules/producer-profiles/profiles/author.php:20
 #: modules/producer-profiles/profiles/comics.php:32
 #: modules/producer-profiles/profiles/musician.php:33
+#: modules/producer-profiles/profiles/visual-arts.php:27
 msgid "Editions"
 msgstr ""
 
@@ -3234,6 +3237,7 @@ msgstr ""
 #: modules/producer-profiles/profiles/painting.php:38
 #: modules/producer-profiles/profiles/pottery.php:35
 #: modules/producer-profiles/profiles/taxidermy.php:44
+#: modules/producer-profiles/profiles/visual-arts.php:56
 msgid "The Studio"
 msgstr ""
 
@@ -3298,6 +3302,7 @@ msgstr ""
 #: modules/producer-profiles/profiles/painting.php:29
 #: modules/producer-profiles/profiles/pottery.php:23
 #: modules/producer-profiles/profiles/taxidermy.php:34
+#: modules/producer-profiles/profiles/visual-arts.php:44
 msgid "Studio name"
 msgstr ""
 
@@ -3315,6 +3320,7 @@ msgstr ""
 #: modules/producer-profiles/profiles/musician.php:49
 #: modules/producer-profiles/profiles/pottery.php:27
 #: modules/producer-profiles/profiles/screen-printing.php:30
+#: modules/producer-profiles/profiles/visual-arts.php:48
 #: modules/producer-profiles/profiles/woodworking.php:26
 msgid "Background"
 msgstr ""
@@ -3637,18 +3643,22 @@ msgid "Original work on canvas and paper, plus prints and commissions."
 msgstr ""
 
 #: modules/producer-profiles/profiles/painting.php:20
+#: modules/producer-profiles/profiles/visual-arts.php:25
 msgid "Medium"
 msgstr ""
 
 #: modules/producer-profiles/profiles/painting.php:20
+#: modules/producer-profiles/profiles/visual-arts.php:25
 msgid "Media"
 msgstr ""
 
 #: modules/producer-profiles/profiles/painting.php:21
+#: modules/producer-profiles/profiles/visual-arts.php:26
 msgid "Surface"
 msgstr ""
 
 #: modules/producer-profiles/profiles/painting.php:21
+#: modules/producer-profiles/profiles/visual-arts.php:26
 msgid "Surfaces"
 msgstr ""
 
@@ -3657,10 +3667,12 @@ msgid "Framing"
 msgstr ""
 
 #: modules/producer-profiles/profiles/painting.php:25
+#: modules/producer-profiles/profiles/visual-arts.php:32
 msgid "Work"
 msgstr ""
 
 #: modules/producer-profiles/profiles/painting.php:25
+#: modules/producer-profiles/profiles/visual-arts.php:32
 msgid "Works"
 msgstr ""
 
@@ -3670,14 +3682,17 @@ msgstr ""
 
 #: modules/producer-profiles/profiles/painting.php:33
 #: modules/producer-profiles/profiles/pottery.php:30
+#: modules/producer-profiles/profiles/visual-arts.php:51
 msgid "Also showing"
 msgstr ""
 
 #: modules/producer-profiles/profiles/painting.php:33
+#: modules/producer-profiles/profiles/visual-arts.php:51
 msgid "Another artist exhibiting alongside you."
 msgstr ""
 
 #: modules/producer-profiles/profiles/painting.php:39
+#: modules/producer-profiles/profiles/visual-arts.php:57
 msgid "Where the work is made, and where you can see it in person."
 msgstr ""
 
@@ -3787,6 +3802,7 @@ msgstr ""
 
 #: modules/producer-profiles/profiles/screen-printing.php:31
 #: modules/producer-profiles/profiles/screen-printing.php:32
+#: modules/producer-profiles/profiles/visual-arts.php:49
 msgid "Printing Notes"
 msgstr ""
 
@@ -3856,6 +3872,55 @@ msgstr ""
 
 #: modules/producer-profiles/profiles/taxidermy.php:45
 msgid "Where the work is prepared and mounted."
+msgstr ""
+
+#: modules/producer-profiles/profiles/visual-arts.php:21
+msgid "Visual Arts Studio"
+msgstr ""
+
+#: modules/producer-profiles/profiles/visual-arts.php:22
+msgid "Photography, prints, illustration and graphic design from one studio."
+msgstr ""
+
+#: modules/producer-profiles/profiles/visual-arts.php:32
+msgid "Portfolio"
+msgstr ""
+
+#: modules/producer-profiles/profiles/visual-arts.php:37
+msgid "Project"
+msgstr ""
+
+#: modules/producer-profiles/profiles/visual-arts.php:38
+#: modules/producer-profiles/profiles/visual-arts.php:39
+msgid "Projects"
+msgstr ""
+
+#: modules/producer-profiles/profiles/visual-arts.php:40
+msgid "Start a project"
+msgstr ""
+
+#: modules/producer-profiles/profiles/visual-arts.php:47
+msgid "Printer or Supplier"
+msgstr ""
+
+#: modules/producer-profiles/profiles/visual-arts.php:47
+msgid "Who printed it, or who made the paper. Falls back to the post title on the front end if left empty."
+msgstr ""
+
+#: modules/producer-profiles/profiles/visual-arts.php:48
+msgid "Why you work with them."
+msgstr ""
+
+#: modules/producer-profiles/profiles/visual-arts.php:49
+msgid "Paper, inks, process — how the print is made."
+msgstr ""
+
+#: modules/producer-profiles/profiles/visual-arts.php:50
+msgid "About This Work"
+msgstr ""
+
+#: modules/producer-profiles/profiles/visual-arts.php:50
+msgid "Shown on the work’s page. Free-form."
 msgstr ""
 
 #: modules/producer-profiles/profiles/woodworking.php:13

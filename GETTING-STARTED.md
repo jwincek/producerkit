@@ -43,8 +43,8 @@ of the plugin calls things.
 1. Go to **ProducerKit → Producer Profile**.
 2. Pick the **producer profile** that matches what you make — Farm, Bakery,
    Beekeeping, Pottery, Woodworking, Jewelry, Leather, Fiber Arts, Metalwork,
-   Screen Printing, Painting & Drawing, Taxidermy, Author, Comics, Musician,
-   or General.
+   Screen Printing, Painting & Drawing, Visual Arts Studio, Taxidermy, Author,
+   Comics, Musician, or General.
 3. Save.
 
 Everything downstream follows from it. Where a farm records a **Farm / Origin Name** and **Milling / Process Notes**, a beekeeper records an **Apiary** and

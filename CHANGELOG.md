@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A **Visual Arts Studio** producer profile, for one person working across
+  photography, prints, illustration and graphic design. Painting, Comics and
+  Screen Printing each cover one of those trades, but choosing all three merged
+  their vocabularies, so a list of media offered Ring-Spun Cotton beside Oil.
+  Its fields are Medium, Surface and Edition, products are Works in a
+  Portfolio, and a made-to-order request is a Project.
+
 ### Fixed
 
 - A source's page now lists the products that use it. The "Used in" line was

@@ -9,7 +9,7 @@
  * to see what the plugin does, and gets a farm.
  *
  * The names are generated from those terms rather than authored per trade.
- * Sixteen profiles of invented content would be two hundred items in a file
+ * Inventing content for every profile would mean two hundred items in a file
  * that grows with every profile and goes stale; a material term in front of a
  * product-type term reads well enough across trades and stays correct when a
  * profile's vocabulary changes:
@@ -87,8 +87,9 @@ function product_names( int $count = 8 ): array {
 	$hints = hints();
 
 	// A trade that supplies its own names uses them and generates nothing.
-	// An entry is either a plain name or [ name, product type ] — assigning
-	// types by position instead gave "Country Sourdough" the type "Seedling".
+	// An entry is a plain name, [ name, product type ], or
+	// [ name, product type, material ] — assigning types by position instead
+	// gave "Country Sourdough" the type "Seedling".
 	if ( $hints['products'] ) {
 		$out = [];
 
@@ -98,7 +99,7 @@ function product_names( int $count = 8 ): array {
 			$out[] = [
 				'name'     => (string) ( $entry[0] ?? '' ),
 				'type'     => (string) ( $entry[1] ?? '' ),
-				'material' => '',
+				'material' => (string) ( $entry[2] ?? '' ),
 			];
 		}
 
