@@ -27,6 +27,160 @@ class ModuleTogglesTest extends WP_UnitTestCase {
 		parent::tear_down();
 	}
 
+	/* ── WooCommerce starts off ───────────────────────────────── */
+
+	/**
+	 * Written by the settlement module, and only once it has run with
+	 * WooCommerce present. Spelled out rather than read from the module's
+	 * constant, which is not loaded while the module is off; SettlementTest
+	 * checks that the two agree.
+	 */
+	private const HAS_SETTLED = 'pkit_wc_settlement_db_version';
+
+	public function test_a_new_site_starts_with_only_woocommerce_off(): void {
+		delete_option( Modules\OPTION );
+		delete_option( self::HAS_SETTLED );
+
+		$this->assertSame( [ 'woocommerce' ], Modules\disabled() );
+		$this->assertFalse( \ProducerKit\is_module_active( 'woocommerce' ) );
+
+		foreach ( [ 'pre-order', 'commissions', 'notifications' ] as $slug ) {
+			$this->assertTrue( \ProducerKit\is_module_active( $slug ), "{$slug} should still start on." );
+		}
+	}
+
+	/**
+	 * A store that has been taking payment must not stop because of an update.
+	 */
+	public function test_a_site_already_settling_through_woocommerce_keeps_it_on(): void {
+		delete_option( Modules\OPTION );
+		update_option( self::HAS_SETTLED, '1.0.0' );
+
+		$this->assertSame( [], Modules\disabled() );
+		$this->assertTrue( \ProducerKit\is_module_active( 'woocommerce' ) );
+	}
+
+	/**
+	 * An empty list is an answer, not a missing one: it is what switching the
+	 * module on stores.
+	 */
+	public function test_a_stored_list_is_used_as_it_is(): void {
+		delete_option( self::HAS_SETTLED );
+
+		update_option( Modules\OPTION, [] );
+		$this->assertTrue( \ProducerKit\is_module_active( 'woocommerce' ) );
+
+		update_option( Modules\OPTION, [ 'commissions' ] );
+		$this->assertTrue( \ProducerKit\is_module_active( 'woocommerce' ) );
+
+		update_option( self::HAS_SETTLED, '1.0.0' );
+		update_option( Modules\OPTION, [ 'woocommerce' ] );
+		$this->assertFalse( \ProducerKit\is_module_active( 'woocommerce' ) );
+	}
+
+	/**
+	 * Recorded before the modules load, so the answer cannot change later.
+	 * Uninstalling removes the settlement marker but keeps this setting unless
+	 * the owner asked for everything to go, and a reinstall has to find the
+	 * module as it was left.
+	 */
+	public function test_the_starting_choice_is_recorded_once(): void {
+		delete_option( Modules\OPTION );
+		update_option( self::HAS_SETTLED, '1.0.0' );
+
+		Modules\record_starting_choice();
+		$this->assertSame( [], get_option( Modules\OPTION ) );
+
+		delete_option( self::HAS_SETTLED );
+		Modules\record_starting_choice();
+		$this->assertSame( [], get_option( Modules\OPTION ), 'A recorded choice was overwritten.' );
+		$this->assertTrue( \ProducerKit\is_module_active( 'woocommerce' ) );
+
+		$this->assertLessThan(
+			has_action( 'plugins_loaded', 'ProducerKit\\boot' ),
+			has_action( 'plugins_loaded', 'ProducerKit\\Modules\\record_starting_choice' ),
+			'It has to be recorded before the modules load.'
+		);
+	}
+
+	/**
+	 * Through the real handler, since that is what turns "nothing stored" into
+	 * a list, and a list that forgot WooCommerce would switch it on.
+	 */
+	public function test_switching_another_module_off_leaves_woocommerce_off(): void {
+		delete_option( Modules\OPTION );
+		delete_option( self::HAS_SETTLED );
+
+		$this->toggle( 'commissions' );
+
+		$this->assertFalse( \ProducerKit\is_module_active( 'commissions' ) );
+		$this->assertFalse( \ProducerKit\is_module_active( 'woocommerce' ) );
+	}
+
+	public function test_woocommerce_can_be_switched_on_and_stays_on(): void {
+		delete_option( Modules\OPTION );
+		delete_option( self::HAS_SETTLED );
+
+		$this->toggle( 'woocommerce' );
+		$this->assertTrue( \ProducerKit\is_module_active( 'woocommerce' ) );
+
+		Modules\record_starting_choice();
+		$this->assertTrue( \ProducerKit\is_module_active( 'woocommerce' ) );
+	}
+
+	/**
+	 * Off by default is only fair if the owner can find out what it is for.
+	 */
+	public function test_the_dashboard_says_what_the_module_is_for_while_it_is_off(): void {
+		delete_option( Modules\OPTION );
+		delete_option( self::HAS_SETTLED );
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
+
+		$offer = Modules\offer( 'woocommerce' );
+		$this->assertStringContainsString( 'WooCommerce', $offer );
+		$this->assertStringContainsString( esc_html( $offer ), $this->dashboard() );
+
+		update_option( Modules\OPTION, [] );
+		$this->assertStringNotContainsString( esc_html( $offer ), $this->dashboard() );
+	}
+
+	private function dashboard(): string {
+		ob_start();
+		\ProducerKit\Admin\render_dashboard();
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Press the dashboard's button for one module.
+	 */
+	private function toggle( string $slug ): void {
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
+
+		// admin_init has listeners in core that object to running anywhere else.
+		set_current_screen( 'dashboard' );
+
+		$_GET['pkit_module'] = $slug;
+		$_GET['_wpnonce']    = wp_create_nonce( 'pkit_module_' . $slug );
+
+		// The handler redirects and exits, so stop it at the redirect.
+		$stop = static function (): void {
+			throw new \RuntimeException( 'redirected' );
+		};
+		add_filter( 'wp_redirect', $stop );
+
+		try {
+			do_action( 'admin_init' );
+			$this->fail( 'The switch did nothing.' );
+		} catch ( \RuntimeException $e ) {
+			$this->assertSame( 'redirected', $e->getMessage() );
+		} finally {
+			remove_filter( 'wp_redirect', $stop );
+			unset( $_GET['pkit_module'], $_GET['_wpnonce'] );
+		}
+	}
+
+	/* ── The switches ─────────────────────────────────────────── */
+
 	/**
 	 * Only the four. Producer Profiles especially is a vocabulary switch, not
 	 * a feature: turning it off reverts every word on a pottery site.

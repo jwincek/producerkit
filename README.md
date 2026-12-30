@@ -178,6 +178,8 @@ No WooCommerce required. Without it, an accepted commission is one the maker arr
 
 The compatibility layer. Everything else works with no store at all — a pre-order is paid at the stand, a commission is invoiced by the maker — and this module adds the option of settling either one through WooCommerce checkout instead.
 
+It is the one module that starts off. The owner switches it on from the dashboard's Modules table, whether or not WooCommerce was there first. The starting choice is stored in `pkit_disabled_modules` on the first request, before modules load. A site updating from 2.9.1 or earlier keeps the module on if it has already run there with WooCommerce, which `pkit_wc_settlement_db_version` records.
+
 Both request tables gain four columns (`settlement`, `wc_order_id`, `wc_product_id`, `settled_at`), added only when the module runs, so a site that never installs WooCommerce never grows them. `settlement` defaults to `direct`, so switching the module on never reclassifies an existing request.
 
 - **A commission becomes** a hidden product at the quoted price plus a pending order, and the customer gets a pay link. Hidden, not published — "Dana's walnut bowl, $185" is not something another customer should be able to find and buy.

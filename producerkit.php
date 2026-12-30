@@ -164,8 +164,9 @@ function get_registered_modules(): array {
 /**
  * Get the list of currently active module slugs.
  *
- * Defaults to all registered modules. Can be filtered to disable
- * specific features without deactivating the plugin.
+ * Every registered module, less the ones switched off on the dashboard (see
+ * includes/modules.php, where WooCommerce starts off). Can be filtered to
+ * disable specific features without deactivating the plugin.
  *
  * @return string[]
  */

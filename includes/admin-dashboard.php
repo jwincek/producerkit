@@ -288,7 +288,7 @@ function render_dashboard(): void {
 								/* translators: %s: module name. */
 								? esc_html__( '%s is switched off. Nothing was deleted — switching it back on restores everything.', 'producerkit' )
 								/* translators: %s: module name. */
-								: esc_html__( '%s is switched back on.', 'producerkit' ),
+								: esc_html__( '%s is switched on.', 'producerkit' ),
 							'<strong>' . esc_html( $labels[ $done ] ?? $done ) . '</strong>'
 						);
 						?>
@@ -322,6 +322,7 @@ function render_dashboard(): void {
 								'lines'      => [],
 								'holds_data' => false,
 							];
+						$module_offer = $is_active ? '' : \ProducerKit\Modules\offer( $slug );
 						?>
 						<tr>
 							<td>
@@ -330,6 +331,9 @@ function render_dashboard(): void {
 								<?php foreach ( $module_usage['lines'] as $line ) : ?>
 									<p class="description pkit-dashboard__module-usage"><?php echo esc_html( $line ); ?></p>
 								<?php endforeach; ?>
+								<?php if ( '' !== $module_offer ) : ?>
+									<p class="description pkit-dashboard__module-usage"><?php echo esc_html( $module_offer ); ?></p>
+								<?php endif; ?>
 							</td>
 							<td>
 								<span class="pkit-dashboard__module-status pkit-dashboard__module-status--<?php echo $is_active ? 'active' : 'inactive'; ?>">

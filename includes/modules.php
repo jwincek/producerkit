@@ -1,6 +1,6 @@
 <?php
 /**
- * Switching optional modules off from the dashboard.
+ * Switching optional modules on and off from the dashboard.
  *
  * Four modules can be switched off here. Not nine: the rest are either
  * required, or the plugin is largely incoherent without them, and
@@ -18,6 +18,9 @@
  * obligations to real people behind a control that looks like tidying. So
  * nothing here happens without first saying what it will cost — see usage() —
  * and nothing here ever deletes anything.
+ *
+ * WooCommerce Settlement is the one that starts off. Taking payment is a
+ * decision, and most sites have no store for it to use.
  */
 
 declare(strict_types=1);
@@ -30,6 +33,14 @@ defined( 'ABSPATH' ) || exit;
  * Option holding the slugs a site has switched off.
  */
 const OPTION = 'pkit_disabled_modules';
+
+/**
+ * Written by the WooCommerce module once it has run with WooCommerce present.
+ *
+ * The same option as Settlement\OPTION, named again here because that constant
+ * is not loaded while the module is off.
+ */
+const WC_HAS_RUN_OPTION = 'pkit_wc_settlement_db_version';
 
 /**
  * The modules this screen is allowed to touch.
@@ -46,7 +57,15 @@ function toggleable(): array {
  * @return array<int, string>
  */
 function disabled(): array {
-	$stored = (array) get_option( OPTION, [] );
+	$stored = get_option( OPTION, false );
+
+	// Nothing stored is not the same as an empty list. An empty list is what
+	// switching WooCommerce on stores.
+	if ( false === $stored ) {
+		$stored = starting_choice();
+	}
+
+	$stored = (array) $stored;
 
 	// Intersected with the toggleable list rather than trusted: a slug that
 	// stopped being toggleable should not keep a module off forever, and a
@@ -54,6 +73,37 @@ function disabled(): array {
 	// never offered to disable.
 	return array_values( array_intersect( $stored, toggleable() ) );
 }
+
+/**
+ * What is off on a site that has never used the switches.
+ *
+ * A site where the WooCommerce module has already run keeps it. It was on by
+ * default until 2.10.0, so such a store may be taking payment through it
+ * without its owner ever having pressed anything.
+ *
+ * @return array<int, string>
+ */
+function starting_choice(): array {
+	return false === get_option( WC_HAS_RUN_OPTION, false ) ? [ 'woocommerce' ] : [];
+}
+
+/**
+ * Store the starting choice, once, so that it cannot change later.
+ *
+ * Uninstalling removes WC_HAS_RUN_OPTION, but keeps this setting unless the
+ * owner asked for everything to go. Without a stored answer, a store that
+ * reinstalled the plugin would find payments switched off.
+ *
+ * Before boot() at priority 5, which reads the answer. add_option() leaves an
+ * existing one alone.
+ */
+function record_starting_choice(): void {
+	if ( false === get_option( OPTION, false ) ) {
+		add_option( OPTION, starting_choice(), '', true );
+	}
+}
+
+add_action( 'plugins_loaded', __NAMESPACE__ . '\\record_starting_choice', 1 );
 
 /**
  * Apply the option to the module list.
@@ -139,6 +189,24 @@ function usage( string $slug ): array {
 		'lines'      => $lines,
 		'holds_data' => $holds,
 	];
+}
+
+/**
+ * What a module that is switched off would do, or '' when its name says enough.
+ *
+ * Only WooCommerce needs this. The others are seen working before anybody
+ * switches them off.
+ */
+function offer( string $slug ): string {
+	if ( 'woocommerce' !== $slug ) {
+		return '';
+	}
+
+	if ( ! class_exists( '\\WooCommerce' ) ) {
+		return __( 'Takes payment through WooCommerce, which is not active on this site.', 'producerkit' );
+	}
+
+	return __( 'Takes payment through WooCommerce for accepted quotes, and for pre-orders of anything you mark for a deposit or full payment up front.', 'producerkit' );
 }
 
 /**
