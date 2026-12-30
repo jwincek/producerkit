@@ -2,7 +2,7 @@
 Contributors: jeromewincek
 Tags: availability, pre-orders, farmers market, artisan, events
 Requires at least: 6.9
-Tested up to: 7.1
+Tested up to: 7.2
 Stable tag: 2.9.1
 Requires PHP: 8.1
 License: GPLv2 or later
