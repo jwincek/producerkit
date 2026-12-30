@@ -2,7 +2,7 @@
 Contributors: jeromewincek
 Tags: availability, pre-orders, farmers market, artisan, events
 Requires at least: 6.9
-Tested up to: 7.1
+Tested up to: 7.2
 Stable tag: 2.9.1
 Requires PHP: 8.1
 License: GPLv2 or later
@@ -18,6 +18,7 @@ ProducerKit gives small farms, makers, beekeepers and market gardeners a complet
 
 * **Products** as a custom post type with price, unit, product type, and season.
 * **Sources** — record where what you sell came from: who, where, and what was done to it in between. Link sources to products to tell the story behind what you make. The fields are named for your trade, so a beekeeper fills in an Apiary with Forage Notes and a musician a Label with a Studio.
+* **Product grid** — everything you make in a grid of photos, with a title, price and availability for each. It shows the whole catalog, including work that isn't for sale, so it doubles as a portfolio. It is WordPress's own Query Loop block, so you can filter it, reorder it and restyle each part.
 * **CSV import/export** — bulk-manage products from a spreadsheet, with a downloadable template and optional featured-image sideloading from URLs.
 
 = Availability =
@@ -38,7 +39,7 @@ ProducerKit gives small farms, makers, beekeepers and market gardeners a complet
 
 = Producer profiles =
 
-* **Sixteen trades** — farm, bakery, beekeeping, musician, author, comics, painting, screen printing, taxidermy, and seven crafts. Each re-labels the plugin for the trade you actually practise: a potter's Material is a Clay Body, a beekeeper's is a Floral Source, a printer's is a Substrate. Individual fields follow too — a musician's source is a Label with a Studio and Mastering Notes — and so does the word for a made-to-order request, which is a Commission to a potter and an Enquiry to a beekeeper.
+* **Seventeen trades** — farm, bakery, beekeeping, musician, author, comics, painting, visual arts, screen printing, taxidermy, and seven crafts. Each re-labels the plugin for the trade you actually practise: a potter's Material is a Clay Body, a beekeeper's is a Floral Source, a printer's is a Substrate. Individual fields follow too — a musician's source is a Label with a Studio and Mastering Notes — and so does the word for a made-to-order request, which is a Commission to a potter and an Enquiry to a beekeeper.
 * **Optional fields switch on per trade** — Material, Finish and Component exist only for profiles that ask for them, so a farm never sees them, and they render on the product card and single product page under your own labels.
 * **More than one trade on a site** — a farm that also bakes, or two people sharing an install. Which fields exist and which vocabulary is seeded combine; the wording resolves per person, so each of you reads the same field in your own trade's words.
 
@@ -124,7 +125,7 @@ They are generated in the visitor's browser by a bundled open-source library (qr
 == Screenshots ==
 
 1. The availability board: what you have this week, grouped by type and filterable by status, with your own notes on each.
-2. Sixteen trades to choose from. Your choice names the fields and adds the ones that trade needs — a beekeeper gets Floral Source and Container, a potter gets Clay Body and Glaze.
+2. Choosing your trade. Your choice names the fields and adds the ones that trade needs — a beekeeper gets Floral Source and Container, a potter gets Clay Body and Glaze.
 3. Updating availability: a status and a note for everything you sell, on one screen, once a week.
 4. Pre-order payment, set per product: reserve only, take a deposit, or take the full price when they order.
 5. The stand status banner — open or closed, with your message, address and payment link.

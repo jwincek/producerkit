@@ -15,7 +15,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 return [
-	'source_hash' => '1896570dabdbcc2426cb2829ca2e4f5cd5f44bb2c51f46b846c56017e11db224',
+	'source_hash' => '35dc92170bf4602ea76ba67114ed64d1401e27ce0bb71c876f75796621282dad',
 	'html'        => <<<'PKITGUIDE'
 <h1>Getting Started with ProducerKit</h1>
 <p>Welcome! This guide walks you through setting up your website's tools — your {{place_lower}} status, availability board, events, and more. You don't need to know how to code. Everything here happens through the WordPress admin.</p>
@@ -43,8 +43,8 @@ of the plugin calls things.</p>
 <li>Go to <strong>ProducerKit → Producer Profile</strong>.</li>
 <li>Pick the <strong>producer profile</strong> that matches what you make — Farm, Bakery,
 Beekeeping, Pottery, Woodworking, Jewelry, Leather, Fiber Arts, Metalwork,
-Screen Printing, Painting &amp; Drawing, Taxidermy, Author, Comics, Musician,
-or General.</li>
+Screen Printing, Painting &amp; Drawing, Visual Arts Studio, Taxidermy, Author,
+Comics, Musician, or General.</li>
 <li>Save.</li>
 </ol>
 <p>Everything downstream follows from it. Where a farm records a <strong>{{source_field}}</strong> and <strong>Milling / Process Notes</strong>, a beekeeper records an <strong>Apiary</strong> and
@@ -147,6 +147,17 @@ Milling Notes and the other reading Baking Notes.</p>
 <li>Add the block, choose Grid or List layout.</li>
 <li>The filters let visitors narrow by status or product type.</li>
 <li>You can choose which statuses are shown by default.</li>
+</ul>
+</li>
+</ul>
+<h3>Portfolio or Catalog Page</h3>
+<ul>
+<li><strong>Product Grid</strong>: Shows everything you make in a grid of photos, with a price and status under each.
+<ul>
+<li>Add the block, and it fills in from your catalog. Each photo comes from the item's <strong>Featured image</strong>.</li>
+<li>Unlike the Availability Board, it includes items with no current status, so past work and one-offs stay on show. An item with no price or status simply leaves that line out.</li>
+<li>To show one type only, open <strong>Filters</strong> in the block settings.</li>
+<li>To drop the price or the status from every item, click it in the grid and delete it.</li>
 </ul>
 </li>
 </ul>

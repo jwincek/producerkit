@@ -41,8 +41,8 @@ of the plugin calls things.
 1. Go to **ProducerKit → Producer Profile**.
 2. Pick the **producer profile** that matches what you make — Farm, Bakery,
    Beekeeping, Pottery, Woodworking, Jewelry, Leather, Fiber Arts, Metalwork,
-   Screen Printing, Painting & Drawing, Taxidermy, Author, Comics, Musician,
-   or General.
+   Screen Printing, Painting & Drawing, Visual Arts Studio, Taxidermy, Author,
+   Comics, Musician, or General.
 3. Save.
 
 Everything downstream follows from it. Where a farm records a **{{source_field}}** and **Milling / Process Notes**, a beekeeper records an **Apiary** and
@@ -147,6 +147,14 @@ Now put the tools on your actual website pages. Go to any page in the editor (or
   - Add the block, choose Grid or List layout.
   - The filters let visitors narrow by status or product type.
   - You can choose which statuses are shown by default.
+
+### Portfolio or Catalog Page
+
+- **Product Grid**: Shows everything you make in a grid of photos, with a price and status under each.
+  - Add the block, and it fills in from your catalog. Each photo comes from the item's **Featured image**.
+  - Unlike the Availability Board, it includes items with no current status, so past work and one-offs stay on show. An item with no price or status simply leaves that line out.
+  - To show one type only, open **Filters** in the block settings.
+  - To drop the price or the status from every item, click it in the grid and delete it.
 
 ### Events Page
 

@@ -51,9 +51,9 @@ function tokens(): array {
 		'place'               => (string) $place,
 		// Lower-cased and stripped of a leading article, for mid-sentence use
 		// ("the morning sign for your home yard"), which is where most of
-		// these land. Fifteen of the sixteen profiles name their place "The
-		// Something", which is right for a location title — sample data
-		// creates a location called The Home Yard — and wrong after "your".
+		// these land. Nearly every profile names its place "The Something",
+		// which is right for a location title — sample data creates a
+		// location called The Home Yard — and wrong after "your".
 		// The data stays as it is; this token is the one that has to bend.
 		'place_lower'         => place_lower( (string) $place ),
 		'requests'            => Vocabulary\words()['plural'],

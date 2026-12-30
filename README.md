@@ -34,6 +34,7 @@ producerkit/
 │   └── interactivity/                 # Feature modules; blocks import these
 │   ├── editor-location.js             # Location CPT sidebar panels
 │   ├── editor-product.js              # Product CPT sidebar panels
+│   ├── editor-product-grid.js         # Product Grid: a Query Loop variation
 │   └── editor-event.js                # Event CPT sidebar panels
 ├── modules/
 │   ├── core/                          # Always loaded
@@ -43,6 +44,7 @@ producerkit/
 │   │       ├── taxonomies.php         # product_type, season, event_type (auto-seeded)
 │   │       ├── meta-fields.php        # All post meta (show_in_rest)
 │   │       ├── availability-table.php # Custom DB table + CRUD + expiration cron
+│   │       ├── product-fields.php     # Price and status as a block bindings source
 │   │       ├── rest-api.php           # REST routes under producerkit/v1
 │   │       ├── abilities.php          # WP 6.9+ Abilities API
 │   │       ├── single-content.php     # CPT single page meta display
@@ -55,7 +57,7 @@ producerkit/
 │   │   │   ├── profiles.php           # Registry, lazy per-file loading
 │   │   │   ├── taxonomies.php         # Optional material/finish/component
 │   │   │   └── admin-settings.php     # Profile picker
-│   │   └── profiles/                  # 16 profiles, one file each
+│   │   └── profiles/                  # 17 profiles, one file each
 │   ├── commissions/                   # Made-to-order requests
 │   │   ├── bootstrap.php
 │   │   └── includes/
@@ -130,7 +132,7 @@ Both of the obvious names are taken by plugins ProducerKit is likely to sit besi
 
 ### Producer Profiles
 
-Re-labels the product taxonomies for the trade the site actually practises, and seeds that trade's vocabulary. Sixteen profiles ship: **Farm** (the default), **Bakery**, **Beekeeping**, **Musician**, **Author**, **Comics & Graphic Novels**, **Painting & Drawing**, **Screen Printing**, **Taxidermy**, and seven crafts — Woodworking, Pottery, Jewelry, Metalwork, Fiber Arts, Leather and General.
+Re-labels the product taxonomies for the trade the site actually practises, and seeds that trade's vocabulary. Seventeen profiles ship: **Farm** (the default), **Bakery**, **Beekeeping**, **Musician**, **Author**, **Comics & Graphic Novels**, **Painting & Drawing**, **Visual Arts Studio**, **Screen Printing**, **Taxidermy**, and seven crafts — Woodworking, Pottery, Jewelry, Metalwork, Fiber Arts, Leather and General.
 
 **General** is the deliberate fallback: all three fields, no vocabulary. A trade whose words we would only be guessing at is better served by a blank slate than by someone else's wrong list.
 
@@ -236,6 +238,12 @@ Each CPT has custom sidebar panels using `PluginDocumentSettingPanel` with `useE
 All blocks use the **no-build IIFE** pattern for editor scripts — plain JS using `wp.blocks`, `wp.element`, `wp.blockEditor`, and `wp.components`. No webpack, no `@wordpress/scripts`.
 
 Front-end view scripts use the **Interactivity API** (WP 6.5+) where reactivity is needed, loaded as ES modules via `viewScriptModule` in `block.json`.
+
+### Product Grid
+
+Not a block of its own: a variation of core's Query Loop (`producerkit/product-grid`), so filtering, ordering, pagination and per-part styling come from core. What core cannot supply is the price and the status, because `core/post-meta` refuses keys that start with an underscore and a status is a table row rather than meta. `modules/core/includes/product-fields.php` registers a block bindings source, `producerkit/product`, with two fields, `price` and `status`. A paragraph or heading bound to one of them prints nothing when the product has no value for it.
+
+The editor preview reads the same values from `pkit_display`, a REST field on `pkit_product` that appears in the `edit` context only.
 
 ### Interactivity API Patterns (WP 6.9)
 

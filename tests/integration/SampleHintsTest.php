@@ -8,7 +8,7 @@
  * first-run prompt asks what they make.
  *
  * Names are generated from the terms the profile already declares rather
- * than authored sixteen times over, so the list stays right when a profile's
+ * than authored once per trade, so the list stays right when a profile's
  * vocabulary changes.
  */
 
@@ -41,6 +41,32 @@ final class SampleHintsTest extends WP_UnitTestCase {
 
 		$this->use_profile( 'pottery' );
 		$this->assertContains( 'Stoneware Mug', $this->names() );
+	}
+
+	/**
+	 * A trade that names its own samples can still fill in its trade field,
+	 * so the example content shows what the field is for. The values have to
+	 * be ones the profile seeds, or loading samples would invent new terms.
+	 */
+	public function test_named_samples_use_the_profiles_own_vocabulary(): void {
+		$this->use_profile( 'visual-arts' );
+
+		$types = SampleHints\terms_for( 'pkit_product_type' );
+		$media = SampleHints\terms_for( 'pkit_material' );
+
+		$products = SampleHints\product_names();
+		$this->assertCount( 8, $products );
+
+		foreach ( $products as $product ) {
+			$this->assertContains( $product['type'], $types, $product['name'] );
+			$this->assertContains( $product['material'], $media, $product['name'] );
+		}
+	}
+
+	public function test_a_named_sample_may_leave_its_material_out(): void {
+		$this->use_profile( 'farm' );
+
+		$this->assertSame( '', SampleHints\product_names()[0]['material'] );
 	}
 
 	public function test_the_place_is_named_for_the_trade(): void {

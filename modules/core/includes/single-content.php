@@ -227,21 +227,7 @@ function render_source_details( \WP_Post $post ): string {
 	$history       = get_post_meta( $id, '_pkit_source_history', true );
 	$milling_notes = get_post_meta( $id, '_pkit_source_processing_notes', true );
 
-	// Find products that use this source.
-	$products = get_posts(
-		[
-			'post_type'   => 'pkit_product',
-			'post_status' => 'publish',
-			'numberposts' => 20,
-			'meta_query'  => [
-				[
-					'key'     => '_pkit_source_ids',
-					'value'   => sprintf( ':"%d"', $id ),
-					'compare' => 'LIKE',
-				],
-			],
-		]
-	);
+	$products = \ProducerKit\Core\Sources\products_for( $id );
 
 	ob_start();
 	?>

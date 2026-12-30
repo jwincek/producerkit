@@ -85,8 +85,8 @@ class GuideTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Fifteen of the sixteen profiles call their place "The Something", which
-	 * is right on a location and wrong after "your".
+	 * Nearly every profile calls its place "The Something", which is right
+	 * on a location and wrong after "your".
 	 */
 	public function test_no_trade_is_told_about_your_the_studio(): void {
 		foreach ( Profiles\get_slugs() as $slug ) {

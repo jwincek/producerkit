@@ -1,0 +1,81 @@
+<?php
+/**
+ * Producer profile: Visual Arts Studio.
+ *
+ * For one person working across several media: a designer who also shoots and
+ * sells prints. Painting, Comics and Screen Printing each cover one of those
+ * trades well, but ticking all three merges their vocabularies into the same
+ * three fields, and a Medium list offering Ring-Spun Cotton beside Oil suits
+ * nobody. This is one vocabulary for the mixed practice instead.
+ *
+ * Edition takes the third field where Painting has Framing. When the same
+ * image can be sold many times over, how many exist is the first thing a
+ * buyer asks; a frame is an extra on top.
+ */
+
+declare(strict_types=1);
+
+defined( 'ABSPATH' ) || exit;
+
+return [
+	'label'           => __( 'Visual Arts Studio', 'producerkit' ),
+	'description'     => __( 'Photography, prints, illustration and graphic design from one studio.', 'producerkit' ),
+	'taxonomies'      => [ 'pkit_material', 'pkit_finish', 'pkit_component' ],
+	'names'           => [
+		'pkit_material'  => [ __( 'Medium', 'producerkit' ), __( 'Media', 'producerkit' ) ],
+		'pkit_finish'    => [ __( 'Surface', 'producerkit' ), __( 'Surfaces', 'producerkit' ) ],
+		'pkit_component' => [ __( 'Edition', 'producerkit' ), __( 'Editions', 'producerkit' ) ],
+	],
+	// "Work" covers a print for sale and a logo that is only there to be seen.
+	// "Product" would be wrong for the second.
+	'post_type_names' => [
+		'pkit_product' => [ __( 'Work', 'producerkit' ), __( 'Works', 'producerkit' ), __( 'Portfolio', 'producerkit' ) ],
+	],
+	// A portrait is a commission, but nobody commissions a menu redesign.
+	// "Project" is true of both.
+	'request_names'   => [
+		'singular' => __( 'Project', 'producerkit' ),
+		'plural'   => __( 'Projects', 'producerkit' ),
+		'menu'     => __( 'Projects', 'producerkit' ),
+		'action'   => __( 'Start a project', 'producerkit' ),
+	],
+	'producer_names'  => [
+		'byline'     => __( 'Made by', 'producerkit' ),
+		'name_label' => __( 'Studio name', 'producerkit' ),
+	],
+	'meta_labels'     => [
+		'_pkit_source_name'             => [ __( 'Printer or Supplier', 'producerkit' ), __( 'Who printed it, or who made the paper. Falls back to the post title on the front end if left empty.', 'producerkit' ) ],
+		'_pkit_source_history'          => [ __( 'Background', 'producerkit' ), __( 'Why you work with them.', 'producerkit' ) ],
+		'_pkit_source_processing_notes' => [ __( 'Printing Notes', 'producerkit' ), __( 'Paper, inks, process — how the print is made.', 'producerkit' ) ],
+		'_pkit_production_notes'        => [ __( 'About This Work', 'producerkit' ), __( 'Shown on the work’s page. Free-form.', 'producerkit' ) ],
+		'_pkit_also_appearing'          => [ __( 'Also showing', 'producerkit' ), __( 'Another artist exhibiting alongside you.', 'producerkit' ) ],
+	],
+	'sample'          => [
+		'unit'        => 'each',
+		'price'       => '$45',
+		'place'       => __( 'The Studio', 'producerkit' ),
+		'place_blurb' => __( 'Where the work is made, and where you can see it in person.', 'producerkit' ),
+		// Named rather than generated: pairing a medium with a type gives
+		// "Photography Photograph".
+		'products'    => [
+			[ 'Foggy Harbor Photograph', 'Photograph', 'Photography' ],
+			[ 'Heron Linocut', 'Art Print', 'Linocut' ],
+			[ 'Farmers Market Poster', 'Poster', 'Digital Illustration' ],
+			[ 'Botanical Card Set', 'Card Set', 'Watercolor' ],
+			[ 'Night Train Illustration', 'Illustration', 'Digital Illustration' ],
+			[ 'Barn Owl Collage', 'Original', 'Collage' ],
+			[ 'Wildflower Calendar', 'Calendar', 'Photography' ],
+			[ 'Bakery Logo', 'Design Project', 'Graphic Design' ],
+		],
+	],
+	'terms'           => [
+		'pkit_product_type' => [ 'Photograph', 'Art Print', 'Poster', 'Illustration', 'Original', 'Card Set', 'Calendar', 'Sticker', 'Zine', 'Design Project' ],
+		'pkit_material'     => [ 'Photography', 'Digital Illustration', 'Graphic Design', 'Watercolor', 'Ink', 'Linocut', 'Screen Print', 'Letterpress', 'Risograph', 'Collage', 'Mixed Media' ],
+		'pkit_finish'       => [ 'Matte Paper', 'Luster Paper', 'Glossy Paper', 'Cotton Rag', 'Cardstock', 'Canvas', 'Metal', 'Wood Panel' ],
+		'pkit_component'    => [ 'Open Edition', 'Limited Edition', 'Signed & Numbered', 'Artist Proof', 'One of a Kind' ],
+		'pkit_event_type'   => [ 'Exhibition', 'Open Studio', 'Art Fair', 'Print Sale', 'Workshop', 'Artist Talk' ],
+		// A print has no growing season. As with the musician profile, the
+		// field stays there for anyone who wants it, and starts empty.
+		'pkit_season'       => [],
+	],
+];

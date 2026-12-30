@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A **Visual Arts Studio** producer profile, for one person working across
+  photography, prints, illustration and graphic design. Painting, Comics and
+  Screen Printing each cover one of those trades, but choosing all three merged
+  their vocabularies, so a list of media offered Ring-Spun Cotton beside Oil.
+  Its fields are Medium, Surface and Edition, products are Works in a
+  Portfolio, and a made-to-order request is a Project.
+
+- **Product Grid**, for a portfolio or catalog page: every product in a grid of
+  photos, with a title, price and status for each. The Availability Board shows
+  only what has a current status, so finished commissions and anything not for
+  sale had nowhere to appear. The grid is a variation of WordPress's own Query
+  Loop, so it can be filtered, reordered and restyled like one, and a product
+  with no price or status leaves that line out.
+
+- Price and status can be placed in any Query Loop or product template, as a
+  block bindings source called "Product details".
+
+### Fixed
+
+- A source's page now lists the products that use it. The "Used in" line was
+  written but never appeared, because it searched for the IDs in a format the
+  plugin doesn't store them in. Only published products without a password are
+  listed.
+
 ## [2.9.1] - 2026-09-30
 
 ### Security

@@ -69,7 +69,7 @@ final class ProducerProfilesTest extends WP_UnitTestCase {
 			$this->assertContains( $craft, $slugs, "Craft profile '{$craft}' was not ported." );
 		}
 
-		foreach ( [ 'bakery', 'author', 'painting', 'screen-printing', 'taxidermy', 'comics' ] as $added ) {
+		foreach ( [ 'bakery', 'author', 'painting', 'screen-printing', 'taxidermy', 'comics', 'visual-arts' ] as $added ) {
 			$this->assertContains( $added, $slugs, "Profile '{$added}' is missing." );
 		}
 
@@ -84,6 +84,24 @@ final class ProducerProfilesTest extends WP_UnitTestCase {
 		$this->assertSame( 'Format', get_taxonomy( 'pkit_material' )->labels->singular_name );
 		$this->assertSame( 'Edition', get_taxonomy( 'pkit_finish' )->labels->singular_name );
 		$this->assertSame( 'Packaging', get_taxonomy( 'pkit_component' )->labels->singular_name );
+	}
+
+	public function test_visual_arts_speaks_for_a_mixed_practice(): void {
+		$this->activate( 'visual-arts' );
+
+		$this->assertSame( 'Medium', get_taxonomy( 'pkit_material' )->labels->singular_name );
+		$this->assertSame( 'Surface', get_taxonomy( 'pkit_finish' )->labels->singular_name );
+		$this->assertSame( 'Edition', get_taxonomy( 'pkit_component' )->labels->singular_name );
+
+		$this->assertSame(
+			[ 'Work', 'Works', 'Portfolio' ],
+			apply_filters( 'pkit_post_type_names', [ 'Product', 'Products', 'Catalog' ], 'pkit_product' )
+		);
+		$this->assertSame( 'Start a project', \ProducerKit\Commissions\Vocabulary\action() );
+
+		$media = apply_filters( 'pkit_taxonomy_default_terms', [], 'pkit_material' );
+		$this->assertContains( 'Photography', $media );
+		$this->assertContains( 'Graphic Design', $media );
 	}
 
 	/**

@@ -2,45 +2,45 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-30T22:08:22+00:00\n"
 "Project-Id-Version: ProducerKit 2.9.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-30T17:47:10+00:00\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: producerkit\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: producerkit.php
+#: producerkit.php:3
+#: producerkit.php:365
 #: includes/admin-dashboard.php:32
 #: includes/admin-dashboard.php:33
 #: includes/admin-dashboard.php:145
 #: modules/core/includes/admin-producer-field.php:33
-#: producerkit.php:365
 msgid "ProducerKit"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: producerkit.php
+#: producerkit.php:4
 msgid "https://github.com/jwincek/producerkit"
 msgstr ""
 
 #. Description of the plugin
-#: producerkit.php
+#: producerkit.php:5
 msgid "Catalog, sales locations, live availability, pickup pre-orders and events for small independent producers — farms, makers and beekeepers. Blocks and Abilities API support."
 msgstr ""
 
 #. Author of the plugin
-#: producerkit.php
+#: producerkit.php:11
 msgid "Jerome Wincek"
 msgstr ""
 
 #. Author URI of the plugin
-#: producerkit.php
+#: producerkit.php:12
 msgid "https://github.com/jwincek"
 msgstr ""
 
@@ -65,7 +65,7 @@ msgstr ""
 #. translators: %d: number of items shown on the availability board.
 #: blocks/availability-board/render.php:124
 #: assets/js/interactivity/availability-board.js:292
-#, php-format,js-format
+#, js-format,php-format
 msgid "Showing %d item"
 msgid_plural "Showing %d items"
 msgstr[0] ""
@@ -121,8 +121,8 @@ msgstr ""
 #: modules/availability-board/includes/admin-quick-entry.php:116
 #: modules/core/includes/admin-columns.php:276
 #: modules/core/includes/single-content.php:113
-#: modules/core/includes/single-content.php:320
-#: modules/core/includes/single-content.php:485
+#: modules/core/includes/single-content.php:306
+#: modules/core/includes/single-content.php:471
 #: modules/notifications/includes/commission-notifications.php:63
 msgid "Type"
 msgstr ""
@@ -252,7 +252,7 @@ msgstr ""
 
 #: blocks/location-info/render.php:73
 #: blocks/stand-status-banner/render.php:67
-#: modules/core/includes/single-content.php:313
+#: modules/core/includes/single-content.php:299
 #: blocks/location-info/index.js:224
 #: blocks/stand-status-banner/index.js:177
 msgid "Open Now"
@@ -263,7 +263,7 @@ msgstr ""
 #: blocks/stand-status-banner/render.php:68
 #: includes/admin-dashboard.php:160
 #: modules/commissions/includes/admin-commissions.php:272
-#: modules/core/includes/single-content.php:313
+#: modules/core/includes/single-content.php:299
 #: blocks/location-info/index.js:225
 #: blocks/stand-hours-schedule/index.js:337
 #: blocks/stand-status-banner/index.js:178
@@ -283,9 +283,9 @@ msgstr ""
 #: blocks/location-info/render.php:101
 #: blocks/location-info/render.php:139
 #: blocks/stand-status-banner/render.php:261
-#: modules/core/includes/single-content.php:363
-#: modules/core/includes/single-content.php:562
-#: modules/core/includes/single-content.php:602
+#: modules/core/includes/single-content.php:349
+#: modules/core/includes/single-content.php:548
+#: modules/core/includes/single-content.php:588
 #: modules/event-manager/includes/render-helpers.php:167
 msgid "(opens in a new tab)"
 msgstr ""
@@ -303,7 +303,7 @@ msgstr ""
 
 #. translators: 1: payment service name, 2: account handle.
 #: blocks/location-info/render.php:131
-#: modules/core/includes/single-content.php:355
+#: modules/core/includes/single-content.php:341
 #, php-format
 msgid "%1$s (@%2$s)"
 msgstr ""
@@ -468,7 +468,7 @@ msgid "Day"
 msgstr ""
 
 #: blocks/stand-hours-schedule/render.php:85
-#: modules/core/includes/single-content.php:334
+#: modules/core/includes/single-content.php:320
 #: assets/js/editor-location.js:99
 msgid "Hours"
 msgstr ""
@@ -486,7 +486,7 @@ msgstr ""
 #. translators: 1: season start date, 2: season end date.
 #: blocks/stand-status-banner/render.php:103
 #: blocks/stand-status-banner/index.js:356
-#, php-format,js-format
+#, js-format,php-format
 msgid "Our season runs %1$s – %2$s. See you then!"
 msgstr ""
 
@@ -495,7 +495,7 @@ msgstr ""
 #: blocks/stand-status-banner/render.php:112
 #: includes/admin-dashboard.php:190
 #: blocks/stand-status-banner/index.js:378
-#, php-format,js-format
+#, js-format,php-format
 msgid "Season: %1$s – %2$s"
 msgstr ""
 
@@ -509,7 +509,7 @@ msgstr ""
 #. translators: %s: the next date the stand opens.
 #: blocks/stand-status-banner/render.php:192
 #: blocks/stand-status-banner/index.js:324
-#, php-format,js-format
+#, js-format,php-format
 msgid "Next open: %s"
 msgstr ""
 
@@ -517,7 +517,7 @@ msgstr ""
 #. translators: %s: a relative time, e.g. "4 hours ago".
 #: blocks/stand-status-banner/render.php:204
 #: blocks/stand-status-banner/index.js:335
-#, php-format,js-format
+#, js-format,php-format
 msgid "Updated %s"
 msgstr ""
 
@@ -602,6 +602,7 @@ msgstr ""
 #: includes/admin-dashboard.php:232
 #: modules/availability-board/includes/admin-quick-entry.php:25
 #: modules/core/includes/admin-columns.php:33
+#: modules/core/includes/product-fields.php:47
 #: modules/core/includes/single-content.php:176
 msgid "Availability"
 msgstr ""
@@ -614,13 +615,11 @@ msgstr ""
 msgid "Modules"
 msgstr ""
 
-#. translators: %s: module name.
 #: includes/admin-dashboard.php:289
 #, php-format
 msgid "%s is switched off. Nothing was deleted — switching it back on restores everything."
 msgstr ""
 
-#. translators: %s: module name.
 #: includes/admin-dashboard.php:291
 #, php-format
 msgid "%s is switched back on."
@@ -638,7 +637,7 @@ msgstr ""
 #: modules/availability-board/includes/admin-quick-entry.php:117
 #: modules/commissions/includes/admin-commissions.php:158
 #: modules/core/includes/admin-columns.php:277
-#: modules/core/includes/single-content.php:310
+#: modules/core/includes/single-content.php:296
 #: modules/pre-order/includes/admin-orders.php:215
 #: modules/pre-order/includes/order-response.php:131
 msgid "Status"
@@ -1224,6 +1223,7 @@ msgstr ""
 #: modules/commissions/includes/admin-commissions.php:250
 #: modules/commissions/includes/quote-response.php:177
 #: modules/core/includes/admin-columns.php:32
+#: modules/core/includes/product-fields.php:46
 #: modules/core/includes/single-content.php:101
 #: assets/js/editor-product.js:119
 msgid "Price"
@@ -1531,7 +1531,7 @@ msgstr ""
 #: modules/core/includes/admin-columns.php:134
 #: modules/core/includes/meta-labels.php:49
 #: modules/core/includes/post-types.php:243
-#: modules/core/includes/single-content.php:494
+#: modules/core/includes/single-content.php:480
 #: modules/pre-order/includes/admin-orders.php:214
 #: assets/js/editor-event.js:244
 #: assets/js/editor-source.js:134
@@ -1542,7 +1542,7 @@ msgid "Location"
 msgstr ""
 
 #: modules/core/includes/admin-columns.php:135
-#: modules/core/includes/single-content.php:577
+#: modules/core/includes/single-content.php:563
 #: modules/event-manager/includes/admin-rsvps.php:34
 #: modules/event-manager/includes/admin-rsvps.php:35
 #: modules/event-manager/includes/admin-rsvps.php:81
@@ -1550,7 +1550,7 @@ msgid "RSVPs"
 msgstr ""
 
 #: modules/core/includes/admin-columns.php:278
-#: modules/core/includes/single-content.php:327
+#: modules/core/includes/single-content.php:313
 #: assets/js/editor-location.js:83
 msgid "Address"
 msgstr ""
@@ -1861,6 +1861,7 @@ msgstr ""
 #: modules/producer-profiles/profiles/jewelry.php:21
 #: modules/producer-profiles/profiles/leather.php:21
 #: modules/producer-profiles/profiles/pottery.php:22
+#: modules/producer-profiles/profiles/visual-arts.php:43
 #: modules/producer-profiles/profiles/woodworking.php:21
 msgid "Made by"
 msgstr ""
@@ -1878,6 +1879,15 @@ msgstr ""
 #, php-format
 msgctxt "producer byline"
 msgid "%1$s %2$s"
+msgstr ""
+
+#: modules/core/includes/product-fields.php:106
+#: modules/core/includes/product-fields.php:222
+msgid "Product details"
+msgstr ""
+
+#: modules/core/includes/product-fields.php:193
+msgid "Price and availability as they are shown to visitors."
 msgstr ""
 
 #: modules/core/includes/product-import-export.php:30
@@ -2022,71 +2032,71 @@ msgstr ""
 msgid "Sourced from"
 msgstr ""
 
-#: modules/core/includes/single-content.php:279
+#: modules/core/includes/single-content.php:265
 msgid "Used in"
 msgstr ""
 
-#: modules/core/includes/single-content.php:341
-#: modules/core/includes/single-content.php:598
+#: modules/core/includes/single-content.php:327
+#: modules/core/includes/single-content.php:584
 msgid "Payment"
 msgstr ""
 
-#: modules/core/includes/single-content.php:381
+#: modules/core/includes/single-content.php:367
 msgid "Available here"
 msgstr ""
 
-#: modules/core/includes/single-content.php:392
+#: modules/core/includes/single-content.php:378
 msgid "Running low"
 msgstr ""
 
-#: modules/core/includes/single-content.php:463
+#: modules/core/includes/single-content.php:449
 #: modules/event-manager/includes/rsvp-table.php:145
 msgid "This event has been cancelled."
 msgstr ""
 
-#: modules/core/includes/single-content.php:469
+#: modules/core/includes/single-content.php:455
 #: assets/js/editor-event.js:176
 #: assets/js/editor-event.js:217
 msgid "Date"
 msgstr ""
 
-#: modules/core/includes/single-content.php:473
+#: modules/core/includes/single-content.php:459
 #: assets/js/editor-event.js:188
 #: assets/js/editor-event.js:229
 msgid "Time"
 msgstr ""
 
-#: modules/core/includes/single-content.php:551
+#: modules/core/includes/single-content.php:537
 msgid "Cost"
 msgstr ""
 
-#: modules/core/includes/single-content.php:561
+#: modules/core/includes/single-content.php:547
 msgid "Buy tickets"
 msgstr ""
 
-#: modules/core/includes/single-content.php:570
+#: modules/core/includes/single-content.php:556
 msgid "What to bring"
 msgstr ""
 
 #. translators: %d: number of people who have RSVPed.
-#: modules/core/includes/single-content.php:581
+#: modules/core/includes/single-content.php:567
 #: modules/event-manager/includes/render-helpers.php:178
 #, php-format
 msgid "%d people coming"
 msgstr ""
 
 #. translators: %d: total number of RSVP spots.
-#: modules/core/includes/single-content.php:586
+#: modules/core/includes/single-content.php:572
 #, php-format
 msgid "(%d spots total)"
 msgstr ""
 
-#: modules/core/includes/single-content.php:590
+#: modules/core/includes/single-content.php:576
 #: modules/event-manager/includes/admin-rsvps.php:121
 msgid "Full"
 msgstr ""
 
-#: modules/core/includes/single-content.php:601
+#: modules/core/includes/single-content.php:587
 #: modules/event-manager/includes/render-helpers.php:166
 msgid "Donate / Pay"
 msgstr ""
@@ -2931,12 +2941,14 @@ msgstr ""
 #: modules/producer-profiles/profiles/author.php:20
 #: modules/producer-profiles/profiles/comics.php:32
 #: modules/producer-profiles/profiles/musician.php:33
+#: modules/producer-profiles/profiles/visual-arts.php:27
 msgid "Edition"
 msgstr ""
 
 #: modules/producer-profiles/profiles/author.php:20
 #: modules/producer-profiles/profiles/comics.php:32
 #: modules/producer-profiles/profiles/musician.php:33
+#: modules/producer-profiles/profiles/visual-arts.php:27
 msgid "Editions"
 msgstr ""
 
@@ -3236,6 +3248,7 @@ msgstr ""
 #: modules/producer-profiles/profiles/painting.php:38
 #: modules/producer-profiles/profiles/pottery.php:35
 #: modules/producer-profiles/profiles/taxidermy.php:44
+#: modules/producer-profiles/profiles/visual-arts.php:56
 msgid "The Studio"
 msgstr ""
 
@@ -3300,6 +3313,7 @@ msgstr ""
 #: modules/producer-profiles/profiles/painting.php:29
 #: modules/producer-profiles/profiles/pottery.php:23
 #: modules/producer-profiles/profiles/taxidermy.php:34
+#: modules/producer-profiles/profiles/visual-arts.php:44
 msgid "Studio name"
 msgstr ""
 
@@ -3317,6 +3331,7 @@ msgstr ""
 #: modules/producer-profiles/profiles/musician.php:49
 #: modules/producer-profiles/profiles/pottery.php:27
 #: modules/producer-profiles/profiles/screen-printing.php:30
+#: modules/producer-profiles/profiles/visual-arts.php:48
 #: modules/producer-profiles/profiles/woodworking.php:26
 msgid "Background"
 msgstr ""
@@ -3639,18 +3654,22 @@ msgid "Original work on canvas and paper, plus prints and commissions."
 msgstr ""
 
 #: modules/producer-profiles/profiles/painting.php:20
+#: modules/producer-profiles/profiles/visual-arts.php:25
 msgid "Medium"
 msgstr ""
 
 #: modules/producer-profiles/profiles/painting.php:20
+#: modules/producer-profiles/profiles/visual-arts.php:25
 msgid "Media"
 msgstr ""
 
 #: modules/producer-profiles/profiles/painting.php:21
+#: modules/producer-profiles/profiles/visual-arts.php:26
 msgid "Surface"
 msgstr ""
 
 #: modules/producer-profiles/profiles/painting.php:21
+#: modules/producer-profiles/profiles/visual-arts.php:26
 msgid "Surfaces"
 msgstr ""
 
@@ -3659,10 +3678,12 @@ msgid "Framing"
 msgstr ""
 
 #: modules/producer-profiles/profiles/painting.php:25
+#: modules/producer-profiles/profiles/visual-arts.php:32
 msgid "Work"
 msgstr ""
 
 #: modules/producer-profiles/profiles/painting.php:25
+#: modules/producer-profiles/profiles/visual-arts.php:32
 msgid "Works"
 msgstr ""
 
@@ -3672,14 +3693,17 @@ msgstr ""
 
 #: modules/producer-profiles/profiles/painting.php:33
 #: modules/producer-profiles/profiles/pottery.php:30
+#: modules/producer-profiles/profiles/visual-arts.php:51
 msgid "Also showing"
 msgstr ""
 
 #: modules/producer-profiles/profiles/painting.php:33
+#: modules/producer-profiles/profiles/visual-arts.php:51
 msgid "Another artist exhibiting alongside you."
 msgstr ""
 
 #: modules/producer-profiles/profiles/painting.php:39
+#: modules/producer-profiles/profiles/visual-arts.php:57
 msgid "Where the work is made, and where you can see it in person."
 msgstr ""
 
@@ -3789,6 +3813,7 @@ msgstr ""
 
 #: modules/producer-profiles/profiles/screen-printing.php:31
 #: modules/producer-profiles/profiles/screen-printing.php:32
+#: modules/producer-profiles/profiles/visual-arts.php:49
 msgid "Printing Notes"
 msgstr ""
 
@@ -3858,6 +3883,55 @@ msgstr ""
 
 #: modules/producer-profiles/profiles/taxidermy.php:45
 msgid "Where the work is prepared and mounted."
+msgstr ""
+
+#: modules/producer-profiles/profiles/visual-arts.php:21
+msgid "Visual Arts Studio"
+msgstr ""
+
+#: modules/producer-profiles/profiles/visual-arts.php:22
+msgid "Photography, prints, illustration and graphic design from one studio."
+msgstr ""
+
+#: modules/producer-profiles/profiles/visual-arts.php:32
+msgid "Portfolio"
+msgstr ""
+
+#: modules/producer-profiles/profiles/visual-arts.php:37
+msgid "Project"
+msgstr ""
+
+#: modules/producer-profiles/profiles/visual-arts.php:38
+#: modules/producer-profiles/profiles/visual-arts.php:39
+msgid "Projects"
+msgstr ""
+
+#: modules/producer-profiles/profiles/visual-arts.php:40
+msgid "Start a project"
+msgstr ""
+
+#: modules/producer-profiles/profiles/visual-arts.php:47
+msgid "Printer or Supplier"
+msgstr ""
+
+#: modules/producer-profiles/profiles/visual-arts.php:47
+msgid "Who printed it, or who made the paper. Falls back to the post title on the front end if left empty."
+msgstr ""
+
+#: modules/producer-profiles/profiles/visual-arts.php:48
+msgid "Why you work with them."
+msgstr ""
+
+#: modules/producer-profiles/profiles/visual-arts.php:49
+msgid "Paper, inks, process — how the print is made."
+msgstr ""
+
+#: modules/producer-profiles/profiles/visual-arts.php:50
+msgid "About This Work"
+msgstr ""
+
+#: modules/producer-profiles/profiles/visual-arts.php:50
+msgid "Shown on the work’s page. Free-form."
 msgstr ""
 
 #: modules/producer-profiles/profiles/woodworking.php:13
@@ -4520,6 +4594,30 @@ msgstr ""
 
 #: assets/js/editor-location.js:905
 msgid "Add Payment Option"
+msgstr ""
+
+#: assets/js/editor-product-grid.js:105
+msgid "Product Grid"
+msgstr ""
+
+#: assets/js/editor-product-grid.js:106
+msgid "Everything in your catalog, with a photo, title, price and availability for each. Unlike the Availability Board, it includes items that have no current status."
+msgstr ""
+
+#: assets/js/editor-product-grid.js:113
+msgid "portfolio"
+msgstr ""
+
+#: assets/js/editor-product-grid.js:114
+msgid "gallery"
+msgstr ""
+
+#: assets/js/editor-product-grid.js:115
+msgid "shop"
+msgstr ""
+
+#: assets/js/editor-product-grid.js:181
+msgid "Nothing here yet. Check back soon."
 msgstr ""
 
 #: assets/js/editor-product.js:56
