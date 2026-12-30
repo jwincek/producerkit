@@ -48,7 +48,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Producer Profile screen no longer arrives with Farm ticked. Ticking your
   own trade and saving gave you a farm as well, with the farm's words winning.
   Saving Farm on its own is also remembered now, so the "What do you make?"
-  prompt stops.
+  prompt stops. Saving with nothing ticked asks you to pick a trade, where it
+  used to say "Saved."
 
 - Sample content fits the trade it is shown to. Names already did, but the
   notes, event descriptions, address and payment methods were still a farm's,

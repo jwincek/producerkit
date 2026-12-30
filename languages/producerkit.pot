@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-30T22:48:44+00:00\n"
+"POT-Creation-Date: 2026-12-30T22:57:47+00:00\n"
 "Project-Id-Version: ProducerKit 2.9.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -1303,7 +1303,7 @@ msgid "Saving…"
 msgstr ""
 
 #: modules/commissions/includes/admin-commissions.php:345
-#: modules/producer-profiles/includes/admin-settings.php:143
+#: modules/producer-profiles/includes/admin-settings.php:144
 msgid "Saved."
 msgstr ""
 
@@ -2825,7 +2825,7 @@ msgstr ""
 
 #: modules/producer-profiles/includes/admin-settings.php:39
 #: modules/producer-profiles/includes/admin-settings.php:40
-#: modules/producer-profiles/includes/admin-settings.php:135
+#: modules/producer-profiles/includes/admin-settings.php:136
 msgid "Producer Profile"
 msgstr ""
 
@@ -2833,77 +2833,77 @@ msgstr ""
 msgid "You do not have permission to change producer profiles."
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:139
+#: modules/producer-profiles/includes/admin-settings.php:140
 msgid "Updated. New vocabulary has been added; nothing was removed."
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:147
-msgid "Pick at least one trade — with none, every field loses its name."
+#: modules/producer-profiles/includes/admin-settings.php:148
+msgid "Pick at least one trade — with none, every field loses its name. Everything else on this page was saved."
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:156
+#: modules/producer-profiles/includes/admin-settings.php:157
 msgid "What this site makes"
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:158
+#: modules/producer-profiles/includes/admin-settings.php:159
 msgid "Tick every trade practised here. This decides which product fields exist and which vocabulary is suggested. Ticking more only ever adds — existing terms and products are never removed."
 msgstr ""
 
 #. translators: %s: comma-separated list of extra product field names.
-#: modules/producer-profiles/includes/admin-settings.php:194
+#: modules/producer-profiles/includes/admin-settings.php:195
 #, php-format
 msgid "Adds fields: %s"
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:198
+#: modules/producer-profiles/includes/admin-settings.php:199
 msgid "No extra product fields."
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:210
+#: modules/producer-profiles/includes/admin-settings.php:211
 msgid "If you delete this plugin"
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:214
+#: modules/producer-profiles/includes/admin-settings.php:215
 msgid "Your data"
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:224
+#: modules/producer-profiles/includes/admin-settings.php:225
 msgid "Delete everything when the plugin is deleted"
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:227
+#: modules/producer-profiles/includes/admin-settings.php:228
 msgid "Off by default, because deleting a plugin to troubleshoot something should not destroy a catalogue. Version numbers, scheduled jobs and rate-limit records are always cleaned up either way; this decides the rest — products, sources, locations, events, and the RSVPs, pre-orders and commissions that go with them."
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:230
+#: modules/producer-profiles/includes/admin-settings.php:231
 msgid "There is no undo."
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:231
+#: modules/producer-profiles/includes/admin-settings.php:232
 msgid "Deactivating the plugin never deletes anything; only deleting it does, and only with this ticked."
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:239
+#: modules/producer-profiles/includes/admin-settings.php:240
 msgid "What you call things"
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:241
+#: modules/producer-profiles/includes/admin-settings.php:242
 msgid "When a site practises more than one trade the fields are shared, but the words need not be. Pick the trade you work in and the admin uses its vocabulary for you — everyone else keeps theirs."
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:248
+#: modules/producer-profiles/includes/admin-settings.php:249
 msgid "My vocabulary"
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:252
+#: modules/producer-profiles/includes/admin-settings.php:253
 msgid "— Follow the site —"
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:262
+#: modules/producer-profiles/includes/admin-settings.php:263
 msgid "Only matters once the site practises more than one trade."
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:270
+#: modules/producer-profiles/includes/admin-settings.php:271
 #: modules/stand-status/includes/admin-bar.php:194
 msgid "Save"
 msgstr ""

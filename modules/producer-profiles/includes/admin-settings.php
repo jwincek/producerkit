@@ -62,24 +62,25 @@ function handle_save(): void {
 	$notice  = 'saved';
 
 	// ── Site: which trades this install practises. ──
-	if ( current_user_can( 'manage_options' ) && isset( $_POST['site_profiles'] ) ) {
+	if ( current_user_can( 'manage_options' ) ) {
+		// Missing altogether when nothing is ticked: a browser sends no
+		// unticked checkboxes.
 		$requested = array_values(
 			array_intersect(
-				array_map( 'sanitize_key', wp_unslash( (array) $_POST['site_profiles'] ) ),
+				array_map( 'sanitize_key', wp_unslash( (array) ( $_POST['site_profiles'] ?? [] ) ) ),
 				array_keys( $choices )
 			)
 		);
 
-		// Refuse to leave the site with none: every field would revert and the
-		// admin would look broken for reasons nobody could see.
 		if ( ! $requested ) {
-			wp_safe_redirect( add_query_arg( 'pkit_profile', 'none', menu_url() ) );
-			exit;
-		}
-
-		// An unset site already reports farm as active, so choosing farm looks
-		// like no change. It still has to be stored, or the question stays open.
-		if ( ! FirstRun\profile_chosen() || $requested !== Profiles\active_slugs() ) {
+			// Refuse to leave the site with none: every field would revert and
+			// the admin would look broken for reasons nobody could see. The
+			// other settings on the page do not depend on it, so carry on.
+			$notice = 'none';
+		} elseif ( ! FirstRun\profile_chosen() || $requested !== Profiles\active_slugs() ) {
+			// An unset site already reports farm as active, so choosing farm
+			// looks like no change. It still has to be stored, or the question
+			// stays open.
 			update_option( Profiles\OPTION, $requested );
 			// Taxonomy rewrite slugs come and go with the set.
 			update_option( FLUSH_FLAG, 1 );
@@ -144,7 +145,7 @@ function render_page(): void {
 			</p></div>
 		<?php elseif ( 'none' === $notice ) : ?>
 			<div class="notice notice-error is-dismissible"><p>
-				<?php esc_html_e( 'Pick at least one trade — with none, every field loses its name.', 'producerkit' ); ?>
+				<?php esc_html_e( 'Pick at least one trade — with none, every field loses its name. Everything else on this page was saved.', 'producerkit' ); ?>
 			</p></div>
 		<?php endif; ?>
 
