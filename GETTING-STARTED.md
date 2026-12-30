@@ -64,7 +64,7 @@ combine, and further down the same screen each person can pick which trade's
 wording *they* read — so a farm that also bakes can have one of you reading
 Milling Notes and the other reading Baking Notes.
 
-Once you have chosen, the plugin adds default terms for your trade — for Farm that is Product Types (Produce, Bread, Baked Good, Pantry Good, Seedling), Seasons (Spring, Summer, Fall, Winter), and Event Types (Pizza Night, Potluck, Farm Dinner, Workshop, Farm Tour, Seed Exchange, Mini Market). You can use these as-is or rename them.
+Once you have chosen, the plugin adds default terms for your trade — for Farm that is Product Types (Produce, Bread, Baked Good, Pantry Good, Seedling), Seasons (Spring, Summer, Fall, Winter), and Event Types (Pizza Night, Potluck, Farm Dinner, Workshop, Farm Tour, Seed Exchange, Mini Market). You can use these as they are, rename them, or delete the ones you don't need.
 
 ---
 

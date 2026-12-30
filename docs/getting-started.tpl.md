@@ -62,7 +62,7 @@ combine, and further down the same screen each person can pick which trade's
 wording *they* read — so a farm that also bakes can have one of you reading
 Milling Notes and the other reading Baking Notes.
 
-Once you have chosen, the plugin adds default terms for your trade — for {{trade}} that is {{product_types_label}} ({{product_types}}), Seasons (Spring, Summer, Fall, Winter), and {{event_types_label}} ({{event_types}}). You can use these as-is or rename them.
+Once you have chosen, the plugin adds default terms for your trade — for {{trade}} that is {{product_types_label}} ({{product_types}}), Seasons (Spring, Summer, Fall, Winter), and {{event_types_label}} ({{event_types}}). You can use these as they are, rename them, or delete the ones you don't need.
 
 ---
 

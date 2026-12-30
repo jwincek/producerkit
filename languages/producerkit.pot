@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-30T22:38:42+00:00\n"
+"POT-Creation-Date: 2026-12-30T22:48:44+00:00\n"
 "Project-Id-Version: ProducerKit 2.9.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -892,12 +892,12 @@ msgid "Event"
 msgstr ""
 
 #: includes/guide.php:63
-#: modules/core/includes/taxonomies.php:174
+#: modules/core/includes/taxonomies.php:231
 msgid "Product Types"
 msgstr ""
 
 #: includes/guide.php:64
-#: modules/core/includes/taxonomies.php:237
+#: modules/core/includes/taxonomies.php:294
 msgid "Event Types"
 msgstr ""
 
@@ -2064,7 +2064,7 @@ msgid "Where to find it"
 msgstr ""
 
 #: modules/core/includes/single-content.php:154
-#: modules/core/includes/taxonomies.php:205
+#: modules/core/includes/taxonomies.php:262
 msgid "Season"
 msgstr ""
 
@@ -2165,15 +2165,15 @@ msgstr ""
 msgid "New %s Name"
 msgstr ""
 
-#: modules/core/includes/taxonomies.php:173
+#: modules/core/includes/taxonomies.php:230
 msgid "Product Type"
 msgstr ""
 
-#: modules/core/includes/taxonomies.php:206
+#: modules/core/includes/taxonomies.php:263
 msgid "Seasons"
 msgstr ""
 
-#: modules/core/includes/taxonomies.php:236
+#: modules/core/includes/taxonomies.php:293
 msgid "Event Type"
 msgstr ""
 

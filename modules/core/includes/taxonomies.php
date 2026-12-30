@@ -69,6 +69,9 @@ function build_labels( string $taxonomy, string $singular, string $plural ): arr
 	];
 }
 
+/** Option recording which default terms each taxonomy has already been given. */
+const SEEDED_OPTION = 'pkit_seeded_terms';
+
 /**
  * Is it time to seed this taxonomy?
  *
@@ -87,10 +90,15 @@ function should_seed( string $taxonomy ): bool {
 }
 
 /**
- * Seed a taxonomy's default terms, once, without ever removing existing ones.
+ * Seed a taxonomy's default terms, once each, without ever removing any.
  *
- * Admin-only and self-healing: a term deleted on purpose stays deleted until
- * the next profile switch re-seeds, and a term added by hand is never touched.
+ * Runs on every admin page, so it keeps a record of what it has handed out and
+ * only adds what is new to the list: everything on a new site, one trade's
+ * terms when a trade is added, a single term when an update extends a profile.
+ * A term deleted or renamed since is the owner's decision and is left alone.
+ *
+ * The record follows the list rather than growing for ever. Untick a trade and
+ * its terms drop off it, so ticking the trade again restores them.
  *
  * @param string   $taxonomy Taxonomy slug.
  * @param string[] $defaults Term names to ensure exist.
@@ -107,12 +115,61 @@ function seed_terms( string $taxonomy, array $defaults ): void {
 	 * @param string   $taxonomy Taxonomy slug.
 	 */
 	$defaults = (array) apply_filters( 'pkit_taxonomy_default_terms', $defaults, $taxonomy );
+	$defaults = array_map( static fn ( $term ): string => trim( (string) $term ), $defaults );
+	$defaults = array_values( array_unique( array_filter( $defaults, static fn ( string $term ): bool => '' !== $term ) ) );
+
+	$record = (array) get_option( SEEDED_OPTION, [] );
+	$given  = (array) ( $record[ $taxonomy ] ?? [] );
+
+	if ( $given === $defaults ) {
+		return;
+	}
+
+	$now = [];
 
 	foreach ( $defaults as $term ) {
-		$term = trim( (string) $term );
-		if ( '' !== $term && ! term_exists( $term, $taxonomy ) ) {
-			wp_insert_term( $term, $taxonomy );
+		// One that fails is left off the record, so the next page tries again.
+		if ( in_array( $term, $given, true ) || give_term( $term, $taxonomy ) ) {
+			$now[] = $term;
 		}
+	}
+
+	if ( $now !== $given ) {
+		$record[ $taxonomy ] = $now;
+		update_option( SEEDED_OPTION, $record );
+	}
+}
+
+/**
+ * Make sure one default term exists.
+ *
+ * The sample data may have created it first and marked it for removal. It is
+ * part of the site's own vocabulary now, so the mark comes off.
+ */
+function give_term( string $name, string $taxonomy ): bool {
+	$term = term_exists( $name, $taxonomy );
+
+	if ( $term ) {
+		delete_term_meta( (int) $term['term_id'], \ProducerKit\SampleData\SAMPLE_META_KEY );
+		return true;
+	}
+
+	return ! is_wp_error( wp_insert_term( $name, $taxonomy ) );
+}
+
+/**
+ * Forget what a taxonomy was given, because no active trade uses it.
+ *
+ * seed_terms() only hears about taxonomies that are registered. Without this,
+ * a potter who tried another trade and came back would get their product types
+ * restored but not their clay bodies.
+ */
+function forget_seeded( string $taxonomy ): void {
+	$record = (array) get_option( SEEDED_OPTION, [] );
+
+	if ( isset( $record[ $taxonomy ] ) ) {
+		unset( $record[ $taxonomy ] );
+		update_option( SEEDED_OPTION, $record );
 	}
 }
 

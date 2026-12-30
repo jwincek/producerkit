@@ -57,6 +57,12 @@ function register(): void {
 			Core\seed_terms( $taxonomy, [] );
 		}
 	}
+
+	if ( is_admin() ) {
+		foreach ( array_diff( array_keys( $optional ), Profiles\active_taxonomies() ) as $taxonomy ) {
+			Core\forget_seeded( $taxonomy );
+		}
+	}
 }
 
 /**
