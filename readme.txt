@@ -18,6 +18,7 @@ ProducerKit gives small farms, makers, beekeepers and market gardeners a complet
 
 * **Products** as a custom post type with price, unit, product type, and season.
 * **Sources** — record where what you sell came from: who, where, and what was done to it in between. Link sources to products to tell the story behind what you make. The fields are named for your trade, so a beekeeper fills in an Apiary with Forage Notes and a musician a Label with a Studio.
+* **Product grid** — everything you make in a grid of photos, with a title, price and availability for each. It shows the whole catalog, including work that isn't for sale, so it doubles as a portfolio. It is WordPress's own Query Loop block, so you can filter it, reorder it and restyle each part.
 * **CSV import/export** — bulk-manage products from a spreadsheet, with a downloadable template and optional featured-image sideloading from URLs.
 
 = Availability =

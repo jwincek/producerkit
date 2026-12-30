@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-30T22:12:22+00:00\n"
+"POT-Creation-Date: 2026-12-30T22:08:22+00:00\n"
 "Project-Id-Version: ProducerKit 2.9.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -602,6 +602,7 @@ msgstr ""
 #: includes/admin-dashboard.php:232
 #: modules/availability-board/includes/admin-quick-entry.php:25
 #: modules/core/includes/admin-columns.php:33
+#: modules/core/includes/product-fields.php:47
 #: modules/core/includes/single-content.php:176
 msgid "Availability"
 msgstr ""
@@ -1222,6 +1223,7 @@ msgstr ""
 #: modules/commissions/includes/admin-commissions.php:250
 #: modules/commissions/includes/quote-response.php:177
 #: modules/core/includes/admin-columns.php:32
+#: modules/core/includes/product-fields.php:46
 #: modules/core/includes/single-content.php:101
 #: assets/js/editor-product.js:119
 msgid "Price"
@@ -1877,6 +1879,15 @@ msgstr ""
 #, php-format
 msgctxt "producer byline"
 msgid "%1$s %2$s"
+msgstr ""
+
+#: modules/core/includes/product-fields.php:106
+#: modules/core/includes/product-fields.php:222
+msgid "Product details"
+msgstr ""
+
+#: modules/core/includes/product-fields.php:193
+msgid "Price and availability as they are shown to visitors."
 msgstr ""
 
 #: modules/core/includes/product-import-export.php:30
@@ -4583,6 +4594,30 @@ msgstr ""
 
 #: assets/js/editor-location.js:905
 msgid "Add Payment Option"
+msgstr ""
+
+#: assets/js/editor-product-grid.js:105
+msgid "Product Grid"
+msgstr ""
+
+#: assets/js/editor-product-grid.js:106
+msgid "Everything in your catalog, with a photo, title, price and availability for each. Unlike the Availability Board, it includes items that have no current status."
+msgstr ""
+
+#: assets/js/editor-product-grid.js:113
+msgid "portfolio"
+msgstr ""
+
+#: assets/js/editor-product-grid.js:114
+msgid "gallery"
+msgstr ""
+
+#: assets/js/editor-product-grid.js:115
+msgid "shop"
+msgstr ""
+
+#: assets/js/editor-product-grid.js:181
+msgid "Nothing here yet. Check back soon."
 msgstr ""
 
 #: assets/js/editor-product.js:56

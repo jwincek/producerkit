@@ -403,11 +403,25 @@ add_action(
 						// meta labels have no equivalent, so they ride along
 						// here rather than needing a route of their own.
 						'metaLabels'     => \ProducerKit\Core\MetaLabels\for_editor(),
+						// The Product Grid's bindings source: which fields it
+						// answers for, and what they are called.
+						'productFields'  => \ProducerKit\Core\ProductFields\for_editor(),
 					]
 				),
 			),
 			'before',
 		);
+
+		// The Product Grid. In every editor, because a grid can go on any page
+		// or template, unlike the sidebar panels below.
+		wp_enqueue_script(
+			'pkit-editor-product-grid',
+			plugins_url( 'assets/js/editor-product-grid.js', __FILE__ ),
+			[ 'wp-blocks', 'wp-core-data', 'wp-i18n' ],
+			filemtime( PLUGIN_DIR . '/assets/js/editor-product-grid.js' ),
+			true,
+		);
+		wp_set_script_translations( 'pkit-editor-product-grid', 'producerkit' );
 
 		// CPT-specific editor sidebar panels.
 		$screen    = get_current_screen();

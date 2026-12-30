@@ -16,6 +16,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Its fields are Medium, Surface and Edition, products are Works in a
   Portfolio, and a made-to-order request is a Project.
 
+- **Product Grid**, for a portfolio or catalog page: every product in a grid of
+  photos, with a title, price and status for each. The Availability Board shows
+  only what has a current status, so finished commissions and anything not for
+  sale had nowhere to appear. The grid is a variation of WordPress's own Query
+  Loop, so it can be filtered, reordered and restyled like one, and a product
+  with no price or status leaves that line out.
+
+- Price and status can be placed in any Query Loop or product template, as a
+  block bindings source called "Product details".
+
 ### Fixed
 
 - A source's page now lists the products that use it. The "Used in" line was
