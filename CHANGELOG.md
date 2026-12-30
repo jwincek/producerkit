@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A source's page now lists the products that use it. The "Used in" line was
+  written but never appeared, because it searched for the IDs in a format the
+  plugin doesn't store them in. Only published products without a password are
+  listed.
+
 ## [2.9.1] - 2026-09-30
 
 ### Security
