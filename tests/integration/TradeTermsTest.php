@@ -34,7 +34,8 @@ final class TradeTermsTest extends WP_UnitTestCase {
 	public function tear_down(): void {
 		delete_option( Profiles\OPTION );
 		delete_option( FirstRun\DISMISSED );
-		unset( $_POST['site_profiles'], $_REQUEST['_wpnonce'] );
+		$_POST = [];
+		unset( $_REQUEST['_wpnonce'], $_GET['pkit_profile'] );
 		unset( $GLOBALS['current_screen'] );
 
 		// Back to the default labels, for the tests that follow.
@@ -70,14 +71,24 @@ final class TradeTermsTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * @param string[] $slugs
+	 * Submit the form as a browser does, which sends nothing at all for a
+	 * checkbox that is not ticked.
+	 *
+	 * @param string[]              $slugs Trades ticked.
+	 * @param array<string, string> $other The rest of the form.
+	 * @return string Which notice the page is told to show.
 	 */
-	private function save_picker( array $slugs ): void {
-		$_POST['site_profiles'] = $slugs;
-		$_REQUEST['_wpnonce']   = wp_create_nonce( 'pkit_save_producer_profile' );
+	private function save_picker( array $slugs, array $other = [] ): string {
+		$_POST = $other;
+		if ( $slugs ) {
+			$_POST['site_profiles'] = $slugs;
+		}
+		$_REQUEST['_wpnonce'] = wp_create_nonce( 'pkit_save_producer_profile' );
 
 		// The handler ends in a redirect and exit. Stop it there.
-		$stop = static function (): void {
+		$sent_to = '';
+		$stop    = static function ( string $location ) use ( &$sent_to ): void {
+			$sent_to = $location;
 			throw new RuntimeException( 'redirected' );
 		};
 		add_filter( 'wp_redirect', $stop );
@@ -89,6 +100,10 @@ final class TradeTermsTest extends WP_UnitTestCase {
 		} finally {
 			remove_filter( 'wp_redirect', $stop );
 		}
+
+		parse_str( (string) wp_parse_url( $sent_to, PHP_URL_QUERY ), $query );
+
+		return (string) ( $query['pkit_profile'] ?? '' );
 	}
 
 	/* ── Seeding ───────────────────────────────────────── */
@@ -327,6 +342,53 @@ final class TradeTermsTest extends WP_UnitTestCase {
 
 		$this->assertTrue( FirstRun\profile_chosen() );
 		$this->assertFalse( FirstRun\should_prompt() );
+	}
+
+	public function test_saving_with_nothing_ticked_asks_for_a_trade(): void {
+		$this->assertSame( 'none', $this->save_picker( [] ) );
+		$this->assertFalse( FirstRun\profile_chosen() );
+		$this->assertTrue( FirstRun\should_prompt(), 'The question is still open.' );
+	}
+
+	public function test_unticking_every_trade_changes_nothing_and_says_so(): void {
+		update_option( Profiles\OPTION, [ 'pottery' ] );
+
+		$this->assertSame( 'none', $this->save_picker( [] ) );
+		$this->assertSame( [ 'pottery' ], Profiles\active_slugs() );
+	}
+
+	public function test_the_rest_of_the_page_is_saved_without_a_trade(): void {
+		// The other settings do not depend on it. Dropping them would leave
+		// "Delete everything" on for somebody who had just turned it off.
+		update_option( Profiles\OPTION, [ 'pottery', 'farm' ] );
+		update_option( 'pkit_delete_data_on_uninstall', 1 );
+
+		$this->assertSame( 'none', $this->save_picker( [], [ 'my_profile' => 'farm' ] ) );
+
+		$this->assertSame( 0, (int) get_option( 'pkit_delete_data_on_uninstall' ) );
+		$this->assertSame( 'farm', Profiles\user_slug( get_current_user_id() ) );
+	}
+
+	public function test_somebody_who_is_not_shown_the_trades_is_not_asked_for_one(): void {
+		update_option( Profiles\OPTION, [ 'pottery', 'farm' ] );
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
+
+		$this->assertSame( 'saved', $this->save_picker( [], [ 'my_profile' => 'farm' ] ) );
+		$this->assertSame( 'farm', Profiles\user_slug( get_current_user_id() ) );
+	}
+
+	public function test_an_editor_cannot_change_the_trades(): void {
+		update_option( Profiles\OPTION, [ 'pottery' ] );
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
+
+		$this->assertSame( 'saved', $this->save_picker( [ 'farm' ] ) );
+		$this->assertSame( [ 'pottery' ], Profiles\active_slugs() );
+	}
+
+	public function test_the_page_shows_the_message(): void {
+		$_GET['pkit_profile'] = 'none';
+
+		$this->assertStringContainsString( 'Pick at least one trade', $this->picker() );
 	}
 
 	public function test_saving_one_trade_gives_a_site_of_one_trade(): void {
