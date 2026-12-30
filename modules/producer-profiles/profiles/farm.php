@@ -32,13 +32,14 @@ return [
 		'_pkit_doors_datetime' => [ __( 'Gates open', 'producerkit' ), __( 'When people can arrive, if that is earlier than the start.', 'producerkit' ) ],
 	],
 	'sample'         => [
-		'unit'        => 'bunch',
-		'price'       => '$4',
-		'place'       => __( 'Farm Stand', 'producerkit' ),
+		'unit'         => 'bunch',
+		'price'        => '$4',
+		'place'        => __( 'Farm Stand', 'producerkit' ),
+		'farm_content' => true,
 		// [ name, product type ]. A farm's product types are categories, so
 		// generating names from them would give "Produce" and "Bread"; these
 		// are the plugin's original sample products, kept.
-		'products'    => [
+		'products'     => [
 			[ 'Arugula', 'Produce' ],
 			[ 'Cherry Tomatoes', 'Produce' ],
 			[ 'Salad Mix', 'Produce' ],
@@ -48,7 +49,7 @@ return [
 			[ 'Garlic Dill Pickles', 'Pantry Good' ],
 			[ 'Tomato Seedlings', 'Seedling' ],
 		],
-		'place_blurb' => __( 'Our honor-system roadside stand. Cash and Venmo accepted.', 'producerkit' ),
+		'place_blurb'  => __( 'Our honor-system roadside stand. Cash and Venmo accepted.', 'producerkit' ),
 	],
 	'terms'          => [
 		'pkit_product_type' => [ 'Produce', 'Bread', 'Baked Good', 'Pantry Good', 'Seedling' ],

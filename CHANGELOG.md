@@ -28,6 +28,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A new site no longer starts out as a farm. Produce, Bread, Pizza Night and
+  the four seasons were added on activation, before anybody had been asked what
+  they make, and choosing another trade never removes a term. An artist's
+  public request form offered "Produce". Terms are now added once you choose a
+  trade, or say you're a farm. Turning the plugin off and on again also added a
+  farm's terms, whatever the trade, and no longer does.
+
+  Terms already on your site are left alone. If you have some that aren't
+  yours, delete them under **Catalog**; they only come back if that trade is
+  ticked.
+
+- The Producer Profile screen no longer arrives with Farm ticked. Ticking your
+  own trade and saving gave you a farm as well, with the farm's words winning.
+  Saving Farm on its own is also remembered now, so the "What do you make?"
+  prompt stops.
+
+- Sample content fits the trade it is shown to. Names already did, but the
+  notes, event descriptions, address and payment methods were still a farm's,
+  so a potter's Open Studio promised wood-fired pizza and a mug was "Nice big
+  heads". A farm keeps the original content, and two of its events have their
+  own titles back.
+
+- Removing sample data also removes the terms the samples created, unless you
+  have used, renamed or nested something under them.
+
 - A source's page now lists the products that use it. The "Used in" line was
   written but never appeared, because it searched for the IDs in a format the
   plugin doesn't store them in. Only published products without a password are

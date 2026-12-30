@@ -468,7 +468,14 @@ function activate(): void {
 	require_once PLUGIN_DIR . '/modules/core/bootstrap.php';
 	\ProducerKit\Core\Availability\create_table();
 	\ProducerKit\Core\Post_Types\register();
+
+	// Registered here so the flush below knows their permalinks, but not
+	// seeded: no other module is loaded during activation, so core would seed
+	// a farm's terms on every site, and again each time one was reactivated.
+	// The next admin page seeds them, with the site's own trade in force.
+	add_filter( 'pkit_should_seed_terms', '__return_false', PHP_INT_MAX );
 	\ProducerKit\Core\Taxonomies\register();
+	remove_filter( 'pkit_should_seed_terms', '__return_false', PHP_INT_MAX );
 
 	// Event manager RSVP table.
 	require_once PLUGIN_DIR . '/modules/event-manager/includes/rsvp-table.php';

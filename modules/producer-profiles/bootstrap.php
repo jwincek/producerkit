@@ -6,10 +6,11 @@
  * site actually practises, and switches on the optional material / finish /
  * component fields for the trades that need them.
  *
- * Core knows nothing about this module. It exposes two filters —
- * `pkit_taxonomy_names` and `pkit_taxonomy_default_terms` — and this module
- * answers them. Deactivate the module and core falls back to its own farm
- * vocabulary with no other change.
+ * Core knows nothing about this module. It exposes filters —
+ * `pkit_taxonomy_names`, `pkit_taxonomy_default_terms` and
+ * `pkit_should_seed_terms` among them — and this module answers them.
+ * Deactivate the module and core falls back to its own farm vocabulary with no
+ * other change.
  */
 
 declare(strict_types=1);
@@ -29,6 +30,9 @@ require_once __DIR__ . '/includes/admin-settings.php';
 // init callback builds its labels and seeds its terms.
 add_filter( 'pkit_taxonomy_names', __NAMESPACE__ . '\\Taxonomies\\filter_names', 10, 2 );
 add_filter( 'pkit_taxonomy_default_terms', __NAMESPACE__ . '\\Taxonomies\\filter_default_terms', 10, 2 );
+// No vocabulary until the trade is known. The default profile is a farm, and a
+// term is never taken back, so seeding early left Produce on a potter's site.
+add_filter( 'pkit_should_seed_terms', static fn ( $seed ): bool => $seed && FirstRun\trade_settled() );
 add_filter( 'pkit_post_type_names', __NAMESPACE__ . '\\Taxonomies\\filter_post_type_names', 10, 2 );
 add_filter( 'pkit_commission_names', __NAMESPACE__ . '\\Taxonomies\\filter_commission_names' );
 add_filter( 'pkit_meta_labels', __NAMESPACE__ . '\\Taxonomies\\filter_meta_labels' );

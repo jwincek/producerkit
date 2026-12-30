@@ -131,11 +131,14 @@ function seed_all(): void {
 }
 
 function seed_locations(): int {
+	$hints = sample_hints();
+	$farm  = $hints['farm_content'];
+
 	$id = wp_insert_post(
 		[
 			'post_type'    => 'pkit_location',
-			'post_title'   => sample_hints()['place'],
-			'post_content' => sample_hints()['place_blurb'],
+			'post_title'   => $hints['place'],
+			'post_content' => $hints['place_blurb'],
 			'post_status'  => 'publish',
 		]
 	);
@@ -145,38 +148,24 @@ function seed_locations(): int {
 	}
 
 	update_post_meta( $id, SAMPLE_META_KEY, '1' );
-	update_post_meta( $id, '_pkit_address', '123 Farm Road, Yourtown, ST 00000' );
+	update_post_meta( $id, '_pkit_address', $farm ? '123 Farm Road, Yourtown, ST 00000' : '123 Main Street, Yourtown, ST 00000' );
 	update_post_meta( $id, '_pkit_location_type', 'stand' );
-	update_post_meta( $id, '_pkit_venmo_handle', 'examplefarm' );
-	update_post_meta(
-		$id,
-		'_pkit_payment_methods',
-		(string) wp_json_encode(
-			[
-				[
-					'type'  => 'venmo',
-					'value' => 'examplefarm',
-					'label' => '',
-				],
-				[
-					'type'  => 'cash',
-					'value' => '',
-					'label' => '',
-				],
-				[
-					'type'  => 'snap_ebt',
-					'value' => '',
-					'label' => '',
-				],
-			]
-		)
-	);
-	update_post_meta( $id, '_pkit_hours', 'Saturdays 1:00 – 4:00 PM, May – December' );
+	update_post_meta( $id, '_pkit_payment_methods', (string) wp_json_encode( sample_payment_methods( $farm ) ) );
 	update_post_meta( $id, '_pkit_is_open', false );
 	update_post_meta( $id, '_pkit_lat', 36.3134 );
 	update_post_meta( $id, '_pkit_lng', -82.3535 );
-	update_post_meta( $id, '_pkit_season_start', '2026-05-04' );
-	update_post_meta( $id, '_pkit_season_end', '2026-12-01' );
+
+	// Only a farm shuts for the winter. With no season set, the schedule
+	// below applies all year.
+	if ( $farm ) {
+		update_post_meta( $id, '_pkit_venmo_handle', 'examplefarm' );
+		update_post_meta( $id, '_pkit_hours', 'Saturdays 1:00 – 4:00 PM, May – December' );
+		update_post_meta( $id, '_pkit_season_start', '2026-05-04' );
+		update_post_meta( $id, '_pkit_season_end', '2026-12-01' );
+	} else {
+		update_post_meta( $id, '_pkit_hours', 'Saturdays 1:00 – 4:00 PM' );
+	}
+
 	update_post_meta(
 		$id,
 		'_pkit_weekly_schedule',
@@ -212,6 +201,45 @@ function seed_locations(): int {
 	return $id;
 }
 
+/**
+ * How the sample location takes payment.
+ *
+ * SNAP/EBT is for food. Elsewhere the link goes to example.com, which is set
+ * aside for examples, rather than to a Venmo name somebody may really have.
+ *
+ * @return array<int, array{type: string, value: string, label: string}>
+ */
+function sample_payment_methods( bool $farm ): array {
+	$methods = $farm
+		? [
+			'venmo'    => 'examplefarm',
+			'cash'     => '',
+			'snap_ebt' => '',
+		]
+		: [
+			'link'  => 'https://example.com/pay',
+			'cash'  => '',
+			'check' => '',
+		];
+
+	$out = [];
+	foreach ( $methods as $type => $value ) {
+		$out[] = [
+			'type'  => $type,
+			'value' => $value,
+			'label' => '',
+		];
+	}
+
+	return $out;
+}
+
+/**
+ * Create the sample products.
+ *
+ * @return int[] The ones for sale. Work shown only as an example of what
+ *               somebody does has no price, and no availability to seed.
+ */
 function seed_products(): array {
 	$hints     = sample_hints();
 	$generated = function_exists( '\\ProducerKit\\ProducerProfiles\\SampleHints\\product_names' )
@@ -266,37 +294,62 @@ function seed_products(): array {
 		}
 
 		update_post_meta( $id, SAMPLE_META_KEY, '1' );
-		update_post_meta( $id, '_pkit_price', $hints['price'] );
-		update_post_meta( $id, '_pkit_unit', $hints['unit'] );
 
 		if ( '' !== $product['type'] ) {
-			wp_set_object_terms( $id, [ $product['type'] ], 'pkit_product_type' );
+			set_sample_terms( $id, [ $product['type'] ], 'pkit_product_type' );
 		}
 
 		if ( '' !== $product['material'] && taxonomy_exists( 'pkit_material' ) ) {
-			wp_set_object_terms( $id, [ $product['material'] ], 'pkit_material' );
+			set_sample_terms( $id, [ $product['material'] ], 'pkit_material' );
 		}
 
-		$ids[] = $id;
+		if ( ! ( $product['for_sale'] ?? true ) ) {
+			continue;
+		}
+
+		update_post_meta( $id, '_pkit_price', $hints['price'] );
+		update_post_meta( $id, '_pkit_unit', $hints['unit'] );
+
+		// Keyed by position, so a gap does not shift the statuses that follow.
+		$ids[ $i ] = $id;
 	}
 
 	return $ids;
 }
 
 /**
- * An event name from the trade's own event types.
+ * Give a sample post its terms, marking any this had to create.
  *
- * Falls back to the farm wording this started as, which is also what a site
- * running without the producer-profiles module gets.
+ * Samples can be loaded before a trade is chosen, when nothing has been seeded
+ * and every term here is new. The mark lets remove_all() take them away again
+ * instead of leaving a farm's terms on whatever site this turns out to be.
+ *
+ * The mark is the term's name, so that one renamed since can be told apart.
+ *
+ * @param int      $post_id  Sample post.
+ * @param string[] $names    Term names.
+ * @param string   $taxonomy Taxonomy slug.
  */
-function sample_event_name( int $index, string $fallback ): string {
-	if ( ! function_exists( '\\ProducerKit\\ProducerProfiles\\SampleHints\\event_names' ) ) {
-		return $fallback;
+function set_sample_terms( int $post_id, array $names, string $taxonomy ): void {
+	$ids = [];
+
+	foreach ( $names as $name ) {
+		$term = term_exists( $name, $taxonomy );
+
+		if ( ! $term ) {
+			$term = wp_insert_term( $name, $taxonomy );
+
+			if ( is_wp_error( $term ) ) {
+				continue;
+			}
+
+			update_term_meta( (int) $term['term_id'], SAMPLE_META_KEY, $name );
+		}
+
+		$ids[] = (int) $term['term_id'];
 	}
 
-	$names = \ProducerKit\ProducerProfiles\SampleHints\event_names( 3 );
-
-	return (string) ( $names[ $index ] ?? $fallback );
+	wp_set_object_terms( $post_id, $ids, $taxonomy );
 }
 
 /**
@@ -304,7 +357,7 @@ function sample_event_name( int $index, string $fallback ): string {
  *
  * The producer-profiles module is optional, so this cannot assume it.
  *
- * @return array{unit: string, price: string, place: string, place_blurb: string}
+ * @return array{unit: string, price: string, place: string, place_blurb: string, farm_content: bool}
  */
 function sample_hints(): array {
 	if ( function_exists( '\\ProducerKit\\ProducerProfiles\\SampleHints\\hints' ) ) {
@@ -312,10 +365,11 @@ function sample_hints(): array {
 	}
 
 	return [
-		'unit'        => 'bunch',
-		'price'       => '$4',
-		'place'       => __( 'Farm Stand', 'producerkit' ),
-		'place_blurb' => __( 'Our honor-system roadside stand. Cash and Venmo accepted.', 'producerkit' ),
+		'unit'         => 'bunch',
+		'price'        => '$4',
+		'place'        => __( 'Farm Stand', 'producerkit' ),
+		'farm_content' => true,
+		'place_blurb'  => __( 'Our honor-system roadside stand. Cash and Venmo accepted.', 'producerkit' ),
 	];
 }
 
@@ -325,7 +379,9 @@ function seed_availability( array $product_ids, int $location_id ): void {
 	}
 
 	$statuses = [ 'abundant', 'available', 'available', 'limited', 'available', 'available', 'limited', 'sold_out' ];
-	$notes    = [ '', '', 'Nice big heads', '~4 bunches left', '', '', '~3 jars remaining', '' ];
+	$notes    = sample_hints()['farm_content']
+		? [ '', '', 'Nice big heads', '~4 bunches left', '', '', '~3 jars remaining', '' ]
+		: [ '', '', __( 'New this week', 'producerkit' ), __( '4 left', 'producerkit' ), '', '', __( '3 left', 'producerkit' ), '' ];
 	$today    = current_time( 'Y-m-d' );
 
 	foreach ( $product_ids as $i => $pid ) {
@@ -344,85 +400,126 @@ function seed_availability( array $product_ids, int $location_id ): void {
 	}
 }
 
+/**
+ * The wording for three sample events.
+ *
+ * A farm gets the events this was first written with. Every other trade gets
+ * its own event types as names over a description that fits any of them:
+ * giving a potter's Open Studio the pizza night's text is worse than saying
+ * plainly that it is a sample.
+ *
+ * @return array<int, array{title: string, excerpt: string, content: string, types: string[], cost: string, bring: string, link: string}>
+ */
+function sample_events(): array {
+	if ( sample_hints()['farm_content'] ) {
+		return [
+			[
+				'title'   => __( 'Pizza Night', 'producerkit' ),
+				'excerpt' => 'Wood-fired pizza in the field. Bring a dish to share!',
+				'content' => 'Join us for a laid-back evening of wood-fired pizza made with our own sourdough and farm-fresh toppings. This is a donation-based event — pay what you can. Bring a side dish, a dessert, or just your appetite.',
+				'types'   => [ 'Pizza Night' ],
+				'cost'    => 'Donation-based — suggested $10/person',
+				'bring'   => 'A side dish or dessert to share',
+				'link'    => 'https://venmo.com/examplefarm',
+			],
+			[
+				'title'   => __( 'Seed Exchange + Potluck', 'producerkit' ),
+				'excerpt' => 'Swap seeds, share stories, and enjoy a community potluck.',
+				'content' => 'Bring your saved seeds, extra seedlings, or gardening knowledge to share. We\'ll have tables set up for swapping and a potluck lunch. Everyone is welcome — you don\'t need to bring seeds to attend.',
+				'types'   => [ 'Seed Exchange', 'Potluck' ],
+				'cost'    => 'Free!',
+				'bring'   => 'Seeds to swap, a dish for the potluck, and your curiosity',
+				'link'    => '',
+			],
+			[
+				'title'   => __( 'Farm Tour + Workshop', 'producerkit' ),
+				'excerpt' => 'Learn how we grow without tilling and see the farm up close.',
+				'content' => 'A guided tour of the farm followed by a hands-on workshop on no-till growing methods. We\'ll cover bed preparation, mulching, composting, and succession planting. Great for beginning and experienced gardeners alike.',
+				'types'   => [ 'Farm Tour', 'Workshop' ],
+				'cost'    => '$15/person — supports the farm',
+				'bring'   => 'Comfortable shoes and water',
+				'link'    => 'https://venmo.com/examplefarm',
+			],
+		];
+	}
+
+	$details = [
+		[ __( 'Pay what you can — $10 suggested', 'producerkit' ), __( 'A friend', 'producerkit' ), 'https://example.com/pay' ],
+		[ __( 'Free', 'producerkit' ), '', '' ],
+		[ __( '$15 per person', 'producerkit' ), __( 'Comfortable shoes', 'producerkit' ), 'https://example.com/pay' ],
+	];
+
+	$out = [];
+
+	// Only reachable with the producer-profiles module on: without it,
+	// sample_hints() always asks for the farm content.
+	foreach ( \ProducerKit\ProducerProfiles\SampleHints\event_names( 3 ) as $i => $name ) {
+		[ $cost, $bring, $link ] = $details[ $i ];
+
+		$out[] = [
+			'title'   => $name,
+			'excerpt' => __( 'A sample event, so you can see how the date, cost and RSVP button look.', 'producerkit' ),
+			'content' => __( 'This is where you say what is happening, who it is for and what to expect. The details below come from the event’s own settings.', 'producerkit' ),
+			'types'   => [ $name ],
+			'cost'    => $cost,
+			'bring'   => $bring,
+			'link'    => $link,
+		];
+	}
+
+	return $out;
+}
+
 function seed_events( int $location_id, array $product_ids ): void {
-	// Pizza night — 3 weeks from now.
-	$pizza_date = gmdate( 'Y-m-d', strtotime( '+3 weeks' ) );
-	$pizza_id   = wp_insert_post(
-		[
-			'post_type'    => 'pkit_event',
-			'post_title'   => sample_event_name( 0, __( 'Pizza Night', 'producerkit' ) ),
-			'post_excerpt' => 'Wood-fired pizza in the field. Bring a dish to share!',
-			'post_content' => 'Join us for a laid-back evening of wood-fired pizza made with our own sourdough and farm-fresh toppings. This is a donation-based event — pay what you can. Bring a side dish, a dessert, or just your appetite.',
-			'post_status'  => 'publish',
-		]
-	);
+	// When each one happens and how its RSVPs work: one capped, one open to
+	// anybody, one small. The same for every trade.
+	$slots = [
+		[ '+3 weeks', '18:00:00', '21:00:00', 30, 'Count me in!' ],
+		[ '+5 weeks', '11:00:00', '14:00:00', 0, "I'll be there!" ],
+		[ '+6 weeks', '10:00:00', '12:00:00', 15, 'Reserve my spot' ],
+	];
 
-	if ( ! is_wp_error( $pizza_id ) ) {
-		update_post_meta( $pizza_id, SAMPLE_META_KEY, '1' );
-		update_post_meta( $pizza_id, '_pkit_start_datetime', $pizza_date . 'T18:00:00' );
-		update_post_meta( $pizza_id, '_pkit_end_datetime', $pizza_date . 'T21:00:00' );
-		update_post_meta( $pizza_id, '_pkit_event_location_id', $location_id );
-		update_post_meta( $pizza_id, '_pkit_donation_link', 'https://venmo.com/examplefarm' );
-		update_post_meta( $pizza_id, '_pkit_rsvp_cap', 30 );
-		update_post_meta( $pizza_id, '_pkit_rsvp_enabled', true );
-		update_post_meta( $pizza_id, '_pkit_rsvp_label', 'Count me in!' );
-		update_post_meta( $pizza_id, '_pkit_cost_note', 'Donation-based — suggested $10/person' );
-		update_post_meta( $pizza_id, '_pkit_what_to_bring', 'A side dish or dessert to share' );
-		wp_set_object_terms( $pizza_id, 'Pizza Night', 'pkit_event_type' );
-		if ( ! empty( $product_ids ) ) {
-			update_post_meta( $pizza_id, '_pkit_featured_product_ids', array_slice( $product_ids, 0, 3 ) );
+	foreach ( sample_events() as $i => $event ) {
+		[ $when, $start, $end, $cap, $rsvp_label ] = $slots[ $i ];
+
+		$id = wp_insert_post(
+			[
+				'post_type'    => 'pkit_event',
+				'post_title'   => $event['title'],
+				'post_excerpt' => $event['excerpt'],
+				'post_content' => $event['content'],
+				'post_status'  => 'publish',
+			]
+		);
+
+		if ( is_wp_error( $id ) ) {
+			continue;
 		}
-	}
 
-	// Seed exchange — 5 weeks from now.
-	$seed_date = gmdate( 'Y-m-d', strtotime( '+5 weeks' ) );
-	$seed_id   = wp_insert_post(
-		[
-			'post_type'    => 'pkit_event',
-			'post_title'   => sample_event_name( 1, __( 'Seed Exchange + Potluck', 'producerkit' ) ),
-			'post_excerpt' => 'Swap seeds, share stories, and enjoy a community potluck.',
-			'post_content' => 'Bring your saved seeds, extra seedlings, or gardening knowledge to share. We\'ll have tables set up for swapping and a potluck lunch. Everyone is welcome — you don\'t need to bring seeds to attend.',
-			'post_status'  => 'publish',
-		]
-	);
+		$date = gmdate( 'Y-m-d', strtotime( $when ) );
 
-	if ( ! is_wp_error( $seed_id ) ) {
-		update_post_meta( $seed_id, SAMPLE_META_KEY, '1' );
-		update_post_meta( $seed_id, '_pkit_start_datetime', $seed_date . 'T11:00:00' );
-		update_post_meta( $seed_id, '_pkit_end_datetime', $seed_date . 'T14:00:00' );
-		update_post_meta( $seed_id, '_pkit_event_location_id', $location_id );
-		update_post_meta( $seed_id, '_pkit_rsvp_cap', 0 );
-		update_post_meta( $seed_id, '_pkit_rsvp_enabled', true );
-		update_post_meta( $seed_id, '_pkit_rsvp_label', "I'll be there!" );
-		update_post_meta( $seed_id, '_pkit_cost_note', 'Free!' );
-		update_post_meta( $seed_id, '_pkit_what_to_bring', 'Seeds to swap, a dish for the potluck, and your curiosity' );
-		wp_set_object_terms( $seed_id, [ 'Seed Exchange', 'Potluck' ], 'pkit_event_type' );
-	}
+		update_post_meta( $id, SAMPLE_META_KEY, '1' );
+		update_post_meta( $id, '_pkit_start_datetime', $date . 'T' . $start );
+		update_post_meta( $id, '_pkit_end_datetime', $date . 'T' . $end );
+		update_post_meta( $id, '_pkit_event_location_id', $location_id );
+		update_post_meta( $id, '_pkit_rsvp_cap', $cap );
+		update_post_meta( $id, '_pkit_rsvp_enabled', true );
+		update_post_meta( $id, '_pkit_rsvp_label', $rsvp_label );
+		update_post_meta( $id, '_pkit_cost_note', $event['cost'] );
 
-	// Farm tour — 6 weeks from now.
-	$tour_date = gmdate( 'Y-m-d', strtotime( '+6 weeks' ) );
-	$tour_id   = wp_insert_post(
-		[
-			'post_type'    => 'pkit_event',
-			'post_title'   => sample_event_name( 2, __( 'Farm Tour + Workshop', 'producerkit' ) ),
-			'post_excerpt' => 'Learn how we grow without tilling and see the farm up close.',
-			'post_content' => 'A guided tour of the farm followed by a hands-on workshop on no-till growing methods. We\'ll cover bed preparation, mulching, composting, and succession planting. Great for beginning and experienced gardeners alike.',
-			'post_status'  => 'publish',
-		]
-	);
+		if ( '' !== $event['bring'] ) {
+			update_post_meta( $id, '_pkit_what_to_bring', $event['bring'] );
+		}
 
-	if ( ! is_wp_error( $tour_id ) ) {
-		update_post_meta( $tour_id, SAMPLE_META_KEY, '1' );
-		update_post_meta( $tour_id, '_pkit_start_datetime', $tour_date . 'T10:00:00' );
-		update_post_meta( $tour_id, '_pkit_end_datetime', $tour_date . 'T12:00:00' );
-		update_post_meta( $tour_id, '_pkit_event_location_id', $location_id );
-		update_post_meta( $tour_id, '_pkit_rsvp_cap', 15 );
-		update_post_meta( $tour_id, '_pkit_rsvp_enabled', true );
-		update_post_meta( $tour_id, '_pkit_rsvp_label', 'Reserve my spot' );
-		update_post_meta( $tour_id, '_pkit_cost_note', '$15/person — supports the farm' );
-		update_post_meta( $tour_id, '_pkit_what_to_bring', 'Comfortable shoes and water' );
-		update_post_meta( $tour_id, '_pkit_donation_link', 'https://venmo.com/examplefarm' );
-		wp_set_object_terms( $tour_id, [ 'Farm Tour', 'Workshop' ], 'pkit_event_type' );
+		if ( '' !== $event['link'] ) {
+			update_post_meta( $id, '_pkit_donation_link', $event['link'] );
+		}
+
+		if ( 0 === $i && $product_ids ) {
+			update_post_meta( $id, '_pkit_featured_product_ids', array_slice( array_values( $product_ids ), 0, 3 ) );
+		}
+
+		set_sample_terms( $id, $event['types'], 'pkit_event_type' );
 	}
 }
 
@@ -460,6 +557,54 @@ function remove_all(): void {
 	foreach ( $sample_ids as $ids ) {
 		foreach ( $ids as $id ) {
 			wp_delete_post( (int) $id, true );
+		}
+	}
+
+	remove_sample_terms();
+}
+
+/**
+ * Remove the terms the samples created, unless they have become somebody's.
+ *
+ * Kept, and no longer marked: a term on any other post, one that has been
+ * renamed, one with terms nested under it, and one the chosen trade seeds
+ * anyway.
+ */
+function remove_sample_terms(): void {
+	foreach ( [ 'pkit_product_type', 'pkit_event_type', 'pkit_material' ] as $taxonomy ) {
+		if ( ! taxonomy_exists( $taxonomy ) ) {
+			continue;
+		}
+
+		$vocabulary = \ProducerKit\Core\Taxonomies\should_seed( $taxonomy )
+			? (array) apply_filters( 'pkit_taxonomy_default_terms', [], $taxonomy )
+			: [];
+
+		$terms = get_terms(
+			[
+				'taxonomy'   => $taxonomy,
+				'hide_empty' => false,
+				'meta_query' => [
+					[
+						'key'     => SAMPLE_META_KEY,
+						'compare' => 'EXISTS',
+					],
+				],
+			]
+		);
+
+		foreach ( is_array( $terms ) ? $terms : [] as $term ) {
+			$keep = get_term_meta( $term->term_id, SAMPLE_META_KEY, true ) !== $term->name
+				|| in_array( $term->name, $vocabulary, true )
+				|| get_term_children( $term->term_id, $taxonomy )
+				// Not $term->count, which leaves out drafts.
+				|| get_objects_in_term( $term->term_id, $taxonomy );
+
+			if ( $keep ) {
+				delete_term_meta( $term->term_id, SAMPLE_META_KEY );
+			} else {
+				wp_delete_term( $term->term_id, $taxonomy );
+			}
 		}
 	}
 }

@@ -63,9 +63,12 @@ return [
 			[ 'Farmers Market Poster', 'Poster', 'Digital Illustration' ],
 			[ 'Botanical Card Set', 'Card Set', 'Watercolor' ],
 			[ 'Night Train Illustration', 'Illustration', 'Digital Illustration' ],
-			[ 'Barn Owl Collage', 'Original', 'Collage' ],
+			// Finished client work: there to be seen, not bought.
+			[ 'Bakery Logo', 'Design Project', 'Graphic Design', false ],
 			[ 'Wildflower Calendar', 'Calendar', 'Photography' ],
-			[ 'Bakery Logo', 'Design Project', 'Graphic Design' ],
+			// Last, because the eighth sample is the sold-out one and an
+			// original is the thing there is only one of.
+			[ 'Barn Owl Collage', 'Original', 'Collage' ],
 		],
 	],
 	'terms'           => [
