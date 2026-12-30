@@ -63,6 +63,12 @@ function register_product_meta(): void {
 			'default'     => 0,
 			'sanitize'    => __NAMESPACE__ . '\\sanitize_deposit_value',
 		],
+		'_pkit_shop_product_id'  => [
+			'type'        => 'integer',
+			'description' => 'WooCommerce product this is sold as. Its price is shown in place of the typed one.',
+			'default'     => 0,
+			'sanitize'    => __NAMESPACE__ . '\\sanitize_shop_product_id',
+		],
 	];
 
 	foreach ( $fields as $key => $args ) {
@@ -156,6 +162,16 @@ function sanitize_deposit_kind( mixed $value ): string {
 	$value = is_string( $value ) ? strtolower( trim( $value ) ) : '';
 
 	return 'percent' === $value ? 'percent' : 'fixed';
+}
+
+/**
+ * The linked shop product.
+ *
+ * Zero for anything that isn't a positive number. absint() would turn -5 into
+ * 5, which is somebody else's product.
+ */
+function sanitize_shop_product_id( mixed $value ): int {
+	return is_numeric( $value ) ? max( 0, (int) $value ) : 0;
 }
 
 /**

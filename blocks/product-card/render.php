@@ -24,8 +24,9 @@ if ( ! $product || $product->post_type !== 'pkit_product' || $product->post_stat
 	return;
 }
 
-$price         = get_post_meta( $product_id, '_pkit_price', true );
-$unit          = get_post_meta( $product_id, '_pkit_unit', true );
+$price_parts   = \ProducerKit\Core\Shop\price_parts( $product_id );
+$price         = $price_parts['price'];
+$unit          = $price_parts['unit'];
 $growing_notes = get_post_meta( $product_id, '_pkit_production_notes', true );
 $thumbnail     = get_the_post_thumbnail( $product_id, 'medium', [ 'alt' => '' ] );
 
@@ -41,7 +42,7 @@ $detail_terms = \ProducerKit\Core\Taxonomies\detail_terms( $product_id );
 
 $availability_rows = [];
 if ( $show_availability ) {
-	$availability_rows = \ProducerKit\Core\Availability\get_current( $product_id );
+	$availability_rows = \ProducerKit\Core\Shop\status_rows( $product_id );
 }
 
 $sources = [];

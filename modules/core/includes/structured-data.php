@@ -105,6 +105,12 @@ function product_data( \WP_Post $post ): array {
 		];
 	}
 
+	$shop = \ProducerKit\Core\Shop\listing( $post->ID );
+	if ( null !== $shop && null !== $shop['low'] ) {
+		$data['offers'] = shop_offer( $shop );
+		return $data;
+	}
+
 	// Offer: only when the display price parses to a number.
 	$price = parse_price( (string) get_post_meta( $post->ID, '_pkit_price', true ) );
 	if ( $price !== null ) {
@@ -132,6 +138,40 @@ function product_data( \WP_Post $post ): array {
 	}
 
 	return $data;
+}
+
+/**
+ * The offer for something sold in an online shop.
+ *
+ * Real numbers rather than parse_price()'s reading of the text, which would
+ * take "$45.00 – $120.00" to mean that everything costs $45.
+ *
+ * @param array{low: float, high: float, currency: string, url: string, can_buy: bool, sold_out: bool} $shop
+ */
+function shop_offer( array $shop ): array {
+	$amount = static fn ( float $price ): string => number_format( $price, 2, '.', '' );
+
+	$offer = $shop['low'] === $shop['high']
+		? [
+			'@type' => 'Offer',
+			'price' => $amount( $shop['low'] ),
+		]
+		: [
+			'@type'     => 'AggregateOffer',
+			'lowPrice'  => $amount( $shop['low'] ),
+			'highPrice' => $amount( $shop['high'] ),
+		];
+
+	$offer['priceCurrency'] = $shop['currency'];
+	$offer['url']           = $shop['url'];
+
+	if ( $shop['sold_out'] ) {
+		$offer['availability'] = availability_url( 'sold_out' );
+	} elseif ( $shop['can_buy'] ) {
+		$offer['availability'] = availability_url( 'available' );
+	}
+
+	return $offer;
 }
 
 function location_data( \WP_Post $post ): array {

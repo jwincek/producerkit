@@ -141,8 +141,7 @@ function render_page(): void {
 						<td class="pkit-qe-col-product">
 							<strong><?php echo esc_html( $product->post_title ); ?></strong>
 							<?php
-								$price = get_post_meta( $pid, '_pkit_price', true );
-								$unit  = get_post_meta( $pid, '_pkit_unit', true );
+								[ 'price' => $price, 'unit' => $unit ] = \ProducerKit\Core\Shop\price_parts( $pid );
 							if ( $price ) :
 								?>
 								<span class="pkit-qe-price"><?php echo esc_html( $price ); ?>

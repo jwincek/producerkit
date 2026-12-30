@@ -4,6 +4,9 @@
  * Panels:
  *   1. Product Details — price, unit, growing notes
  *   2. Source Links    — search and link source posts
+ *   3. Trade Details   — the fields this trade's profile switches on
+ *   4. Online Shop     — the WooCommerce product this is sold as
+ *   5. Pre-Order Payment
  */
 ( function () {
 	'use strict';
@@ -36,8 +39,28 @@
 	const SelectControl = wp.components.SelectControl;
 	const Button = wp.components.Button;
 	const FormTokenField = wp.components.FormTokenField;
+	const ComboboxControl = wp.components.ComboboxControl;
 	const useDispatch = wp.data.useDispatch;
 	const useEffect = wp.element.useEffect;
+	const useDebounce = wp.compose.useDebounce;
+	const decodeEntities = wp.htmlEntities.decodeEntities;
+
+	/**
+	 * Is there a shop to sell through?
+	 *
+	 * Both halves matter: a site can have the module switched on with
+	 * WooCommerce uninstalled, and a control for a shop that isn't there would
+	 * silently do nothing.
+	 */
+	function hasStore() {
+		const settings = window.pkitSettings || {};
+		const modules = settings.activeModules || [];
+
+		return (
+			!! settings.hasWooCommerce &&
+			modules.indexOf( 'woocommerce' ) !== -1
+		);
+	}
 
 	/**
 	 * The trade fields a producer profile switches on.
@@ -122,10 +145,16 @@
 					updateMeta( '_pkit_price', val );
 				},
 				placeholder: '$4',
-				help: __(
-					'Display price. Can be "$5", "Donation", "$3–5", etc.',
-					'producerkit'
-				),
+				help:
+					hasStore() && meta._pkit_shop_product_id
+						? __(
+								'Linked to a shop product, so visitors see the shop’s price. This one is used only if the shop has none.',
+								'producerkit'
+						  )
+						: __(
+								'Display price. Can be "$5", "Donation", "$3–5", etc.',
+								'producerkit'
+						  ),
 			} ),
 
 			el( SelectControl, {
@@ -492,7 +521,164 @@
 	}
 
 	/* ─────────────────────────────────────────────
-	 * Panel 4: Pre-Order Payment
+	 * Panel 4: Online Shop
+	 *
+	 * Which WooCommerce product this is sold as. Sizes, prices, stock and
+	 * shipping are all kept over there, so choosing it is the whole panel.
+	 * ───────────────────────────────────────────── */
+
+	// Published products only, and in the `view` context: `edit` is refused to
+	// anyone who can write products here but not manage the shop, and a
+	// refused list looks exactly like an empty one.
+	const SHOP_QUERY = { context: 'view', _fields: 'id,title,status' };
+
+	function ProductShopPanel() {
+		const postType = useSelect( function ( select ) {
+			return select( 'core/editor' ).getCurrentPostType();
+		}, [] );
+
+		const _meta = useEntityProp( 'postType', 'pkit_product', 'meta' );
+		const meta = _meta[ 0 ] || {};
+		const setMeta = _meta[ 1 ];
+
+		const _search = useState( '' );
+		const search = _search[ 0 ];
+		const setSearch = useDebounce( _search[ 1 ], 250 );
+
+		const active = postType === 'pkit_product' && hasStore();
+		const linkedId = meta._pkit_shop_product_id || 0;
+
+		const found = useSelect(
+			function ( select ) {
+				if ( ! active ) {
+					return null;
+				}
+
+				const query = Object.assign(
+					{ per_page: 20, orderby: 'title', order: 'asc' },
+					SHOP_QUERY
+				);
+
+				if ( search ) {
+					query.search = search;
+				}
+
+				return select( 'core' ).getEntityRecords(
+					'postType',
+					'product',
+					query
+				);
+			},
+			[ active, search ]
+		);
+
+		const linked = useSelect(
+			function ( select ) {
+				return active && linkedId
+					? select( 'core' ).getEntityRecord(
+							'postType',
+							'product',
+							linkedId,
+							SHOP_QUERY
+					  )
+					: null;
+			},
+			[ active, linkedId ]
+		);
+
+		const looked = useSelect(
+			function ( select ) {
+				return select( 'core' ).hasFinishedResolution(
+					'getEntityRecord',
+					[ 'postType', 'product', linkedId, SHOP_QUERY ]
+				);
+			},
+			[ linkedId ]
+		);
+
+		// After every hook, never before one: a hook that runs only
+		// sometimes is a hook React cannot account for.
+		if ( postType !== 'pkit_product' || ! active ) {
+			return null;
+		}
+
+		function toOption( product ) {
+			return {
+				value: String( product.id ),
+				label:
+					decodeEntities( product.title?.rendered || '' ) ||
+					__( '(untitled)', 'producerkit' ),
+			};
+		}
+
+		const options = ( found || [] ).map( toOption );
+		const isListed = options.some( function ( option ) {
+			return option.value === String( linkedId );
+		} );
+
+		// The linked product may not be among the twenty found, and a value
+		// with no option of its own shows as an empty box.
+		if ( linked && ! isListed ) {
+			options.unshift( toOption( linked ) );
+		}
+
+		const isLive = linked && linked.status === 'publish';
+
+		return el(
+			PluginDocumentSettingPanel,
+			{
+				name: 'pkit-product-shop',
+				title: __( 'Online Shop', 'producerkit' ),
+				initialOpen: true,
+				icon: 'cart',
+			},
+			el( ComboboxControl, {
+				label: __( 'Sold as', 'producerkit' ),
+				value: linkedId ? String( linkedId ) : null,
+				options,
+				onFilterValueChange: setSearch,
+				onChange( value ) {
+					setMeta(
+						Object.assign( {}, meta, {
+							_pkit_shop_product_id: parseInt( value, 10 ) || 0,
+						} )
+					);
+				},
+				help: __(
+					'Choose a published WooCommerce product to show its price here, with a button to buy it.',
+					'producerkit'
+				),
+				__next40pxDefaultSize: true,
+				__nextHasNoMarginBottom: true,
+			} ),
+			linkedId && looked && ! isLive
+				? el(
+						'p',
+						{ className: 'pkit-shop-link__problem' },
+						__(
+							'That shop product isn’t published, so visitors don’t see its price or a button.',
+							'producerkit'
+						)
+				  )
+				: null,
+			el(
+				Button,
+				{
+					variant: 'link',
+					href: linkedId
+						? 'post.php?post=' + linkedId + '&action=edit'
+						: 'post-new.php?post_type=product',
+					target: '_blank',
+				},
+				linkedId
+					? __( 'Edit sizes, prices and stock', 'producerkit' )
+					: __( 'Add a WooCommerce product', 'producerkit' )
+			)
+		);
+	}
+
+	/* ─────────────────────────────────────────────
+	 * Panel 5: Pre-Order Payment
 	 *
 	 * Only rendered when the WooCommerce module is active. Without a store
 	 * there is nothing to collect a deposit with, and a control that silently
@@ -504,18 +690,13 @@
 			return select( 'core/editor' ).getCurrentPostType();
 		}, [] );
 
-		const settings = window.pkitSettings || {};
-		const modules = settings.activeModules || [];
-		const hasStore =
-			settings.hasWooCommerce && modules.indexOf( 'woocommerce' ) !== -1;
-
 		const _meta = useEntityProp( 'postType', 'pkit_product', 'meta' );
 		const meta = _meta[ 0 ] || {};
 		const setMeta = _meta[ 1 ];
 
 		// After every hook, never before one: a hook that runs only
 		// sometimes is a hook React cannot account for.
-		if ( postType !== 'pkit_product' || ! hasStore ) {
+		if ( postType !== 'pkit_product' || ! hasStore() ) {
 			return null;
 		}
 
@@ -654,6 +835,11 @@
 	registerPlugin( 'pkit-product-trade-fields', {
 		render: ProductTradeFieldsPanel,
 		icon: 'admin-appearance',
+	} );
+
+	registerPlugin( 'pkit-product-shop', {
+		render: ProductShopPanel,
+		icon: 'cart',
 	} );
 
 	registerPlugin( 'pkit-product-payment', {

@@ -167,6 +167,24 @@
 				[ productId ]
 			);
 
+			// The price and status as visitors see them, worked out on the
+			// server. The product's own meta holds only the typed price, which
+			// is not the one shown when it is sold in the online shop.
+			const display = useSelect(
+				function ( select ) {
+					const record = productId
+						? select( 'core' ).getEntityRecord(
+								'postType',
+								'pkit_product',
+								productId
+						  )
+						: null;
+
+					return record ? record.pkit_display : null;
+				},
+				[ productId ]
+			);
+
 			// Product list for the picker.
 			const products = useSelect( function ( select ) {
 				return (
@@ -199,8 +217,20 @@
 			// Extract display data from product response.
 			const title = product ? product.title?.rendered || '' : '';
 			const meta = product ? product.meta || {} : {};
-			const price = meta._pkit_price || '';
 			const unit = meta._pkit_unit || '';
+			const ending = unit ? ' / ' + unit : '';
+			let price = display ? display.price : meta._pkit_price || '';
+			if ( display && ending && price.endsWith( ending ) ) {
+				// The unit is drawn separately, in its own style.
+				price = price.slice( 0, -ending.length );
+			}
+
+			// Off the board but still with a status: sold out in the shop.
+			const shownAvail =
+				avail ||
+				( display && display.status
+					? { status: 'sold_out', quantity_note: '' }
+					: null );
 			const growingNotes = meta._pkit_production_notes || '';
 
 			// Thumbnail from _embedded.
@@ -406,7 +436,7 @@
 							: null,
 
 						// Availability.
-						showAvailability && avail
+						showAvailability && shownAvail
 							? el(
 									'div',
 									{
@@ -418,23 +448,23 @@
 										{
 											className:
 												'pkit-availability-badge pkit-availability-badge--' +
-												avail.status,
+												shownAvail.status,
 										},
-										STATUS_LABELS[ avail.status ] ||
-											avail.status
+										STATUS_LABELS[ shownAvail.status ] ||
+											shownAvail.status
 									),
-									avail.quantity_note
+									shownAvail.quantity_note
 										? el(
 												'span',
 												{
 													className:
 														'pkit-product-card__quantity-note',
 												},
-												avail.quantity_note
+												shownAvail.quantity_note
 										  )
 										: null
 							  )
-							: showAvailability && ! avail
+							: showAvailability && ! shownAvail
 							? el(
 									'div',
 									{

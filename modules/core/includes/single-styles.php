@@ -72,6 +72,10 @@ add_action(
 			font-size: 0.85rem;
 		}
 
+		.pkit-single-details__buy {
+			margin: 1rem 0;
+		}
+
 		.pkit-single-details__note {
 			font-size: 0.85rem;
 			color: #6b7280;

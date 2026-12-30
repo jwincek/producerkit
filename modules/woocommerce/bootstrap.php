@@ -33,6 +33,7 @@ if ( ! class_exists( '\WooCommerce' ) ) {
 require_once __DIR__ . '/includes/settlement.php';
 require_once __DIR__ . '/includes/checkout.php';
 require_once __DIR__ . '/includes/order-sync.php';
+require_once __DIR__ . '/includes/shop-link.php';
 
 /**
  * Explain the module's inertness, but only to someone who could act on it,

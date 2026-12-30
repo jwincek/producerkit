@@ -277,7 +277,7 @@ function get_event_details( \WP_REST_Request $request ): \WP_REST_Response {
 			fn ( \WP_Post $p ) => [
 				'id'    => $p->ID,
 				'title' => $p->post_title,
-				'price' => get_post_meta( $p->ID, '_pkit_price', true ),
+				'price' => \ProducerKit\Core\Shop\price_parts( $p->ID )['price'],
 			],
 			$posts
 		);

@@ -17,7 +17,10 @@ if ( $product_id < 1 ) {
 	return;
 }
 
-$rows = \ProducerKit\Core\Availability\get_current( $product_id, $location_id );
+// A location's badge is about that place, so the online shop has no say in it.
+$rows = $location_id > 0
+	? \ProducerKit\Core\Availability\get_current( $product_id, $location_id )
+	: \ProducerKit\Core\Shop\status_rows( $product_id );
 
 if ( empty( $rows ) ) {
 	return;

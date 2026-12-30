@@ -44,8 +44,7 @@ add_action(
 	function ( string $column, int $post_id ): void {
 		switch ( $column ) {
 			case 'pkit_price':
-				$price = get_post_meta( $post_id, '_pkit_price', true );
-				$unit  = get_post_meta( $post_id, '_pkit_unit', true );
+				[ 'price' => $price, 'unit' => $unit ] = \ProducerKit\Core\Shop\price_parts( $post_id );
 				if ( $price ) {
 					echo esc_html( $price );
 					if ( $unit ) {
@@ -57,7 +56,7 @@ add_action(
 				break;
 
 			case 'pkit_availability':
-				$rows = \ProducerKit\Core\Availability\get_current( $post_id );
+				$rows = \ProducerKit\Core\Shop\status_rows( $post_id );
 				if ( ! empty( $rows ) ) {
 					$row         = $rows[0];
 					$status_text = \ProducerKit\Core\Availability\status_label( (string) $row->status );

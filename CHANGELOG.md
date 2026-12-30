@@ -26,6 +26,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Price and status can be placed in any Query Loop or product template, as a
   block bindings source called "Product details".
 
+- **Sell a product through WooCommerce.** Pre-orders are for pickup, with no
+  sizes and no shipping, so there was no way to sell a print by post. Set it up
+  as a WooCommerce product, then choose it in the new **Online Shop** panel
+  when editing the product in ProducerKit. Its page gets a **Buy online**
+  button, and the shop's price, such as "$45.00 – $120.00", is shown wherever
+  the product is. The typed price is kept as a fallback.
+
+  When it sells out in the shop, its page says so. A product you haven't given
+  an availability status yourself is also marked "Sold out" in the Product Grid
+  and on its card. A shop product that isn't published, or has a password,
+  shows nothing.
+
+  A product with sizes is left off the pre-order form, which can't ask for one.
+  Needs the WooCommerce Settlement module switched on.
+
 ### Changed
 
 - **WooCommerce Settlement starts off.** The readme always said it did, but it

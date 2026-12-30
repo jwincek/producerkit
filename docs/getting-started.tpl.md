@@ -27,6 +27,8 @@ inside the **ProducerKit** menu.
 
 **Taking money up front**: by default a pre-order is a reservation and nothing is charged. If you use WooCommerce, you can mark a product to take a **deposit** or the **full price** when someone orders it. First go to **ProducerKit** and press **Switch on** beside **WooCommerce Settlement** in the **Modules** table; it starts off. Then open the **Pre-Order Payment** panel when editing that product. A $50 deposit on a nucleus colony takes $100 for two and leaves $300 for pickup; anything else in the same order still asks for nothing. The balance is yours to collect either way: send a payment link, or take it at the table and mark it paid.
 
+**Selling online**: pre-orders are for pickup. To sell something you ship, or that comes in sizes, set it up as a WooCommerce product first, with its sizes, prices, stock and shipping. With **WooCommerce Settlement** switched on, edit the product in ProducerKit, open the **Online Shop** panel and choose the WooCommerce product under **Sold as**. Its page then shows the shop's price and a **Buy online** button, and "Sold out online" once it's gone. Change the price in WooCommerce and it changes everywhere. A product with sizes is left off the pre-order form, because the form has no way to ask which one.
+
 **Harvest list**: on the Pre-Orders screen, click **Harvest List** for per-pickup-date totals of everything to have ready — print it and take it to the field.
 
 **Fresh Sheet**: under **ProducerKit → Fresh Sheet**, print a one-pager of today's availability with prices, your hours, payment options, and a payment QR code — the morning sign for your {{place_lower}}.
