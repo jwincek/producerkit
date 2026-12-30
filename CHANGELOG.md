@@ -39,6 +39,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   yours, delete them under **Catalog**; they only come back if that trade is
   ticked.
 
+- A default term you delete stays deleted. Every admin page used to put back
+  any that were missing, so a potter who doesn't make mugs couldn't take "Mug"
+  off the request form, and a term given a new name and slug got its old self
+  back beside it. Each default term is now offered once. If you change your
+  mind, add the term again under **Catalog**.
+
 - The Producer Profile screen no longer arrives with Farm ticked. Ticking your
   own trade and saving gave you a farm as well, with the farm's words winning.
   Saving Farm on its own is also remembered now, so the "What do you make?"

@@ -150,6 +150,9 @@ function pkit_uninstall(): void {
 	delete_metadata( 'user', 0, 'pkit_producer_name', '', true );
 
 	delete_option( 'pkit_producer_profile' );
+	// Goes with the terms it describes. If those are kept, so is this, or a
+	// reinstall would bring back the ones the owner had deleted.
+	delete_option( 'pkit_seeded_terms' );
 	delete_option( 'pkit_disabled_modules' );
 	delete_option( 'pkit_delete_data_on_uninstall' );
 }

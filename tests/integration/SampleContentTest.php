@@ -232,9 +232,34 @@ final class SampleContentTest extends WP_UnitTestCase {
 	public function test_a_term_the_chosen_trade_uses_survives_removal(): void {
 		SampleData\seed_all();
 		update_option( Profiles\OPTION, [ 'farm' ] );
+		$this->load_an_admin_page();
 
 		SampleData\remove_all();
 
 		$this->assertContains( 'Produce', $this->type_names() );
+	}
+
+	public function test_samples_do_not_bring_a_deleted_term_back_for_good(): void {
+		update_option( Profiles\OPTION, [ 'farm' ] );
+		$this->load_an_admin_page();
+		wp_delete_term( get_term_by( 'name', 'Bread', 'pkit_product_type' )->term_id, 'pkit_product_type' );
+
+		SampleData\seed_all();
+		$this->load_an_admin_page();
+		$this->assertContains( 'Bread', $this->type_names(), 'The sample sourdough needs it.' );
+
+		SampleData\remove_all();
+
+		$this->assertNotContains( 'Bread', $this->type_names() );
+		$this->assertContains( 'Produce', $this->type_names() );
+	}
+
+	/**
+	 * Terms are seeded on admin pages, and nowhere else.
+	 */
+	private function load_an_admin_page(): void {
+		set_current_screen( 'dashboard' );
+		\ProducerKit\Core\Taxonomies\register();
+		unset( $GLOBALS['current_screen'] );
 	}
 }

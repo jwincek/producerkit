@@ -567,18 +567,14 @@ function remove_all(): void {
  * Remove the terms the samples created, unless they have become somebody's.
  *
  * Kept, and no longer marked: a term on any other post, one that has been
- * renamed, one with terms nested under it, and one the chosen trade seeds
- * anyway.
+ * renamed, and one with terms nested under it. A term the chosen trade seeds
+ * is not marked by now; see Taxonomies\give_term().
  */
 function remove_sample_terms(): void {
 	foreach ( [ 'pkit_product_type', 'pkit_event_type', 'pkit_material' ] as $taxonomy ) {
 		if ( ! taxonomy_exists( $taxonomy ) ) {
 			continue;
 		}
-
-		$vocabulary = \ProducerKit\Core\Taxonomies\should_seed( $taxonomy )
-			? (array) apply_filters( 'pkit_taxonomy_default_terms', [], $taxonomy )
-			: [];
 
 		$terms = get_terms(
 			[
@@ -595,7 +591,6 @@ function remove_sample_terms(): void {
 
 		foreach ( is_array( $terms ) ? $terms : [] as $term ) {
 			$keep = get_term_meta( $term->term_id, SAMPLE_META_KEY, true ) !== $term->name
-				|| in_array( $term->name, $vocabulary, true )
 				|| get_term_children( $term->term_id, $taxonomy )
 				// Not $term->count, which leaves out drafts.
 				|| get_objects_in_term( $term->term_id, $taxonomy );

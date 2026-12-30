@@ -181,6 +181,124 @@ final class TradeTermsTest extends WP_UnitTestCase {
 		$this->assertSame( $before, $this->names( 'pkit_product_type' ) );
 	}
 
+	/* ── What the owner changes stays changed ──────────── */
+
+	private function delete_term( string $name, string $taxonomy = 'pkit_product_type' ): void {
+		$term = get_term_by( 'name', $name, $taxonomy );
+		$this->assertInstanceOf( WP_Term::class, $term, "{$name} was never seeded." );
+		wp_delete_term( $term->term_id, $taxonomy );
+	}
+
+	public function test_a_deleted_term_stays_deleted(): void {
+		// The request form lists every product type, so a term that comes back
+		// is an offer the owner cannot withdraw.
+		update_option( Profiles\OPTION, [ 'pottery' ] );
+		$this->load_admin();
+		$this->delete_term( 'Mug' );
+		$this->delete_term( 'Workshop', 'pkit_event_type' );
+		$this->delete_term( 'Porcelain', 'pkit_material' );
+
+		$this->load_admin();
+
+		$this->assertNotContains( 'Mug', $this->names( 'pkit_product_type' ) );
+		$this->assertContains( 'Bowl', $this->names( 'pkit_product_type' ) );
+		$this->assertNotContains( 'Workshop', $this->names( 'pkit_event_type' ) );
+		$this->assertNotContains( 'Porcelain', $this->names( 'pkit_material' ) );
+	}
+
+	public function test_deleting_every_term_is_allowed(): void {
+		update_option( Profiles\OPTION, [ 'pottery' ] );
+		$this->load_admin();
+		foreach ( $this->names( 'pkit_season' ) as $season ) {
+			$this->delete_term( $season, 'pkit_season' );
+		}
+
+		$this->load_admin();
+
+		$this->assertSame( [], $this->names( 'pkit_season' ) );
+	}
+
+	public function test_a_renamed_term_does_not_get_its_old_self_beside_it(): void {
+		update_option( Profiles\OPTION, [ 'pottery' ] );
+		$this->load_admin();
+		$mug = get_term_by( 'name', 'Mug', 'pkit_product_type' );
+		wp_update_term(
+			$mug->term_id,
+			'pkit_product_type',
+			[
+				'name' => 'Tankard',
+				'slug' => 'tankard',
+			]
+		);
+
+		$this->load_admin();
+
+		$this->assertContains( 'Tankard', $this->names( 'pkit_product_type' ) );
+		$this->assertNotContains( 'Mug', $this->names( 'pkit_product_type' ) );
+	}
+
+	public function test_adding_a_trade_brings_only_that_trades_terms(): void {
+		update_option( Profiles\OPTION, [ 'pottery' ] );
+		$this->load_admin();
+		$this->delete_term( 'Mug' );
+		// Both trades have one of these.
+		$this->delete_term( 'Bowl' );
+
+		update_option( Profiles\OPTION, [ 'pottery', 'woodworking' ] );
+		$this->load_admin();
+
+		$types = $this->names( 'pkit_product_type' );
+		$this->assertContains( 'Cutting Board', $types );
+		$this->assertNotContains( 'Mug', $types );
+		$this->assertNotContains( 'Bowl', $types );
+	}
+
+	public function test_unticking_a_trade_and_ticking_it_again_restores_its_terms(): void {
+		update_option( Profiles\OPTION, [ 'pottery' ] );
+		$this->load_admin();
+		$this->delete_term( 'Mug' );
+		$this->delete_term( 'Porcelain', 'pkit_material' );
+
+		// A farm has no material field at all, so that one is not even
+		// registered in between.
+		update_option( Profiles\OPTION, [ 'farm' ] );
+		$this->load_admin();
+		update_option( Profiles\OPTION, [ 'pottery' ] );
+		$this->load_admin();
+
+		$this->assertContains( 'Mug', $this->names( 'pkit_product_type' ) );
+		$this->assertContains( 'Porcelain', $this->names( 'pkit_material' ) );
+	}
+
+	public function test_a_term_added_to_a_trade_later_still_arrives(): void {
+		update_option( Profiles\OPTION, [ 'pottery' ] );
+		$this->load_admin();
+		$this->delete_term( 'Mug' );
+
+		// What an update that extends the profile would do.
+		add_filter(
+			'pkit_taxonomy_default_terms',
+			static fn ( array $terms, string $taxonomy ): array => 'pkit_product_type' === $taxonomy ? array_merge( $terms, [ 'Butter Dish' ] ) : $terms,
+			20,
+			2
+		);
+		$this->load_admin();
+
+		$this->assertContains( 'Butter Dish', $this->names( 'pkit_product_type' ) );
+		$this->assertNotContains( 'Mug', $this->names( 'pkit_product_type' ) );
+	}
+
+	public function test_an_ordinary_admin_page_looks_nothing_up(): void {
+		// It used to check every default term, one at a time, on each page.
+		update_option( Profiles\OPTION, [ 'pottery' ] );
+		$this->load_admin();
+
+		$before = get_num_queries();
+		$this->load_admin();
+
+		$this->assertSame( $before, get_num_queries() );
+	}
+
 	/* ── The picker ────────────────────────────────────── */
 
 	public function test_the_picker_starts_with_nothing_ticked(): void {

@@ -298,6 +298,24 @@ final class DataRetentionTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The record of which default terms were given out describes the terms, so
+	 * it shares their fate. Removed on its own, a reinstall would bring back
+	 * every one the owner had deleted.
+	 */
+	public function test_uninstall_keeps_the_seeded_record_as_long_as_the_terms(): void {
+		$record = [ 'pkit_product_type' => [ 'Mug' ] ];
+		update_option( 'pkit_seeded_terms', $record );
+
+		delete_option( 'pkit_delete_data_on_uninstall' );
+		$this->run_uninstall();
+		$this->assertSame( $record, get_option( 'pkit_seeded_terms' ) );
+
+		update_option( 'pkit_delete_data_on_uninstall', 1 );
+		$this->run_uninstall();
+		$this->assertFalse( get_option( 'pkit_seeded_terms' ) );
+	}
+
+	/**
 	 * The deletion path has to reach every setting, including per-person ones.
 	 */
 	public function test_uninstall_on_request_removes_settings_and_user_meta(): void {

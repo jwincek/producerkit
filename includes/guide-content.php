@@ -15,7 +15,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 return [
-	'source_hash' => '0d8d0619565c4d777f4fcfae23e5141d91a0868977c5b1a4fc2afe6bdfff4f5b',
+	'source_hash' => 'b2046652bad65b0f5b4e24e65ccfe322a376b55990a03673aa06343cb6e274bf',
 	'html'        => <<<'PKITGUIDE'
 <h1>Getting Started with ProducerKit</h1>
 <p>Welcome! This guide walks you through setting up your website's tools — your {{place_lower}} status, availability board, events, and more. You don't need to know how to code. Everything here happens through the WordPress admin.</p>
@@ -61,7 +61,7 @@ work you have already typed.</p>
 combine, and further down the same screen each person can pick which trade's
 wording <em>they</em> read — so a farm that also bakes can have one of you reading
 Milling Notes and the other reading Baking Notes.</p>
-<p>Once you have chosen, the plugin adds default terms for your trade — for {{trade}} that is {{product_types_label}} ({{product_types}}), Seasons (Spring, Summer, Fall, Winter), and {{event_types_label}} ({{event_types}}). You can use these as-is or rename them.</p>
+<p>Once you have chosen, the plugin adds default terms for your trade — for {{trade}} that is {{product_types_label}} ({{product_types}}), Seasons (Spring, Summer, Fall, Winter), and {{event_types_label}} ({{event_types}}). You can use these as they are, rename them, or delete the ones you don't need.</p>
 <hr>
 <hr>
 <h2>Step 2: Set Up Where You Sell</h2>
