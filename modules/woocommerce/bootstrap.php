@@ -35,6 +35,7 @@ require_once __DIR__ . '/includes/checkout.php';
 require_once __DIR__ . '/includes/order-sync.php';
 require_once __DIR__ . '/includes/payment-view.php';
 require_once __DIR__ . '/includes/shop-link.php';
+require_once __DIR__ . '/includes/create-product.php';
 require_once __DIR__ . '/includes/preorder-payments.php';
 require_once __DIR__ . '/includes/commission-payments.php';
 require_once __DIR__ . '/includes/make-list.php';

@@ -26,8 +26,48 @@ class WC_Product {
 	/** @param array<string, mixed> $data */
 	public function __construct( protected int $id, protected array $data ) {}
 
+	/**
+	 * Every setting that is only kept and handed back. One nobody set is what
+	 * WooCommerce would say it is: nothing.
+	 *
+	 * @param mixed[] $args
+	 */
+	public function __call( string $name, array $args ): mixed {
+		[ $verb, $prop ] = explode( '_', $name, 2 );
+
+		if ( 'set' === $verb ) {
+			$this->data[ $prop ] = $args[0];
+			return null;
+		}
+
+		return $this->data[ $prop ] ?? match ( $prop ) {
+			'attributes', 'default_attributes', 'category_ids', 'children' => [],
+			'manage_stock', 'downloadable', 'virtual'                       => false,
+			default                                                         => '',
+		};
+	}
+
+	public function save(): int {
+		$post = [
+			'post_type'    => $this->is_type( 'variation' ) ? 'product_variation' : 'product',
+			'post_title'   => $this->data['name'] ?? '',
+			'post_status'  => $this->data['status'] ?? 'publish',
+			'post_parent'  => $this->data['parent_id'] ?? 0,
+			'post_content' => $this->data['description'] ?? '',
+		];
+
+		$this->id = (int) wp_insert_post( wp_slash( $this->id ? [ 'ID' => $this->id ] + $post : $post ) );
+		update_post_meta( $this->id, '_stand_in', wp_slash( $this->data ) );
+
+		return $this->id;
+	}
+
+	public function get_type(): string {
+		return $this->data['type'] ?? 'simple';
+	}
+
 	public function is_type( string|array $type ): bool {
-		return in_array( $this->data['type'] ?? 'simple', (array) $type, true );
+		return in_array( $this->get_type(), (array) $type, true );
 	}
 
 	public function get_status(): string {
@@ -66,10 +106,6 @@ class WC_Product {
 		return (string) get_post( $this->id )->post_title;
 	}
 
-	public function get_image_id(): string {
-		return (string) ( $this->data['image'] ?? '' );
-	}
-
 	public function needs_shipping(): bool {
 		return empty( $this->data['virtual'] );
 	}
@@ -98,6 +134,41 @@ class WC_Product_Variable extends WC_Product {
 	public function get_price(): string {
 		return (string) $this->get_variation_price( 'min' );
 	}
+
+	/** @return int[] */
+	public function get_children(): array {
+		return get_posts(
+			[
+				'post_type'   => 'product_variation',
+				'post_parent' => $this->id,
+				'post_status' => 'any',
+				'numberposts' => -1,
+				'orderby'     => 'ID',
+				'order'       => 'ASC',
+				'fields'      => 'ids',
+			]
+		);
+	}
+
+	public static function sync( int $id ): void {}
+}
+
+/** Something a buyer chooses between, or only reads. */
+class WC_Product_Attribute {
+
+	/** @param string[] $options */
+	public function __construct( public string $name, public array $options, private bool $variation ) {}
+
+	public function get_variation(): bool {
+		return $this->variation;
+	}
+}
+
+/** A blank product of a kind, as the real one gives before anything is saved. */
+function wc_get_product_object( string $type, int $id = 0 ): WC_Product {
+	$data = [ 'type' => $type ];
+
+	return 'variable' === $type ? new WC_Product_Variable( $id, $data ) : new WC_Product( $id, $data );
 }
 
 function wc_get_product( int $id ): WC_Product|false {

@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Create a product's shop product with one button.** Somebody with forty
+  prints in the same three sizes had to type the sizes and prices into
+  WooCommerce forty times. In the **Online Shop** panel, press **Create shop
+  product** and it is drafted for you, with the name, picture and text from the
+  page you are on, and linked to it.
+
+  Sizes, prices, weights and shipping are copied from a shop product you have
+  already set up. The newest one of the same product type is suggested, and you
+  can choose another. With none chosen, it starts with the price you typed.
+
+  It is always a draft, so nothing is on sale until you have looked at it.
+  Stock counts, sale prices, SKUs, pictures of each size and files to download
+  are not copied, because they are about the other product.
+
 - **A list of what paid shop orders need made.** WooCommerce shows one order at
   a time, so finding out how many 11×14s on cotton rag to print meant opening
   each one. **ProducerKit → Make List** adds them up by product, size and
