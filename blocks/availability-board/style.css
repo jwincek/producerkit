@@ -5,7 +5,7 @@
 /* ── Base ──────────────────────────────────────── */
 
 .pkit-avail-board {
-	--_pkit-board-gap: 0.75rem;
+	--_pkit-board-gap: calc(0.75rem * var(--pkit-space));
 	font-family: inherit;
 	line-height: 1.5;
 }
@@ -21,7 +21,7 @@
 .pkit-avail-board__empty {
 	text-align: center;
 	font-size: 1rem;
-	font-style: italic;
+	font-style: var(--pkit-note-style, italic);
 	padding: 2rem 1rem;
 }
 
@@ -111,9 +111,9 @@
 .pkit-avail-board__legend {
 	flex-basis: 100%;
 	font-size: 0.7rem;
-	font-weight: 600;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
+	font-weight: var(--pkit-label-weight, 600);
+	letter-spacing: var(--pkit-label-spacing, 0.08em);
+	text-transform: var(--pkit-label-case, uppercase);
 }
 
 /* Status is an include-set, so it is drawn as one. */
@@ -243,7 +243,7 @@
 /* ── Group ─────────────────────────────────────── */
 
 .pkit-avail-board__group {
-	margin-bottom: 1.5rem;
+	margin-bottom: calc(1.5rem * var(--pkit-space));
 }
 
 .pkit-avail-board__group-title {
@@ -251,9 +251,9 @@
 	align-items: center;
 	gap: 0.5rem;
 	font-size: 1.1rem;
-	margin: 0 0 0.75rem;
+	margin: 0 0 calc(0.75rem * var(--pkit-space));
 	padding-bottom: 0.35rem;
-	border-bottom: 2px solid var(--pkit-line);
+	border-bottom: var(--pkit-rule) solid var(--pkit-line);
 }
 
 .pkit-avail-board__group-count {
@@ -274,8 +274,8 @@
 
 .pkit-avail-board--grid .pkit-avail-board__item {
 	display: flex;
-	gap: 0.75rem;
-	padding: 0.75rem;
+	gap: calc(0.75rem * var(--pkit-space));
+	padding: calc(0.75rem * var(--pkit-space));
 	border: 1px solid var(--pkit-line);
 	border-radius: var(--pkit-radius);
 	transition: box-shadow 0.15s;
@@ -297,7 +297,7 @@
 	display: flex;
 	align-items: center;
 	gap: 0.75rem;
-	padding: 0.6rem 0.75rem;
+	padding: calc(0.6rem * var(--pkit-space)) 0.75rem;
 	border-bottom: 1px solid var(--pkit-line-soft);
 	transition: background 0.1s;
 }
@@ -376,7 +376,7 @@ a.pkit-avail-board__item-name {
 .pkit-avail-board__item-note {
 	display: block;
 	font-size: 0.8rem;
-	font-style: italic;
+	font-style: var(--pkit-note-style, italic);
 	margin-top: 0.15rem;
 }
 
@@ -391,10 +391,12 @@ a.pkit-avail-board__item-name {
 	padding: 0.1rem 0.4rem;
 	border-radius: var(--pkit-radius-pill);
 	border: 1px solid var(--pkit-line);
+	text-transform: var(--pkit-label-case, inherit);
+	letter-spacing: var(--pkit-label-spacing, inherit);
 }
 
 .pkit-avail-board__timestamp {
-	font-style: italic;
+	font-style: var(--pkit-note-style, italic);
 }
 
 /* ── Screen reader text ────────────────────────── */

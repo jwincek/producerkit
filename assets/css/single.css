@@ -3,15 +3,15 @@
  */
 
 .pkit-single-details {
-	margin-top: 2rem;
-	padding-top: 1.5rem;
-	border-top: 2px solid var(--pkit-line);
+	margin-top: calc(2rem * var(--pkit-space));
+	padding-top: calc(1.5rem * var(--pkit-space));
+	border-top: var(--pkit-rule) solid var(--pkit-line);
 }
 
 .pkit-single-details__row {
 	display: flex;
 	gap: 1rem;
-	padding: 0.5rem 0;
+	padding: calc(0.5rem * var(--pkit-space)) 0;
 	border-bottom: 1px solid var(--pkit-line-soft);
 	font-size: 0.95rem;
 }
@@ -22,10 +22,10 @@
 
 .pkit-single-details__label {
 	flex: 0 0 120px;
-	font-weight: 600;
+	font-weight: var(--pkit-label-weight, 600);
 	font-size: 0.85rem;
-	text-transform: uppercase;
-	letter-spacing: 0.04em;
+	text-transform: var(--pkit-label-case, uppercase);
+	letter-spacing: var(--pkit-label-spacing, 0.04em);
 	padding-top: 0.1rem;
 }
 
@@ -110,7 +110,45 @@
 	word-wrap: normal !important;
 }
 
+/* ── The pages a customer's own link opens ─────── */
+
+/* A quote, a pre-order or a booking, as the same two columns. */
+.pkit-token-page dl {
+	display: grid;
+	grid-template-columns: minmax(120px, max-content) 1fr;
+	margin: 1.5rem 0;
+	border-top: var(--pkit-rule) solid var(--pkit-line);
+}
+
+.pkit-token-page dt,
+.pkit-token-page dd {
+	margin: 0;
+	padding: calc(0.5rem * var(--pkit-space)) 0;
+	border-bottom: 1px solid var(--pkit-line-soft);
+}
+
+.pkit-token-page dt {
+	padding-inline-end: 1rem;
+	font-weight: var(--pkit-label-weight, 600);
+	font-size: 0.85rem;
+	text-transform: var(--pkit-label-case, uppercase);
+	letter-spacing: var(--pkit-label-spacing, 0.04em);
+}
+
 @media (max-width: 480px) {
+
+	.pkit-token-page dl {
+		grid-template-columns: 1fr;
+	}
+
+	.pkit-token-page dt {
+		padding-block-end: 0;
+		border-bottom: none;
+	}
+
+	.pkit-token-page dd {
+		padding-block-start: 0;
+	}
 
 	.pkit-single-details__row {
 		flex-direction: column;

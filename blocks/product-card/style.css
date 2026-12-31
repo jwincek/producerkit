@@ -5,10 +5,10 @@
 .pkit-product-card {
     box-sizing: border-box;
     display: flex;
-    gap: 1.25rem;
+    gap: calc(1.25rem * var(--pkit-space));
     border: 1px solid var(--pkit-line);
     border-radius: var(--pkit-radius);
-    padding: 1rem;
+    padding: calc(1rem * var(--pkit-space));
 }
 
 .pkit-product-card__loading {
@@ -53,16 +53,17 @@
 .pkit-product-card__producer {
     display: block;
     font-size: 0.8125rem;
-    font-style: italic;
+    font-style: var(--pkit-note-style, italic);
     margin-bottom: 0.25rem;
 }
 
 .pkit-product-card__type {
     display: inline-block;
     font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 0.5rem;
+    text-transform: var(--pkit-label-case, uppercase);
+    letter-spacing: var(--pkit-label-spacing, 0.05em);
+    margin-bottom: calc(0.5rem * var(--pkit-space));
+    font-weight: var(--pkit-label-weight, inherit);
 }
 
 .pkit-product-card__price {
@@ -76,7 +77,7 @@
 .pkit-product-card__seasons {
     display: flex;
     gap: 0.375rem;
-    margin-top: 0.5rem;
+    margin-top: calc(0.5rem * var(--pkit-space));
 }
 
 .pkit-product-card__season-badge {
@@ -84,6 +85,8 @@
     padding: 0.15rem 0.5rem;
     border-radius: var(--pkit-radius-pill);
     border: 1px solid var(--pkit-line-strong);
+    text-transform: var(--pkit-label-case, inherit);
+    letter-spacing: var(--pkit-label-spacing, inherit);
 }
 
 /*
@@ -100,6 +103,8 @@
 
 .pkit-product-card__detail-label {
     margin: 0;
+    text-transform: var(--pkit-label-case, inherit);
+    letter-spacing: var(--pkit-label-spacing, inherit);
 }
 
 .pkit-product-card__detail-value {
@@ -108,12 +113,12 @@
 
 .pkit-product-card__notes {
     font-size: 0.85rem;
-    font-style: italic;
-    margin-top: 0.5rem;
+    font-style: var(--pkit-note-style, italic);
+    margin-top: calc(0.5rem * var(--pkit-space));
 }
 
 .pkit-product-card__availability {
-    margin-top: 0.75rem;
+    margin-top: calc(0.75rem * var(--pkit-space));
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -125,7 +130,7 @@
 }
 
 .pkit-product-card__sources {
-    margin-top: 0.75rem;
+    margin-top: calc(0.75rem * var(--pkit-space));
     font-size: 0.85rem;
 }
 

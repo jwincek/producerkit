@@ -166,6 +166,8 @@ The quickest way is to let the plugin make the pages:
 
 Pages you already have are never changed, and a page you delete stays deleted unless you tick it again. **Home (starter)** doesn't replace your front page. To use it as one, publish it, then choose it under **Settings → Reading**.
 
+**Pick a style**: also on the **ProducerKit** screen, **Style** sets how everything the plugin adds is drawn, across the whole site. **Standard** is softly rounded. **Professional** has square corners, thin lines and closer spacing. Click one, then **Save style**. Your theme still decides the colors and fonts, and you can still change a single block in its own settings.
+
 You can also build a page yourself. Go to any page in the editor (or create a new one) and add blocks from the **ProducerKit** category:
 
 ### Homepage (recommended blocks)

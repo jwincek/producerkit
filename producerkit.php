@@ -237,6 +237,7 @@ require_once PLUGIN_DIR . '/includes/admin-guide.php';
 // Sample data markers load on both front and admin.
 require_once PLUGIN_DIR . '/includes/modules.php';
 require_once PLUGIN_DIR . '/includes/guide.php';
+require_once PLUGIN_DIR . '/includes/styles.php';
 require_once PLUGIN_DIR . '/includes/sample-data-markers.php';
 
 // Data migrations. Front and admin both, since a site may be reached by a
@@ -252,7 +253,8 @@ require_once PLUGIN_DIR . '/includes/upgrade.php';
  *
  * `pkit-shared` holds every color, corner and shadow the blocks use, so a
  * block.json asks for it by name beside its own style.css. A name has to be
- * registered before it is asked for, which is why this runs first below.
+ * registered before it is asked for, which is why this runs first below. The
+ * style chosen for the site is printed after it.
  */
 function register_shared_styles(): void {
 	wp_register_style( 'pkit-shared', plugins_url( 'assets/css/shared.css', __FILE__ ), [], VERSION );
@@ -262,6 +264,8 @@ function register_shared_styles(): void {
 	// fetched, as WordPress already does for each block's own.
 	wp_style_add_data( 'pkit-shared', 'path', PLUGIN_DIR . '/assets/css/shared.css' );
 	wp_style_add_data( 'pkit-single', 'path', PLUGIN_DIR . '/assets/css/single.css' );
+
+	Styles\apply();
 }
 
 /**

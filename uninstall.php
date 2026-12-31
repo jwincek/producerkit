@@ -41,6 +41,7 @@ function pkit_uninstall(): void {
 		'pkit_commissions_db_version',
 		'pkit_wc_settlement_db_version',
 		'pkit_editions_db_version',
+		'pkit_style',
 		'pkit_meta_key_version',
 		'pkit_sample_data_loaded',
 		'pkit_producer_profile_flush',

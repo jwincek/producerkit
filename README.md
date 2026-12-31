@@ -28,11 +28,13 @@ producerkit/
 ├── includes/
 │   ├── admin-dashboard.php            # Admin dashboard with module status
 │   ├── default-pages.php              # The page checklist on the dashboard
+│   ├── styles.php                     # The site's style, chosen on the dashboard
 │   ├── sample-data.php                # Load/remove sample data toggle
 │   └── sample-data-markers.php        # Front-end "Sample" badges, admin notices
 ├── assets/css/
-│   ├── shared.css                     # Every color, corner and line the blocks use
-│   └── single.css                     # Details on product, source, location, event pages
+│   ├── shared.css                     # Every color, corner, line and space the blocks use
+│   ├── single.css                     # Details on product, source, location, event pages
+│   └── styles/                        # One file per style: settings from shared.css, no rules
 ├── assets/js/
 │   ├── store.js                       # Shared Interactivity store (one namespace)
 │   └── interactivity/                 # Feature modules; blocks import these
@@ -320,6 +322,12 @@ The editor preview reads the same values from `pkit_display`, a REST field on `p
 `includes/default-pages.php` lists the pages a site could have and creates the ones ticked, as drafts. A page it created carries its key in `_pkit_generated_page`, so it is still recognized after its title, its address or the site's trade changes. `pkit_offered_pages` holds the keys already offered: a page starts ticked only the first time it is possible. A page waiting for something, such as a location or a module, is listed with the reason.
 
 A profile that sets `'from_a_stand' => true` gets a starter home page about today: the stand banner and the availability board. Every other profile gets the section above.
+
+### Styles
+
+`includes/styles.php` lists the styles an owner can choose from and keeps the choice in `pkit_style`. A style is a file in `assets/css/styles/` holding one `:root` rule that changes `--pkit-*` settings from `shared.css`. It is printed straight after that file, so it reaches every block, the detail pages, the customer pages and the editor.
+
+To add one, add the file and an entry in `all()`. The dashboard draws its preview from the same file. A style can't set a color, because those come from the theme, and it can't hold rules for one block, because the next block would be missed. If a style needs something no setting covers, add the setting to `shared.css` and use it in every block it applies to. A setting left as `initial` there means each rule keeps its own value, written as the fallback: `var(--pkit-label-case, uppercase)`.
 
 ### Interactivity API Patterns (WP 6.9)
 

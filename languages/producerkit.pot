@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-31T19:45:30+00:00\n"
+"POT-Creation-Date: 2026-12-31T19:55:33+00:00\n"
 "Project-Id-Version: ProducerKit 2.10.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -16,7 +16,7 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: producerkit.php:3
-#: producerkit.php:403
+#: producerkit.php:407
 #: includes/admin-dashboard.php:32
 #: includes/admin-dashboard.php:33
 #: includes/admin-dashboard.php:145
@@ -746,107 +746,107 @@ msgstr ""
 msgid "Not available (requires WP 6.9+)"
 msgstr ""
 
-#: includes/admin-dashboard.php:463
+#: includes/admin-dashboard.php:466
 msgid "No pages yet"
 msgstr ""
 
-#: includes/admin-dashboard.php:464
+#: includes/admin-dashboard.php:467
 msgid "Visitors see your work, events and forms on the pages you choose."
 msgstr ""
 
-#: includes/admin-dashboard.php:467
+#: includes/admin-dashboard.php:470
 msgid "Choose pages"
 msgstr ""
 
 #. translators: %d: number of products without a featured photo.
-#: includes/admin-dashboard.php:491
+#: includes/admin-dashboard.php:494
 #, php-format
 msgid "%d product without a photo"
 msgid_plural "%d products without photos"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:492
+#: includes/admin-dashboard.php:495
 msgid "Products look better on the availability board with images."
 msgstr ""
 
-#: includes/admin-dashboard.php:495
-#: includes/admin-dashboard.php:521
+#: includes/admin-dashboard.php:498
+#: includes/admin-dashboard.php:524
 msgid "View Products"
 msgstr ""
 
 #. translators: %d: number of products without a price.
-#: includes/admin-dashboard.php:517
+#: includes/admin-dashboard.php:520
 #, php-format
 msgid "%d product without a price"
 msgid_plural "%d products without prices"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:518
+#: includes/admin-dashboard.php:521
 msgid "Visitors see the price on the availability board and product pages."
 msgstr ""
 
 #. translators: %d: number of events without a start date.
-#: includes/admin-dashboard.php:536
+#: includes/admin-dashboard.php:539
 #, php-format
 msgid "%d event without a start date"
 msgid_plural "%d events without start dates"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:537
+#: includes/admin-dashboard.php:540
 msgid "Events need a start date to appear in the event list."
 msgstr ""
 
-#: includes/admin-dashboard.php:540
+#: includes/admin-dashboard.php:543
 msgid "View Events"
 msgstr ""
 
 #. translators: %d: number of locations without an address.
-#: includes/admin-dashboard.php:555
+#: includes/admin-dashboard.php:558
 #, php-format
 msgid "%d location without an address"
 msgid_plural "%d locations without addresses"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:556
+#: includes/admin-dashboard.php:559
 msgid "The address shows on location cards and the stand banner."
 msgstr ""
 
-#: includes/admin-dashboard.php:559
+#: includes/admin-dashboard.php:562
 msgid "View Locations"
 msgstr ""
 
 #. translators: %d: number of products with availability over a week old.
-#: includes/admin-dashboard.php:588
+#: includes/admin-dashboard.php:591
 #, php-format
 msgid "%d product with availability over a week old"
 msgid_plural "%d products with availability over a week old"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:589
+#: includes/admin-dashboard.php:592
 msgid "Consider refreshing the availability board."
 msgstr ""
 
-#: includes/admin-dashboard.php:592
-#: includes/admin-dashboard.php:618
+#: includes/admin-dashboard.php:595
+#: includes/admin-dashboard.php:621
 #: modules/availability-board/includes/admin-quick-entry.php:24
 #: modules/availability-board/includes/admin-quick-entry.php:78
 msgid "Update Availability"
 msgstr ""
 
 #. translators: %d: number of products not on the availability board.
-#: includes/admin-dashboard.php:614
+#: includes/admin-dashboard.php:617
 #, php-format
 msgid "%d product not on the availability board"
 msgid_plural "%d products not on the availability board"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:615
+#: includes/admin-dashboard.php:618
 msgid "These products won't show up for visitors until you set their status."
 msgstr ""
 
@@ -931,6 +931,7 @@ msgid "Add New Product"
 msgstr ""
 
 #: includes/default-pages.php:505
+#: includes/styles.php:79
 msgid "You are not allowed to do this."
 msgstr ""
 
@@ -1228,6 +1229,65 @@ msgstr ""
 
 #: includes/sample-data.php:481
 msgid "This is where you say what is happening, who it is for and what to expect. The details below come from the event’s own settings."
+msgstr ""
+
+#: includes/styles.php:35
+msgid "Standard"
+msgstr ""
+
+#: includes/styles.php:36
+msgid "Softly rounded, with room to breathe."
+msgstr ""
+
+#: includes/styles.php:39
+msgid "Professional"
+msgstr ""
+
+#: includes/styles.php:40
+msgid "Square corners, thin lines and closer spacing."
+msgstr ""
+
+#: includes/styles.php:143
+#: includes/styles.php:161
+#: modules/producer-profiles/profiles/beekeeping.php:22
+msgid "Style"
+msgstr ""
+
+#: includes/styles.php:148
+msgid "Style saved."
+msgstr ""
+
+#: includes/styles.php:149
+msgid "See your site"
+msgstr ""
+
+#: includes/styles.php:154
+msgid "How everything ProducerKit adds to your site is drawn. Colors and fonts come from your theme, and anything you have set on a single block stays as you set it."
+msgstr ""
+
+#: includes/styles.php:173
+msgid "Save style"
+msgstr ""
+
+#: includes/styles.php:185
+msgid "Something you make"
+msgstr ""
+
+#: includes/styles.php:186
+#: blocks/availability-board/index.js:525
+msgid "Product type"
+msgstr ""
+
+#: includes/styles.php:191
+msgid "A note about how it was made."
+msgstr ""
+
+#: includes/styles.php:196
+msgid "Workshop"
+msgstr ""
+
+#: includes/styles.php:197
+msgid "An event of yours"
 msgstr ""
 
 #: modules/availability-board/includes/abilities.php:25
@@ -3970,10 +4030,6 @@ msgid "Floral Sources"
 msgstr ""
 
 #: modules/producer-profiles/profiles/beekeeping.php:22
-msgid "Style"
-msgstr ""
-
-#: modules/producer-profiles/profiles/beekeeping.php:22
 msgid "Styles"
 msgstr ""
 
@@ -6444,10 +6500,6 @@ msgstr ""
 
 #: blocks/availability-board/index.js:502
 msgid "List"
-msgstr ""
-
-#: blocks/availability-board/index.js:525
-msgid "Product type"
 msgstr ""
 
 #: blocks/availability-board/index.js:526

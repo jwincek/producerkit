@@ -15,7 +15,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 return [
-	'source_hash' => 'a71c7f9589f913424ad42ae286ea221e8651116d08d68736e5a95cf4f80153f6',
+	'source_hash' => '9fc8eb4d3e8087dd9ac2af0bbf61c652d05f60eaedc21606e35b0400a10e4786',
 	'html'        => <<<'PKITGUIDE'
 <h1>Getting Started with ProducerKit</h1>
 <p>Welcome! This guide walks you through setting up your website's tools — your {{place_lower}} status, availability board, events, and more. You don't need to know how to code. Everything here happens through the WordPress admin.</p>
@@ -149,6 +149,7 @@ Milling Notes and the other reading Baking Notes.</p>
 <li>Check your menu. Some themes add new pages to it by themselves. If yours doesn't, click <strong>Edit your menu</strong> under the list.</li>
 </ol>
 <p>Pages you already have are never changed, and a page you delete stays deleted unless you tick it again. <strong>Home (starter)</strong> doesn't replace your front page. To use it as one, publish it, then choose it under <strong>Settings → Reading</strong>.</p>
+<p><strong>Pick a style</strong>: also on the <strong>ProducerKit</strong> screen, <strong>Style</strong> sets how everything the plugin adds is drawn, across the whole site. <strong>Standard</strong> is softly rounded. <strong>Professional</strong> has square corners, thin lines and closer spacing. Click one, then <strong>Save style</strong>. Your theme still decides the colors and fonts, and you can still change a single block in its own settings.</p>
 <p>You can also build a page yourself. Go to any page in the editor (or create a new one) and add blocks from the <strong>ProducerKit</strong> category:</p>
 <h3>Homepage (recommended blocks)</h3>
 <ul>

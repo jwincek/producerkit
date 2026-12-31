@@ -24,11 +24,11 @@
 
 .pkit-event-card {
     display: flex;
-    gap: 1rem;
-    padding: 1rem;
+    gap: calc(1rem * var(--pkit-space));
+    padding: calc(1rem * var(--pkit-space));
     border: 1px solid var(--pkit-line);
     border-radius: var(--pkit-radius);
-    margin-bottom: 0.75rem;
+    margin-bottom: calc(0.75rem * var(--pkit-space));
     transition: box-shadow 0.15s;
 }
 
@@ -40,7 +40,7 @@
    the picture steps back. */
 .pkit-event-card--cancelled {
     border-left: 3px solid var(--pkit-bad-mark);
-    padding-left: calc(1rem - 2px);
+    padding-left: calc(1rem * var(--pkit-space) - 2px);
 }
 
 .pkit-event-card--cancelled .pkit-event-card__image {
@@ -76,9 +76,9 @@
 
 .pkit-event-card__type-badge {
     font-size: 0.65rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-weight: var(--pkit-label-weight, 700);
+    text-transform: var(--pkit-label-case, uppercase);
+    letter-spacing: var(--pkit-label-spacing, 0.05em);
     padding: 0.15rem 0.5rem;
     border-radius: var(--pkit-radius-pill);
     border: 1px solid var(--pkit-line-strong);
@@ -86,12 +86,13 @@
 
 .pkit-event-card__cancelled-badge {
     font-size: 0.65rem;
-    font-weight: 700;
-    text-transform: uppercase;
+    font-weight: var(--pkit-label-weight, 700);
+    text-transform: var(--pkit-label-case, uppercase);
     padding: 0.15rem 0.5rem;
     border-radius: var(--pkit-radius-pill);
     background: var(--pkit-bad-background);
     color: var(--pkit-bad-text);
+    letter-spacing: var(--pkit-label-spacing, inherit);
 }
 
 .pkit-event-card__title {
@@ -138,7 +139,7 @@
 /* ── Excerpt ───────────────────────────────────── */
 
 .pkit-event-card__excerpt {
-    margin: 0.5rem 0;
+    margin: calc(0.5rem * var(--pkit-space)) 0;
     font-size: 0.9rem;
 }
 
@@ -174,8 +175,8 @@ a.pkit-event-card__donate-link {
 /* ── RSVP section ──────────────────────────────── */
 
 .pkit-event-card__rsvp {
-    margin-top: 0.75rem;
-    padding-top: 0.75rem;
+    margin-top: calc(0.75rem * var(--pkit-space));
+    padding-top: calc(0.75rem * var(--pkit-space));
     border-top: 1px solid var(--pkit-line-soft);
 }
 
@@ -247,7 +248,7 @@ a.pkit-event-card__donate-link {
 .pkit-event-card__rsvp-full,
 .pkit-event-card__rsvp-closed {
     font-size: 0.85rem;
-    font-style: italic;
+    font-style: var(--pkit-note-style, italic);
     margin: 0;
 }
 

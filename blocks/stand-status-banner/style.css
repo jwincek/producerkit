@@ -56,10 +56,10 @@
 }
 
 .pkit-stand-banner__status-label {
-    font-weight: 700;
-    text-transform: uppercase;
+    font-weight: var(--pkit-label-weight, 700);
+    text-transform: var(--pkit-label-case, uppercase);
     font-size: 0.8rem;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--pkit-label-spacing, 0.06em);
 }
 
 /* ── Name ──────────────────────────────────────── */
@@ -75,7 +75,7 @@
 
 .pkit-stand-banner__message {
     margin: 0.35rem 0 0;
-    font-style: italic;
+    font-style: var(--pkit-note-style, italic);
     font-size: 0.95rem;
 }
 
@@ -161,7 +161,7 @@ a.pkit-stand-banner__payment-link {
     align-items: flex-start;
     justify-content: space-between;
     gap: 1.5rem;
-    padding: 1.25rem 1.5rem;
+    padding: calc(1.25rem * var(--pkit-space)) calc(1.5rem * var(--pkit-space));
     border-radius: var(--pkit-radius);
 }
 
@@ -247,7 +247,7 @@ a.pkit-stand-banner__payment-link {
 
 .pkit-stand-banner--card {
     max-width: 400px;
-    padding: 1.5rem;
+    padding: calc(1.5rem * var(--pkit-space));
     border-radius: var(--pkit-radius);
     text-align: center;
 }

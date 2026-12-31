@@ -66,6 +66,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   you never make to order, such as an original, can be left off for good. Needs
   WooCommerce Settlement switched on.
 
+- **A style for the whole site.** Under **Style** on the ProducerKit dashboard,
+  choose between the standard look and **Professional**: square corners, thin
+  lines and closer spacing. A small preview shows each. It covers every block,
+  the pages for products, events, sources and locations, and the ones customers
+  open to answer a quote or look up an order. Colors and fonts are still your
+  theme's, and whatever you set on a single block still wins.
+
+  For themes, `assets/css/shared.css` has new settings for spacing, heading
+  lines, small labels and asides: `--pkit-space`, `--pkit-rule`,
+  `--pkit-label-case`, `--pkit-label-spacing`, `--pkit-label-weight` and
+  `--pkit-note-style`.
+
+### Changed
+
+- The pages customers open from an email, for a quote, a pre-order or a booking,
+  set out their details in two columns with lines between, like a product's page.
+  They used to be a plain indented list.
+
+### Fixed
+
+- The Stand Hours Schedule has the line around it that it was meant to have.
+  Its rounded corners were cutting it off.
+
 ## [2.10.0] - 2026-12-31
 
 ### Security
