@@ -5,26 +5,26 @@
  * Accessibility: <section> with aria-label, screen-reader labels
  * on address/hours, new-tab warning on Venmo link, role="status"
  * on open/closed badge.
+ *
+ * @var array    $attributes
+ * @var string   $content
+ * @var WP_Block $block
  */
 
 declare(strict_types=1);
 
 defined( 'ABSPATH' ) || exit;
 
-$location_id = (int) ( $attributes['locationId'] ?? 0 );
-$show_venmo  = (bool) ( $attributes['showVenmo'] ?? true );
-$show_status = (bool) ( $attributes['showStatus'] ?? true );
-$show_qr     = (bool) ( $attributes['showQR'] ?? false );
+$show_payments = (bool) ( $attributes['showPayments'] ?? true );
+$show_status   = (bool) ( $attributes['showStatus'] ?? true );
+$show_qr       = (bool) ( $attributes['showQR'] ?? false );
 
-if ( $location_id < 1 ) {
+$location = \ProducerKit\Core\BlockSubject\find( 'pkit_location', $attributes['locationId'] ?? 0, $block );
+if ( ! $location ) {
 	return;
 }
 
-$location = get_post( $location_id );
-if ( ! $location || $location->post_type !== 'pkit_location' || $location->post_status !== 'publish' ) {
-	return;
-}
-
+$location_id     = $location->ID;
 $address         = get_post_meta( $location_id, '_pkit_address', true );
 $location_type   = get_post_meta( $location_id, '_pkit_location_type', true );
 $payment_methods = \ProducerKit\Core\Payments\get_payment_methods( $location_id );
@@ -110,8 +110,7 @@ $section_label = sprintf(
 		</p>
 	<?php endif; ?>
 
-	<?php // showVenmo is the stored attribute key (pre-payment-methods content); it now means "show payment options". ?>
-	<?php if ( $show_venmo && $payment_methods ) : ?>
+	<?php if ( $show_payments && $payment_methods ) : ?>
 		<div class="pkit-location-info__payments">
 			<span class="pkit-location-info__payments-label"><?php esc_html_e( 'Payment options:', 'producerkit' ); ?></span>
 			<ul class="pkit-location-info__payments-list">

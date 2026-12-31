@@ -196,6 +196,45 @@ final class SharedStylesTest extends WP_UnitTestCase {
 		}
 	}
 
+	/* ── Hidden is hidden ────────────────────────────────────── */
+
+	/**
+	 * The event filters set `hidden` on the right cards and the cards stayed,
+	 * because a card is laid out with flex. One rule covers whatever carries a
+	 * class of ours. An element without one is safe only while no stylesheet
+	 * lays out its bare tag.
+	 */
+	public function test_nothing_of_ours_can_be_laid_out_while_hidden(): void {
+		$this->assertMatchesRegularExpression(
+			'/\[class\*="pkit-"\]\[hidden\]\s*\{\s*display:\s*none\s*!important;\s*\}/',
+			$this->read( $this->root() . '/assets/css/shared.css' )
+		);
+
+		$laid_out = [];
+		foreach ( $this->sheets() as $css ) {
+			preg_match_all( '/([^{}]+)\{[^{}]*(?<![\w-])display:\s*(?!none)[^{}]*\}/', $css, $rules );
+			foreach ( explode( ',', implode( ',', $rules[1] ) ) as $selector ) {
+				if ( preg_match( '/\s([a-z]+)\s*$/', $selector, $tag ) ) {
+					$laid_out[] = $tag[1];
+				}
+			}
+		}
+		$this->assertContains( 'label', $laid_out, 'The search has stopped finding anything.' );
+
+		$markup = '';
+		foreach ( [ ...glob( $this->root() . '/blocks/*/render.php' ), ...glob( $this->root() . '/modules/*/includes/*.php' ) ] as $path ) {
+			$markup .= file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading a file of the plugin's own.
+		}
+		preg_match_all( '/<([a-z]+)\b((?:(?!<[a-z]).)*?)data-wp-bind--hidden/s', $markup, $hidden, PREG_SET_ORDER );
+		$this->assertNotEmpty( $hidden );
+
+		foreach ( $hidden as [ $found, $tag, $before ] ) {
+			if ( ! str_contains( $before, 'class="pkit-' ) ) {
+				$this->assertNotContains( $tag, $laid_out, $found );
+			}
+		}
+	}
+
 	/* ── The RSVP button is the theme's ──────────────────────── */
 
 	public function test_the_rsvp_button_is_the_themes_own(): void {

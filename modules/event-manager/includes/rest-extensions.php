@@ -53,10 +53,14 @@ function register_routes(): void {
 			'callback'            => __NAMESPACE__ . '\\get_past_events',
 			'permission_callback' => '__return_true',
 			'args'                => [
-				'per_page' => [
+				'per_page'   => [
 					'type'              => 'integer',
 					'default'           => 10,
 					'sanitize_callback' => 'absint',
+				],
+				'event_type' => [
+					'type'    => 'string',
+					'default' => '',
 				],
 			],
 		]
@@ -151,16 +155,7 @@ function register_routes(): void {
 
 function get_upcoming_events( \WP_REST_Request $request ): \WP_REST_Response {
 	$per_page = min( 50, $request->get_param( 'per_page' ) );
-	$type     = sanitize_text_field( $request->get_param( 'event_type' ) );
-
-	$tax_query = [];
-	if ( $type ) {
-		$tax_query[] = [
-			'taxonomy' => 'pkit_event_type',
-			'field'    => 'slug',
-			'terms'    => $type,
-		];
-	}
+	$type     = requested_type( $request );
 
 	$events = get_posts(
 		[
@@ -169,14 +164,43 @@ function get_upcoming_events( \WP_REST_Request $request ): \WP_REST_Response {
 			'numberposts' => $per_page,
 			'orderby'     => [ 'starts' => 'ASC' ],
 			'meta_query'  => array_merge( EventTimes\upcoming_query(), [ Series\not_a_series() ] ),
-			'tax_query'   => $tax_query ?: [],
+			'tax_query'   => of_type( $type ),
 		]
 	);
 
 	return new \WP_REST_Response(
-		array_map( __NAMESPACE__ . '\\build_event_data', $events ),
+		array_map( static fn ( \WP_Post $event ): array => build_event_data( $event, $type ), $events ),
 		200,
 	);
+}
+
+/**
+ * The event type a request asks for, as a slug. '' for all of them.
+ */
+function requested_type( \WP_REST_Request $request ): string {
+	return sanitize_title( (string) $request->get_param( 'event_type' ) );
+}
+
+/**
+ * Limit a query to one event type.
+ *
+ * A type nobody has any more matches nothing. Falling back to every event
+ * would put workshops on a page called Exhibitions.
+ *
+ * @return array<int, array<string, string>>
+ */
+function of_type( string $slug ): array {
+	if ( '' === $slug ) {
+		return [];
+	}
+
+	return [
+		[
+			'taxonomy' => 'pkit_event_type',
+			'field'    => 'slug',
+			'terms'    => $slug,
+		],
+	];
 }
 
 /* ───────────────────────────────────────────────
@@ -185,6 +209,7 @@ function get_upcoming_events( \WP_REST_Request $request ): \WP_REST_Response {
 
 function get_past_events( \WP_REST_Request $request ): \WP_REST_Response {
 	$per_page = min( 50, $request->get_param( 'per_page' ) );
+	$type     = requested_type( $request );
 
 	$events = get_posts(
 		[
@@ -193,11 +218,12 @@ function get_past_events( \WP_REST_Request $request ): \WP_REST_Response {
 			'numberposts' => $per_page,
 			'orderby'     => [ 'starts' => 'DESC' ],
 			'meta_query'  => array_merge( EventTimes\past_query(), [ Series\not_a_series() ] ),
+			'tax_query'   => of_type( $type ),
 		]
 	);
 
 	return new \WP_REST_Response(
-		array_map( __NAMESPACE__ . '\\build_event_data', $events ),
+		array_map( static fn ( \WP_Post $event ): array => build_event_data( $event, $type ), $events ),
 		200,
 	);
 }
@@ -329,7 +355,10 @@ function get_event_rsvps( \WP_REST_Request $request ): \WP_REST_Response {
  * Event data builder
  * ─────────────────────────────────────────────── */
 
-function build_event_data( \WP_Post $event ): array {
+/**
+ * @param string $lead_type The type to name the event by, when it has several.
+ */
+function build_event_data( \WP_Post $event, string $lead_type = '' ): array {
 	$id = $event->ID;
 
 	// Location.
@@ -345,6 +374,8 @@ function build_event_data( \WP_Post $event ): array {
 	$types      = get_the_terms( $id, 'pkit_event_type' );
 	$type_names = ( $types && ! is_wp_error( $types ) ) ? wp_list_pluck( $types, 'name' ) : [];
 	$type_slugs = ( $types && ! is_wp_error( $types ) ) ? wp_list_pluck( $types, 'slug' ) : [];
+
+	[ $type_slugs, $type_names ] = \ProducerKit\Core\Taxonomies\lead_with( $type_slugs, $type_names, $lead_type );
 
 	// Thumbnail.
 	$thumb_id  = get_post_thumbnail_id( $id );
@@ -389,8 +420,8 @@ function build_event_data( \WP_Post $event ): array {
 		// In words, so the editor previews say what the page will.
 		'when'            => EventTimes\describe( $start, $end ),
 		'recurrence_rule' => get_post_meta( $id, '_pkit_recurrence_rule', true ),
-		'event_types'     => array_values( $type_names ),
-		'event_slugs'     => array_values( $type_slugs ),
+		'event_types'     => $type_names,
+		'event_slugs'     => $type_slugs,
 		'location'        => $location,
 		'donation_link'   => get_post_meta( $id, '_pkit_donation_link', true ),
 		'cost_note'       => get_post_meta( $id, '_pkit_cost_note', true ),

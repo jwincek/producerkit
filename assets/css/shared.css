@@ -57,6 +57,18 @@
 	--pkit-bad-halo: color-mix(in srgb, #dc2626 40%, transparent);
 }
 
+/* ── Hidden is hidden ──────────────────────────── */
+
+/*
+ * A browser hides [hidden] with its weakest rule, so any `display` of ours
+ * brings the element back. The event filters pressed their buttons and hid
+ * nothing for that reason. This holds for every block, whatever it is laid
+ * out with.
+ */
+[class*="pkit-"][hidden] {
+	display: none !important;
+}
+
 /* ── Availability badges ───────────────────────── */
 
 .pkit-availability-badge {

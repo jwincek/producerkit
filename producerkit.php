@@ -264,10 +264,28 @@ function register_shared_styles(): void {
 	wp_style_add_data( 'pkit-single', 'path', PLUGIN_DIR . '/assets/css/single.css' );
 }
 
+/**
+ * Register the editor controls the blocks share.
+ *
+ * Not one block's own, so no block.json can bring it: each block's
+ * index.asset.php asks for it by this name.
+ */
+function register_block_controls(): void {
+	wp_register_script(
+		'pkit-block-controls',
+		plugins_url( 'assets/js/editor-block-controls.js', __FILE__ ),
+		[ 'wp-components', 'wp-core-data', 'wp-data', 'wp-element', 'wp-html-entities', 'wp-i18n' ],
+		VERSION,
+		true
+	);
+	wp_set_script_translations( 'pkit-block-controls', 'producerkit' );
+}
+
 add_action(
 	'init',
 	function (): void {
 		register_shared_styles();
+		register_block_controls();
 
 		$blocks_dir = PLUGIN_DIR . '/blocks';
 
@@ -422,6 +440,8 @@ add_action(
 						'requestWords'   => function_exists( '\\ProducerKit\\Commissions\\Vocabulary\\words' )
 							? \ProducerKit\Commissions\Vocabulary\words()
 							: null,
+						// What a location block shows when none was picked.
+						'mainLocation'   => \ProducerKit\Core\Locations\main_for_editor(),
 						// Trade-specific field wording. Taxonomy labels reach
 						// the editor free through the REST types endpoint;
 						// meta labels have no equivalent, so they ride along

@@ -6,7 +6,7 @@
  *   - <section> landmark with aria-label for navigation
  *   - aria-live="polite" on status region for polling announcements
  *   - Visually-hidden labels for icon-prefixed details
- *   - Screen-reader-only text for new-tab Venmo link
+ *   - Screen-reader-only text for the new-tab payment link
  *   - prefers-reduced-motion handled in CSS
  *   - Status communicated via text, not color alone
  *   - Configurable heading level (defaults to h2)
@@ -20,22 +20,19 @@ declare(strict_types=1);
 
 defined( 'ABSPATH' ) || exit;
 
-$location_id     = (int) ( $attributes['locationId'] ?? 0 );
 $show_address    = (bool) ( $attributes['showAddress'] ?? true );
 $show_hours      = (bool) ( $attributes['showHours'] ?? true );
-$show_venmo      = (bool) ( $attributes['showVenmo'] ?? true );
+$show_payments   = (bool) ( $attributes['showPayments'] ?? true );
 $show_season     = (bool) ( $attributes['showSeasonDates'] ?? true );
 $layout          = $attributes['layout'] ?? 'banner';
 $polling_enabled = (bool) ( $attributes['pollingEnabled'] ?? false );
 
-if ( $location_id < 1 ) {
+$location = \ProducerKit\Core\BlockSubject\find( 'pkit_location', $attributes['locationId'] ?? 0, $block );
+if ( ! $location ) {
 	return;
 }
 
-$post = get_post( $location_id );
-if ( ! $post || $post->post_type !== 'pkit_location' || $post->post_status !== 'publish' ) {
-	return;
-}
+$location_id = $location->ID;
 
 // Gather all meta.
 $is_open        = (bool) get_post_meta( $location_id, '_pkit_is_open', true );
@@ -138,7 +135,7 @@ $wrapper_attrs = get_block_wrapper_attributes(
 $section_label = sprintf(
 	/* translators: %s = stand name */
 	__( '%s — Farm Stand Status', 'producerkit' ),
-	$post->post_title,
+	$location->post_title,
 );
 ?>
 
@@ -171,7 +168,7 @@ $section_label = sprintf(
 			><?php echo esc_html( $status_label ); ?></span>
 		</div>
 
-		<h2 class="pkit-stand-banner__name"><?php echo esc_html( $post->post_title ); ?></h2>
+		<h2 class="pkit-stand-banner__name"><?php echo esc_html( $location->post_title ); ?></h2>
 
 		<p
 			class="pkit-stand-banner__message"
@@ -236,8 +233,8 @@ $section_label = sprintf(
 			</p>
 		<?php endif; ?>
 
-		<?php if ( $show_venmo && $pay_link ) : ?>
-			<a class="pkit-stand-banner__venmo-link"
+		<?php if ( $show_payments && $pay_link ) : ?>
+			<a class="pkit-stand-banner__payment-link"
 				href="<?php echo esc_url( $pay_link['url'] ); ?>"
 				target="_blank"
 				rel="noopener noreferrer">

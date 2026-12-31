@@ -1,8 +1,8 @@
 <?php
 /**
- * Server-side render for producerkit.
+ * Server-side render for producerkit/availability-board.
  *
- * activeStatuses is now an object map { "abundant": true, "available": true }
+ * activeStatuses is an object map { "abundant": true, "available": true }
  * instead of an array, because the Interactivity API reactive proxy
  * reliably tracks object property changes but not array reassignment.
  *
@@ -19,18 +19,26 @@ $show_filters        = (bool) ( $attributes['showFilters'] ?? true );
 $show_images         = (bool) ( $attributes['showImages'] ?? true );
 $show_prices         = (bool) ( $attributes['showPrices'] ?? true );
 $show_quantity_notes = (bool) ( $attributes['showQuantityNotes'] ?? true );
-$default_status      = $attributes['defaultStatusFilter'] ?? 'abundant,available,limited';
+$default_statuses    = array_filter( (array) ( $attributes['defaultStatuses'] ?? [] ), 'is_string' );
 $location_id         = (int) ( $attributes['locationId'] ?? 0 );
+$product_type        = (string) ( $attributes['productType'] ?? '' );
 $layout              = $attributes['layout'] ?? 'grid';
-$empty_message       = $attributes['emptyMessage'] ?? __( 'Check back soon — we\'re updating what\'s available this week!', 'producerkit' );
+$empty_message       = trim( (string) ( $attributes['emptyMessage'] ?? '' ) );
+
+if ( '' === $empty_message ) {
+	$empty_message = __( 'Check back soon — we\'re updating what\'s available this week!', 'producerkit' );
+}
 
 $request = new \WP_REST_Request( 'GET', '/producerkit/v1/board' );
 $request->set_param( 'location', $location_id );
+$request->set_param( 'product_type', $product_type );
 $response = \ProducerKit\AvailabilityBoard\REST\get_board( $request );
 $board    = $response->get_data();
 
-$groups       = $board['groups'] ?? [];
-$filter_types = $board['filter_types'] ?? [];
+$groups = $board['groups'] ?? [];
+
+// A board limited to one type has no other type to choose.
+$filter_types = '' === $product_type ? ( $board['filter_types'] ?? [] ) : [];
 
 // One row per trade field the active producer profile switched on, built from
 // the terms actually present on this board. Empty for a farm, which asks for
@@ -39,20 +47,23 @@ $filter_traits = $board['filter_traits'] ?? [];
 $statuses      = $board['statuses'] ?? [];
 $total         = $board['total_items'] ?? 0;
 
-// Build activeStatuses as an object map: { "abundant": true, "available": true, ... }
-$active_list = array_filter( array_map( 'trim', explode( ',', $default_status ) ) );
-$status_map  = new \stdClass();
+// Which statuses start ticked. With none ticked nothing is hidden, so that is
+// the same as all of them.
+$active_list = array_values( array_intersect( $statuses, $default_statuses ) ) ?: $statuses;
+$status_map  = [];
 foreach ( $statuses as $s ) {
-	$status_map->$s = in_array( $s, $active_list, true );
+	$status_map[ $s ] = in_array( $s, $active_list, true );
 }
 
-// Build flat item list for pure-state footer counting (avoids DOM queries in view.js).
+// Every item, flat, so the counts come from the same list as the filters
+// rather than from the page.
 $all_items = [];
 foreach ( $groups as $group ) {
 	foreach ( $group['items'] as $item ) {
 		$all_items[] = [
+			'group'  => $group['slug'],
 			'status' => $item['status'],
-			'type'   => $item['product_slugs'][0] ?? '',
+			'types'  => $item['product_slugs'],
 			// Traits travel with the item now: the count is the headline of
 			// the state sentence, and it was previously computed from status
 			// and type alone, so a trade-field filter left it overstating.
@@ -61,32 +72,26 @@ foreach ( $groups as $group ) {
 	}
 }
 
-wp_interactivity_state(
-	'producerkit',
-	[
-		'activeStatuses'  => $status_map,
-		'allStatuses'     => array_values( $statuses ),
-		'activeType'      => '',
-		// One selection per trade field, seeded empty. Declared here rather
-		// than in the store's `state:` block, which would overwrite whatever
-		// the server sent.
-		'activeTraits'    => (object) [],
-		'totalItems'      => $total,
-		'allItems'        => $all_items,
-		// The drawer starts shut. C's whole argument is that the sentence is
-		// enough most of the time.
-		'filtersOpen'     => false,
-		// What the producer configured, kept so Clear everything can put the
-		// board back to it. Restoring all-statuses-on instead would quietly
-		// discard the defaultStatusFilter attribute — a visitor pressing
-		// "clear" would end up seeing more than the board was set up to show.
-		'defaultStatuses' => clone $status_map,
-	]
-);
-
+// All of it is this board's own. The page's shared state holds one of each
+// thing, so with two boards the second one's items and filters became the
+// first one's too.
 $context = [
-	'layout'   => $layout,
-	'restBase' => esc_url_raw( rest_url( 'producerkit/v1' ) ),
+	'layout'          => $layout,
+	'restBase'        => esc_url_raw( rest_url( 'producerkit/v1' ) ),
+	'activeStatuses'  => (object) $status_map,
+	'allStatuses'     => array_values( $statuses ),
+	'activeType'      => '',
+	// One selection per trade field, seeded empty.
+	'activeTraits'    => (object) [],
+	'totalItems'      => $total,
+	'allItems'        => $all_items,
+	// The drawer starts shut. The sentence is enough most of the time.
+	'filtersOpen'     => false,
+	// What the producer configured, kept so Clear everything can put the
+	// board back to it. Restoring all-statuses-on instead would quietly
+	// discard the defaultStatuses attribute — a visitor pressing "clear"
+	// would end up seeing more than the board was set up to show.
+	'defaultStatuses' => (object) $status_map,
 ];
 
 // Unique per instance: two boards on one page must not share a drawer id.
@@ -237,7 +242,7 @@ $wrapper_attrs = get_block_wrapper_attributes(
 				type="button"
 				class="pkit-avail-board__disclosure"
 				data-wp-on--click="actions.toggleFilters"
-				data-wp-bind--aria-expanded="state.filtersOpen"
+				data-wp-bind--aria-expanded="context.filtersOpen"
 				aria-expanded="false"
 				aria-controls="<?php echo esc_attr( $drawer_id ); ?>"
 			>
@@ -248,7 +253,7 @@ $wrapper_attrs = get_block_wrapper_attributes(
 			<div
 				class="pkit-avail-board__drawer"
 				id="<?php echo esc_attr( $drawer_id ); ?>"
-				data-wp-bind--hidden="!state.filtersOpen"
+				data-wp-bind--hidden="!context.filtersOpen"
 				hidden
 			>
 				<?php
@@ -388,26 +393,13 @@ $wrapper_attrs = get_block_wrapper_attributes(
 
 		<?php
 		foreach ( $groups as $group ) :
-			// Collect all item statuses in this group for the getter.
-			$group_item_statuses = array_map(
-				fn ( $item ) => $item['status'],
-				$group['items'],
-			);
 			?>
 			<div
 				class="pkit-avail-board__group"
 				data-type-slug="<?php echo esc_attr( $group['slug'] ); ?>"
 				data-wp-context='
 				<?php
-				echo esc_attr(
-					wp_json_encode(
-						[
-							'groupSlug'    => $group['slug'],
-							'itemStatuses' => array_values( $group_item_statuses ),
-							'itemCount'    => count( $group['items'] ),
-						]
-					)
-				);
+				echo esc_attr( (string) wp_json_encode( [ 'groupSlug' => $group['slug'] ] ) );
 				?>
 				'
 				data-wp-bind--hidden="state.isCurrentGroupHidden"
@@ -440,7 +432,7 @@ $wrapper_attrs = get_block_wrapper_attributes(
 
 						$item_context = [
 							'itemStatus' => $item['status'],
-							'itemType'   => $item['product_slugs'][0] ?? '',
+							'itemTypes'  => $item['product_slugs'],
 							// Keyed by taxonomy so the store can test each
 							// trade field independently without knowing which
 							// fields this site has.

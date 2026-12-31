@@ -23,7 +23,7 @@ ProducerKit gives small farms, makers, beekeepers and market gardeners a complet
 
 = Availability =
 
-* **Availability board block** — a live, filterable board of what's available right now, grouped by product type, with status badges (abundant, available, limited, sold out, unavailable).
+* **Availability board block** — a live, filterable board of what's available right now, grouped by product type, with status badges (abundant, available, limited, sold out, unavailable). Limit it to one product type if you like.
 * **Quick entry screen** — batch-update availability for every product from one admin page. Statuses can carry a note ("~3 bunches left") and expire automatically.
 * **Availability badge block** — an inline status badge for any single product.
 * **Shops that carry your goods** — mark a location as a **Retailer** and record what they have in stock. Their page gains an "Available here" list, and every product page gains a "Where to find it" line naming the shops that currently have it. Sold-out items drop off both, so nobody makes a wasted trip. Retailers need no accounts — you update it from your own delivery notes.
@@ -70,12 +70,13 @@ ProducerKit gives small farms, makers, beekeepers and market gardeners a complet
 * **RSVPs** — visitors RSVP with a party size and get a confirmation email with a link to their booking, which they can cancel themselves. Rate-limited and spam-protected.
 * **Guest list screen** — see who is coming to each event with a headcount and spots remaining, cancel a booking on someone's behalf, and download the list as CSV to take to the door.
 * **Exhibitions and other long runs** — give a show its closing day, and it stays listed until then with both dates on its card.
-* **Event list and event card blocks** for upcoming and past events.
+* **Event list and event card blocks** for upcoming and past events. Limit a list to one type for an exhibitions page.
 
 = Built for the modern block editor =
 
 * **Pages to start from** — tick the pages you want, such as a portfolio, a calendar or a request form, and they are created as drafts with their blocks in place.
 * Eleven blocks under a dedicated category, server-rendered with live front-end updates via the WordPress Interactivity API.
+* **Blocks that follow the page** — put a product card, badge, event card or location block in a template or a Query Loop, and it shows each item in turn. Anywhere else, location blocks show your main location without being told.
 * REST API endpoints for products, sources, taxonomies, availability, locations, stand status, events, RSVPs, pre-orders and commissions.
 * **Abilities API** — on WordPress 6.9+, twenty operations (list products, get/update availability, toggle stand status, RSVP to an event, read a guest list, create and manage pre-orders and commissions, send a quote, build a harvest list, and more) are registered as Abilities, so AI agents and automation tools can discover and call them with full input/output schemas and permission checks.
 * Modular architecture — switch off the parts you don't use from the ProducerKit dashboard, or disable any feature module with a single filter.

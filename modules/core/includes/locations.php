@@ -1,6 +1,6 @@
 <?php
 /**
- * Which locations the public may be told about.
+ * Which locations the public may be told about, and which is the main one.
  */
 
 declare(strict_types=1);
@@ -29,4 +29,64 @@ function for_event( int $event_id ): ?\WP_Post {
 	}
 
 	return $location;
+}
+
+/**
+ * The producer's own place: what a block shows when no location was picked.
+ *
+ * Their own comes before a retailer that carries their goods, which is not
+ * where to send someone who wants to visit. The one added first wins, so
+ * adding a second later, for a market or a pop-up, doesn't move every block on
+ * the site to it.
+ *
+ * @return int 0 when nothing is published.
+ */
+function main_id(): int {
+	$query = [
+		'post_type'     => 'pkit_location',
+		'post_status'   => 'publish',
+		'has_password'  => false,
+		'numberposts'   => 1,
+		'orderby'       => [
+			'date' => 'ASC',
+			'ID'   => 'ASC',
+		],
+		'fields'        => 'ids',
+		'no_found_rows' => true,
+	];
+
+	$own = get_posts(
+		$query + [
+			'meta_query' => [
+				'relation' => 'OR',
+				[
+					'key'     => '_pkit_location_type',
+					'value'   => 'retailer',
+					'compare' => '!=',
+				],
+				[
+					'key'     => '_pkit_location_type',
+					'compare' => 'NOT EXISTS',
+				],
+			],
+		]
+	);
+
+	$found = $own ?: get_posts( $query );
+
+	return $found ? (int) $found[0] : 0;
+}
+
+/**
+ * The same, for the editor, which names it beside the choice.
+ *
+ * @return array{id: int, name: string}
+ */
+function main_for_editor(): array {
+	$id = main_id();
+
+	return [
+		'id'   => $id,
+		'name' => $id > 0 ? get_the_title( $id ) : '',
+	];
 }

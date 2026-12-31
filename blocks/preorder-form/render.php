@@ -6,6 +6,10 @@
  * pickup date, submitting to POST /producerkit/v1/preorders via the Interactivity
  * API view module. Payment stays at pickup — the confirmation panel shows
  * the pickup location's accepted payment methods.
+ *
+ * @var array    $attributes
+ * @var string   $content
+ * @var WP_Block $block
  */
 
 declare(strict_types=1);
@@ -17,7 +21,9 @@ if ( ! function_exists( 'ProducerKit\\PreOrder\\Orders\\create_order' ) ) {
 	return;
 }
 
-$location_id    = (int) ( $attributes['locationId'] ?? 0 );
+// Where to collect. Without one a customer isn't told where to come, and the
+// pickup calendar can't leave out the days it is shut.
+$location_id    = \ProducerKit\Core\BlockSubject\find_id( 'pkit_location', $attributes['locationId'] ?? 0, $block );
 $only_available = (bool) ( $attributes['onlyAvailable'] ?? true );
 
 $orderable = \ProducerKit\PreOrder\Orderable\products( $only_available );

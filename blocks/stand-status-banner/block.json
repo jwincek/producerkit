@@ -6,7 +6,7 @@
     "title": "Stand Status Banner",
     "category": "producerkit",
     "icon": "store",
-    "description": "A prominent banner showing the farm stand's current open/closed status, address, hours, Venmo link, and custom status message. Uses the Interactivity API for reactive updates.",
+    "description": "A prominent banner showing the farm stand's current open/closed status, address, hours, payment link, and custom status message. Uses the Interactivity API for reactive updates.",
     "textdomain": "producerkit",
     "attributes": {
         "locationId": {
@@ -21,7 +21,7 @@
             "type": "boolean",
             "default": true
         },
-        "showVenmo": {
+        "showPayments": {
             "type": "boolean",
             "default": true
         },
@@ -39,6 +39,7 @@
             "default": false
         }
     },
+    "usesContext": [ "postId", "postType" ],
     "supports": {
         "html": false,
         "interactivity": true,

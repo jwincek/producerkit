@@ -5,24 +5,24 @@
  * Accessibility: Uses a proper <table> for the schedule grid
  * (it IS tabular data — day/hours), aria-current="date" on today's
  * row, aria-label on the section, screen-reader labels on fallback.
+ *
+ * @var array    $attributes
+ * @var string   $content
+ * @var WP_Block $block
  */
 
 declare(strict_types=1);
 
 defined( 'ABSPATH' ) || exit;
 
-$location_id     = (int) ( $attributes['locationId'] ?? 0 );
 $highlight_today = (bool) ( $attributes['highlightToday'] ?? true );
 
-if ( $location_id < 1 ) {
+$location = \ProducerKit\Core\BlockSubject\find( 'pkit_location', $attributes['locationId'] ?? 0, $block );
+if ( ! $location ) {
 	return;
 }
 
-$post = get_post( $location_id );
-if ( ! $post || $post->post_type !== 'pkit_location' || $post->post_status !== 'publish' ) {
-	return;
-}
-
+$location_id    = $location->ID;
 $schedule_json  = get_post_meta( $location_id, '_pkit_weekly_schedule', true );
 $schedule       = $schedule_json ? json_decode( $schedule_json, true ) : [];
 $hours_fallback = get_post_meta( $location_id, '_pkit_hours', true );
@@ -57,7 +57,7 @@ $wrapper_attrs = get_block_wrapper_attributes(
 $section_label = sprintf(
 	/* translators: %s = location name */
 	__( '%s — Weekly Schedule', 'producerkit' ),
-	$post->post_title,
+	$location->post_title,
 );
 ?>
 

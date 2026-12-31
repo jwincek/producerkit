@@ -4,10 +4,10 @@
  * @param element
  * @param blockEditor
  * @param components
- * @param data
  * @param i18n
+ * @param controls
  */
-( function ( blocks, element, blockEditor, components, data, i18n ) {
+( function ( blocks, element, blockEditor, components, i18n, controls ) {
 	'use strict';
 
 	const el = element.createElement;
@@ -19,11 +19,9 @@
 	const InspectorControls = blockEditor.InspectorControls;
 	const useBlockProps = blockEditor.useBlockProps;
 	const PanelBody = components.PanelBody;
-	const ComboboxControl = components.ComboboxControl;
 	const ToggleControl = components.ToggleControl;
 	const Placeholder = components.Placeholder;
 	const Spinner = components.Spinner;
-	const useSelect = data.useSelect;
 
 	const DAY_NAMES = [
 		__( 'Sunday', 'producerkit' ),
@@ -85,7 +83,12 @@
 		edit: function EditSchedule( props ) {
 			const attributes = props.attributes;
 			const setAttributes = props.setAttributes;
-			const locationId = attributes.locationId;
+			const subject = controls.subjectOf(
+				'pkit_location',
+				attributes.locationId,
+				props.context
+			);
+			const locationId = subject.id;
 			const highlightToday = attributes.highlightToday;
 
 			// Stand data from REST.
@@ -137,35 +140,12 @@
 				[ locationId ]
 			);
 
-			// Location list for the picker.
-			const locations = useSelect( function ( select ) {
-				return (
-					select( 'core' ).getEntityRecords(
-						'postType',
-						'pkit_location',
-						{
-							per_page: 50,
-							status: 'publish',
-							_fields: 'id,title',
-						}
-					) || []
-				);
-			}, [] );
-
-			const options = locations.map( function ( l ) {
-				return {
-					value: l.id,
-					label:
-						l.title?.rendered || __( '(untitled)', 'producerkit' ),
-				};
-			} );
-
 			const blockProps = useBlockProps( {
 				className: 'pkit-stand-schedule',
 			} );
 			const today = new Date().getDay();
 
-			// No location selected — placeholder with inline picker.
+			// Nothing to show here yet.
 			if ( ! locationId ) {
 				return el(
 					Fragment,
@@ -174,26 +154,14 @@
 					el(
 						'div',
 						blockProps,
-						el(
-							Placeholder,
-							{
-								icon: 'clock',
-								label: __(
-									'Stand Hours Schedule',
-									'producerkit'
-								),
-							},
-							el( ComboboxControl, {
-								label: __( 'Select a location', 'producerkit' ),
-								value: '',
-								options,
-								onChange( val ) {
-									setAttributes( {
-										locationId: val ? Number( val ) : 0,
-									} );
-								},
-							} )
-						)
+						el( controls.SubjectPlaceholder, {
+							postType: 'pkit_location',
+							subject,
+							context: props.context,
+							icon: 'clock',
+							label: __( 'Stand Hours Schedule', 'producerkit' ),
+							onChange: pick,
+						} )
 					)
 				);
 			}
@@ -229,12 +197,15 @@
 						el( Placeholder, {
 							icon: 'warning',
 							label: __( 'Stand Hours Schedule', 'producerkit' ),
-							instructions:
+							instructions: controls.whyMissing(
+								'pkit_location',
+								subject,
 								error ||
-								__(
-									'Schedule data unavailable.',
-									'producerkit'
-								),
+									__(
+										'Schedule data unavailable.',
+										'producerkit'
+									)
+							),
 						} )
 					)
 				);
@@ -343,6 +314,10 @@
 				)
 			);
 
+			function pick( id ) {
+				setAttributes( { locationId: id } );
+			}
+
 			function renderInspector() {
 				return el(
 					InspectorControls,
@@ -353,15 +328,11 @@
 							title: __( 'Schedule Settings', 'producerkit' ),
 							initialOpen: true,
 						},
-						el( ComboboxControl, {
-							label: __( 'Location', 'producerkit' ),
-							value: locationId || '',
-							options,
-							onChange( val ) {
-								setAttributes( {
-									locationId: val ? Number( val ) : 0,
-								} );
-							},
+						el( controls.SubjectControl, {
+							postType: 'pkit_location',
+							value: attributes.locationId,
+							context: props.context,
+							onChange: pick,
 						} ),
 						el( ToggleControl, {
 							label: __( 'Highlight today', 'producerkit' ),
@@ -380,6 +351,6 @@
 	window.wp.element,
 	window.wp.blockEditor,
 	window.wp.components,
-	window.wp.data,
-	window.wp.i18n
+	window.wp.i18n,
+	window.pkitBlockControls
 );

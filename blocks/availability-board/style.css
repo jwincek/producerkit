@@ -55,10 +55,6 @@
 	font-size: 0.8rem;
 }
 
-.pkit-avail-board__pill[hidden] {
-	display: none;
-}
-
 .pkit-avail-board__pill button {
 	display: grid;
 	place-items: center;
@@ -110,10 +106,6 @@
 	padding: 0.9rem;
 	border: 1px dashed var(--pkit-line-strong);
 	border-radius: var(--pkit-radius-small);
-}
-
-.pkit-avail-board__drawer[hidden] {
-	display: none;
 }
 
 .pkit-avail-board__legend {
@@ -289,10 +281,6 @@
 	transition: box-shadow 0.15s;
 }
 
-.pkit-avail-board--grid .pkit-avail-board__item[hidden] {
-	display: none;
-}
-
 .pkit-avail-board--grid .pkit-avail-board__item:hover {
 	box-shadow: var(--pkit-hover-shadow);
 }
@@ -312,10 +300,6 @@
 	padding: 0.6rem 0.75rem;
 	border-bottom: 1px solid var(--pkit-line-soft);
 	transition: background 0.1s;
-}
-
-.pkit-avail-board--list .pkit-avail-board__item[hidden] {
-	display: none;
 }
 
 .pkit-avail-board--list .pkit-avail-board__item:hover {

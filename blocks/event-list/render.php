@@ -20,11 +20,17 @@ $show_images       = (bool) ( $attributes['showImages'] ?? true );
 $show_rsvp         = (bool) ( $attributes['showRsvp'] ?? true );
 $show_location     = (bool) ( $attributes['showLocation'] ?? true );
 $show_type_filters = (bool) ( $attributes['showTypeFilters'] ?? true );
-$empty_message     = $attributes['emptyMessage'] ?? __( 'No upcoming events right now — check back soon!', 'producerkit' );
+$event_type        = (string) ( $attributes['eventType'] ?? '' );
+$empty_message     = trim( (string) ( $attributes['emptyMessage'] ?? '' ) );
+
+if ( '' === $empty_message ) {
+	$empty_message = __( 'No upcoming events right now — check back soon!', 'producerkit' );
+}
 
 // Fetch upcoming events.
 $request = new \WP_REST_Request( 'GET', '/producerkit/v1/events/upcoming' );
 $request->set_param( 'per_page', $per_page );
+$request->set_param( 'event_type', $event_type );
 $response = \ProducerKit\EventManager\REST\get_upcoming_events( $request );
 $upcoming = $response->get_data();
 
@@ -33,40 +39,34 @@ $past = [];
 if ( $show_past ) {
 	$past_request = new \WP_REST_Request( 'GET', '/producerkit/v1/events/past' );
 	$past_request->set_param( 'per_page', $per_page );
+	$past_request->set_param( 'event_type', $event_type );
 	$past_response = \ProducerKit\EventManager\REST\get_past_events( $past_request );
 	$past          = $past_response->get_data();
 }
 
-// Collect event type terms for filters.
-$all_types    = get_terms(
-	[
-		'taxonomy'   => 'pkit_event_type',
-		'hide_empty' => true,
-	]
-);
+// The types to offer as filters: those in this list. A type whose events are
+// all over used to get a button that emptied the page. A list limited to one
+// type has nothing to choose between.
 $filter_types = [];
-if ( $all_types && ! is_wp_error( $all_types ) ) {
-	foreach ( $all_types as $term ) {
-		$filter_types[] = [
-			'slug'  => $term->slug,
-			'label' => $term->name,
-		];
+if ( $show_type_filters && '' === $event_type ) {
+	foreach ( array_merge( $upcoming, $past ) as $event ) {
+		$filter_types += array_combine( $event['event_slugs'], $event['event_types'] );
 	}
+	natcasesort( $filter_types );
 }
+
+// A section goes when none of its events are of the chosen type, so its
+// heading isn't left over nothing.
+$types_in = static fn( array $events ): array => array_values( array_unique( array_merge( ...array_column( $events, 'event_slugs' ) ) ) );
 
 $has_events = ! empty( $upcoming ) || ! empty( $past );
 
-// Interactivity API state + context.
-wp_interactivity_state(
-	'producerkit',
-	[
-		'activeTypeFilter' => '',
-	]
-);
-
+// The visitor's choice belongs to this list alone. Kept in the page's shared
+// state, choosing a type in one list emptied any other beside it.
 $context = [
-	'showPast' => $show_past,
-	'restBase' => esc_url_raw( rest_url( 'producerkit/v1' ) ),
+	'showPast'        => $show_past,
+	'activeEventType' => '',
+	'restBase'        => esc_url_raw( rest_url( 'producerkit/v1' ) ),
 ];
 
 $wrapper_attrs = get_block_wrapper_attributes(
@@ -86,7 +86,7 @@ $wrapper_attrs = get_block_wrapper_attributes(
 	<?php else : ?>
 
 		<!-- ── Type filters ── -->
-		<?php if ( $show_type_filters && count( $filter_types ) > 1 ) : ?>
+		<?php if ( count( $filter_types ) > 1 ) : ?>
 			<div class="pkit-event-list__filters">
 				<button
 					type="button"
@@ -97,23 +97,27 @@ $wrapper_attrs = get_block_wrapper_attributes(
 					data-wp-bind--aria-pressed="state.isEventTypeActive"
 					aria-pressed="true"
 				><?php esc_html_e( 'All Events', 'producerkit' ); ?></button>
-				<?php foreach ( $filter_types as $ft ) : ?>
+				<?php foreach ( $filter_types as $slug => $label ) : ?>
 					<button
 						type="button"
 						class="pkit-event-list__filter-btn"
 						data-wp-on--click="actions.setEventTypeFilter"
-						data-wp-context='<?php echo esc_attr( wp_json_encode( [ 'filterType' => $ft['slug'] ] ) ); ?>'
+						data-wp-context='<?php echo esc_attr( wp_json_encode( [ 'filterType' => (string) $slug ] ) ); ?>'
 						data-wp-class--pkit-event-list__filter-btn--active="state.isEventTypeActive"
 						data-wp-bind--aria-pressed="state.isEventTypeActive"
 						aria-pressed="false"
-					><?php echo esc_html( $ft['label'] ); ?></button>
+					><?php echo esc_html( $label ); ?></button>
 				<?php endforeach; ?>
 			</div>
 		<?php endif; ?>
 
 		<!-- ── Upcoming events ── -->
 		<?php if ( ! empty( $upcoming ) ) : ?>
-			<div class="pkit-event-list__section">
+			<div
+				class="pkit-event-list__section"
+				data-wp-bind--hidden="state.isEventHidden"
+				<?php echo wp_interactivity_data_wp_context( [ 'eventTypes' => $types_in( $upcoming ) ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- returns a pre-escaped data-wp-context attribute. ?>
+			>
 				<h3 class="pkit-event-list__section-title"><?php esc_html_e( 'Upcoming', 'producerkit' ); ?></h3>
 				<?php
 				foreach ( $upcoming as $event ) :
@@ -125,7 +129,11 @@ $wrapper_attrs = get_block_wrapper_attributes(
 
 		<!-- ── Past events ── -->
 		<?php if ( $show_past && ! empty( $past ) ) : ?>
-			<div class="pkit-event-list__section pkit-event-list__section--past">
+			<div
+				class="pkit-event-list__section pkit-event-list__section--past"
+				data-wp-bind--hidden="state.isEventHidden"
+				<?php echo wp_interactivity_data_wp_context( [ 'eventTypes' => $types_in( $past ) ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- returns a pre-escaped data-wp-context attribute. ?>
+			>
 				<h3 class="pkit-event-list__section-title"><?php esc_html_e( 'Past Events', 'producerkit' ); ?></h3>
 				<?php
 				foreach ( $past as $event ) :

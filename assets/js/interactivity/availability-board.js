@@ -1,16 +1,18 @@
 /**
  * Availability Board — Interactivity API view module.
  *
- * CRITICAL: Do NOT declare default values for state properties that are
- * initialized server-side via wp_interactivity_state(). The server values
- * are injected into the store BEFORE this module runs. If we declare
- * state: { activeStatuses: {} }, it OVERWRITES the server values.
+ * Everything that changes lives in the board's own context, which its
+ * render.php fills in. The shared state would hold one copy for the page, so
+ * two boards would filter each other. Only getters belong in `state` here.
  *
- * Only declare computed getters here. The server provides:
- *   - state.activeStatuses  (object map)
- *   - state.allStatuses     (array of status keys)
- *   - state.activeType      (string)
- *   - state.totalItems      (number)
+ * The context provides:
+ *   - activeStatuses, defaultStatuses  (object maps, status => boolean)
+ *   - allStatuses                      (array of status keys)
+ *   - activeType                       (slug, '' for all)
+ *   - activeTraits                     (object map, taxonomy => slug)
+ *   - allItems                         (array of { group, status, types, traits })
+ *   - totalItems                       (number)
+ *   - filtersOpen                      (boolean)
  *
  * Registers into the shared producerkit store; see ../store.js.
  */
@@ -52,33 +54,34 @@ const sprintf =
 /**
  * Does one item survive the current filters?
  *
- * The same three rules isCurrentItemHidden() applies per element, in one
- * place, so the count in the sentence and what is actually on screen cannot
- * disagree.
+ * The only place that decides. The items, their groups, the counts and the
+ * sentence all ask here, so none of them can disagree with what is on screen.
  *
- * @param {Object} item One entry from state.allItems.
+ * @param {Object}   ctx         The board's context.
+ * @param {Object}   item        What the item is.
+ * @param {string}   item.status Its availability status.
+ * @param {string[]} item.types  Its product types, as slugs.
+ * @param {Object}   item.traits Its trade fields: taxonomy => slugs.
  * @return {boolean} Whether it is showing.
  */
-function itemMatches( item ) {
-	if (
-		state.anyStatusActive &&
-		state.activeStatuses[ item.status ] !== true
-	) {
+function isShowing( ctx, { status, types, traits } ) {
+	if ( state.anyStatusActive && ctx.activeStatuses[ status ] !== true ) {
 		return false;
 	}
 
-	if ( state.activeType && item.type !== state.activeType ) {
+	if ( ctx.activeType && ! ( types || [] ).includes( ctx.activeType ) ) {
 		return false;
 	}
 
-	const traits = state.activeTraits || {};
-	for ( const taxonomy in traits ) {
-		const wanted = traits[ taxonomy ];
-		if ( ! wanted ) {
-			continue;
-		}
-		const on = ( item.traits && item.traits[ taxonomy ] ) || [];
-		if ( ! on.includes( wanted ) ) {
+	// Trade fields narrow together: choosing Stoneware AND Ash Glaze shows
+	// only what is both, which is what a person picking through a shelf means
+	// by it.
+	for ( const taxonomy in ctx.activeTraits ) {
+		const wanted = ctx.activeTraits[ taxonomy ];
+		if (
+			wanted &&
+			! ( ( traits && traits[ taxonomy ] ) || [] ).includes( wanted )
+		) {
 			return false;
 		}
 	}
@@ -88,8 +91,6 @@ function itemMatches( item ) {
 
 const { state } = store( NAMESPACE, {
 	state: {
-		// NO default values here — they come from wp_interactivity_state().
-
 		/**
 		 * Whether any status filter is currently active.
 		 *
@@ -98,10 +99,11 @@ const { state } = store( NAMESPACE, {
 		 * reactive updates when any status toggles.
 		 */
 		get anyStatusActive() {
+			const ctx = getContext();
 			let active = false;
-			const keys = state.allStatuses;
+			const keys = ctx.allStatuses;
 			for ( let i = 0; i < keys.length; i++ ) {
-				if ( state.activeStatuses[ keys[ i ] ] === true ) {
+				if ( ctx.activeStatuses[ keys[ i ] ] === true ) {
 					active = true;
 				}
 			}
@@ -110,12 +112,12 @@ const { state } = store( NAMESPACE, {
 
 		get isCurrentStatusActive() {
 			const ctx = getContext();
-			return state.activeStatuses[ ctx.filterStatus ] === true;
+			return ctx.activeStatuses[ ctx.filterStatus ] === true;
 		},
 
 		get isProductTypeActive() {
 			const ctx = getContext();
-			return state.activeType === ctx.filterType;
+			return ctx.activeType === ctx.filterType;
 		},
 
 		/**
@@ -127,84 +129,34 @@ const { state } = store( NAMESPACE, {
 		 */
 		get isCurrentTraitActive() {
 			const ctx = getContext();
-			const selected = state.activeTraits[ ctx.filterTaxonomy ] || '';
+			const selected = ctx.activeTraits[ ctx.filterTaxonomy ] || '';
 			return selected === ctx.filterTraitSlug;
 		},
 
 		get isCurrentItemHidden() {
 			const ctx = getContext();
-
-			if (
-				state.anyStatusActive &&
-				state.activeStatuses[ ctx.itemStatus ] !== true
-			) {
-				return true;
-			}
-
-			if ( state.activeType && ctx.itemType !== state.activeType ) {
-				return true;
-			}
-
-			// Trade fields narrow together: choosing Stoneware AND Ash Glaze
-			// shows only what is both, which is what a person picking through
-			// a shelf means by it.
-			const traits = state.activeTraits;
-			for ( const taxonomy in traits ) {
-				const wanted = traits[ taxonomy ];
-				if ( ! wanted ) {
-					continue;
-				}
-
-				const on =
-					( ctx.itemTraits && ctx.itemTraits[ taxonomy ] ) || [];
-				if ( ! on.includes( wanted ) ) {
-					return true;
-				}
-			}
-
-			return false;
+			return ! isShowing( ctx, {
+				status: ctx.itemStatus,
+				types: ctx.itemTypes,
+				traits: ctx.itemTraits,
+			} );
 		},
 
+		/** A heading with nothing under it goes too. */
 		get isCurrentGroupHidden() {
-			const ctx = getContext();
-
-			if ( state.activeType && state.activeType !== ctx.groupSlug ) {
-				return true;
-			}
-
-			if ( ! state.anyStatusActive ) {
-				return false;
-			}
-
-			const statuses = ctx.itemStatuses || [];
-			for ( let i = 0; i < statuses.length; i++ ) {
-				if ( state.activeStatuses[ statuses[ i ] ] === true ) {
-					return false;
-				}
-			}
-
-			return true;
+			return state.currentGroupSize === 0;
 		},
 
 		get currentGroupCount() {
+			return String( state.currentGroupSize );
+		},
+
+		get currentGroupSize() {
 			const ctx = getContext();
-
-			if ( state.activeType && state.activeType !== ctx.groupSlug ) {
-				return '0';
-			}
-
-			if ( ! state.anyStatusActive ) {
-				return String( ctx.itemCount || 0 );
-			}
-
-			const statuses = ctx.itemStatuses || [];
-			let count = 0;
-			for ( let i = 0; i < statuses.length; i++ ) {
-				if ( state.activeStatuses[ statuses[ i ] ] === true ) {
-					count++;
-				}
-			}
-			return String( count );
+			return ctx.allItems.filter(
+				( item ) =>
+					item.group === ctx.groupSlug && isShowing( ctx, item )
+			).length;
 		},
 
 		/**
@@ -234,7 +186,7 @@ const { state } = store( NAMESPACE, {
 
 			// The one already chosen is never greyed: a selected button that
 			// looks unavailable reads as a fault rather than as information.
-			if ( state.activeType === ctx.filterType ) {
+			if ( ctx.activeType === ctx.filterType ) {
 				return false;
 			}
 
@@ -243,32 +195,20 @@ const { state } = store( NAMESPACE, {
 				return false;
 			}
 
-			const items = state.allItems;
-
-			for ( let i = 0; i < items.length; i++ ) {
-				if (
-					items[ i ].type === ctx.filterType &&
-					state.activeStatuses[ items[ i ].status ] === true
-				) {
-					return false;
-				}
-			}
-
-			return true;
+			return ! ctx.allItems.some(
+				( item ) =>
+					item.types.includes( ctx.filterType ) &&
+					ctx.activeStatuses[ item.status ] === true
+			);
 		},
 
 		/**
 		 * How many items the current filters leave showing.
 		 */
 		get visibleCount() {
-			const items = state.allItems;
-			let count = 0;
-			for ( let i = 0; i < items.length; i++ ) {
-				if ( itemMatches( items[ i ] ) ) {
-					count++;
-				}
-			}
-			return count;
+			const ctx = getContext();
+			return ctx.allItems.filter( ( item ) => isShowing( ctx, item ) )
+				.length;
 		},
 
 		/**
@@ -285,8 +225,9 @@ const { state } = store( NAMESPACE, {
 		 */
 		get summaryText() {
 			const count = state.visibleCount;
+			const total = getContext().totalItems;
 
-			if ( count === state.totalItems ) {
+			if ( count === total ) {
 				return sprintf(
 					/* translators: %d: number of items shown on the availability board. */
 					_n(
@@ -304,16 +245,16 @@ const { state } = store( NAMESPACE, {
 				_n(
 					'Showing %1$d of %2$d item',
 					'Showing %1$d of %2$d items',
-					state.totalItems,
+					total,
 					'producerkit'
 				),
 				count,
-				state.totalItems
+				total
 			);
 		},
 
 		get filterToggleLabel() {
-			return state.filtersOpen
+			return getContext().filtersOpen
 				? __( 'Hide filters', 'producerkit' )
 				: __( 'Filter', 'producerkit' );
 		},
@@ -323,22 +264,24 @@ const { state } = store( NAMESPACE, {
 		 * note and whether Clear everything can be pressed.
 		 */
 		get isFiltered() {
-			if ( state.activeType ) {
+			const ctx = getContext();
+
+			if ( ctx.activeType ) {
 				return true;
 			}
 
 			// Against the producer's default, not against all-on: a board
 			// that opens hiding sold-out items has not been filtered by the
 			// person looking at it.
-			const keys = state.allStatuses;
+			const keys = ctx.allStatuses;
 			for ( let i = 0; i < keys.length; i++ ) {
-				const wanted = state.defaultStatuses[ keys[ i ] ] === true;
-				if ( state.activeStatuses[ keys[ i ] ] !== wanted ) {
+				const wanted = ctx.defaultStatuses[ keys[ i ] ] === true;
+				if ( ctx.activeStatuses[ keys[ i ] ] !== wanted ) {
 					return true;
 				}
 			}
 
-			const traits = state.activeTraits || {};
+			const traits = ctx.activeTraits || {};
 			return Object.keys( traits ).some( ( k ) => traits[ k ] );
 		},
 
@@ -351,18 +294,20 @@ const { state } = store( NAMESPACE, {
 		 * has to be able to say so without contradicting its own pills.
 		 */
 		get isShowingEverything() {
-			if ( state.activeType ) {
+			const ctx = getContext();
+
+			if ( ctx.activeType ) {
 				return false;
 			}
 
-			const keys = state.allStatuses;
+			const keys = ctx.allStatuses;
 			for ( let i = 0; i < keys.length; i++ ) {
-				if ( state.activeStatuses[ keys[ i ] ] !== true ) {
+				if ( ctx.activeStatuses[ keys[ i ] ] !== true ) {
 					return false;
 				}
 			}
 
-			const traits = state.activeTraits || {};
+			const traits = ctx.activeTraits || {};
 			return ! Object.keys( traits ).some( ( k ) => traits[ k ] );
 		},
 
@@ -372,18 +317,14 @@ const { state } = store( NAMESPACE, {
 		 */
 		get currentStatusCount() {
 			const ctx = getContext();
-			const items = state.allItems;
-			let count = 0;
-			for ( let i = 0; i < items.length; i++ ) {
-				if (
-					items[ i ].status === ctx.filterStatus &&
-					( ! state.activeType ||
-						items[ i ].type === state.activeType )
-				) {
-					count++;
-				}
-			}
-			return String( count );
+			return String(
+				ctx.allItems.filter(
+					( item ) =>
+						item.status === ctx.filterStatus &&
+						( ! ctx.activeType ||
+							item.types.includes( ctx.activeType ) )
+				).length
+			);
 		},
 
 		/**
@@ -405,7 +346,7 @@ const { state } = store( NAMESPACE, {
 			if ( ! status ) {
 				return;
 			}
-			state.activeStatuses[ status ] = ! state.activeStatuses[ status ];
+			ctx.activeStatuses[ status ] = ! ctx.activeStatuses[ status ];
 		},
 
 		/**
@@ -421,20 +362,20 @@ const { state } = store( NAMESPACE, {
 			}
 
 			// A fresh object rather than a mutation, so the proxy sees it.
-			state.activeTraits = {
-				...state.activeTraits,
-				[ taxonomy ]:
-					state.activeTraits[ taxonomy ] === slug ? '' : slug,
+			ctx.activeTraits = {
+				...ctx.activeTraits,
+				[ taxonomy ]: ctx.activeTraits[ taxonomy ] === slug ? '' : slug,
 			};
 		},
 
 		setProductTypeFilter() {
 			const ctx = getContext();
-			state.activeType = ctx.filterType;
+			ctx.activeType = ctx.filterType;
 		},
 
 		toggleFilters() {
-			state.filtersOpen = ! state.filtersOpen;
+			const ctx = getContext();
+			ctx.filtersOpen = ! ctx.filtersOpen;
 		},
 
 		/**
@@ -447,12 +388,12 @@ const { state } = store( NAMESPACE, {
 		restoreStatus() {
 			const ctx = getContext();
 			if ( ctx.filterStatus ) {
-				state.activeStatuses[ ctx.filterStatus ] = true;
+				ctx.activeStatuses[ ctx.filterStatus ] = true;
 			}
 		},
 
 		clearProductType() {
-			state.activeType = '';
+			getContext().activeType = '';
 		},
 
 		clearTrait() {
@@ -460,29 +401,30 @@ const { state } = store( NAMESPACE, {
 			if ( ! ctx.filterTaxonomy ) {
 				return;
 			}
-			state.activeTraits = {
-				...state.activeTraits,
+			ctx.activeTraits = {
+				...ctx.activeTraits,
 				[ ctx.filterTaxonomy ]: '',
 			};
 		},
 
 		clearAllFilters() {
 			// Back to what the producer configured, not to everything on. The
-			// board's defaultStatusFilter is a decision about what customers
+			// board's defaultStatuses are a decision about what customers
 			// should see, and "clear" should not overrule it.
-			const keys = state.allStatuses;
+			const ctx = getContext();
+			const keys = ctx.allStatuses;
 			for ( let i = 0; i < keys.length; i++ ) {
-				state.activeStatuses[ keys[ i ] ] =
-					state.defaultStatuses[ keys[ i ] ] === true;
+				ctx.activeStatuses[ keys[ i ] ] =
+					ctx.defaultStatuses[ keys[ i ] ] === true;
 			}
 
-			state.activeType = '';
+			ctx.activeType = '';
 
 			const cleared = {};
-			Object.keys( state.activeTraits || {} ).forEach( ( k ) => {
+			Object.keys( ctx.activeTraits || {} ).forEach( ( k ) => {
 				cleared[ k ] = '';
 			} );
-			state.activeTraits = cleared;
+			ctx.activeTraits = cleared;
 		},
 
 		/**

@@ -140,6 +140,10 @@ final class EditorI18nTest extends WP_UnitTestCase {
 			'GMT',
 		];
 
+		// _n( 'one', 'many', … ) is wrapped too, both halves of it.
+		$quoted = "'(?:[^'\\\\\n]|\\\\.)*'";
+		$source = (string) preg_replace( "/\b_n\(\s*{$quoted}\s*,\s*{$quoted}/", '_n(', $source );
+
 		preg_match_all( "/'((?:[^'\\\\\n]|\\\\.)*)'/", $source, $matches, PREG_OFFSET_CAPTURE );
 
 		$found = [];
