@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace ProducerKit\SampleData;
 
+use ProducerKit\Core\EventTimes;
+
 defined( 'ABSPATH' ) || exit;
 
 const SAMPLE_META_KEY = '_pkit_sample_data';
@@ -155,13 +157,14 @@ function seed_locations(): int {
 	update_post_meta( $id, '_pkit_lat', 36.3134 );
 	update_post_meta( $id, '_pkit_lng', -82.3535 );
 
-	// Only a farm shuts for the winter. With no season set, the schedule
-	// below applies all year.
+	// Only a farm shuts for part of the year. Its season is counted from today,
+	// or a sample stand loaded in the wrong month could never be seen open.
+	// With no season set, the schedule below applies all year.
 	if ( $farm ) {
 		update_post_meta( $id, '_pkit_venmo_handle', 'examplefarm' );
-		update_post_meta( $id, '_pkit_hours', 'Saturdays 1:00 – 4:00 PM, May – December' );
-		update_post_meta( $id, '_pkit_season_start', '2026-05-04' );
-		update_post_meta( $id, '_pkit_season_end', '2026-12-01' );
+		update_post_meta( $id, '_pkit_hours', 'Saturdays 1:00 – 4:00 PM' );
+		update_post_meta( $id, '_pkit_season_start', wp_date( 'Y-m-d', strtotime( '-2 months' ) ) );
+		update_post_meta( $id, '_pkit_season_end', wp_date( 'Y-m-d', strtotime( '+5 months' ) ) );
 	} else {
 		update_post_meta( $id, '_pkit_hours', 'Saturdays 1:00 – 4:00 PM' );
 	}
@@ -408,7 +411,9 @@ function seed_availability( array $product_ids, int $location_id ): void {
  * giving a potter's Open Studio the pizza night's text is worse than saying
  * plainly that it is a sample.
  *
- * @return array<int, array{title: string, excerpt: string, content: string, types: string[], cost: string, bring: string, link: string}>
+ * One that sets `weeks` is a show: on now, and open for that many more weeks.
+ *
+ * @return array<int, array{title: string, excerpt: string, content: string, types: string[], cost: string, bring: string, link: string, weeks?: int}>
  */
 function sample_events(): array {
 	if ( sample_hints()['farm_content'] ) {
@@ -454,6 +459,20 @@ function sample_events(): array {
 	// Only reachable with the producer-profiles module on: without it,
 	// sample_hints() always asks for the farm content.
 	foreach ( \ProducerKit\ProducerProfiles\SampleHints\event_names( 3 ) as $i => $name ) {
+		if ( in_array( $name, sample_hints()['long_events'], true ) ) {
+			$out[] = [
+				'title'   => $name,
+				'excerpt' => __( 'A sample show that runs for weeks. It stays on the list until it closes, with both dates on its card.', 'producerkit' ),
+				'content' => __( 'This is where you say what is on show, whose work it is and when people can come. The details below come from the event’s own settings.', 'producerkit' ),
+				'types'   => [ $name ],
+				'cost'    => __( 'Free', 'producerkit' ),
+				'bring'   => '',
+				'link'    => '',
+				'weeks'   => 4,
+			];
+			continue;
+		}
+
 		[ $cost, $bring, $link ] = $details[ $i ];
 
 		$out[] = [
@@ -496,15 +515,28 @@ function seed_events( int $location_id, array $product_ids ): void {
 			continue;
 		}
 
-		$date = gmdate( 'Y-m-d', strtotime( $when ) );
+		$long   = ( $event['weeks'] ?? 0 ) > 0;
+		$starts = wp_date( 'Y-m-d', strtotime( $long ? '-1 week' : $when ) );
+		$ends   = $long ? wp_date( 'Y-m-d', strtotime( "+{$event['weeks']} weeks" ) ) : $starts;
+
+		// A show is saved the way the editor saves two dates with no times.
+		if ( $long ) {
+			$start = EventTimes\NO_START_TIME . ':00';
+			$end   = EventTimes\NO_END_TIME . ':00';
+		}
 
 		update_post_meta( $id, SAMPLE_META_KEY, '1' );
-		update_post_meta( $id, '_pkit_start_datetime', $date . 'T' . $start );
-		update_post_meta( $id, '_pkit_end_datetime', $date . 'T' . $end );
+		update_post_meta( $id, '_pkit_start_datetime', $starts . 'T' . $start );
+		update_post_meta( $id, '_pkit_end_datetime', $ends . 'T' . $end );
 		update_post_meta( $id, '_pkit_event_location_id', $location_id );
-		update_post_meta( $id, '_pkit_rsvp_cap', $cap );
-		update_post_meta( $id, '_pkit_rsvp_enabled', true );
-		update_post_meta( $id, '_pkit_rsvp_label', $rsvp_label );
+
+		// Nobody books a place at something that is open for a month.
+		if ( ! $long ) {
+			update_post_meta( $id, '_pkit_rsvp_cap', $cap );
+			update_post_meta( $id, '_pkit_rsvp_enabled', true );
+			update_post_meta( $id, '_pkit_rsvp_label', $rsvp_label );
+		}
+
 		update_post_meta( $id, '_pkit_cost_note', $event['cost'] );
 
 		if ( '' !== $event['bring'] ) {

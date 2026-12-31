@@ -196,6 +196,28 @@ class DefaultPagesTest extends WP_UnitTestCase {
 
 	/* ── Knowing which page is which ───────────────────── */
 
+	/**
+	 * 2.9.1 marked every page it made with 1. Read as the key of some other page
+	 * of ours, that offered a second copy of each to every site that updated.
+	 */
+	public function test_pages_made_before_there_was_a_checklist_are_known(): void {
+		$visit = self::factory()->post->create(
+			[
+				'post_type'   => 'page',
+				'post_status' => 'publish',
+				'post_title'  => 'Visit',
+				'post_name'   => 'visit',
+			]
+		);
+		update_post_meta( $visit, DefaultPages\PAGE_META, 1 );
+
+		$row = DefaultPages\checklist()['visit'];
+
+		$this->assertSame( $visit, $row['page']->ID ?? 0 );
+		$this->assertFalse( $row['can_create'] );
+		$this->assertSame( [], DefaultPages\create( [ 'visit' ] )['created'] );
+	}
+
 	public function test_a_page_is_still_known_after_it_is_renamed(): void {
 		$page = $this->create( 'catalog' );
 		wp_update_post(

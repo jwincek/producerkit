@@ -32,7 +32,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * The hints for the trade whose wording is in force.
  *
- * @return array{unit: string, price: string, place: string, place_blurb: string, products: array, pair_material: bool, farm_content: bool}
+ * @return array{unit: string, price: string, place: string, place_blurb: string, products: array, long_events: string[], pair_material: bool, farm_content: bool}
  */
 function hints(): array {
 	$defaults = [
@@ -44,6 +44,8 @@ function hints(): array {
 		// categories — Produce, Bread — so its own list reads better, and a
 		// blank-slate profile seeds no vocabulary to generate from at all.
 		'products'      => [],
+		// Event types that run for weeks rather than an evening.
+		'long_events'   => [],
 		// Whether to put a material in front of the type. False where the two
 		// describe the same axis: for a musician, format and product type
 		// both mean vinyl, and pairing them gives "Colored Vinyl Cassette".

@@ -37,7 +37,7 @@ return [
 		'singular' => __( 'Booking', 'producerkit' ),
 		'plural'   => __( 'Bookings', 'producerkit' ),
 		'menu'     => __( 'Bookings', 'producerkit' ),
-		'action'   => __( 'Enquire about a booking', 'producerkit' ),
+		'action'   => __( 'Inquire about a booking', 'producerkit' ),
 	],
 	'producer_names'  => [
 		'byline'     => __( 'Released by', 'producerkit' ),

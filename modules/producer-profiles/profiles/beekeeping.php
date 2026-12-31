@@ -23,9 +23,9 @@ return [
 		'pkit_component' => [ __( 'Container', 'producerkit' ), __( 'Containers', 'producerkit' ) ],
 	],
 	'request_names'  => [
-		'singular' => __( 'Enquiry', 'producerkit' ),
-		'plural'   => __( 'Enquiries', 'producerkit' ),
-		'menu'     => __( 'Enquiries', 'producerkit' ),
+		'singular' => __( 'Inquiry', 'producerkit' ),
+		'plural'   => __( 'Inquiries', 'producerkit' ),
+		'menu'     => __( 'Inquiries', 'producerkit' ),
 		'action'   => __( 'Ask about bulk orders', 'producerkit' ),
 	],
 	'producer_names' => [

@@ -126,6 +126,43 @@ final class SampleContentTest extends WP_UnitTestCase {
 		$this->assertSame( '', get_post_meta( $studio->ID, '_pkit_season_end', true ) );
 	}
 
+	/**
+	 * The season was written as May to December 2026, so from December 2 on
+	 * every sample farm was shut, whatever its owner pressed.
+	 */
+	public function test_a_sample_farm_is_always_in_season(): void {
+		$this->load_as( 'farm' );
+
+		$stand = $this->samples( 'pkit_location' )[0];
+		$today = current_time( 'Y-m-d' );
+
+		$this->assertLessThan( $today, get_post_meta( $stand->ID, '_pkit_season_start', true ) );
+		$this->assertGreaterThan( $today, get_post_meta( $stand->ID, '_pkit_season_end', true ) );
+		$this->assertStringNotContainsString( 'December', get_post_meta( $stand->ID, '_pkit_hours', true ) );
+	}
+
+	/**
+	 * A show for one evening, with a button to book a place at it, showed an
+	 * artist nothing of what the calendar does for exhibitions.
+	 */
+	public function test_a_sample_exhibition_is_on_now_for_weeks(): void {
+		$this->load_as( 'visual-arts' );
+
+		$events = $this->samples( 'pkit_event' );
+		$show   = $events[0];
+		$start  = (string) get_post_meta( $show->ID, '_pkit_start_datetime', true );
+		$when   = \ProducerKit\Core\EventTimes\describe( $start, (string) get_post_meta( $show->ID, '_pkit_end_datetime', true ) );
+
+		$this->assertSame( 'Exhibition', $show->post_title );
+		$this->assertLessThan( current_time( 'mysql' ), str_replace( 'T', ' ', $start ) );
+		$this->assertFalse( \ProducerKit\Core\EventTimes\is_over( $show->ID ) );
+		$this->assertStringContainsString( '–', $when['date'], 'Its card gives both dates.' );
+		$this->assertSame( '', $when['time'], 'Nobody chose a time.' );
+		$this->assertEmpty( get_post_meta( $show->ID, '_pkit_rsvp_enabled', true ), 'Nobody books a place for a month.' );
+
+		$this->assertNotEmpty( get_post_meta( $events[1]->ID, '_pkit_rsvp_enabled', true ), 'The others still take RSVPs.' );
+	}
+
 	public function test_a_farm_keeps_the_original_content(): void {
 		$this->load_as( 'farm' );
 

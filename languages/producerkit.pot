@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-31T05:16:06+00:00\n"
-"Project-Id-Version: ProducerKit 2.9.1\n"
+"POT-Creation-Date: 2026-12-31T17:36:31+00:00\n"
+"Project-Id-Version: ProducerKit 2.10.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -204,7 +204,7 @@ msgid "What would you like made?"
 msgstr ""
 
 #: blocks/commission-form/render.php:129
-msgid "Size, colours, how it will be used, anything it has to match…"
+msgid "Size, colors, how it will be used, anything it has to match…"
 msgstr ""
 
 #: blocks/commission-form/render.php:134
@@ -615,7 +615,7 @@ msgid "drafts"
 msgstr ""
 
 #: includes/admin-dashboard.php:221
-#: includes/default-pages.php:745
+#: includes/default-pages.php:747
 #: modules/core/includes/payment-parts.php:164
 msgid "View"
 msgstr ""
@@ -659,7 +659,7 @@ msgid "Module"
 msgstr ""
 
 #: includes/admin-dashboard.php:307
-#: includes/default-pages.php:659
+#: includes/default-pages.php:661
 #: modules/availability-board/includes/admin-quick-entry.php:117
 #: modules/commissions/includes/admin-commissions.php:163
 #: modules/core/includes/admin-columns.php:273
@@ -670,7 +670,7 @@ msgid "Status"
 msgstr ""
 
 #: includes/admin-dashboard.php:309
-#: includes/default-pages.php:660
+#: includes/default-pages.php:662
 msgid "Action"
 msgstr ""
 
@@ -930,73 +930,73 @@ msgstr ""
 msgid "Add New Product"
 msgstr ""
 
-#: includes/default-pages.php:503
+#: includes/default-pages.php:505
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: includes/default-pages.php:580
+#: includes/default-pages.php:582
 msgid "Created as drafts. Look each one over, then publish it:"
 msgstr ""
 
-#: includes/default-pages.php:592
+#: includes/default-pages.php:594
 msgid "No pages were ticked, so none were created."
 msgstr ""
 
 #. translators: %s: list of page titles.
-#: includes/default-pages.php:599
+#: includes/default-pages.php:601
 #, php-format
 msgid "Left alone, because it already exists or cannot be created yet: %s."
 msgstr ""
 
 #. translators: %s: list of page titles.
-#: includes/default-pages.php:610
+#: includes/default-pages.php:612
 #, php-format
 msgid "WordPress could not save: %s. Please try again."
 msgstr ""
 
-#: includes/default-pages.php:641
+#: includes/default-pages.php:643
 msgid "Pages"
 msgstr ""
 
-#: includes/default-pages.php:644
+#: includes/default-pages.php:646
 msgid "Tick the pages you want on your site. They are created as drafts with everything in place, and pages you already have are never changed."
 msgstr ""
 
-#: includes/default-pages.php:657
+#: includes/default-pages.php:659
 msgid "Create"
 msgstr ""
 
-#: includes/default-pages.php:658
+#: includes/default-pages.php:660
 msgid "Page"
 msgstr ""
 
-#: includes/default-pages.php:674
+#: includes/default-pages.php:676
 msgid "Create pages"
 msgstr ""
 
 #. translators: %s: name of a block pattern, e.g. "Portfolio section".
-#: includes/default-pages.php:683
+#: includes/default-pages.php:685
 #, php-format
 msgid "To show your work on a page you already have, edit that page and insert the “%s” pattern."
 msgstr ""
 
-#: includes/default-pages.php:690
+#: includes/default-pages.php:692
 msgid "Some themes add published pages to your menu by themselves. If yours doesn't:"
 msgstr ""
 
-#: includes/default-pages.php:691
+#: includes/default-pages.php:693
 msgid "Edit your menu"
 msgstr ""
 
-#: includes/default-pages.php:732
+#: includes/default-pages.php:734
 msgid "Not created"
 msgstr ""
 
-#: includes/default-pages.php:740
+#: includes/default-pages.php:742
 msgid "Edit"
 msgstr ""
 
-#: includes/default-pages.php:751
+#: includes/default-pages.php:753
 msgid "Restore"
 msgstr ""
 
@@ -1120,104 +1120,113 @@ msgstr ""
 msgid "ProducerKit sample data is loaded. Remember to remove it before going live."
 msgstr ""
 
-#: includes/sample-data.php:67
+#: includes/sample-data.php:69
 msgid "Remove Sample Data"
 msgstr ""
 
-#: includes/sample-data.php:68
+#: includes/sample-data.php:70
 msgid "Load Sample Data"
 msgstr ""
 
-#: includes/sample-data.php:70
+#: includes/sample-data.php:72
 msgid "Remove all sample products, locations, events, and availability entries."
 msgstr ""
 
-#: includes/sample-data.php:75
+#: includes/sample-data.php:77
 msgid "Publish example products, a stand location, events, and availability entries so you can see how the blocks look with content. These are published, so visitors can see them until you remove them."
 msgstr ""
 
-#: includes/sample-data.php:91
+#: includes/sample-data.php:93
 msgid "Sample data loaded! Check your Products, Locations, and Events."
 msgstr ""
 
-#: includes/sample-data.php:92
+#: includes/sample-data.php:94
 msgid "Sample data removed."
 msgstr ""
 
-#: includes/sample-data.php:112
+#: includes/sample-data.php:114
 msgid "Sample Data"
 msgstr ""
 
-#: includes/sample-data.php:188
+#: includes/sample-data.php:191
 msgid "Saturday Market (Sample)"
 msgstr ""
 
 #. translators: %s: the product name.
-#: includes/sample-data.php:285
+#: includes/sample-data.php:288
 #, php-format
 msgid "A sample %s, so you can see how the board and the blocks look with something in them."
 msgstr ""
 
-#: includes/sample-data.php:370
+#: includes/sample-data.php:373
 #: modules/producer-profiles/profiles/farm.php:38
 #: assets/js/editor-location.js:62
 msgid "Farm Stand"
 msgstr ""
 
-#: includes/sample-data.php:372
+#: includes/sample-data.php:375
 #: modules/producer-profiles/profiles/farm.php:53
 msgid "Our honor-system roadside stand. Cash and Venmo accepted."
 msgstr ""
 
-#: includes/sample-data.php:384
+#: includes/sample-data.php:387
 msgid "New this week"
 msgstr ""
 
-#: includes/sample-data.php:384
+#: includes/sample-data.php:387
 msgid "4 left"
 msgstr ""
 
-#: includes/sample-data.php:384
+#: includes/sample-data.php:387
 msgid "3 left"
 msgstr ""
 
-#: includes/sample-data.php:417
+#: includes/sample-data.php:422
 msgid "Pizza Night"
 msgstr ""
 
-#: includes/sample-data.php:426
+#: includes/sample-data.php:431
 msgid "Seed Exchange + Potluck"
 msgstr ""
 
-#: includes/sample-data.php:435
+#: includes/sample-data.php:440
 msgid "Farm Tour + Workshop"
 msgstr ""
 
-#: includes/sample-data.php:447
+#: includes/sample-data.php:452
 msgid "Pay what you can — $10 suggested"
 msgstr ""
 
-#: includes/sample-data.php:447
+#: includes/sample-data.php:452
 msgid "A friend"
 msgstr ""
 
-#: includes/sample-data.php:448
+#: includes/sample-data.php:453
+#: includes/sample-data.php:468
 msgid "Free"
 msgstr ""
 
-#: includes/sample-data.php:449
+#: includes/sample-data.php:454
 msgid "$15 per person"
 msgstr ""
 
-#: includes/sample-data.php:449
+#: includes/sample-data.php:454
 msgid "Comfortable shoes"
 msgstr ""
 
-#: includes/sample-data.php:461
+#: includes/sample-data.php:465
+msgid "A sample show that runs for weeks. It stays on the list until it closes, with both dates on its card."
+msgstr ""
+
+#: includes/sample-data.php:466
+msgid "This is where you say what is on show, whose work it is and when people can come. The details below come from the event’s own settings."
+msgstr ""
+
+#: includes/sample-data.php:480
 msgid "A sample event, so you can see how the date, cost and RSVP button look."
 msgstr ""
 
-#: includes/sample-data.php:462
+#: includes/sample-data.php:481
 msgid "This is where you say what is happening, who it is for and what to expect. The details below come from the event’s own settings."
 msgstr ""
 
@@ -3076,7 +3085,7 @@ msgid "New %1$s from %2$s"
 msgstr ""
 
 #: modules/notifications/includes/commission-notifications.php:241
-msgid "Thank you for your enquiry. Here is a quote for the piece you described."
+msgid "Thank you for your inquiry. Here is a quote for the piece you described."
 msgstr ""
 
 #: modules/notifications/includes/commission-notifications.php:248
@@ -3635,7 +3644,7 @@ msgid "What this site makes"
 msgstr ""
 
 #: modules/producer-profiles/includes/admin-settings.php:159
-msgid "Tick every trade practised here. This decides which product fields exist and which vocabulary is suggested. Ticking more only ever adds — existing terms and products are never removed."
+msgid "Tick every trade practiced here. This decides which product fields exist and which vocabulary is suggested. Ticking more only ever adds — existing terms and products are never removed."
 msgstr ""
 
 #. translators: %s: comma-separated list of extra product field names.
@@ -3661,7 +3670,7 @@ msgid "Delete everything when the plugin is deleted"
 msgstr ""
 
 #: modules/producer-profiles/includes/admin-settings.php:228
-msgid "Off by default, because deleting a plugin to troubleshoot something should not destroy a catalogue. Version numbers, scheduled jobs and rate-limit records are always cleaned up either way; this decides the rest — products, sources, locations, events, and the RSVPs, pre-orders and commissions that go with them."
+msgid "Off by default, because deleting a plugin to troubleshoot something should not destroy a catalog. Version numbers, scheduled jobs and rate-limit records are always cleaned up either way; this decides the rest — products, sources, locations, events, and the RSVPs, pre-orders and commissions that go with them."
 msgstr ""
 
 #: modules/producer-profiles/includes/admin-settings.php:231
@@ -3677,7 +3686,7 @@ msgid "What you call things"
 msgstr ""
 
 #: modules/producer-profiles/includes/admin-settings.php:242
-msgid "When a site practises more than one trade the fields are shared, but the words need not be. Pick the trade you work in and the admin uses its vocabulary for you — everyone else keeps theirs."
+msgid "When a site practices more than one trade the fields are shared, but the words need not be. Pick the trade you work in and the admin uses its vocabulary for you — everyone else keeps theirs."
 msgstr ""
 
 #: modules/producer-profiles/includes/admin-settings.php:249
@@ -3689,7 +3698,7 @@ msgid "— Follow the site —"
 msgstr ""
 
 #: modules/producer-profiles/includes/admin-settings.php:263
-msgid "Only matters once the site practises more than one trade."
+msgid "Only matters once the site practices more than one trade."
 msgstr ""
 
 #: modules/producer-profiles/includes/admin-settings.php:271
@@ -3971,12 +3980,12 @@ msgid "Containers"
 msgstr ""
 
 #: modules/producer-profiles/profiles/beekeeping.php:26
-msgid "Enquiry"
+msgid "Inquiry"
 msgstr ""
 
 #: modules/producer-profiles/profiles/beekeeping.php:27
 #: modules/producer-profiles/profiles/beekeeping.php:28
-msgid "Enquiries"
+msgid "Inquiries"
 msgstr ""
 
 #: modules/producer-profiles/profiles/beekeeping.php:29
@@ -4151,7 +4160,7 @@ msgid "Flock / Mill"
 msgstr ""
 
 #: modules/producer-profiles/profiles/fiber-arts.php:25
-msgid "Where the fibre came from. Falls back to the post title on the front end if left empty."
+msgid "Where the fiber came from. Falls back to the post title on the front end if left empty."
 msgstr ""
 
 #: modules/producer-profiles/profiles/fiber-arts.php:26
@@ -4166,7 +4175,7 @@ msgid "Background"
 msgstr ""
 
 #: modules/producer-profiles/profiles/fiber-arts.php:26
-msgid "The story behind this flock or fibre."
+msgid "The story behind this flock or fiber."
 msgstr ""
 
 #: modules/producer-profiles/profiles/fiber-arts.php:27
@@ -4188,7 +4197,7 @@ msgid "Making Notes"
 msgstr ""
 
 #: modules/producer-profiles/profiles/fiber-arts.php:34
-msgid "Where the fibre is spun, dyed and worked."
+msgid "Where the fiber is spun, dyed and worked."
 msgstr ""
 
 #: modules/producer-profiles/profiles/general.php:13
@@ -4204,7 +4213,7 @@ msgid "Jewelry"
 msgstr ""
 
 #: modules/producer-profiles/profiles/jewelry.php:14
-msgid "Fabricated and cast jewellery in precious and base metals."
+msgid "Fabricated and cast jewelry in precious and base metals."
 msgstr ""
 
 #: modules/producer-profiles/profiles/jewelry.php:17
@@ -4403,7 +4412,7 @@ msgid "Bookings"
 msgstr ""
 
 #: modules/producer-profiles/profiles/musician.php:40
-msgid "Enquire about a booking"
+msgid "Inquire about a booking"
 msgstr ""
 
 #: modules/producer-profiles/profiles/musician.php:43
@@ -4597,7 +4606,7 @@ msgid "Screen Printing"
 msgstr ""
 
 #: modules/producer-profiles/profiles/screen-printing.php:17
-msgid "Printed shirts, totes and posters, priced by substrate, ink and colour count."
+msgid "Printed shirts, totes and posters, priced by substrate, ink and color count."
 msgstr ""
 
 #: modules/producer-profiles/profiles/screen-printing.php:20
@@ -4617,7 +4626,7 @@ msgid "Inks"
 msgstr ""
 
 #: modules/producer-profiles/profiles/screen-printing.php:22
-msgid "Colours"
+msgid "Colors"
 msgstr ""
 
 #: modules/producer-profiles/profiles/screen-printing.php:25
@@ -4663,7 +4672,7 @@ msgid "Taxidermy"
 msgstr ""
 
 #: modules/producer-profiles/profiles/taxidermy.php:22
-msgid "Mounts taken in as commissions, catalogued by species, style and base."
+msgid "Mounts taken in as commissions, cataloged by species, style and base."
 msgstr ""
 
 #: modules/producer-profiles/profiles/taxidermy.php:25

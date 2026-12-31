@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 
 return [
 	'label'          => __( 'Jewelry', 'producerkit' ),
-	'description'    => __( 'Fabricated and cast jewellery in precious and base metals.', 'producerkit' ),
+	'description'    => __( 'Fabricated and cast jewelry in precious and base metals.', 'producerkit' ),
 	'taxonomies'     => [ 'pkit_material', 'pkit_finish', 'pkit_component' ],
 	'names'          => [
 		'pkit_material'  => [ __( 'Metal', 'producerkit' ), __( 'Metals', 'producerkit' ) ],

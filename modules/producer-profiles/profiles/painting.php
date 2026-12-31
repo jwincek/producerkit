@@ -40,7 +40,7 @@ return [
 	],
 	'terms'           => [
 		'pkit_product_type' => [ 'Painting', 'Drawing', 'Study', 'Sketch', 'Giclee Print', 'Screen Print', 'Miniature', 'Diptych', 'Sketchbook' ],
-		'pkit_material'     => [ 'Oil', 'Acrylic', 'Watercolour', 'Gouache', 'Graphite', 'Charcoal', 'Ink', 'Soft Pastel', 'Coloured Pencil', 'Mixed Media' ],
+		'pkit_material'     => [ 'Oil', 'Acrylic', 'Watercolor', 'Gouache', 'Graphite', 'Charcoal', 'Ink', 'Soft Pastel', 'Colored Pencil', 'Mixed Media' ],
 		'pkit_finish'       => [ 'Stretched Canvas', 'Canvas Panel', 'Linen', 'Cradled Panel', 'Cold Press Paper', 'Hot Press Paper', 'Toned Paper', 'Illustration Board' ],
 		'pkit_component'    => [ 'Unframed', 'Float Frame', 'Gallery Wrap', 'Matted', 'Framed & Glazed', 'Rolled' ],
 		'pkit_event_type'   => [ 'Open Studio', 'Gallery Show', 'Art Fair', 'Workshop', 'Life Drawing', 'Live Painting' ],

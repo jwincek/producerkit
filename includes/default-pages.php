@@ -371,16 +371,18 @@ function published_url( string $key ): string {
 function checklist(): array {
 	$created = created_pages();
 	$offered = (array) get_option( OFFERED_OPTION, [] );
+	$known   = definitions();
 	$rows    = [];
 
-	foreach ( definitions() as $key => $def ) {
+	foreach ( $known as $key => $def ) {
 		$page = $created[ $key ] ?? null;
 
 		// A page the producer made themselves, at the address ours would have.
-		// Unless it is another of ours, that happens to share the word.
+		// Unless it is another of ours, that happens to share the word. Up to
+		// 2.9.1 the marker was a bare 1, which says ours but not which.
 		if ( null === $page ) {
 			$theirs = get_page_by_path( $def['slug'], OBJECT, 'page' );
-			$page   = $theirs instanceof \WP_Post && '' === (string) get_post_meta( $theirs->ID, PAGE_META, true )
+			$page   = $theirs instanceof \WP_Post && ! isset( $known[ (string) get_post_meta( $theirs->ID, PAGE_META, true ) ] )
 				? $theirs
 				: null;
 		}

@@ -55,6 +55,7 @@ return [
 		'price'       => '$45',
 		'place'       => __( 'The Studio', 'producerkit' ),
 		'place_blurb' => __( 'Where the work is made, and where you can see it in person.', 'producerkit' ),
+		'long_events' => [ 'Exhibition' ],
 		// Named rather than generated: pairing a medium with a type gives
 		// "Photography Photograph".
 		'products'    => [

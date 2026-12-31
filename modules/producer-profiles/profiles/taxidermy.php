@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 
 return [
 	'label'           => __( 'Taxidermy', 'producerkit' ),
-	'description'     => __( 'Mounts taken in as commissions, catalogued by species, style and base.', 'producerkit' ),
+	'description'     => __( 'Mounts taken in as commissions, cataloged by species, style and base.', 'producerkit' ),
 	'taxonomies'      => [ 'pkit_material', 'pkit_finish', 'pkit_component' ],
 	'names'           => [
 		'pkit_material'  => [ __( 'Species', 'producerkit' ), __( 'Species', 'producerkit' ) ],

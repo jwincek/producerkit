@@ -5,7 +5,7 @@
  * "Commission" is the right word for a potter, a painter or a taxidermist,
  * and the wrong one for most other people the plugin serves. A beekeeper
  * asked about bulk honey, mated queens or wax does not take commissions; they
- * answer an enquiry. A baker quoting a wedding cake takes a special order.
+ * answer an inquiry. A baker quoting a wedding cake takes a special order.
  * Showing a beekeeper's customer the word "commission" makes the form read as
  * though it belongs to someone else's business.
  *
@@ -66,12 +66,12 @@ function words(): array {
 	return $words;
 }
 
-/** One of them, e.g. "Enquiry". */
+/** One of them, e.g. "Inquiry". */
 function singular(): string {
 	return words()['singular'];
 }
 
-/** Several, e.g. "Enquiries". */
+/** Several, e.g. "Inquiries". */
 function plural(): string {
 	return words()['plural'];
 }
@@ -87,7 +87,7 @@ function action(): string {
 }
 
 /**
- * The singular in the middle of a sentence, e.g. "your enquiry is confirmed".
+ * The singular in the middle of a sentence, e.g. "your inquiry is confirmed".
  *
  * Lowercased only when the word is not a proper noun already — a profile that
  * genuinely wants "Special Order" mid-sentence gets "special order", but one
