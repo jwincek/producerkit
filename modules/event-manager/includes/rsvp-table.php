@@ -155,6 +155,10 @@ function add_rsvp( array $data ): array|\WP_Error {
 		return new \WP_Error( 'rsvp_closed', __( 'RSVPs are closed for this event.', 'producerkit' ) );
 	}
 
+	if ( \ProducerKit\Core\EventTimes\is_over( $event_id ) ) {
+		return new \WP_Error( 'event_over', __( 'This event is over.', 'producerkit' ) );
+	}
+
 	$name = sanitize_text_field( $data['name'] ?? '' );
 	if ( empty( $name ) ) {
 		return new \WP_Error( 'name_required', __( 'Please provide your name.', 'producerkit' ) );
@@ -457,7 +461,8 @@ function get_event_rsvp_summary( int $event_id ): array {
 	$headcount  = get_headcount( $event_id );
 	$rsvp_count = get_rsvp_count( $event_id );
 	$enabled    = (bool) get_post_meta( $event_id, '_pkit_rsvp_enabled', true );
-	$closed     = (bool) get_post_meta( $event_id, '_pkit_rsvp_closed', true );
+	$closed     = (bool) get_post_meta( $event_id, '_pkit_rsvp_closed', true )
+		|| \ProducerKit\Core\EventTimes\is_over( $event_id );
 
 	return [
 		'enabled'    => $enabled,

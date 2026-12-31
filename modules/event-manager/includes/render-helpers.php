@@ -22,17 +22,11 @@ defined( 'ABSPATH' ) || exit;
 function render_event_card( array $event, bool $show_image, bool $show_rsvp, bool $show_location ): string {
 	$id        = (int) $event['id'];
 	$cancelled = (bool) $event['cancelled'];
-	$start_ts  = $event['start'] ? strtotime( $event['start'] ) : 0;
-	$end_ts    = $event['end'] ? strtotime( $event['end'] ) : 0;
 	$type_slug = $event['event_slugs'][0] ?? '';
 	$rsvp      = $event['rsvp'];
 
-	// Format date/time.
-	$date_str = $start_ts ? date_i18n( 'l, F j', $start_ts ) : '';
-	$time_str = $start_ts ? date_i18n( 'g:i A', $start_ts ) : '';
-	if ( $end_ts ) {
-		$time_str .= ' – ' . date_i18n( 'g:i A', $end_ts );
-	}
+	$date_str = $event['when']['date'];
+	$time_str = $event['when']['time'];
 
 	// Build rich aria-label for the article.
 	$aria_parts = [ $event['title'] ];

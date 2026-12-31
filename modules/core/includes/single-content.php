@@ -439,8 +439,7 @@ function render_event_details( \WP_Post $post ): string {
 		$rsvp_summary = \ProducerKit\EventManager\RSVP\get_event_rsvp_summary( $id );
 	}
 
-	$start_ts = $start ? strtotime( $start ) : 0;
-	$end_ts   = $end ? strtotime( $end ) : 0;
+	$when = \ProducerKit\Core\EventTimes\describe( (string) $start, (string) $end );
 
 	ob_start();
 	?>
@@ -463,21 +462,24 @@ function render_event_details( \WP_Post $post ): string {
 			</div>
 		<?php endif; ?>
 
-		<?php if ( $start_ts ) : ?>
+		<?php
+		$when_rows = '' !== $when['ends']
+			? [
+				__( 'Starts', 'producerkit' ) => $when['starts'],
+				__( 'Ends', 'producerkit' )   => $when['ends'],
+			]
+			: [
+				__( 'Date', 'producerkit' ) => \ProducerKit\Core\LocalTime\format( (string) $start, \ProducerKit\Core\EventTimes\full_date_format() ),
+				__( 'Time', 'producerkit' ) => $when['time'],
+			];
+
+		foreach ( array_filter( $when_rows ) as $when_label => $when_value ) :
+			?>
 			<div class="pkit-single-details__row">
-				<span class="pkit-single-details__label"><?php esc_html_e( 'Date', 'producerkit' ); ?></span>
-				<span class="pkit-single-details__value"><?php echo esc_html( date_i18n( 'l, F j, Y', $start_ts ) ); ?></span>
+				<span class="pkit-single-details__label"><?php echo esc_html( $when_label ); ?></span>
+				<span class="pkit-single-details__value"><?php echo esc_html( $when_value ); ?></span>
 			</div>
-			<div class="pkit-single-details__row">
-				<span class="pkit-single-details__label"><?php esc_html_e( 'Time', 'producerkit' ); ?></span>
-				<span class="pkit-single-details__value">
-					<?php echo esc_html( date_i18n( 'g:i A', $start_ts ) ); ?>
-					<?php if ( $end_ts ) : ?>
-						– <?php echo esc_html( date_i18n( 'g:i A', $end_ts ) ); ?>
-					<?php endif; ?>
-				</span>
-			</div>
-		<?php endif; ?>
+		<?php endforeach; ?>
 
 		<?php if ( $types && ! is_wp_error( $types ) ) : ?>
 			<div class="pkit-single-details__row">

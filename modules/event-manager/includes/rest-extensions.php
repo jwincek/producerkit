@@ -12,8 +12,10 @@ declare(strict_types=1);
 
 namespace ProducerKit\EventManager\REST;
 
+use ProducerKit\Core\EventTimes;
 use ProducerKit\EventManager\Meta;
 use ProducerKit\EventManager\RSVP;
+use ProducerKit\EventManager\Series;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -148,19 +150,8 @@ function register_routes(): void {
  * ─────────────────────────────────────────────── */
 
 function get_upcoming_events( \WP_REST_Request $request ): \WP_REST_Response {
-	$now      = current_time( 'c' );
 	$per_page = min( 50, $request->get_param( 'per_page' ) );
 	$type     = sanitize_text_field( $request->get_param( 'event_type' ) );
-
-	$meta_query = [
-		'relation' => 'AND',
-		[
-			'key'     => '_pkit_start_datetime',
-			'value'   => $now,
-			'compare' => '>=',
-			'type'    => 'DATETIME',
-		],
-	];
 
 	$tax_query = [];
 	if ( $type ) {
@@ -176,10 +167,8 @@ function get_upcoming_events( \WP_REST_Request $request ): \WP_REST_Response {
 			'post_type'   => 'pkit_event',
 			'post_status' => 'publish',
 			'numberposts' => $per_page,
-			'meta_key'    => '_pkit_start_datetime',
-			'orderby'     => 'meta_value',
-			'order'       => 'ASC',
-			'meta_query'  => $meta_query,
+			'orderby'     => [ 'starts' => 'ASC' ],
+			'meta_query'  => array_merge( EventTimes\upcoming_query(), [ Series\not_a_series() ] ),
 			'tax_query'   => $tax_query ?: [],
 		]
 	);
@@ -195,7 +184,6 @@ function get_upcoming_events( \WP_REST_Request $request ): \WP_REST_Response {
  * ─────────────────────────────────────────────── */
 
 function get_past_events( \WP_REST_Request $request ): \WP_REST_Response {
-	$now      = current_time( 'c' );
 	$per_page = min( 50, $request->get_param( 'per_page' ) );
 
 	$events = get_posts(
@@ -203,17 +191,8 @@ function get_past_events( \WP_REST_Request $request ): \WP_REST_Response {
 			'post_type'   => 'pkit_event',
 			'post_status' => 'publish',
 			'numberposts' => $per_page,
-			'meta_key'    => '_pkit_start_datetime',
-			'orderby'     => 'meta_value',
-			'order'       => 'DESC',
-			'meta_query'  => [
-				[
-					'key'     => '_pkit_start_datetime',
-					'value'   => $now,
-					'compare' => '<',
-					'type'    => 'DATETIME',
-				],
-			],
+			'orderby'     => [ 'starts' => 'DESC' ],
+			'meta_query'  => array_merge( EventTimes\past_query(), [ Series\not_a_series() ] ),
 		]
 	);
 
@@ -396,14 +375,19 @@ function build_event_data( \WP_Post $event ): array {
 		);
 	}
 
+	$start = (string) get_post_meta( $id, '_pkit_start_datetime', true );
+	$end   = (string) get_post_meta( $id, '_pkit_end_datetime', true );
+
 	return [
 		'id'              => $id,
 		'title'           => $event->post_title,
 		'excerpt'         => $event->post_excerpt,
 		'permalink'       => get_permalink( $id ),
 		'thumbnail_url'   => $thumb_url ?: '',
-		'start'           => get_post_meta( $id, '_pkit_start_datetime', true ),
-		'end'             => get_post_meta( $id, '_pkit_end_datetime', true ),
+		'start'           => $start,
+		'end'             => $end,
+		// In words, so the editor previews say what the page will.
+		'when'            => EventTimes\describe( $start, $end ),
 		'recurrence_rule' => get_post_meta( $id, '_pkit_recurrence_rule', true ),
 		'event_types'     => array_values( $type_names ),
 		'event_slugs'     => array_values( $type_slugs ),

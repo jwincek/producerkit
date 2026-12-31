@@ -321,8 +321,8 @@ The token routes are POST rather than GET so a link preview or a mail client pre
 ### Event Manager
 | Method | Endpoint | Auth | Purpose |
 |--------|----------|------|---------|
-| GET | `/events/upcoming` | Public | Future events |
-| GET | `/events/past` | Public | Past events |
+| GET | `/events/upcoming` | Public | Events on now or still to come |
+| GET | `/events/past` | Public | Events that have ended |
 | POST | `/events/{id}/rsvp` | Public | Submit RSVP (rate limited) |
 | DELETE | `/rsvp/{token}` | Public | Cancel via unique token |
 | GET | `/events/{id}/rsvps` | Editor+ | RSVP list for an event |

@@ -41,7 +41,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   A product with sizes is left off the pre-order form, which can't ask for one.
   Needs the WooCommerce Settlement module switched on.
 
+- **Exhibitions, and anything else that runs for days.** A show stays under
+  Upcoming until it closes, where it used to move to Past Events the moment it
+  opened. Its card gives both dates, such as "January 9 – February 6", and its
+  page gives the full start and end. Choose the closing day as the event's end
+  date.
+
+  An event with no end stays under Upcoming until midnight, not just until it
+  starts. A party that ends after midnight still counts as one evening.
+
 ### Changed
+
+- Event times follow the time format in **Settings → General**. They were
+  always shown as "7:00 PM", whatever the site used. An event in another year
+  now shows the year on its card.
+
+- The editor previews of the Event List and Event Card word dates and times as
+  the page does.
 
 - **WooCommerce Settlement starts off.** The readme always said it did, but it
   was on, so a new site with no store opened with a notice about WooCommerce
@@ -55,6 +71,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   add a store later, switch it on then.
 
 ### Fixed
+
+- **Every event saved in the editor has its page back.** Visitors got a "Page not
+  found" for all of them, and each event card links there. The editor stores an
+  empty "repeats" value, which was taken to mean a repeating series, and a
+  series has no page of its own.
+
+- A repeating event is no longer listed twice on its first date.
 
 - A new site no longer starts out as a farm. Produce, Bread, Pizza Night and
   the four seasons were added on activation, before anybody had been asked what
@@ -118,6 +141,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The empty Fresh Sheet pointed to a "Farm Stand" menu, which is now called
   ProducerKit.
+
+- An event that is over no longer takes RSVPs.
+
+- Choosing an end date for an event without a time used to save midnight at the
+  start of that day. It now means the end of the day, and neither the page nor
+  the card shows a time you didn't choose. The editor also warns you when an
+  event's end isn't after its start.
 
 ## [2.9.1] - 2026-09-30
 

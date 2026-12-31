@@ -160,7 +160,7 @@ Now put the tools on your actual website pages. Go to any page in the editor (or
 
 ### Events Page
 
-- **Event List**: Shows upcoming events with RSVP forms.
+- **Event List**: Shows events that are on now or still to come, with RSVP forms.
   - Add the block, toggle whether to show past events too.
   - RSVP forms appear automatically for events that have RSVPs enabled.
 
@@ -187,7 +187,7 @@ Now put the tools on your actual website pages. Go to any page in the editor (or
 3. Write a description in the editor.
 4. In the sidebar, you'll see an **Event Details** panel:
    - **Start**: Pick a date and time using the date and time pickers.
-   - **End**: Pick the end date and time. Defaults to the same day.
+   - **End**: Pick the end date and time. Defaults to the same day. For an exhibition or anything else that runs for days, choose its closing day; the card then shows both dates, such as `January 9 – February 6`.
    - **Location**: Select your Farm Stand (or another location) from the dropdown.
    - **Donation / Payment Link**: Your Venmo link for the event.
 5. Expand the **RSVP Settings** panel to enable RSVPs:
@@ -292,7 +292,7 @@ Sample content is labeled with amber "Sample" badges on the front end and a noti
 - **The admin bar toggle works on your phone.** Open the WordPress app, visit any page on your site, and tap your {{place_lower}} status dot to open or close from the field.
 - **Availability expires automatically.** If you set an expiration date on an availability entry, it drops off the board on its own. A daily cleanup job removes expired entries from the database.
 - **"Copy Last Week" is your friend.** On the availability page, click Copy Last Week to pre-fill from current data, then adjust the few things that changed. Much faster than starting from scratch.
-- **Events sort by date.** Upcoming events appear in chronological order. Past events move to the "Past" section automatically.
+- **Events sort by date.** Upcoming events appear in chronological order. An event moves to the "Past" section once it ends, and stops taking RSVPs. If you give no end, that is midnight on the day it starts.
 - **The sidebar panels save with the post.** All the Location, Product, and Event fields in the sidebar save when you click Update or Publish — no separate save button needed.
 - **Admin columns save you time.** The list tables for Products, Events, and Locations show key info at a glance. Use the column headers to sort.
 - **You'll get email notifications.** When someone RSVPs or your {{place_lower}} status is toggled, you'll get an email. These can be turned off if they get noisy — just ask Jerome.
