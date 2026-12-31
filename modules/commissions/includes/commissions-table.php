@@ -69,27 +69,15 @@ const MAX_DESCRIPTION = 5000;
 const MAX_LINKS = 5;
 
 /** What this form is called when Onsite Spam Guard is asked about it. */
-const SPAM_CONTEXT = 'commission';
+const SPAM_CONTEXT = 'pkit_commission';
 
-/**
- * Tell Onsite Spam Guard about the form, so that it has a name on that
- * plugin's settings page, and a limit on links that suits it.
- *
- * Its usual limit is three, which is right for a comment. Somebody asking for
- * a logo may well send five things they like, in the box this form has for
- * them, and mention another. Whatever the owner has set there still wins.
- */
-add_filter(
-	'simple_spam_shield_contexts',
-	static function ( mixed $contexts ): array {
-		$contexts                 = is_array( $contexts ) ? $contexts : [];
-		$contexts[ SPAM_CONTEXT ] = [
-			'label'    => __( 'ProducerKit request form', 'producerkit' ),
-			'defaults' => [ 'simple_spam_shield_link_limit_max' => 10 ],
-		];
-
-		return $contexts;
-	}
+// Its usual limit is three links, which is right for a comment. Somebody asking
+// for a logo may well send five things they like, in the box this form has for
+// them, and mention another.
+Requests\name_spam_form(
+	SPAM_CONTEXT,
+	static fn (): string => __( 'ProducerKit request form', 'producerkit' ),
+	[ 'simple_spam_shield_link_limit_max' => 10 ]
 );
 
 add_action(
@@ -332,11 +320,11 @@ function create( array $data ): array|\WP_Error {
 		return new \WP_Error( 'rate_limited', __( 'Too many requests from this connection. Please try again later.', 'producerkit' ) );
 	}
 
-	// Last, once there is nothing left to send back to be put right. The spam
-	// plugin remembers what it has passed and refuses to see it again for a
-	// minute, so somebody who fixed a wrong date and pressed Send again would
-	// be told they were repeating themselves.
-	$spam = Requests\check_spam( spam_fields( $data, $links, array_column( $uploads, 'name' ) ), SPAM_CONTEXT );
+	// Links and the names of files go in with the message, so that the limit on
+	// links and the list of words cover them too. It has no way to look inside
+	// a file. Files\check() is all that does.
+	$wrote = implode( "\n", array_filter( [ trim( (string) $data['description'] ), ...$links, ...array_column( $uploads, 'name' ) ] ) );
+	$spam  = Requests\check_spam( Requests\spam_fields( $wrote, $data ), SPAM_CONTEXT );
 	if ( is_wp_error( $spam ) ) {
 		return $spam;
 	}
@@ -448,37 +436,6 @@ function parse_links( string $typed ): array|\WP_Error {
 	}
 
 	return $links;
-}
-
-/**
- * What to show Onsite Spam Guard: everything the customer wrote, and whatever
- * of its own came back under a name it publishes.
- *
- * Links and the names of files go in with the message, so that its limit on
- * links and its list of words cover them too. It has no way to look inside a
- * file. Files\check() is all that does.
- *
- * @param array<string, mixed> $data  As create() takes it.
- * @param string[]             $links
- * @param string[]             $names The names of the files.
- * @return array<string, string>
- */
-function spam_fields( array $data, array $links = [], array $names = [] ): array {
-	$fields = [
-		'content' => implode( "\n", array_filter( [ trim( (string) ( $data['description'] ?? '' ) ), ...$links, ...$names ] ) ),
-		'author'  => (string) ( $data['name'] ?? '' ),
-		'email'   => (string) ( $data['email'] ?? '' ),
-	];
-
-	foreach ( Requests\spam_guard_fields() as $field ) {
-		// One that did not come is left out, not sent as blank: a blank trap box
-		// is a person, and a missing one is the plugin's to go and find.
-		if ( isset( $data[ $field ] ) ) {
-			$fields[ $field ] = (string) $data[ $field ];
-		}
-	}
-
-	return $fields;
 }
 
 /* ───────────────────────────────────────────────

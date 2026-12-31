@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-31T21:05:23+00:00\n"
+"POT-Creation-Date: 2026-12-31T21:47:36+00:00\n"
 "Project-Id-Version: ProducerKit 2.10.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -172,7 +172,8 @@ msgid "The Commissions module is turned off, so this form is not shown to visito
 msgstr ""
 
 #: blocks/commission-form/render.php:78
-#: blocks/preorder-form/render.php:194
+#: blocks/preorder-form/render.php:193
+#: modules/event-manager/includes/render-helpers.php:243
 msgid "Sending…"
 msgstr ""
 
@@ -193,8 +194,8 @@ msgid "That is too much to send at once. Please send fewer files, or a link to t
 msgstr ""
 
 #: blocks/commission-form/render.php:120
-#: modules/event-manager/includes/render-helpers.php:194
-#: modules/event-manager/includes/render-helpers.php:200
+#: modules/event-manager/includes/render-helpers.php:195
+#: modules/event-manager/includes/render-helpers.php:201
 #: blocks/event-card/index.js:410
 #: blocks/event-list/index.js:489
 msgid "Your name"
@@ -261,11 +262,11 @@ msgid "Needed by (optional)"
 msgstr ""
 
 #: blocks/commission-form/render.php:225
-#: blocks/preorder-form/render.php:181
+#: blocks/preorder-form/render.php:180
 msgid "Website"
 msgstr ""
 
-#: blocks/commission-form/render.php:244
+#: blocks/commission-form/render.php:233
 msgid "Send request"
 msgstr ""
 
@@ -367,85 +368,85 @@ msgstr ""
 msgid "Scan to pay with %s"
 msgstr ""
 
-#: blocks/preorder-form/render.php:76
-#: blocks/preorder-form/render.php:225
-#: blocks/preorder-form/render.php:240
+#: blocks/preorder-form/render.php:75
+#: blocks/preorder-form/render.php:224
+#: blocks/preorder-form/render.php:239
 #: modules/pre-order/includes/payments.php:113
 msgid "Payment is at pickup."
 msgstr ""
 
-#: blocks/preorder-form/render.php:96
+#: blocks/preorder-form/render.php:95
 msgid "Pre-order form"
 msgstr ""
 
-#: blocks/preorder-form/render.php:103
+#: blocks/preorder-form/render.php:102
 msgid "What would you like to reserve?"
 msgstr ""
 
-#: blocks/preorder-form/render.php:115
+#: blocks/preorder-form/render.php:114
 #: modules/core/includes/availability-table.php:119
 #: blocks/availability-board/index.js:44
 #: blocks/product-card/index.js:45
 msgid "Limited"
 msgstr ""
 
-#: blocks/preorder-form/render.php:138
+#: blocks/preorder-form/render.php:137
 #: modules/event-manager/includes/admin-rsvps.php:136
 #: blocks/commission-form/index.js:35
 msgid "Name"
 msgstr ""
 
-#: blocks/preorder-form/render.php:144
+#: blocks/preorder-form/render.php:143
 msgid "Email (for confirmation)"
 msgstr ""
 
-#: blocks/preorder-form/render.php:154
+#: blocks/preorder-form/render.php:153
 msgid "Phone"
 msgstr ""
 
-#: blocks/preorder-form/render.php:159
+#: blocks/preorder-form/render.php:158
 msgid "Pickup date"
 msgstr ""
 
 #. translators: %s: comma-separated list of weekday names.
-#: blocks/preorder-form/render.php:168
+#: blocks/preorder-form/render.php:167
 #, php-format
 msgid "Pickup days: %s."
 msgstr ""
 
-#: blocks/preorder-form/render.php:176
+#: blocks/preorder-form/render.php:175
 msgid "Note (optional)"
 msgstr ""
 
-#: blocks/preorder-form/render.php:190
+#: blocks/preorder-form/render.php:189
 msgid "Place Pre-Order"
 msgstr ""
 
-#: blocks/preorder-form/render.php:192
+#: blocks/preorder-form/render.php:191
 msgid "Place Pre-Order and Pay"
 msgstr ""
 
-#: blocks/preorder-form/render.php:198
+#: blocks/preorder-form/render.php:197
 msgid "No payment now — pay when you pick up."
 msgstr ""
 
-#: blocks/preorder-form/render.php:202
+#: blocks/preorder-form/render.php:201
 msgid "You will see the exact amount on the next page, before you pay. We hold your order once it is paid."
 msgstr ""
 
-#: blocks/preorder-form/render.php:208
+#: blocks/preorder-form/render.php:207
 msgid "Pre-order received!"
 msgstr ""
 
-#: blocks/preorder-form/render.php:214
+#: blocks/preorder-form/render.php:213
 msgid "Go to payment"
 msgstr ""
 
-#: blocks/preorder-form/render.php:219
+#: blocks/preorder-form/render.php:218
 msgid "We'll have it ready on your pickup date. If your plans change, you can view or cancel it here:"
 msgstr ""
 
-#: blocks/preorder-form/render.php:226
+#: blocks/preorder-form/render.php:225
 msgid "At pickup we accept:"
 msgstr ""
 
@@ -1685,82 +1686,82 @@ msgstr ""
 msgid "Delete the files sent with this request? They cannot be brought back."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:87
+#: modules/commissions/includes/commissions-table.php:79
 msgid "ProducerKit request form"
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:225
+#: modules/commissions/includes/commissions-table.php:213
 msgid "Under $50"
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:226
+#: modules/commissions/includes/commissions-table.php:214
 msgid "$50 – $100"
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:227
+#: modules/commissions/includes/commissions-table.php:215
 msgid "$100 – $200"
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:228
+#: modules/commissions/includes/commissions-table.php:216
 msgid "$200 – $500"
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:229
+#: modules/commissions/includes/commissions-table.php:217
 msgid "$500+"
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:230
+#: modules/commissions/includes/commissions-table.php:218
 msgid "No preference"
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:279
-#: modules/event-manager/includes/rsvp-table.php:164
-#: modules/pre-order/includes/orders-table.php:379
+#: modules/commissions/includes/commissions-table.php:267
+#: modules/event-manager/includes/rsvp-table.php:177
+#: modules/pre-order/includes/orders-table.php:384
 msgid "Please provide your name."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:286
+#: modules/commissions/includes/commissions-table.php:274
 msgid "Please provide an email address so we can send you a quote."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:291
+#: modules/commissions/includes/commissions-table.php:279
 msgid "Please describe what you would like made."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:294
+#: modules/commissions/includes/commissions-table.php:282
 msgid "That description is too long. Please shorten it."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:299
+#: modules/commissions/includes/commissions-table.php:287
 msgid "That deadline is not a valid date."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:332
+#: modules/commissions/includes/commissions-table.php:320
 msgid "Too many requests from this connection. Please try again later."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:381
+#: modules/commissions/includes/commissions-table.php:369
 msgid "Could not save the request."
 msgstr ""
 
 #. translators: %s: what the customer typed.
-#: modules/commissions/includes/commissions-table.php:434
+#: modules/commissions/includes/commissions-table.php:422
 #, php-format
 msgid "“%s” does not look like a link. Put one web address on each line."
 msgstr ""
 
 #. translators: %d: number of links.
-#: modules/commissions/includes/commissions-table.php:447
+#: modules/commissions/includes/commissions-table.php:435
 #, php-format
 msgid "You can add %d link."
 msgid_plural "You can add up to %d links."
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/commissions/includes/commissions-table.php:668
-#: modules/commissions/includes/commissions-table.php:792
-#: modules/commissions/includes/rest-extensions.php:246
-#: modules/commissions/includes/rest-extensions.php:349
+#: modules/commissions/includes/commissions-table.php:625
+#: modules/commissions/includes/commissions-table.php:749
+#: modules/commissions/includes/rest-extensions.php:235
+#: modules/commissions/includes/rest-extensions.php:338
 #: modules/woocommerce/includes/checkout.php:42
 #: modules/woocommerce/includes/checkout.php:453
 #: modules/woocommerce/includes/commission-payments.php:240
@@ -1768,46 +1769,46 @@ msgid "Commission not found."
 msgstr ""
 
 #. translators: %s: current commission status.
-#: modules/commissions/includes/commissions-table.php:675
+#: modules/commissions/includes/commissions-table.php:632
 #, php-format
 msgid "A commission that is %s cannot be quoted."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:680
+#: modules/commissions/includes/commissions-table.php:637
 msgid "A quote needs a price greater than zero."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:689
+#: modules/commissions/includes/commissions-table.php:646
 msgid "That estimated date is not a valid date."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:694
+#: modules/commissions/includes/commissions-table.php:651
 msgid "Rounds of changes has to be between 0 and 99."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:720
+#: modules/commissions/includes/commissions-table.php:677
 msgid "Could not save the quote."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:748
+#: modules/commissions/includes/commissions-table.php:705
 msgid "What you ask for up front has to be between nothing and the full price."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:775
+#: modules/commissions/includes/commissions-table.php:732
 msgid "Unknown commission status."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:786
+#: modules/commissions/includes/commissions-table.php:743
 msgid "Send a quote with a price rather than setting the status directly."
 msgstr ""
 
 #. translators: 1: current status, 2: requested status.
-#: modules/commissions/includes/commissions-table.php:804
+#: modules/commissions/includes/commissions-table.php:761
 #, php-format
 msgid "A commission cannot go from %1$s to %2$s."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:827
+#: modules/commissions/includes/commissions-table.php:784
 msgid "Could not update the commission."
 msgstr ""
 
@@ -2065,7 +2066,7 @@ msgstr ""
 msgid "That file is no longer here."
 msgstr ""
 
-#: modules/commissions/includes/rest-extensions.php:263
+#: modules/commissions/includes/rest-extensions.php:252
 msgid "That quote link is no longer valid. Please ask for a new one."
 msgstr ""
 
@@ -2816,7 +2817,7 @@ msgid "Running low"
 msgstr ""
 
 #: modules/core/includes/single-content.php:477
-#: modules/event-manager/includes/rsvp-table.php:145
+#: modules/event-manager/includes/rsvp-table.php:158
 msgid "This event has been cancelled."
 msgstr ""
 
@@ -3108,45 +3109,47 @@ msgstr ""
 msgid "%d spots left"
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:191
-msgid "RSVP form"
+#. translators: %s: event title.
+#: modules/event-manager/includes/render-helpers.php:192
+#, php-format
+msgid "RSVP for %s"
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:209
+#: modules/event-manager/includes/render-helpers.php:210
 #: modules/event-manager/includes/rsvp-response.php:123
 msgid "Party size"
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:245
+#: modules/event-manager/includes/render-helpers.php:242
 msgid "I'm coming!"
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:256
+#: modules/event-manager/includes/render-helpers.php:252
 #: blocks/event-card/index.js:383
 #: blocks/event-list/index.js:462
 msgid "This event is full!"
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:260
+#: modules/event-manager/includes/render-helpers.php:256
 #: blocks/event-card/index.js:395
 #: blocks/event-list/index.js:474
 msgid "RSVPs are closed."
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:271
+#: modules/event-manager/includes/render-helpers.php:267
 #: modules/event-manager/includes/rsvp-response.php:138
 msgid "Cancel my RSVP"
 msgstr ""
 
-#: modules/event-manager/includes/rest-extensions.php:305
+#: modules/event-manager/includes/rest-extensions.php:278
 msgid "You're on the list! See you there."
 msgstr ""
 
-#: modules/event-manager/includes/rest-extensions.php:321
+#: modules/event-manager/includes/rest-extensions.php:294
 msgid "RSVP not found or already cancelled."
 msgstr ""
 
-#: modules/event-manager/includes/rest-extensions.php:329
+#: modules/event-manager/includes/rest-extensions.php:302
 msgid "Your RSVP has been cancelled."
 msgstr ""
 
@@ -3188,36 +3191,40 @@ msgstr ""
 msgid "Your booking"
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-table.php:140
+#: modules/event-manager/includes/rsvp-table.php:36
+msgid "ProducerKit RSVPs"
+msgstr ""
+
+#: modules/event-manager/includes/rsvp-table.php:153
 msgid "Event not found."
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-table.php:150
+#: modules/event-manager/includes/rsvp-table.php:163
 msgid "RSVPs are not enabled for this event."
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-table.php:155
+#: modules/event-manager/includes/rsvp-table.php:168
 msgid "RSVPs are closed for this event."
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-table.php:159
+#: modules/event-manager/includes/rsvp-table.php:172
 msgid "This event is over."
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-table.php:179
+#: modules/event-manager/includes/rsvp-table.php:192
 msgid "Too many RSVPs from this connection. Please try again later."
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-table.php:201
+#: modules/event-manager/includes/rsvp-table.php:214
 msgid "It looks like you've already RSVP'd to this event!"
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-table.php:228
+#: modules/event-manager/includes/rsvp-table.php:252
 msgid "Sorry, this event is at capacity."
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-table.php:260
-#: modules/event-manager/includes/rsvp-table.php:265
+#: modules/event-manager/includes/rsvp-table.php:284
+#: modules/event-manager/includes/rsvp-table.php:289
 msgid "Could not save RSVP."
 msgstr ""
 
@@ -3770,73 +3777,77 @@ msgstr ""
 msgid "Collected"
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:165
-#: modules/pre-order/includes/orders-table.php:221
+#: modules/pre-order/includes/orders-table.php:40
+msgid "ProducerKit pre-order form"
+msgstr ""
+
+#: modules/pre-order/includes/orders-table.php:170
+#: modules/pre-order/includes/orders-table.php:226
 msgid "Please choose at least one product."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:168
+#: modules/pre-order/includes/orders-table.php:173
 msgid "Too many product lines in one order."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:181
+#: modules/pre-order/includes/orders-table.php:186
 msgid "One of the selected products is unavailable."
 msgstr ""
 
 #. translators: %s: product name.
-#: modules/pre-order/includes/orders-table.php:190
+#: modules/pre-order/includes/orders-table.php:195
 #, php-format
 msgid "“%s” comes in more than one option, so please choose one in the online shop."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:310
+#: modules/pre-order/includes/orders-table.php:315
 msgid "Please choose a pickup date within the next month."
 msgstr ""
 
 #. translators: %s: comma-separated list of weekday names.
-#: modules/pre-order/includes/orders-table.php:322
+#: modules/pre-order/includes/orders-table.php:327
 #, php-format
 msgid "That day isn't a pickup day. Pickups are available on: %s."
 msgstr ""
 
 #. translators: 1: season start date, 2: season end date.
-#: modules/pre-order/includes/orders-table.php:336
+#: modules/pre-order/includes/orders-table.php:341
 #, php-format
 msgid "That date is outside our season (%1$s – %2$s)."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:344
+#: modules/pre-order/includes/orders-table.php:349
 msgid "We're closed that day — please choose another date."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:386
+#: modules/pre-order/includes/orders-table.php:391
 msgid "Pickup location not found."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:406
+#: modules/pre-order/includes/orders-table.php:411
 msgid "Please add your email address. We need it to send your receipt and payment link."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:423
+#: modules/pre-order/includes/orders-table.php:428
 msgid "Too many pre-orders from this connection. Please try again later."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:445
+#: modules/pre-order/includes/orders-table.php:461
 msgid "Could not save the pre-order."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:515
-#: modules/pre-order/includes/orders-table.php:541
-#: modules/pre-order/includes/rest-extensions.php:182
+#: modules/pre-order/includes/orders-table.php:531
+#: modules/pre-order/includes/orders-table.php:557
+#: modules/pre-order/includes/rest-extensions.php:184
 #: modules/woocommerce/includes/preorder-payments.php:321
 msgid "Pre-order not found."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:518
+#: modules/pre-order/includes/orders-table.php:534
 msgid "This pre-order can no longer be cancelled online."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:536
+#: modules/pre-order/includes/orders-table.php:552
 msgid "Unknown pre-order status."
 msgstr ""
 
@@ -3870,15 +3881,15 @@ msgstr ""
 msgid "%s each"
 msgstr ""
 
-#: modules/pre-order/includes/rest-extensions.php:171
+#: modules/pre-order/includes/rest-extensions.php:173
 msgid "Pre-order received! We'll have it ready for pickup."
 msgstr ""
 
-#: modules/pre-order/includes/rest-extensions.php:193
+#: modules/pre-order/includes/rest-extensions.php:195
 msgid "Pre-order cancelled."
 msgstr ""
 
-#: modules/pre-order/includes/rest-extensions.php:225
+#: modules/pre-order/includes/rest-extensions.php:227
 msgid "Status updated."
 msgstr ""
 

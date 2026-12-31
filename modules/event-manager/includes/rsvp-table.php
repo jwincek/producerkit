@@ -24,6 +24,19 @@ const RATE_LIMIT_PER_IP = 5;
 /** Max party size allowed server-side. */
 const MAX_PARTY_SIZE = 10;
 
+/** What this form is called when Onsite Spam Guard is asked about it. */
+const SPAM_CONTEXT = 'pkit_rsvp';
+
+// That plugin refuses the same words from the same person for a minute, so
+// somebody who cancelled and booked again was told they were repeating
+// themselves. add_rsvp() looks for repeats itself, event by event. A second is
+// as low as the plugin will go.
+Requests\name_spam_form(
+	SPAM_CONTEXT,
+	static fn (): string => __( 'ProducerKit RSVPs', 'producerkit' ),
+	[ 'simple_spam_shield_duplicate_window_seconds' => 1 ]
+);
+
 add_action(
 	'plugins_loaded',
 	function (): void {
@@ -115,14 +128,14 @@ add_action( 'before_delete_post', __NAMESPACE__ . '\\on_post_delete', 10, 2 );
  *     party_size?: int,
  *     note?:       string,
  *     honeypot?:   string,
- * } $data
+ * } $data With Requests\sent_spam_guard_fields(), when it came from a form.
  * @return array|\WP_Error
  */
 function add_rsvp( array $data ): array|\WP_Error {
 	global $wpdb;
 
 	// ── Honeypot check ──
-	if ( ! empty( $data['honeypot'] ?? '' ) ) {
+	if ( Requests\honeypot_tripped( $data['honeypot'] ?? '' ) ) {
 		// Bots fill this hidden field. Silently reject with a fake success
 		// so the bot doesn't know it was caught.
 		return [
@@ -200,6 +213,17 @@ function add_rsvp( array $data ): array|\WP_Error {
 			'duplicate_rsvp',
 			__( 'It looks like you\'ve already RSVP\'d to this event!', 'producerkit' ),
 		);
+	}
+
+	// ── Spam ──
+	// Here and not in the route, because an agent can book as well. Before the
+	// transaction, which would take the plugin's own log back with it. The event
+	// goes in beside the note, which is mostly empty: by name alone, a booking
+	// for a second event is the first one sent twice.
+	$wrote = trim( ( $data['note'] ?? '' ) . "\n{$party_size} x #{$event_id}" );
+	$spam  = Requests\check_spam( Requests\spam_fields( $wrote, $data ), SPAM_CONTEXT );
+	if ( is_wp_error( $spam ) ) {
+		return $spam;
 	}
 
 	// ── Atomic cap enforcement ──

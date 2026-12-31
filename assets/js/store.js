@@ -73,17 +73,29 @@ export async function request( path, options = {} ) {
 }
 
 /**
- * JSON POST body plus header, since every write here sends JSON.
+ * A POST of what a visitor filled in, as a form and not as JSON.
  *
- * @param {Object} body Payload.
- * @return {Object} fetch options.
+ * Onsite Spam Guard hides a box in the form for bots to fill in, under a name
+ * only it knows, and finds it again in a form-encoded body and nowhere else.
+ * Whatever is in the form under a name goes along, that box included; what the
+ * store keeps for itself is given here.
+ *
+ * It waits its turn first. The plugin fills in another of its fields when the
+ * form is submitted, and reading them any sooner sent that one off blank.
+ *
+ * @param {HTMLFormElement} form   The form.
+ * @param {Object}          fields The rest, as name => value.
+ * @return {Promise<Object>} fetch options.
  */
-export function json( body ) {
-	return {
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify( body ),
-	};
+export async function formPost( form, fields ) {
+	await new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
+
+	const body = new FormData( form );
+	for ( const [ name, value ] of Object.entries( fields ) ) {
+		body.set( name, value );
+	}
+
+	return { method: 'POST', body };
 }
 
 const { state, actions, callbacks } = store( NAMESPACE, {

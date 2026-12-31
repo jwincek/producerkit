@@ -185,7 +185,16 @@ This module takes no money itself. It asks what a product costs up front through
 
 Pickup dates are validated against data other modules already hold — the location's weekly schedule, its season dates, and its blackout dates — so the form cannot offer a day the stand is shut. The **Harvest List** aggregates active orders per pickup date into per-product totals: what to have ready, and how much. An order that hasn't paid the money that holds it is counted separately until it does, or until staff confirm it by hand.
 
-Shares the request substrate in `Core\Requests` with RSVPs and commissions: salted IP hashing, honeypot, token issue. Pre-orders have their own rate limit, and don't consult Onsite Spam Guard.
+Shares the request substrate in `Core\Requests` with RSVPs and commissions: salted IP hashing, honeypot, rate limits, token issue, and the hand-off to a spam plugin.
+
+With [Onsite Spam Guard](https://github.com/jwincek/onsite-spam-guard) installed, all three forms carry its hidden fields, and `create_order()`, `add_rsvp()` and Commissions' `create()` each ask it before keeping anything. The rules are the same for all of them:
+
+- **It's asked where things are kept, not in the REST routes,** because anyone can also book or order through the public abilities.
+- **It's asked last.** It refuses to see the same message twice in a minute, so anything else wrong has to be found first. Bookings and orders also say which event or products they are for, by number, so that a second one isn't taken for the first sent twice. For bookings that minute is a second, so that somebody can cancel and book again; `add_rsvp()` already refuses the same person twice for one event.
+- **The forms are sent as forms.** Its trap box has a different name on every site and is only looked for in `$_POST`, and its script only looks after a real `<form>`.
+- **It sees what was typed,** before cleaning, because cleaning takes the links out.
+
+Each form is on its settings page under its own name: `pkit_preorder`, `pkit_rsvp` and `pkit_commission`.
 
 ### Commissions
 
@@ -197,7 +206,7 @@ Kept as its own table rather than folded into pre-orders, because at submission 
 - **Two tokens.** A long-lived one lets the customer see their own request; a quote token answers its quote once, within 30 days, so the emailed link cannot be replayed. After that the same link shows where the commission stands, which is what somebody who pressed Back or clicked twice needs to see.
 - **Guests, not accounts.** Accept and decline authenticate with the quote token alone, over POST rather than GET, so a link preview or mail-client prefetch cannot accept on the customer's behalf.
 
-- **Spam, last.** With [Onsite Spam Guard](https://github.com/jwincek/onsite-spam-guard) installed, the form carries its hidden fields and `create()` asks it about each request, links and file names included. The form is sent form-encoded because the plugin's trap box has a different name on every site and is only looked for in `$_POST`. It is asked after everything else has been checked, since it refuses to see the same message twice in a minute.
+- **Spam.** Onsite Spam Guard is asked as described under Pre-Orders. It sees links and file names along with the description.
 - **Files are a stranger's.** `Commissions\Files` takes them only with a request, only from a form that prints its key (the block's `showFiles`), and only as pictures or PDFs by content. They get random names in `uploads/producerkit-requests`, which has an `.htaccess` denying everything; on a server that ignores it, such as nginx, the names are what protects them, so add a rule for that folder. Staff open them through `admin-post.php`, and `to_public()` never says where they are. `pkit_request_file_limits` sets the count, size, total storage and days kept, and `pkit_request_file_types` the kinds.
 - **Terms in words.** `scope`, `revisions` and `usage_rights` say what the price covers. A null `revisions` means nothing was said; 0 means none are included.
 - **Terms in money.** A quote can ask for part of its price up front. The form takes a percentage or an amount, and `quoted_deposit` stores what it came to, because that is what the customer agrees to. Null means the whole price, and 0 means nothing until the piece is finished.

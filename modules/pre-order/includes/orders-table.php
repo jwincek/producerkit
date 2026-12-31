@@ -34,6 +34,11 @@ const MAX_QTY = 99;
 /** How far ahead a pickup date may be (days). */
 const MAX_PICKUP_DAYS = 30;
 
+/** What this form is called when Onsite Spam Guard is asked about it. */
+const SPAM_CONTEXT = 'pkit_preorder';
+
+Requests\name_spam_form( SPAM_CONTEXT, static fn (): string => __( 'ProducerKit pre-order form', 'producerkit' ) );
+
 add_action(
 	'plugins_loaded',
 	function (): void {
@@ -359,14 +364,14 @@ function validate_pickup_date_for_location( string $date, int $location_id ): bo
  *     phone?:       string,
  *     note?:        string,
  *     honeypot?:    string,
- * } $data
+ * } $data With Requests\sent_spam_guard_fields(), when it came from a form.
  * @return array|\WP_Error Public-safe order array on success.
  */
 function create_order( array $data ): array|\WP_Error {
 	global $wpdb;
 
 	// ── Honeypot: fake success so bots don't learn they were caught. ──
-	if ( ! empty( $data['honeypot'] ?? '' ) ) {
+	if ( Requests\honeypot_tripped( $data['honeypot'] ?? '' ) ) {
 		return [
 			'id'     => 0,
 			'token'  => wp_generate_password( 32, false ),
@@ -421,6 +426,17 @@ function create_order( array $data ): array|\WP_Error {
 	$recent = (int) get_transient( $rate_key );
 	if ( $recent >= $rate_limit ) {
 		return new \WP_Error( 'rate_limited', __( 'Too many pre-orders from this connection. Please try again later.', 'producerkit' ) );
+	}
+
+	// What is ordered goes in beside the note, which is mostly empty. The plugin
+	// refuses the same words twice in a minute: right for an order sent again by
+	// mistake, and wrong for somebody back for what they forgot. By number,
+	// because a product's name can have a word in it that the owner blocks.
+	$lines = array_map( static fn ( array $item ): string => "{$item['qty']} x #{$item['product_id']}", $items );
+	$wrote = trim( ( $data['note'] ?? '' ) . "\n" . implode( ', ', [ ...$lines, $pickup_date, "#{$location_id}" ] ) );
+	$spam  = Requests\check_spam( Requests\spam_fields( $wrote, $data ), SPAM_CONTEXT );
+	if ( is_wp_error( $spam ) ) {
+		return $spam;
 	}
 
 	$token = wp_generate_password( 32, false );
