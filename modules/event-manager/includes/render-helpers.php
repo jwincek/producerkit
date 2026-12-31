@@ -235,7 +235,7 @@ function render_event_card( array $event, bool $show_image, bool $show_rsvp, boo
 
 								<button
 									type="button"
-									class="pkit-event-card__rsvp-btn"
+									class="pkit-event-card__rsvp-btn wp-element-button"
 									data-wp-on--click="actions.submitRsvp"
 									data-wp-bind--disabled="context.submitting"
 									data-wp-text="state.rsvpButtonText"

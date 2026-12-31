@@ -3,11 +3,10 @@
  */
 
 .pkit-location-info {
-    color: #1f2937;
-    border: 1px solid var(--wp--preset--color--contrast, #ddd);
-    border-radius: 0.5rem;
+    box-sizing: border-box;
+    border: 1px solid var(--pkit-line);
+    border-radius: var(--pkit-radius);
     padding: 1.25rem;
-    background: var(--wp--preset--color--base, #fff);
 }
 
 .pkit-location-info__loading {
@@ -15,7 +14,6 @@
     align-items: center;
     gap: 0.5rem;
     font-size: 0.9rem;
-    color: #4b5563;
 }
 
 .pkit-location-info__header {
@@ -30,32 +28,11 @@
     font-size: 1.15rem;
 }
 
-.pkit-location-info__status {
-    display: inline-block;
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    padding: 0.2rem 0.6rem;
-    border-radius: 9999px;
-}
-
-.pkit-location-info__status--open {
-    background: #d1fae5;
-    color: #065f46;
-}
-
-.pkit-location-info__status--closed {
-    background: #fee2e2;
-    color: #991b1b;
-}
-
 .pkit-location-info__type {
     display: inline-block;
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    opacity: 0.6;
     margin-top: 0.25rem;
 }
 
@@ -65,28 +42,22 @@
     font-size: 0.9rem;
 }
 
-.pkit-location-info__hours {
-    opacity: 0.7;
-}
-
-.pkit-location-info__venmo {
+a.pkit-location-info__venmo {
     display: inline-block;
     margin-top: 0.75rem;
     font-size: 0.85rem;
     font-weight: 600;
-    color: #008CFF;
+    color: inherit;
     text-decoration: none;
     padding: 0.4rem 0.85rem;
-    border: 1px solid #008CFF;
-    border-radius: 0.375rem;
-    transition: background 0.15s, color 0.15s;
+    border: 1px solid currentcolor;
+    border-radius: var(--pkit-radius-small);
+    transition: background 0.15s;
 }
 
 .pkit-location-info__venmo:hover {
-    background: #008CFF;
-    color: #fff;
+    background: var(--pkit-hover);
 }
-
 
 /* ── Accessibility ─────────────────────────────── */
 
@@ -127,7 +98,6 @@
     display: block;
     font-size: 0.8125rem;
     font-weight: 600;
-    color: #6b7280;
     margin-bottom: 0.25rem;
 }
 
@@ -144,28 +114,25 @@
 .pkit-location-info__payment-badge {
     display: inline-block;
     padding: 0.25rem 0.625rem;
-    border-radius: 999px;
+    border-radius: var(--pkit-radius-pill);
     font-size: 0.8125rem;
     line-height: 1.4;
 }
 
-.pkit-location-info__payment-link {
-    background: #eff6ff;
-    color: #1d4ed8;
+a.pkit-location-info__payment-link {
+    color: inherit;
     text-decoration: none;
-    border: 1px solid #bfdbfe;
+    border: 1px solid currentcolor;
 }
 
 .pkit-location-info__payment-link:hover,
 .pkit-location-info__payment-link:focus {
-    background: #dbeafe;
+    background: var(--pkit-hover);
     text-decoration: underline;
 }
 
 .pkit-location-info__payment-badge {
-    background: #f3f4f6;
-    color: #374151;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--pkit-line);
 }
 
 /* ── Payment QR ── */
@@ -176,8 +143,15 @@
     gap: 0.75rem;
 }
 
+/* A scanner needs dark squares on white with a white margin around them, so
+   this stays white whatever the theme does. */
 .pkit-location-info__qr-code {
+    box-sizing: content-box;
     width: 6.5rem;
+    padding: 0.75rem;
+    border-radius: var(--pkit-radius-small);
+    /* stylelint-disable-next-line color-no-hex -- See above. */
+    background: #fff;
 }
 
 .pkit-location-info__qr-code svg {
@@ -188,7 +162,6 @@
 
 .pkit-location-info__qr-caption {
     font-size: 0.8125rem;
-    color: #6b7280;
 }
 
 @media print {

@@ -247,9 +247,28 @@ require_once PLUGIN_DIR . '/includes/upgrade.php';
  * Block registration (all blocks, flat directory)
  * ─────────────────────────────────────────────── */
 
+/**
+ * Register the stylesheets that are not one block's own.
+ *
+ * `pkit-shared` holds every color, corner and shadow the blocks use, so a
+ * block.json asks for it by name beside its own style.css. A name has to be
+ * registered before it is asked for, which is why this runs first below.
+ */
+function register_shared_styles(): void {
+	wp_register_style( 'pkit-shared', plugins_url( 'assets/css/shared.css', __FILE__ ), [], VERSION );
+	wp_register_style( 'pkit-single', plugins_url( 'assets/css/single.css', __FILE__ ), [ 'pkit-shared' ], VERSION );
+
+	// Small stylesheets with a known path are printed into the page rather than
+	// fetched, as WordPress already does for each block's own.
+	wp_style_add_data( 'pkit-shared', 'path', PLUGIN_DIR . '/assets/css/shared.css' );
+	wp_style_add_data( 'pkit-single', 'path', PLUGIN_DIR . '/assets/css/single.css' );
+}
+
 add_action(
 	'init',
 	function (): void {
+		register_shared_styles();
+
 		$blocks_dir = PLUGIN_DIR . '/blocks';
 
 		foreach ( glob( $blocks_dir . '/*/block.json' ) as $block_json ) {

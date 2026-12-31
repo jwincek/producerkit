@@ -263,7 +263,7 @@ function render_page(): void {
 		.pkit-availability-badge--available  { background: #dbeafe; color: #1e40af; }
 		.pkit-availability-badge--limited    { background: #fef3c7; color: #92400e; }
 		.pkit-availability-badge--sold_out   { background: #fee2e2; color: #991b1b; }
-		.pkit-availability-badge--unavailable { background: #f3f4f6; color: #6b7280; }
+		.pkit-availability-badge--unavailable { background: #f3f4f6; color: #4b5563; }
 
 		@media (max-width: 782px) {
 			.pkit-qe-col-type, .pkit-qe-col-current { display: none; }

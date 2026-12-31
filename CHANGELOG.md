@@ -106,7 +106,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Pre-order emails can be translated, and write dates the way your site does.
 
+- **Every block takes its colors from your theme.** They had their own: dark
+  text, white cards, a green RSVP button and blue payment links. On a dark
+  theme much of the Availability Board, the headings above your events, the
+  Location Info and the prices on the pre-order form could hardly be seen.
+
+  Text is now your theme's text color, cards sit on your theme's background,
+  borders are a fainter version of the text, and buttons are your theme's
+  buttons. It works the same inside a colored section, and the color settings
+  on a block still win. Status badges such as "Sold out" keep their own colors.
+
+  On a light theme you will notice lighter borders on the Product Card and
+  Location Info, secondary text that is no longer gray, and outlines in place
+  of tinted boxes.
+
 ### Fixed
+
+- The Availability Board shows which filters are on. A ticked box was white on
+  white, an unticked one had no outline, and the chosen type was a solid shape
+  that hid its own name.
+
+- The Availability Badge block has its colors when it's the only block on a
+  page. They were in the stylesheets of other blocks.
+
+- "Open Now" on the Stand Status Banner, the RSVP button and the "Today" label
+  in the opening hours were too pale to read easily. The banner's green or red
+  border shows; it was always drawn in the text color.
+
+- A payment QR code keeps its white margin on a dark theme, so a phone can
+  still scan it.
+
+- In Windows high-contrast mode, several of the Availability Board's buttons
+  were black on black.
 
 - **Pages you deleted or renamed are left alone.** The button that created
   pages looked for them by address. It made a deleted page again, and a second

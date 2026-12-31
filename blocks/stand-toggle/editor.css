@@ -3,17 +3,15 @@
  */
 
 .pkit-stand-toggle {
-    border: 1.5px solid #e5e7eb;
-    border-radius: 0.5rem;
+    border: 1.5px solid var(--pkit-line);
+    border-radius: var(--pkit-radius);
     padding: 1.25rem;
-    background: #f9fafb;
 }
 
 .pkit-stand-toggle__loading {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    color: #6b7280;
 }
 
 .pkit-stand-toggle__panel {
@@ -37,13 +35,13 @@
 }
 
 .pkit-stand-toggle__dot--open {
-    background: #16a34a;
-    box-shadow: 0 0 4px rgba(22, 163, 74, 0.4);
+    background: var(--pkit-good-mark);
+    box-shadow: 0 0 4px var(--pkit-good-halo);
 }
 
 .pkit-stand-toggle__dot--closed {
-    background: #dc2626;
-    box-shadow: 0 0 4px rgba(220, 38, 38, 0.3);
+    background: var(--pkit-bad-mark);
+    box-shadow: 0 0 4px var(--pkit-bad-halo);
 }
 
 .pkit-stand-toggle__actions {

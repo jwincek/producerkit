@@ -3,14 +3,13 @@
  */
 
 .pkit-availability-badge-wrapper {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 0.4rem;
 }
 
 .pkit-availability-badge__note {
     font-size: 0.8rem;
-    opacity: 0.7;
 }
 
 /* ── Accessibility ─────────────────────────────── */
@@ -19,12 +18,4 @@
     border: 0; clip: rect(1px, 1px, 1px, 1px); clip-path: inset(50%);
     height: 1px; margin: -1px; overflow: hidden; padding: 0;
     position: absolute; width: 1px; word-wrap: normal !important;
-}
-
-@media (forced-colors: active) {
-
-    .pkit-availability-badge {
-        forced-color-adjust: none;
-        border: 1px solid CanvasText;
-    }
 }
