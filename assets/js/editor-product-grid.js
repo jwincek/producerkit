@@ -9,15 +9,19 @@
  *    modules/core/includes/product-fields.php.
  * 2. The grid, as a variation of core/query. It is core's own block, so the
  *    layout, filtering, pagination and typography controls are core's too.
+ *    What it contains is described in modules/core/includes/product-grid.php,
+ *    because PHP writes the same grid into the pages it creates.
  */
 ( function () {
 	'use strict';
 
 	const blocks = window.wp.blocks;
 	const __ = window.wp.i18n.__;
-	const config = ( window.pkitSettings || {} ).productFields;
+	const settings = window.pkitSettings || {};
+	const config = settings.productFields;
+	const grid = settings.productGrid;
 
-	if ( ! config ) {
+	if ( ! config || ! grid ) {
 		return;
 	}
 
@@ -75,33 +79,8 @@
 		},
 	} );
 
-	/**
-	 * A paragraph that shows one of the product's fields.
-	 *
-	 * @param {string} field Field name.
-	 * @return {Array} Inner block template.
-	 */
-	function boundParagraph( field ) {
-		return [
-			'core/paragraph',
-			{
-				fontSize: 'small',
-				metadata: {
-					// What List View calls it. Otherwise both are "Paragraph".
-					name: labelFor( field ),
-					bindings: {
-						content: {
-							source: config.source,
-							args: { field },
-						},
-					},
-				},
-			},
-		];
-	}
-
 	blocks.registerBlockVariation( 'core/query', {
-		name: 'producerkit/product-grid',
+		name: grid.name,
 		title: __( 'Product Grid', 'producerkit' ),
 		description: __(
 			'Everything in your catalog, with a photo, title, price and availability for each. Unlike the Availability Board, it includes items that have no current status.',
@@ -126,66 +105,7 @@
 			'offset',
 			'pages',
 		],
-		attributes: {
-			namespace: 'producerkit/product-grid',
-			align: 'wide',
-			query: {
-				perPage: 12,
-				pages: 0,
-				offset: 0,
-				postType: POST_TYPE,
-				order: 'desc',
-				orderBy: 'date',
-				author: '',
-				search: '',
-				exclude: [],
-				sticky: '',
-				inherit: false,
-			},
-		},
-		innerBlocks: [
-			[
-				'core/post-template',
-				{ layout: { type: 'grid', minimumColumnWidth: '16rem' } },
-				[
-					[
-						'core/group',
-						{ style: { spacing: { blockGap: '0.5rem' } } },
-						[
-							[
-								'core/post-featured-image',
-								{
-									isLink: true,
-									aspectRatio: '1',
-									sizeSlug: 'large',
-								},
-							],
-							[
-								'core/post-title',
-								{ isLink: true, level: 3, fontSize: 'medium' },
-							],
-							boundParagraph( 'price' ),
-							boundParagraph( 'status' ),
-						],
-					],
-				],
-			],
-			[ 'core/query-pagination' ],
-			[
-				'core/query-no-results',
-				{},
-				[
-					[
-						'core/paragraph',
-						{
-							content: __(
-								'Nothing here yet. Check back soon.',
-								'producerkit'
-							),
-						},
-					],
-				],
-			],
-		],
+		attributes: grid.attributes,
+		innerBlocks: grid.innerBlocks,
 	} );
 } )();

@@ -14,6 +14,7 @@ defined( 'ABSPATH' ) || exit;
 return [
 	'label'          => __( 'Farm', 'producerkit' ),
 	'description'    => __( 'Produce, bread and pantry goods for a farm stand or market garden.', 'producerkit' ),
+	'from_a_stand'   => true,
 	// A farm sells what it grew; material/finish/component add nothing.
 	'taxonomies'     => [],
 	'names'          => [],

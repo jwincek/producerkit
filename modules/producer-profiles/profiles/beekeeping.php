@@ -15,6 +15,7 @@ defined( 'ABSPATH' ) || exit;
 return [
 	'label'          => __( 'Beekeeping', 'producerkit' ),
 	'description'    => __( 'Honey by floral source, hive products, nucs and queens.', 'producerkit' ),
+	'from_a_stand'   => true,
 	'taxonomies'     => [ 'pkit_material', 'pkit_finish', 'pkit_component' ],
 	'names'          => [
 		'pkit_material'  => [ __( 'Floral Source', 'producerkit' ), __( 'Floral Sources', 'producerkit' ) ],

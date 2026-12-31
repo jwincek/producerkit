@@ -20,59 +20,17 @@ if ( ! function_exists( 'ProducerKit\\PreOrder\\Orders\\create_order' ) ) {
 $location_id    = (int) ( $attributes['locationId'] ?? 0 );
 $only_available = (bool) ( $attributes['onlyAvailable'] ?? true );
 
-// ── Build the orderable product list. ──
-$products = get_posts(
-	[
-		'post_type'   => 'pkit_product',
-		'post_status' => 'publish',
-		'numberposts' => 100,
-		'orderby'     => 'title',
-		'order'       => 'ASC',
-	]
-);
-
-// Current availability status per product (0 = any location).
-$status_by_product = [];
-foreach ( \ProducerKit\Core\Availability\get_all_current() as $row ) {
-	$pid = (int) $row->product_id;
-	if ( ! isset( $status_by_product[ $pid ] ) ) {
-		$status_by_product[ $pid ] = (string) $row->status;
-	}
-}
-
-$orderable     = [];
-$paid_up_front = [];
-foreach ( $products as $product ) {
-	$shop = \ProducerKit\Core\Shop\listing( $product->ID );
-	if ( null !== $shop && $shop['has_options'] ) {
-		// There is nowhere here to say which size, so it is ordered in the shop.
-		continue;
-	}
-
-	$status = $status_by_product[ $product->ID ] ?? ( null !== $shop && $shop['sold_out'] ? 'sold_out' : '' );
-	if ( $only_available && in_array( $status, [ 'sold_out', 'unavailable' ], true ) ) {
-		continue;
-	}
-
-	$terms = \ProducerKit\PreOrder\Payments\terms( $product->ID );
-	if ( '' !== $terms ) {
-		$paid_up_front[] = $product->ID;
-	}
-
-	$price_parts = \ProducerKit\Core\Shop\price_parts( $product->ID );
-	$orderable[] = [
-		'id'     => $product->ID,
-		'title'  => $product->post_title,
-		'price'  => $price_parts['price'],
-		'unit'   => $price_parts['unit'],
-		'status' => $status,
-		'terms'  => $terms,
-	];
-}
+$orderable = \ProducerKit\PreOrder\Orderable\products( $only_available );
 
 if ( ! $orderable ) {
 	return;
 }
+
+// Products that ask for money before pickup.
+$paid_up_front = array_column(
+	array_filter( $orderable, static fn ( array $product ): bool => '' !== $product['terms'] ),
+	'id'
+);
 
 $payment_methods = $location_id
 	? \ProducerKit\Core\Payments\get_payment_methods( $location_id )

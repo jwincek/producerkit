@@ -74,6 +74,7 @@ ProducerKit gives small farms, makers, beekeepers and market gardeners a complet
 
 = Built for the modern block editor =
 
+* **Pages to start from** — tick the pages you want, such as a portfolio, a calendar or a request form, and they are created as drafts with their blocks in place.
 * Eleven blocks under a dedicated category, server-rendered with live front-end updates via the WordPress Interactivity API.
 * REST API endpoints for products, sources, taxonomies, availability, locations, stand status, events, RSVPs, pre-orders and commissions.
 * **Abilities API** — on WordPress 6.9+, twenty operations (list products, get/update availability, toggle stand status, RSVP to an event, read a guest list, create and manage pre-orders and commissions, send a quote, build a harvest list, and more) are registered as Abilities, so AI agents and automation tools can discover and call them with full input/output schemas and permission checks.
@@ -85,7 +86,8 @@ ProducerKit gives small farms, makers, beekeepers and market gardeners a complet
 1. Upload the plugin files to `/wp-content/plugins/producerkit`, or install through the WordPress plugins screen.
 2. Activate the plugin.
 3. Go to **ProducerKit** in the admin sidebar and click **Load Sample Data** to explore the blocks with realistic content (remove it any time with one click).
-4. Create your real **Locations** and **Products**, then add the blocks to your pages.
+4. Create your real **Locations** and **Products**.
+5. Back on the **ProducerKit** screen, tick the **Pages** you want and press **Create pages**. They arrive as drafts for you to look over and publish. You can also add the blocks to any page yourself.
 
 == Frequently Asked Questions ==
 
