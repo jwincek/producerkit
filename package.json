@@ -8,7 +8,7 @@
 		"start": "wp-env start",
 		"stop": "wp-env stop",
 		"lint:js": "wp-scripts lint-js assets/js/ blocks/",
-		"lint:css": "wp-scripts lint-style 'blocks/**/*.css'",
+		"lint:css": "wp-scripts lint-style 'blocks/**/*.css' 'assets/css/*.css'",
 		"make:guide": "node bin/make-guide.js",
 		"make:guide:check": "node bin/make-guide.js --check"
 	},

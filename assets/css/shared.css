@@ -1,0 +1,158 @@
+/**
+ * Shared settings for every ProducerKit block and page.
+ *
+ * Nothing here names a theme color. Themes agree on very little: a slug like
+ * `accent-3` is a highlight in one and a background in the next. What every
+ * theme does have is a text color that reads on its own background, and
+ * `currentcolor` is exactly that. Lines are mixed from it, so they follow a
+ * dark theme, a colored section, or the color someone picks for one block,
+ * without knowing which of those it is.
+ *
+ * The rule for text: it is the theme's own color on the theme's own
+ * background, or a status pair from below. It is never faded, and never on a
+ * tint. Some themes' body text only just meets the readable minimum, and on
+ * those any fading at all goes under it. Size, weight and lines do the work.
+ *
+ * A custom property holding `currentcolor` resolves where it is used, not
+ * here. Registering any of these with @property would break that.
+ *
+ * Colors belong in this file. `npm run lint:css` rejects them anywhere else.
+ */
+
+:root {
+
+	/* Lines: around a card, between rows, and around something to press. */
+	--pkit-line: color-mix(in srgb, currentcolor 20%, transparent);
+	--pkit-line-soft: color-mix(in srgb, currentcolor 10%, transparent);
+	--pkit-line-strong: color-mix(in srgb, currentcolor 60%, transparent);
+
+	/* Under the pointer only. */
+	--pkit-hover: color-mix(in srgb, currentcolor 6%, transparent);
+	--pkit-hover-shadow: 0 2px 8px rgb(0 0 0 / 6%);
+
+	/* Corners. */
+	--pkit-radius: 0.5rem;
+	--pkit-radius-small: 0.375rem;
+	--pkit-radius-badge: 0.25rem;
+	--pkit-radius-pill: 999px;
+
+	/* Status badges. They carry meaning, so these are fixed, and each is a
+	   text color on its own background: readable wherever it lands. */
+	--pkit-good-background: #d1fae5;
+	--pkit-good-text: #065f46;
+	--pkit-info-background: #dbeafe;
+	--pkit-info-text: #1e40af;
+	--pkit-warn-background: #fef3c7;
+	--pkit-warn-text: #92400e;
+	--pkit-bad-background: #fee2e2;
+	--pkit-bad-text: #991b1b;
+	--pkit-neutral-background: #f3f4f6;
+	--pkit-neutral-text: #4b5563;
+
+	/* The same meanings as a dot or an edge beside the words. Never as the
+	   words: no red or green reads on every theme. */
+	--pkit-good-mark: #16a34a;
+	--pkit-good-halo: color-mix(in srgb, #16a34a 45%, transparent);
+	--pkit-bad-mark: #dc2626;
+	--pkit-bad-halo: color-mix(in srgb, #dc2626 40%, transparent);
+}
+
+/* ── Availability badges ───────────────────────── */
+
+.pkit-availability-badge {
+	display: inline-block;
+	font-size: 0.7rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	padding: 0.2rem 0.5rem;
+	border-radius: var(--pkit-radius-badge);
+	white-space: nowrap;
+}
+
+.pkit-availability-badge--abundant {
+	background: var(--pkit-good-background);
+	color: var(--pkit-good-text);
+}
+
+.pkit-availability-badge--available {
+	background: var(--pkit-info-background);
+	color: var(--pkit-info-text);
+}
+
+.pkit-availability-badge--limited {
+	background: var(--pkit-warn-background);
+	color: var(--pkit-warn-text);
+}
+
+.pkit-availability-badge--sold_out {
+	background: var(--pkit-bad-background);
+	color: var(--pkit-bad-text);
+}
+
+.pkit-availability-badge--unavailable {
+	background: var(--pkit-neutral-background);
+	color: var(--pkit-neutral-text);
+}
+
+/* ── Open and closed ───────────────────────────── */
+
+.pkit-location-info__status {
+	display: inline-block;
+	font-size: 0.7rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	padding: 0.2rem 0.6rem;
+	border-radius: var(--pkit-radius-pill);
+}
+
+.pkit-location-info__status--open {
+	background: var(--pkit-good-background);
+	color: var(--pkit-good-text);
+}
+
+.pkit-location-info__status--closed {
+	background: var(--pkit-bad-background);
+	color: var(--pkit-bad-text);
+}
+
+/* ── Form fields ───────────────────────────────── */
+
+/*
+ * The browser's own field colors, as a pair. A see-through field looks right
+ * on a dark theme until the browser draws its parts: the calendar icon stays
+ * black, and the open list of a select can be light text on white.
+ *
+ * :where() keeps these at zero weight, so a theme that styles its fields wins.
+ */
+:where(.pkit-commission-form__field, .pkit-preorder-form, .pkit-event-card__rsvp-form) :where(input, select, textarea) {
+	box-sizing: border-box;
+	padding: 0.4rem 0.6rem;
+	border: 1px solid var(--pkit-line-strong);
+	border-radius: var(--pkit-radius-small);
+	background-color: Field;
+	color: FieldText;
+	font: inherit;
+}
+
+:where(.pkit-commission-form__field, .pkit-preorder-form, .pkit-event-card__rsvp-form) ::placeholder {
+	color: inherit;
+	opacity: 0.75;
+}
+
+/* A browser gives buttons a font of its own. */
+:where(.pkit-avail-board, .pkit-event-list, .pkit-event-card) button {
+	font-family: inherit;
+}
+
+/* ── High contrast mode ────────────────────────── */
+
+@media (forced-colors: active) {
+
+	.pkit-availability-badge,
+	.pkit-location-info__status {
+		forced-color-adjust: none;
+		border: 1px solid CanvasText;
+	}
+}

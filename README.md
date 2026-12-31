@@ -30,6 +30,9 @@ producerkit/
 │   ├── default-pages.php              # The page checklist on the dashboard
 │   ├── sample-data.php                # Load/remove sample data toggle
 │   └── sample-data-markers.php        # Front-end "Sample" badges, admin notices
+├── assets/css/
+│   ├── shared.css                     # Every color, corner and line the blocks use
+│   └── single.css                     # Details on product, source, location, event pages
 ├── assets/js/
 │   ├── store.js                       # Shared Interactivity store (one namespace)
 │   └── interactivity/                 # Feature modules; blocks import these
@@ -296,6 +299,7 @@ All blocks follow WCAG 2.1 AA:
 - `screen-reader-text` labels, `aria-live="polite"` on dynamic regions
 - `aria-pressed` on toggle buttons, `role="toolbar"` on filter groups
 - `role="status"` on badges, `focus-visible` outlines
+- Text is always the theme's own color on its own background, or a status badge that passes WCAG AA; `npm run lint:css` rejects a fixed color in a block's stylesheet
 - `prefers-reduced-motion: reduce`, `forced-colors: active` for Windows High Contrast
 - New-tab warnings on external links
 - Honeypot field with `aria-hidden="true"` and `tabindex="-1"`

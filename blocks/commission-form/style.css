@@ -32,11 +32,6 @@
 	width: 100%;
 	max-width: 34em;
 	padding: 0.5em 0.65em;
-	border: 1px solid currentcolor;
-	border-radius: 4px;
-	background: transparent;
-	color: inherit;
-	font: inherit;
 }
 
 .pkit-commission-form__field textarea {
@@ -45,7 +40,6 @@
 
 .pkit-commission-form__hint {
 	font-size: 0.85em;
-	opacity: 0.75;
 }
 
 /*
@@ -80,15 +74,14 @@
 }
 
 .pkit-commission-form__message.is-success {
-	border-color: #1a6b1a;
+	border-color: var(--pkit-good-mark);
 }
 
 .pkit-commission-form__message.is-error {
-	border-color: #d63638;
+	border-color: var(--pkit-bad-mark);
 }
 
 .pkit-commission-form__notice {
 	padding: 0.75em 1em;
-	border: 1px dashed currentcolor;
-	opacity: 0.8;
+	border: 1px dashed var(--pkit-line-strong);
 }

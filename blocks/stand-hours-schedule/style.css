@@ -3,8 +3,6 @@
  */
 
 .pkit-stand-schedule {
-    --_pkit-muted: #4b5563;
-    color: #1f2937;
     font-family: inherit;
     line-height: 1.5;
 }
@@ -14,7 +12,6 @@
     align-items: center;
     gap: 0.5rem;
     font-size: 0.9rem;
-    color: var(--_pkit-muted);
 }
 
 .pkit-stand-schedule__fallback {
@@ -24,7 +21,6 @@
 
 .pkit-stand-schedule__empty {
     font-size: 0.9rem;
-    color: var(--_pkit-muted);
     font-style: italic;
     margin: 0;
 }
@@ -34,13 +30,13 @@
 .pkit-stand-schedule__table {
     width: 100%;
     border-collapse: collapse;
-    border: 1px solid #e5e7eb;
-    border-radius: 0.5rem;
+    border: 1px solid var(--pkit-line);
+    border-radius: var(--pkit-radius);
     overflow: hidden;
 }
 
 .pkit-stand-schedule__day {
-    border-bottom: 1px solid #f3f4f6;
+    border-bottom: 1px solid var(--pkit-line-soft);
     transition: background 0.15s;
 }
 
@@ -66,21 +62,10 @@
 
 .pkit-stand-schedule__day-hours {
     text-align: right;
-    color: #374151;
-}
-
-.pkit-stand-schedule__day--closed {
-    opacity: 0.5;
 }
 
 .pkit-stand-schedule__day--closed .pkit-stand-schedule__day-hours {
-    color: #9ca3af;
     font-style: italic;
-}
-
-.pkit-stand-schedule__day--today {
-    background: #f0fdf4;
-    opacity: 1;
 }
 
 .pkit-stand-schedule__day--today .pkit-stand-schedule__day-label {
@@ -93,11 +78,10 @@
     text-transform: uppercase;
     letter-spacing: 0.05em;
     padding: 0.1rem 0.4rem;
-    border-radius: 9999px;
-    background: #16a34a;
-    color: #fff;
+    border-radius: var(--pkit-radius-pill);
+    background: var(--pkit-good-text);
+    color: var(--pkit-good-background);
 }
-
 
 /* ── Accessibility ─────────────────────────────── */
 
@@ -125,7 +109,6 @@
         border: 1px solid HighlightText;
     }
 }
-
 
 /* ── Responsive ────────────────────────────────── */
 

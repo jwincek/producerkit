@@ -496,7 +496,7 @@
 													{
 														type: 'button',
 														className:
-															'pkit-event-card__rsvp-btn',
+															'pkit-event-card__rsvp-btn wp-element-button',
 														disabled: true,
 													},
 													"I'm coming!"

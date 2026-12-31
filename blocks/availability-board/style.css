@@ -6,9 +6,6 @@
 
 .pkit-avail-board {
 	--_pkit-board-gap: 0.75rem;
-	--_pkit-board-radius: 0.5rem;
-	--_pkit-muted: #4b5563;
-	color: #1f2937;
 	font-family: inherit;
 	line-height: 1.5;
 }
@@ -19,13 +16,11 @@
 	gap: 0.5rem;
 	padding: 2rem 1rem;
 	font-size: 0.9rem;
-	color: var(--_pkit-muted);
 }
 
 .pkit-avail-board__empty {
 	text-align: center;
 	font-size: 1rem;
-	color: var(--_pkit-muted);
 	font-style: italic;
 	padding: 2rem 1rem;
 }
@@ -50,19 +45,14 @@
 	font-variant-numeric: tabular-nums;
 }
 
-.pkit-avail-board__state-note {
-	opacity: 0.65;
-}
-
 .pkit-avail-board__pill {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.3rem;
 	padding: 0.1rem 0.25rem 0.1rem 0.55rem;
-	border: 1px solid currentcolor;
-	border-radius: 999px;
+	border: 1px solid var(--pkit-line-strong);
+	border-radius: var(--pkit-radius-pill);
 	font-size: 0.8rem;
-	opacity: 0.8;
 }
 
 .pkit-avail-board__pill[hidden] {
@@ -90,18 +80,17 @@
 	gap: 0.4rem;
 	margin-bottom: 0.75rem;
 	padding: 0.3rem 0.7rem;
-	border: 1px solid currentcolor;
-	border-radius: 0.25rem;
+	border: 1px solid var(--pkit-line-strong);
+	border-radius: var(--pkit-radius-badge);
 	background: transparent;
 	color: inherit;
 	font-size: 0.82rem;
 	font-weight: 500;
 	cursor: pointer;
-	opacity: 0.8;
 }
 
 .pkit-avail-board__disclosure:hover {
-	opacity: 1;
+	background: var(--pkit-hover);
 }
 
 .pkit-avail-board__caret {
@@ -119,8 +108,8 @@
 	gap: 0.85rem;
 	margin-bottom: 1.25rem;
 	padding: 0.9rem;
-	border: 1px dashed currentcolor;
-	border-radius: 0.35rem;
+	border: 1px dashed var(--pkit-line-strong);
+	border-radius: var(--pkit-radius-small);
 }
 
 .pkit-avail-board__drawer[hidden] {
@@ -133,7 +122,6 @@
 	font-weight: 600;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
-	opacity: 0.6;
 }
 
 /* Status is an include-set, so it is drawn as one. */
@@ -165,22 +153,21 @@
 	width: 1.05rem;
 	height: 1.05rem;
 	border: 1.5px solid currentcolor;
-	border-radius: 0.2rem;
-	color: transparent;
+	border-radius: var(--pkit-radius-badge);
 	font-size: 0.72rem;
 	font-weight: 700;
 	line-height: 1;
 }
 
-.pkit-avail-board__check[aria-checked="true"] .pkit-avail-board__box {
-	background: currentcolor;
-	color: Canvas;
+/* The tick is always in the markup, so an empty box hides it by size. Hiding
+   it with a transparent color would take the currentcolor border along. */
+.pkit-avail-board__check[aria-checked="false"] .pkit-avail-board__box {
+	font-size: 0;
 }
 
 /* Not colour alone: the excluded name is struck through, which survives
    greyscale, low vision and a monochrome print of the page. */
 .pkit-avail-board__check[aria-checked="false"] .pkit-avail-board__checkname {
-	opacity: 0.6;
 	text-decoration: line-through;
 }
 
@@ -188,14 +175,13 @@
 	flex: none;
 	width: 0.6rem;
 	height: 0.6rem;
-	border: 1px solid rgba(0, 0, 0, 0.15);
+	border: 1px solid var(--pkit-line-strong);
 	border-radius: 50%;
 }
 
 .pkit-avail-board__n {
 	font-size: 0.72rem;
 	font-variant-numeric: tabular-nums;
-	opacity: 0.6;
 }
 
 /* Type and trade fields are choose-one, so they are drawn as radios. */
@@ -211,39 +197,37 @@
 	display: inline-flex;
 	gap: 0.1rem;
 	padding: 0.15rem;
-	border: 1px solid currentcolor;
-	border-radius: 999px;
+	border: 1px solid var(--pkit-line-strong);
+	border-radius: var(--pkit-radius-pill);
 }
 
 .pkit-avail-board__radios button {
 	padding: 0.25rem 0.75rem;
 	border: 0;
-	border-radius: 999px;
+	border-radius: var(--pkit-radius-pill);
 	background: transparent;
 	color: inherit;
 	font-size: 0.78rem;
 	font-weight: 500;
 	cursor: pointer;
-	opacity: 0.75;
 }
 
 .pkit-avail-board__radios button[aria-checked="true"] {
-	background: currentcolor;
-	opacity: 1;
+	box-shadow: inset 0 0 0 1.5px currentcolor;
 }
 
-/* Greyed, never disabled: disabling drops it out of arrow-key reach, and it
+/* Quieter, never disabled: disabling drops it out of arrow-key reach, and it
    stays a legitimate thing to press — the board is allowed to be empty, and
    the sentence above says so when it is. */
 .pkit-avail-board__radios button.pkit-avail-board__radio--empty {
-	opacity: 0.4;
+	font-style: italic;
 }
 
 .pkit-avail-board__clear {
 	align-self: flex-start;
 	padding: 0.3rem 0.7rem;
-	border: 1px solid currentcolor;
-	border-radius: 0.25rem;
+	border: 1px solid var(--pkit-line-strong);
+	border-radius: var(--pkit-radius-badge);
 	background: transparent;
 	color: inherit;
 	font-size: 0.78rem;
@@ -277,16 +261,15 @@
 	font-size: 1.1rem;
 	margin: 0 0 0.75rem;
 	padding-bottom: 0.35rem;
-	border-bottom: 2px solid #e5e7eb;
+	border-bottom: 2px solid var(--pkit-line);
 }
 
 .pkit-avail-board__group-count {
 	font-size: 0.75rem;
 	font-weight: 400;
-	background: #f3f4f6;
-	color: var(--_pkit-muted);
+	border: 1px solid var(--pkit-line);
 	padding: 0.1rem 0.45rem;
-	border-radius: 9999px;
+	border-radius: var(--pkit-radius-pill);
 }
 
 /* ── Grid layout ───────────────────────────────── */
@@ -301,9 +284,8 @@
 	display: flex;
 	gap: 0.75rem;
 	padding: 0.75rem;
-	border: 1px solid #e5e7eb;
-	border-radius: var(--_pkit-board-radius);
-	background: #fff;
+	border: 1px solid var(--pkit-line);
+	border-radius: var(--pkit-radius);
 	transition: box-shadow 0.15s;
 }
 
@@ -312,7 +294,7 @@
 }
 
 .pkit-avail-board--grid .pkit-avail-board__item:hover {
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+	box-shadow: var(--pkit-hover-shadow);
 }
 
 /* ── List layout ───────────────────────────────── */
@@ -328,7 +310,7 @@
 	align-items: center;
 	gap: 0.75rem;
 	padding: 0.6rem 0.75rem;
-	border-bottom: 1px solid #f3f4f6;
+	border-bottom: 1px solid var(--pkit-line-soft);
 	transition: background 0.1s;
 }
 
@@ -337,7 +319,7 @@
 }
 
 .pkit-avail-board--list .pkit-avail-board__item:hover {
-	background: #fafafa;
+	background: var(--pkit-hover);
 }
 
 .pkit-avail-board--list .pkit-avail-board__item:last-child {
@@ -354,7 +336,7 @@
 	width: 60px;
 	height: 60px;
 	object-fit: cover;
-	border-radius: 0.375rem;
+	border-radius: var(--pkit-radius-small);
 }
 
 .pkit-avail-board--list .pkit-avail-board__item-image {
@@ -378,7 +360,7 @@
 	flex-wrap: wrap;
 }
 
-.pkit-avail-board__item-name {
+a.pkit-avail-board__item-name {
 	font-weight: 600;
 	font-size: 0.95rem;
 	text-decoration: none;
@@ -404,14 +386,12 @@
 
 .pkit-avail-board__item-unit {
 	font-weight: 400;
-	opacity: 0.7;
 	font-size: 0.8rem;
 }
 
 .pkit-avail-board__item-note {
 	display: block;
 	font-size: 0.8rem;
-	color: var(--_pkit-muted);
 	font-style: italic;
 	margin-top: 0.15rem;
 }
@@ -425,47 +405,8 @@
 .pkit-avail-board__season-tag {
 	font-size: 0.65rem;
 	padding: 0.1rem 0.4rem;
-	border-radius: 9999px;
-	background: #f3f4f6;
-	color: var(--_pkit-muted);
-}
-
-/* ── Badge styles (shared) ─────────────────────── */
-
-.pkit-availability-badge {
-	display: inline-block;
-	font-size: 0.7rem;
-	font-weight: 600;
-	text-transform: uppercase;
-	letter-spacing: 0.04em;
-	padding: 0.2rem 0.5rem;
-	border-radius: 0.25rem;
-	white-space: nowrap;
-}
-
-.pkit-availability-badge--abundant {
-	background: #d1fae5;
-	color: #065f46;
-}
-
-.pkit-availability-badge--available {
-	background: #dbeafe;
-	color: #1e40af;
-}
-
-.pkit-availability-badge--limited {
-	background: #fef3c7;
-	color: #92400e;
-}
-
-.pkit-availability-badge--sold_out {
-	background: #fee2e2;
-	color: #991b1b;
-}
-
-.pkit-availability-badge--unavailable {
-	background: #f3f4f6;
-	color: #6b7280;
+	border-radius: var(--pkit-radius-pill);
+	border: 1px solid var(--pkit-line);
 }
 
 .pkit-avail-board__timestamp {
@@ -528,22 +469,17 @@
 	.pkit-avail-board__clear,
 	.pkit-avail-board__pill {
 		border-color: ButtonText;
-		forced-color-adjust: none;
 	}
 
 	.pkit-avail-board__radios button[aria-checked="true"],
 	.pkit-avail-board__check[aria-checked="true"] .pkit-avail-board__box {
+		forced-color-adjust: none;
 		background: Highlight;
 		border-color: Highlight;
 		color: HighlightText;
 	}
 
-	.pkit-availability-badge {
-		forced-color-adjust: none;
-		border: 1px solid CanvasText;
-	}
-
-	.pkit-avail-board__item-name {
+	a.pkit-avail-board__item-name {
 		color: LinkText;
 	}
 

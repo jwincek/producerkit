@@ -152,14 +152,14 @@ function render_order( string $token, array $order ): void {
 			<tbody>
 			<?php foreach ( (array) $order['items'] as $item ) : ?>
 				<tr>
-					<td style="padding:.4em 0;border-bottom:1px solid rgba(0,0,0,.1);">
+					<td style="padding:.4em 0;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent);">
 						<?php echo esc_html( (string) $item['qty'] ); ?> ×
 						<?php echo esc_html( (string) $item['title'] ); ?>
 						<?php if ( ! empty( $item['unit'] ) ) : ?>
 							<span style="opacity:.7;">(<?php echo esc_html( (string) $item['unit'] ); ?>)</span>
 						<?php endif; ?>
 					</td>
-					<td style="padding:.4em 0;border-bottom:1px solid rgba(0,0,0,.1);text-align:right;">
+					<td style="padding:.4em 0;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent);text-align:right;">
 						<?php echo esc_html( Payments\price_label( $item ) ); ?>
 					</td>
 				</tr>

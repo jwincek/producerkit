@@ -3,6 +3,18 @@
 	"rules": {
 		"no-descending-specificity": null,
 		"selector-class-pattern": null,
-		"no-duplicate-selectors": null
-	}
+		"no-duplicate-selectors": null,
+		"color-no-hex": [ true, { "message": "Use a setting from assets/css/shared.css, so the block follows the theme." } ],
+		"color-named": [ "never", { "message": "Use a setting from assets/css/shared.css, so the block follows the theme." } ],
+		"function-disallowed-list": [ [ "rgb", "rgba", "hsl", "hsla" ], { "message": "Use a setting from assets/css/shared.css, so the block follows the theme." } ]
+	},
+	"overrides": [
+		{
+			"files": [ "assets/css/shared.css" ],
+			"rules": {
+				"color-no-hex": null,
+				"function-disallowed-list": null
+			}
+		}
+	]
 }
