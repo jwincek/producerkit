@@ -23,9 +23,10 @@ final class CreateShopProductTest extends WP_UnitTestCase {
 		parent::set_up_before_class();
 
 		require_once __DIR__ . '/woocommerce-stand-in.php';
-		foreach ( [ 'settlement', 'checkout', 'shop-link', 'create-product' ] as $file ) {
+		foreach ( [ 'settlement', 'checkout', 'shop-link', 'editions', 'create-product' ] as $file ) {
 			require_once dirname( __DIR__, 2 ) . "/modules/woocommerce/includes/{$file}.php";
 		}
+		ProducerKit\WooCommerce\Editions\create_table();
 	}
 
 	public function set_up(): void {

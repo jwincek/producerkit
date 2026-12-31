@@ -50,6 +50,43 @@ function product_for( int $product_id ): ?\WC_Product {
 }
 
 /**
+ * The other way: the catalog entry a shop product is sold from, or 0.
+ *
+ * @param bool $with_picture Pass over one that has no picture.
+ */
+function work_for( int $shop_id, bool $with_picture = false ): int {
+	if ( $shop_id < 1 ) {
+		return 0;
+	}
+
+	$linked = [
+		[
+			'key'   => META,
+			'value' => (string) $shop_id,
+		],
+	];
+
+	if ( $with_picture ) {
+		$linked[] = [
+			'key'     => '_thumbnail_id',
+			'compare' => 'EXISTS',
+		];
+	}
+
+	$works = get_posts(
+		[
+			'post_type'   => 'pkit_product',
+			'post_status' => 'any',
+			'numberposts' => 1,
+			'fields'      => 'ids',
+			'meta_query'  => $linked,
+		]
+	);
+
+	return (int) ( $works[0] ?? 0 );
+}
+
+/**
  * Answer Core\Shop\listing() for a linked product.
  *
  * @param mixed $listing Whatever an earlier filter said.

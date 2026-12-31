@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace ProducerKit\WooCommerce\MakeListScreen;
 
+use ProducerKit\WooCommerce\Certificates;
+use ProducerKit\WooCommerce\Editions;
 use ProducerKit\WooCommerce\MakeList;
 
 defined( 'ABSPATH' ) || exit;
@@ -262,6 +264,7 @@ function render_table( array $rows, array $words, string $action ): void {
 					</td>
 					<td class="pkit-make__count" data-label="<?php esc_attr_e( 'Quantity', 'producerkit' ); ?>"><?php echo esc_html( number_format_i18n( $row['count'] ) ); ?></td>
 					<td>
+						<?php render_numbers( $row, $action ); ?>
 						<?php render_orders( $row['orders'] ); ?>
 						<?php if ( 'made' === $action && $row['since'] ) : ?>
 							<br>
@@ -280,6 +283,27 @@ function render_table( array $rows, array $words, string $action ): void {
 		</tbody>
 	</table>
 	<?php
+}
+
+/**
+ * What to write on them, and once they are made, the papers to send along.
+ *
+ * @param array<string, mixed> $row
+ */
+function render_numbers( array $row, string $action ): void {
+	if ( ! $row['numbers'] ) {
+		return;
+	}
+
+	echo '<strong>' . esc_html( Editions\label( $row['numbers'], Editions\size( $row['edition'] ) ) ) . '</strong><br>';
+
+	if ( 'again' === $action ) {
+		printf(
+			'<a href="%s" target="_blank">%s</a><br>',
+			esc_url( Certificates\url( $row['edition'], $row['numbers'] ) ),
+			esc_html( _n( 'Print certificate', 'Print certificates', count( $row['numbers'] ), 'producerkit' ) )
+		);
+	}
 }
 
 /** @param array<int|string, array{number: string, url: string, count?: int}> $orders */

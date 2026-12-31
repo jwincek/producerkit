@@ -85,6 +85,9 @@ producerkit/
 │   │       ├── preorder-payments.php  # Answers for a pre-order
 │   │       ├── commission-payments.php # Answers for a commission
 │   │       ├── shop-link.php          # A product sold as a WooCommerce product
+│   │       ├── editions.php           # Which numbered print went to which order
+│   │       ├── admin-editions.php     # Edition fields on products, sizes and orders
+│   │       ├── certificates.php       # A certificate to print for each number
 │   │       ├── create-product.php     # Drafting that WooCommerce product
 │   │       ├── make-list.php          # What paid shop orders still need made
 │   │       └── admin-make-list.php    # The Make List / Print List screen
@@ -220,8 +223,18 @@ Both request tables gain columns for this, listed in `Settlement\columns()`. The
 **Creating the shop product.** `POST producerkit/v1/products/{id}/shop-product` drafts one from the catalog entry and links the two. It is what the **Create shop product** button calls, and it takes the right to add products in WooCommerce as well as to edit the entry.
 
 - **There is no list of usual sizes.** That would be a second place for prices to live. `copy_from` names a shop product to take them from, and the editor suggests the newest one linked from an entry of the same type.
-- **What is copied is a list of what may be**, `CreateProduct\COPIED`, not everything with the wrong parts cleared. Another print's picture, download or stock count would reach a customer looking perfectly normal. Where stock is counted, the count starts at 0.
+- **What is copied is a list of what may be**, `CreateProduct\COPIED`, not everything with the wrong parts cleared. Another print's picture, download or stock count would reach a customer looking perfectly normal. Where stock is counted, the count starts at 0, except for a limited edition, which starts with all of it.
 - **Simple and variable products only.** A subscription or a bundle has parts this knows nothing about.
+
+**Numbering a limited edition.** `_pkit_edition_size` on a WooCommerce product or variation says how many there will be. `{prefix}pkit_edition_numbers` has one row for each number that is gone, and which order line has it.
+
+- **An order holds as many numbers as it holds stock.** WooCommerce keeps that count on each line, in `_reduced_stock`, and `Editions\settle()` makes the numbers match it. Payments, cancellations, restocked refunds and edits are all the same case.
+- **The edition belongs to whatever the stock is counted on**: a size with its own count, or the whole product.
+- **The table's key stops a number being given out twice.** Two people can pay in the same second and both read No. 12 as free. The second insert is refused, and that order gets No. 13.
+- **`order_id` 0 is a number that went some other way.** The maker lists those, and the stock count is set from what is left.
+- **Deleting an order keeps its numbers.** The prints were sent. Removing a line from an order frees them.
+- **The size is locked by the first sale**, because it is written on that print, and in some US states it is a promise the seller can be held to.
+- **Core doesn't know about editions.** A product's page asks for extra rows through the `pkit_product_facts` filter.
 
 **Making what the shop has sold.** The Make List adds up every order that is Processing by product and options, for whoever is making them in batches. It covers all of the shop's physical products, linked to the catalog or not, because leaving one out would mean somebody's order never got made.
 

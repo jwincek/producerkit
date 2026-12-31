@@ -40,6 +40,7 @@ function pkit_uninstall(): void {
 		'pkit_rsvp_db_version',
 		'pkit_commissions_db_version',
 		'pkit_wc_settlement_db_version',
+		'pkit_editions_db_version',
 		'pkit_meta_key_version',
 		'pkit_sample_data_loaded',
 		'pkit_producer_profile_flush',
@@ -91,7 +92,7 @@ function pkit_uninstall(): void {
 	}
 
 	// Custom tables. Dropped rather than emptied — nothing else reads them.
-	foreach ( [ 'pkit_availability', 'pkit_rsvps', 'pkit_preorders', 'pkit_commissions' ] as $suffix ) {
+	foreach ( [ 'pkit_availability', 'pkit_rsvps', 'pkit_preorders', 'pkit_commissions', 'pkit_edition_numbers' ] as $suffix ) {
 		$table = $wpdb->prefix . $suffix;
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Dropping this plugin's own tables at uninstall is the entire point; a table name is an identifier and cannot be a placeholder.
@@ -149,6 +150,7 @@ function pkit_uninstall(): void {
 	// plugin noted on them goes. WooCommerce may be gone already, or its table
 	// left behind without it, so the table is asked for by name.
 	delete_post_meta_by_key( '_pkit_off_make_list' );
+	delete_post_meta_by_key( '_pkit_edition_size' );
 
 	$item_meta = $wpdb->prefix . 'woocommerce_order_itemmeta';
 	// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Once, at uninstall. No API reaches this table when WooCommerce is not loaded.

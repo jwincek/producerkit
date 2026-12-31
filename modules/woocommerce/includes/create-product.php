@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace ProducerKit\WooCommerce\CreateProduct;
 
 use ProducerKit\WooCommerce\Checkout;
+use ProducerKit\WooCommerce\Editions;
 use ProducerKit\WooCommerce\ShopLink;
 
 defined( 'ABSPATH' ) || exit;
@@ -221,8 +222,17 @@ function copy_settings( \WC_Product $from, \WC_Product $to ): void {
 		$to->{"set_{$prop}"}( $from->{"get_{$prop}"}( 'edit' ) );
 	}
 
-	// Twelve left of that edition says nothing about this one. None is wrong
-	// too, but it can't sell a print that doesn't exist, and it shows.
+	// An edition of this one is a new edition, with none of it sold.
+	$edition = Editions\size( $from->get_id() );
+
+	if ( $edition > 0 ) {
+		$to->update_meta_data( Editions\SIZE_META, (string) $edition );
+		$to->set_stock_quantity( $edition );
+		return;
+	}
+
+	// Twelve left of that one says nothing about this one. None is wrong too,
+	// but it can't sell a print that doesn't exist, and it shows.
 	if ( $from->get_manage_stock( 'edit' ) ) {
 		$to->set_stock_quantity( 0 );
 	}
@@ -246,7 +256,13 @@ function to_finish( ?\WC_Product $source, \WC_Product $product ): array {
 
 	$notes = [];
 
-	if ( array_filter( $parts, static fn ( \WC_Product $part ): bool => (bool) $part->get_manage_stock( 'edit' ) ) ) {
+	$editions = array_filter( $parts, static fn ( \WC_Product $part ): bool => Editions\size( $part->get_id() ) > 0 );
+
+	if ( $editions ) {
+		$notes[] = __( 'It’s a limited edition of the same size as the one you copied, starting at No. 1. Check that before the first one sells, because it can’t change after that.', 'producerkit' );
+	}
+
+	if ( array_filter( array_diff_key( $parts, $editions ), static fn ( \WC_Product $part ): bool => (bool) $part->get_manage_stock( 'edit' ) ) ) {
 		$notes[] = __( 'Stock counts are not copied, so it’s sold out until you enter how many there are.', 'producerkit' );
 	}
 

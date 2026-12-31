@@ -9,6 +9,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Limited editions, numbered for you.** WooCommerce can count fifty prints
+  down to none, but it can't say that this order's is No. 12 of 50. Say how many
+  there are, under **Inventory** or on one size under **Variations**, and each
+  one sold gets the next number. The buyer sees it on their order and in their
+  email, and you see it on the order and the Make List. The product's page says
+  how many there are.
+
+  Each size can be an edition of its own, or one edition can cover every size.
+  Numbers sold in person, given away or kept back go under **Numbers already
+  gone**, and the shop passes over them. If a buyer asks for a particular number,
+  change it on their order.
+
+  Cancel an order, or restock a refund, and its number goes to the next buyer.
+  Refund without restocking and the number stays used, because the print is
+  still out there. The size of an edition can't change once one has sold.
+
+- **Certificates of authenticity** for numbered prints, one page each, from the
+  order or the Make List. They state the picture, your name, the number, the
+  medium, the size and paper, and any other editions of the same picture, with
+  lines for your signature, the year it was made and the date.
+
 - **Create a product's shop product with one button.** Somebody with forty
   prints in the same three sizes had to type the sizes and prices into
   WooCommerce forty times. In the **Online Shop** panel, press **Create shop
