@@ -319,6 +319,59 @@ final class CommissionsTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * WordPress checks what an ability returns. Most requests have no deadline,
+	 * and an agent whose quote had gone out was told that it had failed.
+	 */
+	public function test_an_agent_can_work_with_a_request_that_has_no_deadline(): void {
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
+		$id = $this->submit()['id'];
+
+		$this->assertNull( Store\get( $id )['deadline'], 'Precondition.' );
+		foreach (
+			[
+				'list-commissions'         => [],
+				'send-commission-quote'    => [
+					'id'    => $id,
+					'price' => 200,
+				],
+				'update-commission-status' => [
+					'id'     => $id,
+					'status' => 'accepted',
+				],
+			] as $name => $input
+		) {
+			$this->assertIsArray( wp_get_ability( "producerkit/{$name}" )->execute( $input ), $name );
+		}
+	}
+
+	/** An agent says what it wants up front, or says nothing and gets it all. */
+	public function test_an_agent_can_ask_for_a_deposit(): void {
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
+		$c     = $this->submit();
+		$quote = static fn ( array $more ): array => wp_get_ability( 'producerkit/send-commission-quote' )->execute(
+			[
+				'id'    => $c['id'],
+				'price' => 200,
+			] + $more
+		);
+
+		$this->assertSame( 80.0, $quote( [ 'deposit' => 40 ] )['commission']['quoted_deposit'] );
+		$this->assertSame( 0.0, $quote( [ 'deposit' => 0 ] )['commission']['quoted_deposit'] );
+		$this->assertNull( $quote( [] )['commission']['quoted_deposit'] );
+		$this->assertSame(
+			75.0,
+			$quote(
+				[
+					'deposit'      => 75,
+					'deposit_kind' => 'fixed',
+				]
+			)['commission']['quoted_deposit']
+		);
+		$this->assertFalse( $quote( [ 'deposit' => 300 ] )['success'] );
+		$this->assertFalse( get_option( 'pkit_commission_deposit_percent' ), 'Only the maker\'s own form sets what is usual.' );
+	}
+
+	/**
 	 * set_status() must not emit pkit_commission_quoted: its payload has the
 	 * token stripped, and the notification built a URL with an empty token in
 	 * it when both emitters existed behind one hook name.

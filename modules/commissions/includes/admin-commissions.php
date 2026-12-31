@@ -17,6 +17,7 @@ use ProducerKit\Commissions\Payments;
 use ProducerKit\Commissions\QuoteResponse;
 use ProducerKit\Commissions\Store;
 use ProducerKit\Commissions\Vocabulary;
+use ProducerKit\Core\Deposits;
 use ProducerKit\Core\LocalTime;
 use ProducerKit\Core\PaymentParts;
 
@@ -224,27 +225,17 @@ function render_page(): void {
 								<?php if ( ! empty( $c['estimated_date'] ) ) : ?>
 									<br><span style="color:#646970;font-size:12px;"><?php echo esc_html( QuoteResponse\estimated_date( $c ) ); ?></span>
 								<?php endif; ?>
-								<?php render_payment( $c ); ?>
+								<?php
+								render_terms( $c );
+								render_payment( $c );
+								?>
 							<?php else : ?>
 								<span style="color:#646970;">—</span>
 							<?php endif; ?>
 						</td>
 						<td>
 							<?php if ( in_array( $status, [ 'new', 'quoted' ], true ) ) : ?>
-								<div class="pkit-quote-form" style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
-									<input type="number" step="0.01" min="0.01" class="pkit-price small-text"
-										placeholder="<?php esc_attr_e( 'Price', 'producerkit' ); ?>"
-										aria-label="<?php esc_attr_e( 'Quoted price', 'producerkit' ); ?>">
-									<input type="date" class="pkit-date"
-										aria-label="<?php esc_attr_e( 'Estimated ready date', 'producerkit' ); ?>">
-									<button type="button" class="button button-primary pkit-send-quote">
-										<?php
-										echo 'quoted' === $status
-											? esc_html__( 'Re-quote', 'producerkit' )
-											: esc_html__( 'Send quote', 'producerkit' );
-										?>
-									</button>
-								</div>
+								<?php render_quote_form( $c, $money ); ?>
 							<?php endif; ?>
 
 							<?php foreach ( $onward as $next ) : ?>
@@ -303,6 +294,110 @@ function render_page(): void {
 }
 
 /**
+ * The price, when it should be ready, and how much of it to ask for up front.
+ *
+ * A revised quote starts from the last one, so that sending a fresh link does
+ * not quietly change what was offered.
+ */
+function render_quote_form( array $commission, string $money ): void {
+	$id      = (int) $commission['id'];
+	$deposit = usual_deposit( $commission );
+	?>
+	<div class="pkit-quote-form" style="display:grid;grid-template-columns:max-content 1fr;gap:6px 8px;align-items:center;margin-bottom:8px;">
+		<label for="pkit-price-<?php echo esc_attr( (string) $id ); ?>">
+			<?php
+			/* translators: %s: currency symbol. */
+			printf( esc_html__( 'Price (%s)', 'producerkit' ), esc_html( $money ) );
+			?>
+		</label>
+		<span>
+			<input type="number" step="0.01" min="0.01" class="pkit-price" style="width:7em;"
+				id="pkit-price-<?php echo esc_attr( (string) $id ); ?>"
+				value="<?php echo esc_attr( (string) ( $commission['quoted_price'] ?? '' ) ); ?>">
+		</span>
+
+		<label for="pkit-deposit-<?php echo esc_attr( (string) $id ); ?>"><?php esc_html_e( 'Up front', 'producerkit' ); ?></label>
+		<span>
+			<input type="number" step="any" min="0" class="pkit-deposit" style="width:7em;"
+				id="pkit-deposit-<?php echo esc_attr( (string) $id ); ?>"
+				aria-describedby="pkit-split-<?php echo esc_attr( (string) $id ); ?>"
+				value="<?php echo esc_attr( (string) $deposit['value'] ); ?>">
+			<select class="pkit-deposit-kind" aria-label="<?php esc_attr_e( 'Up front, as a percentage or an amount', 'producerkit' ); ?>">
+				<option value="percent" <?php selected( $deposit['kind'], 'percent' ); ?>>%</option>
+				<option value="fixed" <?php selected( $deposit['kind'], 'fixed' ); ?>><?php echo esc_html( $money ); ?></option>
+			</select>
+		</span>
+		<p class="pkit-split description" id="pkit-split-<?php echo esc_attr( (string) $id ); ?>" style="grid-column:1/-1;margin:0;"></p>
+
+		<label for="pkit-date-<?php echo esc_attr( (string) $id ); ?>"><?php esc_html_e( 'Estimated ready', 'producerkit' ); ?></label>
+		<span>
+			<input type="date" class="pkit-date"
+				id="pkit-date-<?php echo esc_attr( (string) $id ); ?>"
+				value="<?php echo esc_attr( (string) ( $commission['estimated_date'] ?? '' ) ); ?>">
+		</span>
+		<span style="grid-column:1/-1;">
+			<button type="button" class="button button-primary pkit-send-quote">
+				<?php
+				echo 'quoted' === $commission['status']
+					? esc_html__( 'Re-quote', 'producerkit' )
+					: esc_html__( 'Send quote', 'producerkit' );
+				?>
+			</button>
+		</span>
+	</div>
+	<?php
+}
+
+/**
+ * What the form should offer to ask for up front.
+ *
+ * For a commission already quoted, what that quote asked for: as a percentage
+ * where a whole one gives the same amount, and as money where none does.
+ *
+ * @return array{value: float, kind: string}
+ */
+function usual_deposit( array $commission ): array {
+	$price = (float) ( $commission['quoted_price'] ?? 0 );
+
+	if ( $price <= 0 ) {
+		return [
+			'value' => (float) get_option( Store\USUAL_DEPOSIT_OPTION, 100 ),
+			'kind'  => 'percent',
+		];
+	}
+
+	$now     = Payments\split_price( $commission )['now'];
+	$percent = round( $now / $price * 100 );
+	$same    = abs( round( $price * $percent / 100, 2 ) - $now ) < 0.005;
+
+	return [
+		'value' => $same ? $percent : $now,
+		'kind'  => $same ? 'percent' : 'fixed',
+	];
+}
+
+/**
+ * What a quote asks for up front, until there are payments to show instead.
+ */
+function render_terms( array $commission ): void {
+	$split = Payments\split_price( $commission );
+
+	if ( $split['later'] <= 0 || ( 'quoted' !== $commission['status'] && null !== Payments\state( $commission ) ) ) {
+		return;
+	}
+
+	printf(
+		'<br><span style="color:#646970;font-size:12px;">%s</span>',
+		esc_html(
+			$split['now'] > 0
+				/* translators: %s: amount of money. */
+				? sprintf( __( '%s up front', 'producerkit' ), Deposits\money( $split['now'] ) )
+				: __( 'Nothing up front', 'producerkit' )
+		)
+	);
+}
+
+/**
  * What has been paid, and what the maker can do about it.
  */
 function render_payment( array $commission ): void {
@@ -312,29 +407,47 @@ function render_payment( array $commission ): void {
 	if ( null === $state || 'quoted' === $commission['status'] ) {
 		return;
 	}
+
+	$parts = array_filter(
+		[
+			'now'   => $state['now'],
+			'later' => $state['later'],
+		]
+	);
+	$which = PaymentParts\outstanding( $state );
 	?>
 	<div style="margin-top:.4em;font-size:12px;">
 		<?php
-		echo esc_html(
-			sprintf(
-				/* translators: 1: amount of money, 2: how it stands, such as "not paid" or "paid online". */
-				__( 'Payment of %1$s: %2$s', 'producerkit' ),
-				$state['amount'],
-				PaymentParts\staff_label( $state )
-			)
-		);
-		PaymentParts\render_shop_link( $state );
+		foreach ( $parts as $name => $part ) {
+			// "Not paid" would read as a debt while the piece is being made.
+			$waits = 'later' === $name && PaymentParts\DUE === $part['status'] && '' === $part['pay_url'] && 'complete' !== $commission['status'];
+			$label = $waits ? __( 'due when finished', 'producerkit' ) : PaymentParts\staff_label( $part );
 
-		if ( '' !== $state['problem'] && PaymentParts\is_owed( $state ) ) {
-			printf(
-				'<br><span style="color:#b32d2e;">%s</span> %s',
-				esc_html__( 'Not asked for online:', 'producerkit' ),
-				esc_html( $state['problem'] )
+			echo esc_html(
+				count( $parts ) > 1
+					? PaymentParts\staff_line( $name, $part, $label )
+					: sprintf(
+						/* translators: 1: amount of money, 2: how it stands, such as "not paid" or "paid online". */
+						__( 'Payment of %1$s: %2$s', 'producerkit' ),
+						$part['amount'],
+						$label
+					)
 			);
+			PaymentParts\render_shop_link( $part );
+			echo '<br>';
 		}
 
-		echo '<br>';
-		PaymentParts\render_actions( $state, "commissions/{$commission['id']}/payment", (string) $commission['email'] );
+		if ( '' !== $which ) {
+			if ( '' !== $state['problem'] ) {
+				printf(
+					'<span style="color:#b32d2e;">%s</span> %s<br>',
+					esc_html__( 'Not asked for online:', 'producerkit' ),
+					esc_html( $state['problem'] )
+				);
+			}
+
+			PaymentParts\render_actions( $state[ $which ], "commissions/{$commission['id']}/payment", (string) $commission['email'], [ 'which' => $which ] );
+		}
 		?>
 	</div>
 	<?php
@@ -364,11 +477,19 @@ function render_script(): void {
 	$config = [
 		'root'  => esc_url_raw( rest_url( 'producerkit/v1/commissions' ) ),
 		'nonce' => wp_create_nonce( 'wp_rest' ),
+		'money' => html_entity_decode( get_woocommerce_currency_symbol_safe() ),
 		'i18n'  => [
 			'needPrice' => __( 'Enter a price before sending the quote.', 'producerkit' ),
 			'saving'    => __( 'Saving…', 'producerkit' ),
 			'saved'     => __( 'Saved.', 'producerkit' ),
 			'failed'    => __( 'Could not save:', 'producerkit' ),
+			/* translators: %s: amount of money. */
+			'allNow'    => __( '%s when they accept', 'producerkit' ),
+			/* translators: %s: amount of money. */
+			'allLater'  => __( '%s when the piece is finished', 'producerkit' ),
+			/* translators: 1: amount of money, 2: amount of money. */
+			'split'     => __( '%1$s when they accept, %2$s when the piece is finished', 'producerkit' ),
+			'tooMuch'   => __( 'That is more than the price.', 'producerkit' ),
 		],
 	];
 	?>
@@ -406,6 +527,38 @@ function render_script(): void {
 				.catch( function () { say( cfg.i18n.failed, true ); } );
 		}
 
+		// What the two boxes come to, so a slip shows before the customer sees it.
+		function showSplit( form ) {
+			var out = form.querySelector( '.pkit-split' );
+			var deposit = form.querySelector( '.pkit-deposit' ).value;
+			var percent = form.querySelector( '.pkit-deposit-kind' ).value === 'percent';
+			var total = Math.round( parseFloat( form.querySelector( '.pkit-price' ).value ) * 100 );
+			// In whole cents and in this order, as the server does it, so the two agree.
+			var now = '' === deposit ? total : Math.round( percent ? total * deposit / 100 : deposit * 100 );
+
+			function money( cents ) {
+				return cfg.money + ( cents / 100 ).toLocaleString( 'en-US', { minimumFractionDigits: 2 } );
+			}
+
+			if ( ! ( total > 0 ) || ! ( now >= 0 ) ) {
+				out.textContent = '';
+			} else if ( now > total ) {
+				out.textContent = cfg.i18n.tooMuch;
+			} else if ( now === total ) {
+				out.textContent = cfg.i18n.allNow.replace( '%s', money( total ) );
+			} else if ( now === 0 ) {
+				out.textContent = cfg.i18n.allLater.replace( '%s', money( total ) );
+			} else {
+				out.textContent = cfg.i18n.split.replace( '%1$s', money( now ) ).replace( '%2$s', money( total - now ) );
+			}
+			out.style.color = now > total ? '#d63638' : '';
+		}
+
+		document.querySelectorAll( '.pkit-quote-form' ).forEach( function ( form ) {
+			form.addEventListener( 'input', function () { showSplit( form ); } );
+			showSplit( form );
+		} );
+
 		document.addEventListener( 'click', function ( e ) {
 			var row = e.target.closest( '[data-commission]' );
 			if ( ! row ) { return; }
@@ -418,7 +571,13 @@ function render_script(): void {
 					say( cfg.i18n.needPrice, true );
 					return;
 				}
-				post( cfg.root + '/' + id + '/quote', { price: price, estimated_date: date }, function () {
+				var quote = { price: price, estimated_date: date };
+				var deposit = row.querySelector( '.pkit-deposit' ).value;
+				if ( '' !== deposit ) {
+					quote.deposit = deposit;
+					quote.deposit_kind = row.querySelector( '.pkit-deposit-kind' ).value;
+				}
+				post( cfg.root + '/' + id + '/quote', quote, function () {
 					window.location.reload();
 				} );
 			}

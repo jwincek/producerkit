@@ -50,6 +50,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   An event with no end stays under Upcoming until midnight, not just until it
   starts. A party that ends after midnight still counts as one evening.
 
+- **Quotes can ask for a deposit.** Say how much you want up front with each
+  quote, as a percentage of the price or an amount: half, all of it, or
+  nothing. The quote, its page and its emails tell the customer what is due now
+  and what is due when the piece is finished. The form starts from the
+  percentage you used last, or from the full price if you never have. A revised
+  quote starts from the one before it.
+
+  With WooCommerce Settlement switched on, accepting asks for the deposit.
+  Pressing **Complete** asks for the rest, and the email saying the piece is
+  finished has the link. You can also send that link sooner, or take the money
+  in person. If you finish a piece before its deposit is paid, the customer is
+  asked for the full price once, not twice. Without WooCommerce the customer is
+  told the same terms, and you collect the money yourself.
+
 - **Pre-orders show what has been paid.** The Pre-Orders screen has a Payment
   column with two buttons: **Email payment link**, and **Paid in person**, which
   also switches off any link already sent. The customer's order page, their
@@ -105,6 +119,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The commission emails can be translated, use your trade's own word, write
   dates and prices the way your site does, and give the type, material and
   budget in words. A budget used to arrive as "100-200".
+
+- An AI agent that sent a quote, or listed requests, got an error if a request
+  had no deadline. The quote had gone out all the same.
+
+- A percentage deposit is worked out to the nearest cent every time. 30% of
+  $1.55 came to 46 cents, not 47.
 
 - **Deposits and payment up front on pre-orders are really collected.** A
   product could be set to take either, and nobody was ever asked to pay: no

@@ -23,6 +23,7 @@ namespace ProducerKit\PreOrder\OrderResponse;
 use ProducerKit\Core\LocalTime;
 use ProducerKit\Core\TokenPage;
 use ProducerKit\PreOrder\Orders;
+use ProducerKit\Core\PaymentParts;
 use ProducerKit\PreOrder\Payments;
 
 defined( 'ABSPATH' ) || exit;
@@ -107,7 +108,6 @@ function render_order( string $token, array $order ): void {
 	$location    = (int) ( $order['location_id'] ?? 0 ) > 0 ? get_post( (int) $order['location_id'] ) : null;
 	$state       = Payments\state( $order );
 	$sentences   = 'picked_up' === $order['status'] && null === $state ? [] : Payments\sentences( $order );
-	$pay_url     = Payments\pay_url( $state );
 
 	ob_start();
 	?>
@@ -145,19 +145,7 @@ function render_order( string $token, array $order ): void {
 		<?php endif; ?>
 	</dl>
 
-	<?php if ( '' !== $pay_url ) : ?>
-		<p style="margin:1.5em 0;">
-			<a class="wp-element-button" href="<?php echo esc_url( $pay_url ); ?>">
-				<?php
-				printf(
-					/* translators: %s: amount of money. */
-					esc_html__( 'Pay %s', 'producerkit' ),
-					esc_html( $state[ Payments\outstanding( $state ) ]['amount'] )
-				);
-				?>
-			</a>
-		</p>
-	<?php endif; ?>
+	<?php PaymentParts\render_pay_button( $state ); ?>
 
 	<?php if ( ! empty( $order['items'] ) ) : ?>
 		<table class="pkit-preorder__items" style="width:100%;border-collapse:collapse;margin:1em 0;">
@@ -191,7 +179,7 @@ function render_order( string $token, array $order ): void {
 		<p style="opacity:.75;font-size:.9em;">
 			<?php
 			echo esc_html(
-				Payments\has_paid( $state )
+				PaymentParts\has_paid( $state )
 					? __( 'Cancelling does not refund what you have paid. We will be in touch about that.', 'producerkit' )
 					: __( 'Cancelling early means nothing is picked or set aside for you. There is nothing to pay if you do.', 'producerkit' )
 			);

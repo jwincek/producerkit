@@ -78,6 +78,19 @@ function register_routes(): void {
 			'methods'             => \WP_REST_Server::CREATABLE,
 			'callback'            => __NAMESPACE__ . '\\quote',
 			'permission_callback' => fn () => current_user_can( Store\manage_cap() ),
+			'args'                => [
+				// Left out, the quote asks for its whole price.
+				'deposit'      => [
+					'type'              => 'number',
+					'validate_callback' => 'rest_validate_request_arg',
+				],
+				'deposit_kind' => [
+					'type'              => 'string',
+					'enum'              => [ 'percent', 'fixed' ],
+					'default'           => 'percent',
+					'validate_callback' => 'rest_validate_request_arg',
+				],
+			],
 		]
 	);
 
@@ -246,16 +259,26 @@ function with_payment( array $commission ): array {
 }
 
 function quote( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
-	$result = Store\send_quote(
+	$deposit = $request->get_param( 'deposit' );
+	$kind    = (string) $request->get_param( 'deposit_kind' );
+	$result  = Store\send_quote(
 		(int) $request->get_param( 'id' ),
 		(float) $request->get_param( 'price' ),
 		(string) $request->get_param( 'estimated_date' ),
-		(string) $request->get_param( 'maker_note' )
+		(string) $request->get_param( 'maker_note' ),
+		null === $deposit ? null : (float) $deposit,
+		$kind
 	);
 
 	if ( is_wp_error( $result ) ) {
 		$result->add_data( [ 'status' => error_status( $result ) ] );
 		return $result;
+	}
+
+	// Most makers ask for the same share every time, so the form starts there.
+	// An amount of money was right for one price and says nothing about the next.
+	if ( null !== $deposit && 'percent' === $kind ) {
+		update_option( Store\USUAL_DEPOSIT_OPTION, (float) $deposit );
 	}
 
 	return new \WP_REST_Response( $result );

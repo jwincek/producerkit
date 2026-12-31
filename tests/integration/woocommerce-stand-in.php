@@ -231,10 +231,10 @@ class WC_Order {
 		$this->notes[] = $note;
 	}
 
-	/** As WooCommerce does when a gateway reports the money. None of these lines has a product to send. */
+	/** As WooCommerce does when a gateway reports the money: with no product to send, there is nothing left to do. */
 	public function payment_complete(): void {
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own hook.
-		$this->update_status( (string) apply_filters( 'woocommerce_payment_complete_order_status', 'completed', $this->id, $this ) );
+		$this->update_status( (string) apply_filters( 'woocommerce_payment_complete_order_status', array_filter( array_column( array_column( $this->items, 'data' ), 'product_id' ) ) ? 'processing' : 'completed', $this->id, $this ) );
 	}
 
 	/** Unlike set_status(), saves, and so fires the hook for the new status. */

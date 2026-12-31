@@ -1,11 +1,12 @@
 <?php
 /**
- * One payment somebody owes or has made, told the same way everywhere.
+ * What somebody owes or has paid, told the same way everywhere.
  *
  * Pre-orders and commissions can each be paid for through a shop, and neither
- * knows how. They ask, and are answered with one of these. What is here is
- * what both then say and do about it: the wording for a customer, the wording
- * for staff, and the two buttons.
+ * knows how. They ask, and are answered with up to two of these: `now`, which
+ * is asked for up front, and `later`, which is the rest. What is here is what
+ * both then say and do about it: the wording for a customer, the wording for
+ * staff, and the two buttons.
  */
 
 declare(strict_types=1);
@@ -51,17 +52,77 @@ function is_owed( ?array $part ): bool {
 }
 
 /**
+ * Which part has to be paid next: 'now', 'later' or '' when nothing is owed.
+ *
+ * @param array|null $state Anything with a `now` and a `later`.
+ */
+function outstanding( ?array $state ): string {
+	foreach ( [ 'now', 'later' ] as $which ) {
+		if ( is_owed( $state[ $which ] ?? null ) ) {
+			return $which;
+		}
+	}
+
+	return '';
+}
+
+/**
+ * Where the customer can pay what is owed next, or ''.
+ */
+function pay_url( ?array $state ): string {
+	$which = outstanding( $state );
+
+	return '' === $which ? '' : (string) $state[ $which ]['pay_url'];
+}
+
+/**
+ * Whether the customer has handed over anything that they still have not had back.
+ */
+function has_paid( ?array $state ): bool {
+	return PAID === ( $state['now']['status'] ?? '' ) || PAID === ( $state['later']['status'] ?? '' );
+}
+
+/**
+ * The button that goes to the payment page, when there is one to go to.
+ */
+function render_pay_button( ?array $state ): void {
+	$url = pay_url( $state );
+
+	if ( '' === $url ) {
+		return;
+	}
+	?>
+	<p style="margin:1.5em 0;">
+		<a class="wp-element-button" href="<?php echo esc_url( $url ); ?>">
+			<?php
+			printf(
+				/* translators: %s: amount of money. */
+				esc_html__( 'Pay %s', 'producerkit' ),
+				esc_html( $state[ outstanding( $state ) ]['amount'] )
+			);
+			?>
+		</a>
+	</p>
+	<?php
+}
+
+/**
  * What to tell the customer once a payment has got somewhere.
  *
  * '' while it is still due. What to ask for then, and why, depends on what it
  * is for.
+ *
+ * @param bool $is_balance Whether another part was asked for before this one.
  */
-function sentence( ?array $part ): string {
+function sentence( ?array $part, bool $is_balance = false ): string {
 	return match ( $part['status'] ?? '' ) {
 		/* translators: %s: amount of money. */
 		WAITING  => sprintf( __( 'We are waiting for your payment of %s to arrive.', 'producerkit' ), $part['amount'] ),
-		/* translators: %s: amount of money. */
-		PAID     => sprintf( __( 'You have paid %s.', 'producerkit' ), $part['amount'] ),
+		PAID     => $is_balance
+			/* translators: %s: amount of money. */
+			? sprintf( __( 'You have paid the balance of %s.', 'producerkit' ), $part['amount'] )
+			/* translators: %s: amount of money. */
+			: sprintf( __( 'You have paid %s.', 'producerkit' ), $part['amount'] ),
 		/* translators: %s: amount of money. */
 		REVERSED => sprintf( __( 'Your payment of %s was cancelled or refunded.', 'producerkit' ), $part['amount'] ),
 		default  => '',
@@ -78,6 +139,21 @@ function staff_label( array $part ): string {
 		REVERSED => __( 'cancelled or refunded in WooCommerce', 'producerkit' ),
 		default  => __( 'not paid', 'producerkit' ),
 	};
+}
+
+/**
+ * One of two parts, as staff read it: "$50.00 up front: paid online".
+ *
+ * @param string $stands How it stands, when staff_label() is not the word for it.
+ */
+function staff_line( string $which, array $part, string $stands = '' ): string {
+	$label = 'now' === $which
+		/* translators: %s: amount of money. */
+		? sprintf( __( '%s up front:', 'producerkit' ), $part['amount'] )
+		/* translators: %s: amount of money. */
+		: sprintf( __( '%s balance:', 'producerkit' ), $part['amount'] );
+
+	return $label . ' ' . ( $stands ?: staff_label( $part ) );
 }
 
 /**

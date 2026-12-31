@@ -39,9 +39,10 @@ const COMMISSION_SCHEMA = [
 		'product_type'   => [ 'type' => 'string' ],
 		'material'       => [ 'type' => 'string' ],
 		'budget_range'   => [ 'type' => 'string' ],
-		'deadline'       => [ 'type' => 'string' ],
+		'deadline'       => [ 'type' => [ 'string', 'null' ] ],
 		'status'         => [ 'type' => 'string' ],
 		'quoted_price'   => [ 'type' => [ 'number', 'null' ] ],
+		'quoted_deposit' => [ 'type' => [ 'number', 'null' ] ],
 		'estimated_date' => [ 'type' => [ 'string', 'null' ] ],
 		'maker_note'     => [ 'type' => 'string' ],
 		'product_id'     => [ 'type' => 'integer' ],
@@ -171,7 +172,9 @@ add_action(
 						(int) $input['id'],
 						(float) $input['price'],
 						(string) ( $input['estimated_date'] ?? '' ),
-						(string) ( $input['maker_note'] ?? '' )
+						(string) ( $input['maker_note'] ?? '' ),
+						isset( $input['deposit'] ) ? (float) $input['deposit'] : null,
+						(string) ( $input['deposit_kind'] ?? 'percent' )
 					);
 
 					if ( is_wp_error( $result ) ) {
@@ -202,6 +205,16 @@ add_action(
 							'type'             => 'number',
 							'description'      => 'Quoted price. Must be greater than zero.',
 							'exclusiveMinimum' => 0,
+						],
+						'deposit'        => [
+							'type'        => 'number',
+							'description' => 'Optional part of the price to ask for when the quote is accepted. The rest is due when the piece is finished. Omit it to ask for the whole price up front; 0 asks for nothing until it is finished.',
+							'minimum'     => 0,
+						],
+						'deposit_kind'   => [
+							'type'        => 'string',
+							'description' => 'Whether deposit is a percentage of the price (percent, the default) or an amount of money (fixed).',
+							'enum'        => [ 'percent', 'fixed' ],
 						],
 						'estimated_date' => [
 							'type'        => 'string',

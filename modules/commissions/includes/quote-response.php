@@ -28,6 +28,7 @@ use ProducerKit\Commissions\Payments;
 use ProducerKit\Commissions\Store;
 use ProducerKit\Commissions\Vocabulary;
 use ProducerKit\Core\LocalTime;
+use ProducerKit\Core\PaymentParts;
 use ProducerKit\Core\TokenPage;
 
 defined( 'ABSPATH' ) || exit;
@@ -179,29 +180,15 @@ function confirmation_html( string $token, array $commission ): string {
  * Where a commission stands, and the way to pay for it.
  */
 function standing_html( array $commission ): string {
-	$payment = Payments\for_customer( $commission );
-
 	ob_start();
 	?>
 	<p><?php echo esc_html( greeting( $commission ) ); ?></p>
 	<p><?php echo esc_html( status_sentence( (string) $commission['status'] ) ); ?></p>
 
-	<?php render_details( $commission ); ?>
-
-	<?php if ( '' !== $payment['pay_url'] ) : ?>
-		<p style="margin:1.5em 0;">
-			<a class="wp-element-button" href="<?php echo esc_url( $payment['pay_url'] ); ?>">
-				<?php
-				printf(
-					/* translators: %s: amount of money. */
-					esc_html__( 'Pay %s', 'producerkit' ),
-					esc_html( Payments\price( $commission ) )
-				);
-				?>
-			</a>
-		</p>
-	<?php endif; ?>
 	<?php
+	render_details( $commission );
+	PaymentParts\render_pay_button( Payments\state( $commission ) );
+
 	return (string) ob_get_clean();
 }
 

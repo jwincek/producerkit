@@ -225,8 +225,8 @@ function open_payment_usage(): array {
 		$lines[] = sprintf(
 			/* translators: %d: number of made-to-order requests. */
 			_n(
-				'%d accepted quote still being worked on has been paid online, or asked to be. Until you switch this back on, its payment is not shown.',
-				'%d accepted quotes still being worked on have been paid online, or asked to be. Until you switch this back on, their payments are not shown.',
+				'%d accepted quote still being worked on or paid for is taking its payment online. Until you switch this back on, that payment is not shown.',
+				'%d accepted quotes still being worked on or paid for are taking their payments online. Until you switch this back on, those payments are not shown.',
 				$commissions,
 				'producerkit'
 			),

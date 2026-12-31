@@ -179,7 +179,7 @@ function render_payment( array $order ): void {
 			continue;
 		}
 
-		echo esc_html( part_label( $which, $state[ $which ] ) );
+		echo esc_html( PaymentParts\staff_line( $which, $state[ $which ] ) );
 		PaymentParts\render_shop_link( $state[ $which ] );
 		echo '<br>';
 	}
@@ -193,7 +193,7 @@ function render_payment( array $order ): void {
 		echo '<br>';
 	}
 
-	$which = Payments\outstanding( $state );
+	$which = PaymentParts\outstanding( $state );
 	if ( '' === $which || 'cancelled' === $order['status'] || ! current_user_can( 'edit_others_posts' ) ) {
 		return;
 	}
@@ -201,19 +201,6 @@ function render_payment( array $order ): void {
 	// Which half this was drawn for. Without it a second click on "paid in
 	// person" would settle the balance as well.
 	PaymentParts\render_actions( $state[ $which ], "preorders/{$order['id']}/payment", (string) $order['email'], [ 'which' => $which ] );
-}
-
-/**
- * One part of a payment, as staff read it.
- */
-function part_label( string $which, array $part ): string {
-	$label = 'now' === $which
-		/* translators: %s: amount of money. */
-		? sprintf( __( '%s up front:', 'producerkit' ), $part['amount'] )
-		/* translators: %s: amount of money. */
-		: sprintf( __( '%s balance:', 'producerkit' ), $part['amount'] );
-
-	return $label . ' ' . PaymentParts\staff_label( $part );
 }
 
 function render_page(): void {

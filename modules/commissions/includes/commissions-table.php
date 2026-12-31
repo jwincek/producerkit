@@ -23,12 +23,13 @@ declare(strict_types=1);
 
 namespace ProducerKit\Commissions\Store;
 
+use ProducerKit\Core\Deposits;
 use ProducerKit\Core\Requests;
 
 defined( 'ABSPATH' ) || exit;
 
 /** Schema version; bumped to trigger the self-heal below. */
-const DB_VERSION = '1.0.0';
+const DB_VERSION = '1.1.0';
 
 /** Max commission requests from one IP per hour. */
 const RATE_LIMIT_PER_IP = 3;
@@ -53,6 +54,9 @@ function manage_cap(): string {
 
 /** How long an accept/decline link stays good, in days. */
 const QUOTE_TTL_DAYS = 30;
+
+/** The share of a price last asked for up front, which the next quote starts at. */
+const USUAL_DEPOSIT_OPTION = 'pkit_commission_deposit_percent';
 
 /** Longest accepted free-text description. */
 const MAX_DESCRIPTION = 5000;
@@ -98,6 +102,7 @@ function schema_sql( string $table ): string {
         deadline       DATE            DEFAULT NULL,
         status         VARCHAR(20)     NOT NULL DEFAULT 'new',
         quoted_price   DECIMAL(10,2)   DEFAULT NULL,
+        quoted_deposit DECIMAL(10,2)   DEFAULT NULL,
         estimated_date DATE            DEFAULT NULL,
         maker_note     TEXT            NOT NULL,
         quote_token    VARCHAR(64)     NOT NULL DEFAULT '',
@@ -508,9 +513,13 @@ function count_by_status(): array {
 /**
  * Send a quote: price, an estimated date, and an accept/decline token.
  *
+ * @param float|null $deposit      How much of the price to ask for when the quote
+ *                                 is accepted, leaving the rest until the piece is
+ *                                 finished. Null for all of it, 0 for none.
+ * @param string     $deposit_kind 'percent' or 'fixed', as Deposits\split_line() takes it.
  * @return array|\WP_Error The updated commission, including quote_token.
  */
-function send_quote( int $id, float $price, string $estimated_date = '', string $maker_note = '' ): array|\WP_Error {
+function send_quote( int $id, float $price, string $estimated_date = '', string $maker_note = '', ?float $deposit = null, string $deposit_kind = 'percent' ): array|\WP_Error {
 	global $wpdb;
 
 	$commission = get( $id );
@@ -530,6 +539,11 @@ function send_quote( int $id, float $price, string $estimated_date = '', string 
 		return new \WP_Error( 'invalid_price', __( 'A quote needs a price greater than zero.', 'producerkit' ) );
 	}
 
+	$deposit = deposit_amount( $price, $deposit, $deposit_kind );
+	if ( is_wp_error( $deposit ) ) {
+		return $deposit;
+	}
+
 	if ( '' !== $estimated_date && ! valid_date( $estimated_date ) ) {
 		return new \WP_Error( 'invalid_date', __( 'That estimated date is not a valid date.', 'producerkit' ) );
 	}
@@ -542,13 +556,14 @@ function send_quote( int $id, float $price, string $estimated_date = '', string 
 		[
 			'status'         => 'quoted',
 			'quoted_price'   => number_format( $price, 2, '.', '' ),
+			'quoted_deposit' => null === $deposit ? null : number_format( $deposit, 2, '.', '' ),
 			'estimated_date' => '' !== $estimated_date ? $estimated_date : null,
 			'maker_note'     => sanitize_textarea_field( $maker_note ),
 			'quote_token'    => $quote_token,
 			'quote_expires'  => $expires,
 		],
 		[ 'id' => $id ],
-		[ '%s', '%s', '%s', '%s', '%s', '%s' ],
+		[ '%s', '%s', '%s', '%s', '%s', '%s', '%s' ],
 		[ '%d' ]
 	);
 
@@ -566,6 +581,34 @@ function send_quote( int $id, float $price, string $estimated_date = '', string 
 	do_action( 'pkit_commission_quoted', $fresh );
 
 	return $fresh;
+}
+
+/**
+ * What a quote asks for up front, as money, or null when that is the whole price.
+ *
+ * Kept as money because that is what the customer agrees to. More than the
+ * price is refused here, where a product's deposit is quietly capped: somebody
+ * is typing this one for this customer, and 500 for 50 is worth asking about.
+ */
+function deposit_amount( float $price, ?float $deposit, string $kind ): float|null|\WP_Error {
+	if ( null === $deposit ) {
+		return null;
+	}
+
+	if ( $deposit < 0 || $deposit > ( 'fixed' === $kind ? $price : 100 ) ) {
+		return new \WP_Error( 'invalid_deposit', __( 'What you ask for up front has to be between nothing and the full price.', 'producerkit' ) );
+	}
+
+	$split = Deposits\split_line(
+		$price,
+		[
+			'mode'  => Deposits\MODE_DEPOSIT,
+			'kind'  => $kind,
+			'value' => $deposit,
+		]
+	);
+
+	return Deposits\MODE_FULL === $split['mode'] ? null : $split['due_now'];
 }
 
 /**
@@ -662,7 +705,7 @@ function set_status( int $id, string $status, bool $by_customer = false ): array
 	 * @param array $commission  Public-safe commission data.
 	 * @param bool  $by_customer Whether the customer did this themselves.
 	 */
-	do_action( 'pkit_commission_' . $status, $fresh, $by_customer );
+	do_action( "pkit_commission_{$status}", $fresh, $by_customer );
 
 	return $fresh;
 }
@@ -753,6 +796,7 @@ function to_public( array $row, bool $with_quote_token = false ): array {
 		'deadline',
 		'status',
 		'quoted_price',
+		'quoted_deposit',
 		'estimated_date',
 		'maker_note',
 		'quote_expires',
@@ -770,8 +814,10 @@ function to_public( array $row, bool $with_quote_token = false ): array {
 	$row['id']         = (int) ( $row['id'] ?? 0 );
 	$row['product_id'] = (int) ( $row['product_id'] ?? 0 );
 
-	if ( array_key_exists( 'quoted_price', $row ) && null !== $row['quoted_price'] ) {
-		$row['quoted_price'] = (float) $row['quoted_price'];
+	foreach ( [ 'quoted_price', 'quoted_deposit' ] as $money ) {
+		if ( isset( $row[ $money ] ) ) {
+			$row[ $money ] = (float) $row[ $money ];
+		}
 	}
 
 	return $row;

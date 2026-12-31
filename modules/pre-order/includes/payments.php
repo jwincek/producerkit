@@ -18,7 +18,7 @@ namespace ProducerKit\PreOrder\Payments;
 
 use ProducerKit\Core\PaymentParts;
 
-use const ProducerKit\Core\PaymentParts\{ DUE, PAID };
+use const ProducerKit\Core\PaymentParts\DUE;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -88,39 +88,10 @@ function state( array $order ): ?array {
 }
 
 /**
- * Which part has to be paid next: 'now', 'later' or '' when nothing is owed.
- */
-function outstanding( ?array $state ): string {
-	foreach ( [ 'now', 'later' ] as $which ) {
-		if ( PaymentParts\is_owed( $state[ $which ] ?? null ) ) {
-			return $which;
-		}
-	}
-
-	return '';
-}
-
-/**
- * Where the customer can pay what is owed next, or ''.
- */
-function pay_url( ?array $state ): string {
-	$which = outstanding( $state );
-
-	return '' === $which ? '' : (string) $state[ $which ]['pay_url'];
-}
-
-/**
  * Whether an order is still waiting for the money that holds it.
  */
 function is_unpaid( ?array $state ): bool {
-	return 'now' === outstanding( $state );
-}
-
-/**
- * Whether the customer has handed over anything that they still have not had back.
- */
-function has_paid( ?array $state ): bool {
-	return PAID === ( $state['now']['status'] ?? '' ) || PAID === ( $state['later']['status'] ?? '' );
+	return 'now' === PaymentParts\outstanding( $state );
 }
 
 /**
@@ -133,7 +104,7 @@ function sentences( array $order ): array {
 	$state = state( $order );
 
 	if ( 'cancelled' === ( $order['status'] ?? '' ) ) {
-		return has_paid( $state )
+		return PaymentParts\has_paid( $state )
 			? [ __( 'You had already paid for part or all of this order, so we will be in touch about it.', 'producerkit' ) ]
 			: [];
 	}
@@ -154,7 +125,7 @@ function sentences( array $order ): array {
 			__( 'You pay for %s at pickup, at the price on the day.', 'producerkit' ),
 			implode( ', ', $state['unpriced'] )
 		);
-	} elseif ( '' === outstanding( $state ) && has_paid( $state ) ) {
+	} elseif ( '' === PaymentParts\outstanding( $state ) && PaymentParts\has_paid( $state ) ) {
 		$said[] = __( 'Nothing is left to pay.', 'producerkit' );
 	}
 
@@ -177,12 +148,7 @@ function later_sentence( ?array $part ): string {
 			: sprintf( __( '%s is left to pay, online or at pickup.', 'producerkit' ), $part['amount'] );
 	}
 
-	if ( PAID === ( $part['status'] ?? '' ) ) {
-		/* translators: %s: amount of money. */
-		return sprintf( __( 'You have paid the balance of %s.', 'producerkit' ), $part['amount'] );
-	}
-
-	return PaymentParts\sentence( $part );
+	return PaymentParts\sentence( $part, true );
 }
 
 /**
@@ -212,6 +178,6 @@ function price_label( array $item ): string {
 function for_customer( array $order ): array {
 	return [
 		'note'    => implode( ' ', sentences( $order ) ),
-		'pay_url' => pay_url( state( $order ) ),
+		'pay_url' => PaymentParts\pay_url( state( $order ) ),
 	];
 }

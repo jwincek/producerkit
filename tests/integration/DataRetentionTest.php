@@ -321,6 +321,7 @@ final class DataRetentionTest extends WP_UnitTestCase {
 	public function test_uninstall_on_request_removes_settings_and_user_meta(): void {
 		update_option( 'pkit_delete_data_on_uninstall', 1 );
 		update_option( 'pkit_disabled_modules', [ 'commissions' ] );
+		update_option( 'pkit_commission_deposit_percent', 50.0 );
 
 		$producer = self::factory()->user->create();
 		update_user_meta( $producer, 'pkit_producer_name', 'Hilltop Honey' );
@@ -332,6 +333,7 @@ final class DataRetentionTest extends WP_UnitTestCase {
 		$this->run_uninstall();
 
 		$this->assertFalse( get_option( 'pkit_disabled_modules' ) );
+		$this->assertFalse( get_option( 'pkit_commission_deposit_percent' ) );
 		$this->assertSame( '', get_user_meta( $producer, 'pkit_producer_name', true ) );
 		$this->assertSame( '', get_user_meta( $producer, 'pkit_producer_profile', true ) );
 

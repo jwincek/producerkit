@@ -47,6 +47,7 @@ ProducerKit gives small farms, makers, beekeepers and market gardeners a complet
 = Made-to-order requests =
 
 * **Ask, quote, agree** — a customer describes what they want, you quote a price and a date, and they accept or decline from a link in their email. The confirmation page shows the terms before anything is agreed.
+* **Deposits on quotes** — ask for the full price when a quote is accepted, or for part of it, or for nothing until the piece is finished. WooCommerce can collect both payments for you.
 * **Called what your trade calls it.** A potter takes commissions; a beekeeper asked about bulk honey, queens or wax answers an enquiry, and a grower takes a special order. The form, the emails, the confirmation page and the admin menu all follow your producer profile, so nobody's customer is asked to "commission a piece" of honey.
 * **A request form block** whose type and material options come from your producer profile.
 * **An admin queue** with an enforced status flow, quotes that can be revised or reissued, and five emails.
@@ -118,7 +119,7 @@ A guest who leaves an email address gets a link to their own booking and can can
 
 Not on their own. A pre-order is a reservation: products, quantities, a pickup date, and contact details, with payment happening at pickup — the confirmation shows the location's accepted payment methods, including any payment links.
 
-If WooCommerce is active you can also switch on the WooCommerce Settlement module, from the Modules table on the ProducerKit dashboard. Then a pre-order of anything you have marked as taking a deposit or full payment up front goes on to WooCommerce's own payment page, and the Pre-Orders screen shows what each customer has paid and still owes. A customer who accepts a quote goes on to pay for it there too, and gets the link by email; you can send it again, or record that they paid in person, from the Commissions screen. You need at least one online payment method switched on in WooCommerce; cash on delivery doesn't count, because it marks an order paid before anybody has. Refunds are made in WooCommerce. The module is off by default; with the module off, or WooCommerce absent, nothing about the plugin touches payment processing, and a pre-order stays a reservation paid at pickup.
+If WooCommerce is active you can also switch on the WooCommerce Settlement module, from the Modules table on the ProducerKit dashboard. Then a pre-order of anything you have marked as taking a deposit or full payment up front goes on to WooCommerce's own payment page, and the Pre-Orders screen shows what each customer has paid and still owes. A customer who accepts a quote goes on to pay there too, either the full price or the deposit you asked for, and gets the link by email. The rest is asked for when you mark the piece as finished. You can send either link again, or record that they paid in person, from the Commissions screen. You need at least one online payment method switched on in WooCommerce; cash on delivery doesn't count, because it marks an order paid before anybody has. Refunds are made in WooCommerce. The module is off by default; with the module off, or WooCommerce absent, nothing about the plugin touches payment processing, and a pre-order stays a reservation paid at pickup.
 
 = Where do the QR codes come from? =
 

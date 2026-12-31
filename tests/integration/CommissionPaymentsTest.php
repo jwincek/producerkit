@@ -130,7 +130,7 @@ final class CommissionPaymentsTest extends WP_UnitTestCase {
 		$this->mail = [];
 		$c          = Store\set_status( $c['id'], 'accepted' );
 
-		$this->assertSame( $this->pay_url(), Payments\state( $c )['pay_url'] );
+		$this->assertSame( $this->pay_url(), Payments\for_customer( $c )['pay_url'] );
 		$this->assertSame( [ [ get_option( 'admin_email' ) ] ], array_column( $this->mail, 'to' ) );
 	}
 
@@ -225,7 +225,7 @@ final class CommissionPaymentsTest extends WP_UnitTestCase {
 
 		$this->assertSame( 'in_progress', $c['status'] );
 		$this->assertSame( 'You have paid $185.00.', Payments\sentence( $c ) );
-		$this->assertSame( '', Payments\state( $c )['pay_url'] );
+		$this->assertSame( '', Payments\for_customer( $c )['pay_url'] );
 		$this->assertStringNotContainsString( 'Pay $185.00', QuoteResponse\standing_html( $c ) );
 	}
 
@@ -254,20 +254,22 @@ final class CommissionPaymentsTest extends WP_UnitTestCase {
 	}
 
 	/** @dataProvider tax */
-	public function test_the_quote_and_the_payment_page_name_the_same_figure( string $display, string $quoted, string $charged ): void {
+	public function test_the_customer_is_asked_for_what_the_quote_said( string $display, string $price, string $quoted, string $charged, string $then ): void {
 		update_option( 'woocommerce_calc_taxes', 'yes' );
 		update_option( 'woocommerce_tax_display_shop', $display );
-		$quote = $this->quoted();
-		$this->assertSame( $quoted, Payments\price( $quote ) );
+		$quote = $this->quoted( [], 40.0 );
+		$this->assertSame( $price, Payments\price( $quote ) );
+		$this->assertSame( "If you accept, you go on to pay a deposit of {$quoted} online. The other {$then} is due when the piece is finished.", Payments\sentence( $quote ) );
 
 		$c = Store\set_status( $quote['id'], 'accepted', true );
-		$this->assertSame( $charged, Payments\price( $c ) );
+		$this->assertSame( $price, Payments\price( $c ), 'What was agreed does not change.' );
+		$this->assertSame( "Please pay a deposit of {$charged} online. The other {$then} is due when the piece is finished.", Payments\sentence( $c ) );
 	}
 
 	public static function tax(): array {
 		return [
-			'tax in the price'       => [ 'incl', '$185.00', '$185.00' ],
-			'tax on top, which says' => [ 'excl', '$185.00 (ex. tax)', '$222.00' ],
+			'tax in the price'       => [ 'incl', '$185.00', '$74.00', '$74.00', '$111.00' ],
+			'tax on top, which says' => [ 'excl', '$185.00 (ex. tax)', '$74.00 (ex. tax)', '$88.80', '$111.00 (ex. tax)' ],
 		];
 	}
 
@@ -284,6 +286,337 @@ final class CommissionPaymentsTest extends WP_UnitTestCase {
 				]
 			)
 		);
+	}
+
+	/* ── Part now, the rest when it is finished ───────────────── */
+
+	public function test_a_deposit_now_and_the_rest_when_it_is_finished(): void {
+		$c       = $this->accepted( [], 50.0 );
+		$deposit = $this->only_shop_order();
+		$this->assertSame( '92.5', $deposit->get_total() );
+		$this->assertSame( 'Deposit — Commission for Dana Rivers (of $185.00)', $deposit->items[0]->data['name'] );
+		$this->assertStringContainsString( 'Please pay a deposit of $92.50 online. The other $92.50 is due when the piece is finished.', $this->mail_to( 'dana@example.com' ) );
+		$this->assertStringContainsString( 'Pay $92.50', QuoteResponse\standing_html( $c ) );
+		$this->assertStringContainsString( 'You agreed to take $92.50 when the piece is finished', $this->mail_to( get_option( 'admin_email' ), 'Quote accepted' ) );
+
+		$deposit->payment_complete();
+		$c = $this->fresh( $c );
+		$this->assertSame( 'in_progress', $c['status'] );
+		$this->assertSame( 'You have paid $92.50. The other $92.50 is due when the piece is finished.', Payments\sentence( $c ) );
+		$this->assertStringNotContainsString( 'wp-element-button', QuoteResponse\standing_html( $c ), 'Not yet.' );
+		$this->assertStringContainsString( '$92.50 balance: due when finished', $this->quote_cell( $c ) );
+		$this->only_shop_order();
+
+		$this->mail = [];
+		$c          = Store\set_status( $c['id'], 'complete' );
+		$rest       = end( WC_Order::$all );
+		$this->assertCount( 2, WC_Order::$all );
+		$this->assertSame( '92.5', $rest->get_total() );
+		$this->assertSame( 'Balance — Commission for Dana Rivers (of $185.00)', $rest->items[0]->data['name'] );
+		$this->assertSame( 'dana@example.com', $rest->billing['email'] );
+
+		$mail = html_entity_decode( $this->mail_to( 'dana@example.com' ) );
+		$this->assertStringContainsString( 'Your piece is done', $mail );
+		$this->assertStringContainsString( 'You have paid $92.50. Please pay the other $92.50 online.', $mail );
+		$this->assertStringContainsString( $rest->get_checkout_payment_url(), $mail );
+
+		$rest->payment_complete();
+		$this->assertSame( 'You have paid $92.50. You have paid the balance of $92.50. Nothing is left to pay.', Payments\sentence( $c ) );
+		$this->assertSame( '$185.00', Payments\price( $c ) );
+	}
+
+	/** Two orders name the piece, and it is only sent once. */
+	public function test_the_maker_has_one_order_left_to_finish(): void {
+		$c       = $this->accepted( [], 50.0 );
+		$deposit = $this->only_shop_order();
+		$deposit->payment_complete();
+		$this->assertTrue( CommissionPayments\not_for_a_deposit( true, $deposit ), 'Until then it is the only one.' );
+		Store\set_status( $c['id'], 'complete' );
+		$rest = end( WC_Order::$all );
+		$this->assertTrue( $deposit->has_status( 'processing' ) );
+
+		$rest->payment_complete();
+		$this->assertTrue( $deposit->has_status( 'completed' ) );
+		$this->assertTrue( $rest->has_status( 'processing' ) );
+		$this->assertFalse( CommissionPayments\not_for_a_deposit( true, $deposit ), 'Nothing is on its way.' );
+		$this->assertTrue( CommissionPayments\not_for_a_deposit( true, $rest ) );
+		$this->assertTrue( CommissionPayments\not_for_a_deposit( true, null ) );
+	}
+
+	public function test_nothing_up_front_asks_for_it_all_at_the_end(): void {
+		$quote = $this->quoted( [], 0.0 );
+		$this->assertSame( '$185.00 is due when the piece is finished.', Payments\sentence( $quote ) );
+
+		$c = Store\set_status( $quote['id'], 'accepted', true );
+		$this->assertSame( [], WC_Order::$all );
+		$this->assertSame( '$185.00 is due when the piece is finished.', Payments\sentence( $c ) );
+		$this->assertSame( QuoteResponse\url_for( $c['token'] ), QuoteResponse\after_answering( $c ) );
+		$staff = $this->mail_to( get_option( 'admin_email' ), 'Quote accepted' );
+		$this->assertStringContainsString( 'You agreed to take $185.00 when the piece is finished', $staff );
+		$this->assertStringNotContainsString( 'due online', $staff );
+
+		Store\set_status( $c['id'], 'in_progress' );
+		$c = Store\set_status( $c['id'], 'complete' );
+		$this->assertSame( '185', $this->only_shop_order()->get_total() );
+		$this->assertSame( 'Commission for Dana Rivers', $this->only_shop_order()->items[0]->data['name'] );
+		$this->assertSame( 'Please pay $185.00 online.', Payments\sentence( $c ) );
+		$this->assertStringContainsString( 'Payment of $185.00: not paid', $this->quote_cell( $c ) );
+	}
+
+	/** Two payments on one day would be silly, and the second easy to miss. */
+	public function test_a_deposit_nobody_paid_joins_the_rest(): void {
+		$c       = $this->accepted( [], 50.0 );
+		$deposit = $this->only_shop_order();
+		Store\set_status( $c['id'], 'in_progress' );
+		$c = Store\set_status( $c['id'], 'complete' );
+
+		$this->assertTrue( $deposit->has_status( 'cancelled' ) );
+		$this->assertFalse( OrderSync\not_if_withdrawn( true, $deposit ), 'WooCommerce would call it a failed sale.' );
+		$rest = end( WC_Order::$all );
+		$this->assertSame( '185', $rest->get_total() );
+		$this->assertSame( 'Commission for Dana Rivers', $rest->items[0]->data['name'] );
+		$this->assertSame( 'Please pay $185.00 online.', Payments\sentence( $c ) );
+
+		$rest->payment_complete();
+		$this->assertSame( 'You have paid $185.00.', Payments\sentence( $c ) );
+		$this->assertSame( 0, Settlement\open_payments( 'commission' ) );
+	}
+
+	public function test_a_deposit_on_its_way_is_not_asked_for_again(): void {
+		$c = $this->accepted( [], 50.0 );
+		$this->only_shop_order()->update_status( 'on-hold' );
+		Store\set_status( $c['id'], 'in_progress' );
+		$c = Store\set_status( $c['id'], 'complete' );
+
+		$this->assertTrue( $this->only_shop_order()->has_status( 'on-hold' ) );
+		$this->assertSame(
+			'We are waiting for your payment of $92.50 to arrive. $92.50 is left to pay, and we will be in touch about it.',
+			Payments\sentence( $c )
+		);
+
+		$this->only_shop_order()->payment_complete();
+		$this->sign_in( 'editor' );
+		$this->assertTrue( $this->act( $c, 'send_link', 'later' )->get_data()['emailed'] );
+		$this->assertSame( '92.5', end( WC_Order::$all )->get_total() );
+	}
+
+	public function test_the_deposit_comes_first(): void {
+		$c = $this->accepted( [], 50.0 );
+		$this->sign_in( 'editor' );
+
+		$this->assertSame( 409, $this->act( $c, 'send_link', 'later' )->get_status() );
+		$this->assertSame( 409, $this->act( $c, 'in_person', 'later' )->get_status() );
+		$this->only_shop_order();
+		$this->assertStringContainsString( '$92.50 balance: due when finished', $this->quote_cell( $c ) );
+	}
+
+	public function test_the_rest_can_be_handed_over(): void {
+		$c       = $this->accepted( [], 50.0 );
+		$deposit = $this->only_shop_order();
+		$deposit->payment_complete();
+		$c = Store\set_status( $c['id'], 'complete' );
+		$this->assertStringContainsString( '$92.50 up front: paid online', $this->quote_cell( $c ) );
+		$this->assertStringContainsString( '$92.50 balance: not paid', $this->quote_cell( $c ) );
+
+		$this->sign_in( 'editor' );
+		$this->assertSame( 409, $this->act( $c, 'in_person', 'now' )->get_status(), 'A screen left open from before the deposit was paid.' );
+		$this->assertSame( 200, $this->act( $c, 'in_person', 'later' )->get_status() );
+		$this->assertSame( 409, $this->act( $c, 'in_person', 'later' )->get_status(), 'Once is enough.' );
+
+		$this->assertTrue( end( WC_Order::$all )->has_status( 'cancelled' ), 'The link is dead.' );
+		$this->assertTrue( $deposit->has_status( 'processing' ), 'The only order left to finish.' );
+		$this->assertStringContainsString( '$92.50 balance: paid in person', $this->quote_cell( $c ) );
+		$this->assertStringNotContainsString( 'pkit-payment-action', $this->quote_cell( $c ) );
+	}
+
+	public function test_the_rest_can_be_asked_for_before_it_is_finished(): void {
+		$c = $this->accepted( [], 50.0 );
+		$this->only_shop_order()->payment_complete();
+		$c = $this->fresh( $c );
+		$this->sign_in( 'editor' );
+		$this->mail = [];
+
+		$sent = $this->act( $c, 'send_link', 'later' )->get_data();
+		$this->assertSame( $this->pay_url(), $sent['pay_url'] );
+		$this->assertStringContainsString( 'You have paid $92.50. Please pay the other $92.50 online.', $this->mail_to( 'dana@example.com' ) );
+
+		Store\set_status( $c['id'], 'complete' );
+		$this->assertCount( 2, WC_Order::$all, 'The same link, or they could pay twice.' );
+	}
+
+	public function test_cancelling_after_the_deposit_kills_only_what_is_unpaid(): void {
+		$c       = $this->accepted( [], 50.0 );
+		$deposit = $this->only_shop_order();
+		$deposit->payment_complete();
+		$this->sign_in( 'editor' );
+		$this->act( $this->fresh( $c ), 'send_link', 'later' );
+		$c = Store\set_status( $c['id'], 'cancelled' );
+
+		$this->assertTrue( $deposit->has_status( 'processing' ) );
+		$this->assertTrue( end( WC_Order::$all )->has_status( 'cancelled' ) );
+		$this->assertSame( 'You had already made a payment for this, so we will be in touch about it.', Payments\sentence( $c ) );
+		$this->assertStringContainsString( 'Payment of $92.50: paid online', $this->quote_cell( $c ) );
+		$this->assertStringNotContainsString( 'balance', $this->quote_cell( $c ) );
+	}
+
+	public function test_a_shop_that_cannot_charge_at_the_end_says_so_and_recovers(): void {
+		$c = $this->accepted( [], 50.0 );
+		$this->only_shop_order()->payment_complete();
+		update_option( 'stand_in_gateways', [] );
+		$c = Store\set_status( $c['id'], 'complete' );
+
+		$this->assertSame( 'You have paid $92.50. $92.50 is left to pay, and we will be in touch about it.', Payments\sentence( $c ) );
+		$this->assertStringContainsString( 'no online payment method', $this->quote_cell( $c ) );
+		$this->sign_in( 'editor' );
+		$this->assertSame( 409, $this->act( $c, 'send_link', 'later' )->get_status() );
+
+		update_option( 'stand_in_gateways', [ 'bacs' ] );
+		$this->assertSame( 200, $this->act( $c, 'send_link', 'later' )->get_status() );
+		$this->assertStringNotContainsString( 'no online payment method', $this->quote_cell( $c ) );
+	}
+
+	public function test_an_old_problem_is_not_given_as_the_reason_for_the_rest(): void {
+		update_option( 'stand_in_gateways', [] );
+		$c = $this->accepted( [], 50.0 );
+		$this->assertStringContainsString( 'no online payment method', $this->quote_cell( $c ) );
+		$this->sign_in( 'editor' );
+		$this->act( $c, 'in_person' );
+
+		$this->assertStringNotContainsString( 'no online payment method', $this->quote_cell( $this->fresh( $c ) ) );
+	}
+
+	public function test_without_a_shop_the_terms_are_still_told(): void {
+		remove_all_filters( 'pkit_commission_payment' );
+		remove_all_actions( 'pkit_commission_accepted', 5 );
+		$terms = 'A deposit of $92.50 is due before work starts, and the other $92.50 when the piece is finished.';
+
+		$quote = $this->quoted( [], 50.0 );
+		$this->assertSame( $terms, Payments\sentence( $quote ) );
+		$this->assertStringContainsString( $terms, $this->mail_to( 'dana@example.com' ) );
+		$this->assertStringContainsString( '$92.50 up front', get_echo( 'ProducerKit\\Commissions\\Admin\\render_terms', [ $quote ] ) );
+		$c = Store\set_status( $quote['id'], 'accepted', true );
+		$this->assertSame( $terms . ' We will be in touch about payment and timing.', Payments\sentence( $c ) );
+		$this->assertStringContainsString( '$92.50 up front', get_echo( 'ProducerKit\\Commissions\\Admin\\render_terms', [ $c ] ) );
+
+		$this->assertSame( '$185.00 is due when the piece is finished.', Payments\sentence( $this->quoted( [], 0.0 ) ) );
+		$this->assertSame( '', Payments\sentence( $this->quoted() ) );
+	}
+
+	/** @dataProvider asked_up_front */
+	public function test_what_can_be_asked_for_up_front( ?float $deposit, string $kind, ?float $stored ): void {
+		$quote = $this->quoted( [], $deposit, $kind );
+
+		$this->assertSame( $stored, $quote['quoted_deposit'] );
+		$this->assertSame( 185.0, array_sum( Payments\split_price( $quote ) ), 'The two always make the price.' );
+	}
+
+	public static function asked_up_front(): array {
+		return [
+			'unsaid'                 => [ null, 'percent', null ],
+			'all of it'              => [ 100.0, 'percent', null ],
+			'half'                   => [ 50.0, 'percent', 92.5 ],
+			'a third'                => [ 33.3, 'percent', 61.61 ],
+			'none'                   => [ 0.0, 'percent', 0.0 ],
+			'an amount'              => [ 60.0, 'fixed', 60.0 ],
+			'the price as an amount' => [ 185.0, 'fixed', null ],
+		];
+	}
+
+	/** @dataProvider too_much */
+	public function test_more_than_the_price_is_refused( float $deposit, string $kind ): void {
+		$c = $this->quoted();
+
+		$this->assertSame( 'invalid_deposit', Store\send_quote( $c['id'], 185.0, '', '', $deposit, $kind )->get_error_code() );
+		$this->assertSame( $c['quote_token'], Store\get( $c['id'] )['quote_token'], 'The quote they have still stands.' );
+	}
+
+	public static function too_much(): array {
+		return [
+			'over 100%'       => [ 150.0, 'percent' ],
+			'over the price'  => [ 185.01, 'fixed' ],
+			'less than none'  => [ -5.0, 'percent' ],
+			'an amount below' => [ -5.0, 'fixed' ],
+		];
+	}
+
+	public function test_a_revised_quote_for_the_whole_price_drops_the_deposit(): void {
+		$c = $this->quoted( [], 50.0 );
+
+		$this->assertNull( Store\send_quote( $c['id'], 200.0 )['quoted_deposit'] );
+	}
+
+	/** @dataProvider requests */
+	public function test_the_quote_form_sends_a_deposit( array $sent, int $status, ?float $stored, mixed $usual ): void {
+		$c = $this->quoted( [], 10.0 );
+		$this->sign_in( 'editor' );
+		$request = new WP_REST_Request( 'POST', "/producerkit/v1/commissions/{$c['id']}/quote" );
+		$request->set_body_params( [ 'price' => '185' ] + $sent );
+
+		$this->assertSame( $status, rest_do_request( $request )->get_status() );
+		$this->assertSame( $stored, $this->fresh( $c )['quoted_deposit'] );
+		$this->assertEquals( $usual, get_option( 'pkit_commission_deposit_percent' ), 'What the next quote starts at.' );
+	}
+
+	public static function requests(): array {
+		return [
+			'a share'            => [ [ 'deposit' => '40' ], 200, 74.0, 40.0 ],
+			'an amount'          => [
+				[
+					'deposit'      => '60.50',
+					'deposit_kind' => 'fixed',
+				],
+				200,
+				60.5,
+				false,
+			],
+			'nothing said'       => [ [], 200, null, false ],
+			'not a number'       => [ [ 'deposit' => 'half' ], 400, 18.5, false ],
+			'not a kind'         => [
+				[
+					'deposit'      => '40',
+					'deposit_kind' => 'apples',
+				],
+				400,
+				18.5,
+				false,
+			],
+			'more than there is' => [ [ 'deposit' => '140' ], 400, 18.5, false ],
+		];
+	}
+
+	/** @dataProvider form_starts */
+	public function test_the_form_starts_from_the_last_quote( ?float $deposit, string $kind, float $value, string $as ): void {
+		$quote = $this->quoted( [], $deposit, $kind );
+
+		$this->assertSame(
+			[
+				'value' => $value,
+				'kind'  => $as,
+			],
+			ProducerKit\Commissions\Admin\usual_deposit( $quote )
+		);
+	}
+
+	public static function form_starts(): array {
+		return [
+			'the whole price'   => [ null, 'percent', 100.0, 'percent' ],
+			'a share'           => [ 40.0, 'percent', 40.0, 'percent' ],
+			'nothing'           => [ 0.0, 'percent', 0.0, 'percent' ],
+			'an amount'         => [ 60.0, 'fixed', 60.0, 'fixed' ],
+			'an amount, a half' => [ 92.5, 'fixed', 50.0, 'percent' ],
+		];
+	}
+
+	public function test_the_first_quote_starts_from_what_is_usual(): void {
+		$new = [
+			'status'       => 'new',
+			'quoted_price' => null,
+		];
+		$this->assertSame( 100.0, ProducerKit\Commissions\Admin\usual_deposit( $new )['value'] );
+		update_option( 'pkit_commission_deposit_percent', 30.0 );
+		$this->assertSame( 30.0, ProducerKit\Commissions\Admin\usual_deposit( $new )['value'] );
+		update_option( 'pkit_commission_deposit_percent', 0.0 );
+		$this->assertSame( 0.0, ProducerKit\Commissions\Admin\usual_deposit( $new )['value'] );
 	}
 
 	/* ── When it can't be asked for ───────────────────────────── */
@@ -304,7 +637,7 @@ final class CommissionPaymentsTest extends WP_UnitTestCase {
 
 		update_option( 'stand_in_gateways', [ 'bacs' ] );
 		$this->assertTrue( $this->act( $c, 'send_link' )->get_data()['emailed'] );
-		$this->assertSame( $this->pay_url(), Payments\state( $c )['pay_url'] );
+		$this->assertSame( $this->pay_url(), Payments\for_customer( $c )['pay_url'] );
 		$this->assertStringNotContainsString( 'no online payment method', $this->quote_cell( $c ) );
 	}
 
@@ -352,7 +685,7 @@ final class CommissionPaymentsTest extends WP_UnitTestCase {
 
 		$c = $this->fresh( $c );
 		$this->assertSame( 'in_progress', $c['status'] );
-		$this->assertTrue( Payments\state( $c )['in_person'] );
+		$this->assertTrue( Payments\state( $c )['now']['in_person'] );
 		$this->assertTrue( $this->only_shop_order()->has_status( 'cancelled' ) );
 		$this->assertFalse( OrderSync\not_if_withdrawn( true, $this->only_shop_order() ) );
 		$this->assertStringContainsString( 'paid in person', $this->quote_cell( $c ) );
@@ -412,7 +745,7 @@ final class CommissionPaymentsTest extends WP_UnitTestCase {
 		$c = Store\set_status( $c['id'], 'cancelled' );
 
 		$this->assertFalse( $this->only_shop_order()->has_status( 'cancelled' ) );
-		$this->assertStringContainsString( 'already paid for this', Payments\sentence( $c ) );
+		$this->assertStringContainsString( 'already made a payment for this', Payments\sentence( $c ) );
 		$this->assertStringContainsString( 'paid online', $this->quote_cell( $c ) );
 	}
 
@@ -424,6 +757,20 @@ final class CommissionPaymentsTest extends WP_UnitTestCase {
 		$this->assertSame( 1, Settlement\open_payments( 'commission' ) );
 		$this->assertSame( 0, Settlement\open_payments( 'preorder' ) );
 		$this->assertStringContainsString( '1 accepted quote', implode( ProducerKit\Modules\open_payment_usage() ) );
+
+		// Nothing up front, and then finished but still to be paid for.
+		$last = $this->accepted( [], 0.0 );
+		$this->assertSame( 2, Settlement\open_payments( 'commission' ) );
+		Store\set_status( $last['id'], 'in_progress' );
+		Store\set_status( $last['id'], 'complete' );
+		$this->assertSame( 2, Settlement\open_payments( 'commission' ) );
+		end( WC_Order::$all )->payment_complete();
+		$this->assertSame( 1, Settlement\open_payments( 'commission' ) );
+
+		$both = $this->accepted( [], 50.0 );
+		end( WC_Order::$all )->payment_complete();
+		Store\set_status( $both['id'], 'complete' );
+		$this->assertSame( 2, Settlement\open_payments( 'commission' ), 'The deposit is in, the rest is not.' );
 	}
 
 	/* ── In words people use ──────────────────────────────────── */
@@ -465,7 +812,7 @@ final class CommissionPaymentsTest extends WP_UnitTestCase {
 
 	/* ── Helpers ──────────────────────────────────────────────── */
 
-	private function quoted( array $more = [] ): array {
+	private function quoted( array $more = [], ?float $deposit = null, string $kind = 'percent' ): array {
 		$c = Store\create(
 			array_merge(
 				[
@@ -489,14 +836,14 @@ final class CommissionPaymentsTest extends WP_UnitTestCase {
 		update_post_meta( $product, '_stand_in', [ 'price' => '185' ] );
 		Store\attach_product( $c['id'], $product );
 
-		$quote = Store\send_quote( $c['id'], 185.0, '2027-02-03' );
+		$quote = Store\send_quote( $c['id'], 185.0, '2027-02-03', '', $deposit, $kind );
 		$this->assertIsArray( $quote );
 
 		return $quote;
 	}
 
-	private function accepted( array $more = [] ): array {
-		$c = Store\set_status( $this->quoted( $more )['id'], 'accepted', true );
+	private function accepted( array $more = [], ?float $deposit = null ): array {
+		$c = Store\set_status( $this->quoted( $more, $deposit )['id'], 'accepted', true );
 		$this->assertIsArray( $c );
 
 		return $c;
@@ -534,9 +881,14 @@ final class CommissionPaymentsTest extends WP_UnitTestCase {
 		wp_set_current_user( '' === $role ? 0 : self::factory()->user->create( [ 'role' => $role ] ) );
 	}
 
-	private function act( array $commission, string $action ): WP_REST_Response {
+	private function act( array $commission, string $action, string $which = 'now' ): WP_REST_Response {
 		$request = new WP_REST_Request( 'POST', "/producerkit/v1/commissions/{$commission['id']}/payment" );
-		$request->set_body_params( [ 'action' => $action ] );
+		$request->set_body_params(
+			[
+				'action' => $action,
+				'which'  => $which,
+			]
+		);
 
 		return rest_do_request( $request );
 	}
