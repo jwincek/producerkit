@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-31T19:39:57+00:00\n"
+"POT-Creation-Date: 2026-12-31T19:45:30+00:00\n"
 "Project-Id-Version: ProducerKit 2.10.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -4918,7 +4918,7 @@ msgstr ""
 msgid "Tomorrow at %s"
 msgstr ""
 
-#: modules/woocommerce/bootstrap.php:64
+#: modules/woocommerce/bootstrap.php:65
 msgid "The WooCommerce module is enabled but WooCommerce is not active, so requests settle directly (cash, Venmo, or an invoice you send). Everything else works as normal."
 msgstr ""
 
@@ -5090,6 +5090,84 @@ msgstr ""
 
 #: modules/woocommerce/includes/admin-make-list.php:398
 msgid "Put back"
+msgstr ""
+
+#: modules/woocommerce/includes/bulk-create.php:50
+msgid "Create shop products"
+msgstr ""
+
+#: modules/woocommerce/includes/bulk-create.php:143
+msgid "See the drafts in WooCommerce"
+msgstr ""
+
+#. translators: %s: how many.
+#: modules/woocommerce/includes/bulk-create.php:167
+#, php-format
+msgid "%s shop product drafted."
+msgid_plural "%s shop products drafted."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %l: names of products, such as "Heron Linocut and Card Set".
+#: modules/woocommerce/includes/bulk-create.php:171
+msgid "Sizes and prices were copied from %l."
+msgstr ""
+
+#: modules/woocommerce/includes/bulk-create.php:174
+msgid "Check them in WooCommerce, then publish them to put them on sale."
+msgstr ""
+
+#. translators: %s: how many.
+#: modules/woocommerce/includes/bulk-create.php:183
+#, php-format
+msgid "There wasn’t time for %s more. Select it again and repeat this."
+msgid_plural "There wasn’t time for %s more. Select them again and repeat this. Those that are done will be passed over."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: how many.
+#: modules/woocommerce/includes/bulk-create.php:188
+#, php-format
+msgid "%s already had a shop product."
+msgid_plural "%s already had a shop product each."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: how many.
+#: modules/woocommerce/includes/bulk-create.php:193
+#, php-format
+msgid "%s was left out, because it has no price and there is no shop product to copy one from. Set up your first one in WooCommerce, and link it in the Online Shop panel."
+msgid_plural "%s were left out, because they have no price and there is no shop product to copy one from. Set up your first one in WooCommerce, and link it in the Online Shop panel."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: how many.
+#: modules/woocommerce/includes/bulk-create.php:198
+#, php-format
+msgid "%s was left out, because it has no name yet."
+msgid_plural "%s were left out, because they have no name yet."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: how many.
+#: modules/woocommerce/includes/bulk-create.php:203
+#, php-format
+msgid "%s could not be created. Try it on its own, from its Online Shop panel."
+msgid_plural "%s could not be created. Try them one at a time, from the Online Shop panel."
+msgstr[0] ""
+msgstr[1] ""
+
+#: modules/woocommerce/includes/bulk-create.php:218
+#: modules/woocommerce/includes/bulk-create.php:222
+msgid "Online shop"
+msgstr ""
+
+#: modules/woocommerce/includes/bulk-create.php:231
+msgid "Not in the shop"
+msgstr ""
+
+#: modules/woocommerce/includes/bulk-create.php:237
+msgid "In the shop"
 msgstr ""
 
 #: modules/woocommerce/includes/certificates.php:51
@@ -5300,19 +5378,34 @@ msgstr ""
 msgid "Draft created. Check it in WooCommerce, then publish it to put it on sale."
 msgstr ""
 
-#: modules/woocommerce/includes/create-product.php:248
+#: modules/woocommerce/includes/create-product.php:249
 msgid "It has no price yet."
 msgstr ""
 
-#: modules/woocommerce/includes/create-product.php:262
+#: modules/woocommerce/includes/create-product.php:266
+#, php-format
+msgid "Those copied from %s are limited editions of the same size, each starting at No. 1. Check that before any sell, because it can’t change after that."
+msgstr ""
+
+#: modules/woocommerce/includes/create-product.php:267
 msgid "It’s a limited edition of the same size as the one you copied, starting at No. 1. Check that before the first one sells, because it can’t change after that."
 msgstr ""
 
-#: modules/woocommerce/includes/create-product.php:266
+#: modules/woocommerce/includes/create-product.php:273
+#, php-format
+msgid "Stock counts are not copied, so those copied from %s are sold out until you enter how many there are."
+msgstr ""
+
+#: modules/woocommerce/includes/create-product.php:274
 msgid "Stock counts are not copied, so it’s sold out until you enter how many there are."
 msgstr ""
 
-#: modules/woocommerce/includes/create-product.php:270
+#: modules/woocommerce/includes/create-product.php:280
+#, php-format
+msgid "Files to download are not copied, so add them to each one copied from %s."
+msgstr ""
+
+#: modules/woocommerce/includes/create-product.php:281
 msgid "Files to download are not copied, so add this one’s own."
 msgstr ""
 

@@ -39,6 +39,8 @@ With **WooCommerce Settlement** switched on, somebody who accepts goes on to pay
 
 After the first one, you needn't set each product up by hand. In the same panel, under **Copy sizes and prices from**, choose a WooCommerce product that already has the right ones, and press **Create shop product**. You get a draft with this product's name, picture and text. Check it, enter how many you have if you count stock, and publish it in WooCommerce to put it on sale.
 
+To do many at once, open your catalog list, tick the ones you want, and choose **Create shop products** under **Bulk actions**. Each is copied from your newest shop product of the same type. Set up one of each type by hand first, such as one print and one set of cards. Then, in WooCommerce, you can tick the drafts and publish them together with **Bulk actions → Edit**.
+
 **Limited editions**: if only so many will ever be made, WooCommerce can sell them and ProducerKit numbers them. Edit the WooCommerce product. If each size is an edition of its own, open that size under **Variations**; if one edition covers every size, or there is only one, open **Inventory**. Put how many there will be under **Limited edition of**. Each one sold gets the next number, which you and the buyer both see on the order.
 
 If you have sold some already, or are keeping a few, list them under **Numbers already gone**, such as 1-7, 12. To give a buyer a particular number, open their order, press **Change the number** and then **Update**. **Print certificate**, on the order, makes a page to sign and send along. Decide the size before the first one sells, because it can't change after that.

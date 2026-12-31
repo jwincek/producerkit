@@ -44,6 +44,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Stock counts, sale prices, SKUs, pictures of each size and files to download
   are not copied, because they are about the other product.
 
+  To do many at once, tick them in your catalog list and choose **Create shop
+  products** under **Bulk actions**. Each is copied from the newest shop product
+  of its own type, so prints are copied from a print and cards from a set of
+  cards. A new **Online shop** column shows which ones are in the shop already.
+
 - **A list of what paid shop orders need made.** WooCommerce shows one order at
   a time, so finding out how many 11×14s on cotton rag to print meant opening
   each one. **ProducerKit → Make List** adds them up by product, size and

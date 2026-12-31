@@ -39,6 +39,7 @@ require_once __DIR__ . '/includes/editions.php';
 require_once __DIR__ . '/includes/admin-editions.php';
 require_once __DIR__ . '/includes/certificates.php';
 require_once __DIR__ . '/includes/create-product.php';
+require_once __DIR__ . '/includes/bulk-create.php';
 require_once __DIR__ . '/includes/preorder-payments.php';
 require_once __DIR__ . '/includes/commission-payments.php';
 require_once __DIR__ . '/includes/make-list.php';
