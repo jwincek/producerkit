@@ -411,6 +411,8 @@ add_action(
 						// The Product Grid's bindings source: which fields it
 						// answers for, and what they are called.
 						'productFields'  => \ProducerKit\Core\ProductFields\for_editor(),
+						// And the grid itself, which PHP also writes into pages.
+						'productGrid'    => \ProducerKit\Core\ProductGrid\for_editor(),
 					]
 				),
 			),

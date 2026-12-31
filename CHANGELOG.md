@@ -26,6 +26,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Price and status can be placed in any Query Loop or product template, as a
   block bindings source called "Product details".
 
+- **Choose your pages.** The **Generate Default Pages** button made every page
+  at once, and had no page for the Product Grid. The dashboard now has a
+  checklist instead: tick the pages you want, and they are created as drafts. A
+  page that isn't possible yet says why, such as a module being switched off.
+
+  There is a new page for your whole catalog, named in your trade's words, such
+  as **Portfolio** or **Merch**. The starter home page shows your newest work.
+  If you are a farm, bakery or beekeeper it still leads with whether you're
+  open and what you have this week.
+
+- **A section for a page you already have.** Insert the pattern named after your
+  catalog, such as **Portfolio section**, for a heading, your six newest
+  products and a link to the rest.
+
 - **Sell a product through WooCommerce.** Pre-orders are for pickup, with no
   sizes and no shipping, so there was no way to sell a print by post. Set it up
   as a WooCommerce product, then choose it in the new **Online Shop** panel
@@ -93,6 +107,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pre-order emails can be translated, and write dates the way your site does.
 
 ### Fixed
+
+- **Pages you deleted or renamed are left alone.** The button that created
+  pages looked for them by address. It made a deleted page again, and a second
+  copy of one whose address you had changed, or whose name had changed with
+  your trade. ProducerKit now remembers which page is which.
+
+- The **Pre-orders** page isn't offered while its form would be blank, such as
+  when everything is sold out, or sold in sizes in your online shop.
 
 - **A customer who accepts a quote is asked to pay.** With WooCommerce
   Settlement switched on, accepting raised a WooCommerce order, but its payment

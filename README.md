@@ -27,6 +27,7 @@ producerkit/
 ├── producerkit.php                 # Bootstrap, module loader, block registration
 ├── includes/
 │   ├── admin-dashboard.php            # Admin dashboard with module status
+│   ├── default-pages.php              # The page checklist on the dashboard
 │   ├── sample-data.php                # Load/remove sample data toggle
 │   └── sample-data-markers.php        # Front-end "Sample" badges, admin notices
 ├── assets/js/
@@ -47,6 +48,7 @@ producerkit/
 │   │       ├── payment-parts.php      # One payment, worded for customer and staff
 │   │       ├── shop.php               # The price and status to show, shop first
 │   │       ├── product-fields.php     # Price and status as a block bindings source
+│   │       ├── product-grid.php       # The Product Grid as a template, a page and a pattern
 │   │       ├── rest-api.php           # REST routes under producerkit/v1
 │   │       ├── abilities.php          # WP 6.9+ Abilities API
 │   │       ├── single-content.php     # CPT single page meta display
@@ -266,7 +268,15 @@ Front-end view scripts use the **Interactivity API** (WP 6.5+) where reactivity 
 
 Not a block of its own: a variation of core's Query Loop (`producerkit/product-grid`), so filtering, ordering, pagination and per-part styling come from core. What core cannot supply is the price and the status, because `core/post-meta` refuses keys that start with an underscore and a status is a table row rather than meta. `modules/core/includes/product-fields.php` registers a block bindings source, `producerkit/product`, with two fields, `price` and `status`. A paragraph or heading bound to one of them prints nothing when the product has no value for it.
 
+The grid is described once, as a block template in `modules/core/includes/product-grid.php`. The editor script is handed that template, and `to_markup()` writes it out as post content for the catalog page and for the section pattern (`producerkit/product-grid-section`). `to_markup()` supplies the HTML for the four static blocks it uses, so adding another kind of static block means adding its HTML there.
+
 The editor preview reads the same values from `pkit_display`, a REST field on `pkit_product` that appears in the `edit` context only.
+
+### Page Checklist
+
+`includes/default-pages.php` lists the pages a site could have and creates the ones ticked, as drafts. A page it created carries its key in `_pkit_generated_page`, so it is still recognized after its title, its address or the site's trade changes. `pkit_offered_pages` holds the keys already offered: a page starts ticked only the first time it is possible. A page waiting for something, such as a location or a module, is listed with the reason.
+
+A profile that sets `'from_a_stand' => true` gets a starter home page about today: the stand banner and the availability board. Every other profile gets the section above.
 
 ### Interactivity API Patterns (WP 6.9)
 

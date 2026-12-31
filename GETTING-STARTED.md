@@ -144,7 +144,17 @@ That's it — the availability board on your website updates immediately.
 
 ## Step 5: Place Blocks on Your Pages
 
-Now put the tools on your actual website pages. Go to any page in the editor (or create a new one) and add blocks from the **ProducerKit** category:
+The quickest way is to let the plugin make the pages:
+
+1. Go to **ProducerKit** and scroll to **Pages**.
+2. Tick the ones you want. If one can't be ticked, it says what it needs first.
+3. Click **Create pages**. They are drafts, so nobody sees them yet.
+4. Click **Edit** beside each one, look it over, and publish it.
+5. Check your menu. Some themes add new pages to it by themselves. If yours doesn't, click **Edit your menu** under the list.
+
+Pages you already have are never changed, and a page you delete stays deleted unless you tick it again. **Home (starter)** doesn't replace your front page. To use it as one, publish it, then choose it under **Settings → Reading**.
+
+You can also build a page yourself. Go to any page in the editor (or create a new one) and add blocks from the **ProducerKit** category:
 
 ### Homepage (recommended blocks)
 
@@ -165,6 +175,7 @@ Now put the tools on your actual website pages. Go to any page in the editor (or
   - Unlike the Availability Board, it includes items with no current status, so past work and one-offs stay on show. An item with no price or status simply leaves that line out.
   - To show one type only, open **Filters** in the block settings.
   - To drop the price or the status from every item, click it in the grid and delete it.
+- **For part of a page**, such as your front page, open the inserter's **Patterns** tab and choose **ProducerKit**. The section there has a heading, your six newest items, and a link to the full page once you have published one.
 
 ### Events Page
 

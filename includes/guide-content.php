@@ -15,7 +15,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 return [
-	'source_hash' => 'f1964e75b1e5bb0aa9f99ce1dce0ef5fb8bdc83d029f2092931f4aa2be17d7f6',
+	'source_hash' => '2c979fc1b9a9a8776b990ab8552cc5d6a0805394ebbffd3c762c1f2a2a5af3ad',
 	'html'        => <<<'PKITGUIDE'
 <h1>Getting Started with ProducerKit</h1>
 <p>Welcome! This guide walks you through setting up your website's tools — your {{place_lower}} status, availability board, events, and more. You don't need to know how to code. Everything here happens through the WordPress admin.</p>
@@ -134,7 +134,16 @@ Milling Notes and the other reading Baking Notes.</p>
 <p>That's it — the availability board on your website updates immediately.</p>
 <hr>
 <h2>Step 5: Place Blocks on Your Pages</h2>
-<p>Now put the tools on your actual website pages. Go to any page in the editor (or create a new one) and add blocks from the <strong>ProducerKit</strong> category:</p>
+<p>The quickest way is to let the plugin make the pages:</p>
+<ol>
+<li>Go to <strong>ProducerKit</strong> and scroll to <strong>Pages</strong>.</li>
+<li>Tick the ones you want. If one can't be ticked, it says what it needs first.</li>
+<li>Click <strong>Create pages</strong>. They are drafts, so nobody sees them yet.</li>
+<li>Click <strong>Edit</strong> beside each one, look it over, and publish it.</li>
+<li>Check your menu. Some themes add new pages to it by themselves. If yours doesn't, click <strong>Edit your menu</strong> under the list.</li>
+</ol>
+<p>Pages you already have are never changed, and a page you delete stays deleted unless you tick it again. <strong>Home (starter)</strong> doesn't replace your front page. To use it as one, publish it, then choose it under <strong>Settings → Reading</strong>.</p>
+<p>You can also build a page yourself. Go to any page in the editor (or create a new one) and add blocks from the <strong>ProducerKit</strong> category:</p>
 <h3>Homepage (recommended blocks)</h3>
 <ul>
 <li>
@@ -164,6 +173,7 @@ Milling Notes and the other reading Baking Notes.</p>
 <li>To drop the price or the status from every item, click it in the grid and delete it.</li>
 </ul>
 </li>
+<li><strong>For part of a page</strong>, such as your front page, open the inserter's <strong>Patterns</strong> tab and choose <strong>ProducerKit</strong>. The section there has a heading, your six newest items, and a link to the full page once you have published one.</li>
 </ul>
 <h3>Events Page</h3>
 <ul>

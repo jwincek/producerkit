@@ -116,6 +116,9 @@ function get( string $slug ): ?array {
 			'names'           => [],
 			'terms'           => [],
 			'post_type_names' => [],
+			// Sells what there is this week, from a stand or a counter. It
+			// decides what the starter home page leads with.
+			'from_a_stand'    => false,
 		]
 	);
 

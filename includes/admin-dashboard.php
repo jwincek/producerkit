@@ -268,7 +268,7 @@ function render_dashboard(): void {
 		<?php endif; ?>
 
 		<!-- ── Modules ── -->
-		<div class="pkit-dashboard__section">
+		<div class="pkit-dashboard__section" id="pkit-modules">
 			<h2><?php esc_html_e( 'Modules', 'producerkit' ); ?></h2>
 
 			<?php
@@ -426,12 +426,11 @@ function render_dashboard(): void {
 			</ul>
 		</div>
 
+		<!-- ── Pages ── -->
+		<?php \ProducerKit\DefaultPages\render_section(); ?>
+
 		<!-- ── Sample Data ── -->
 		<?php
-		if ( function_exists( 'ProducerKit\\DefaultPages\\get_dashboard_html' ) ) {
-			echo \ProducerKit\DefaultPages\get_dashboard_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_dashboard_html() escapes all output internally.
-		}
-
 		if ( function_exists( 'ProducerKit\\SampleData\\get_dashboard_html' ) ) {
 			echo \ProducerKit\SampleData\get_dashboard_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_dashboard_html() escapes all output internally.
 		}
@@ -452,6 +451,22 @@ function render_dashboard(): void {
 function get_content_gaps(): array {
 	global $wpdb;
 	$gaps = [];
+
+	// No pages chosen. Only once the trade is settled, because it names them.
+	if (
+		\ProducerKit\DefaultPages\may_choose()
+		&& \ProducerKit\DefaultPages\undecided()
+		&& ( ! function_exists( '\\ProducerKit\\ProducerProfiles\\FirstRun\\trade_settled' ) || \ProducerKit\ProducerProfiles\FirstRun\trade_settled() )
+	) {
+		$gaps[] = [
+			'icon'     => '📄',
+			'label'    => __( 'No pages yet', 'producerkit' ),
+			'detail'   => __( 'Visitors see your work, events and forms on the pages you choose.', 'producerkit' ),
+			'severity' => 'info',
+			'url'      => '#' . \ProducerKit\DefaultPages\ANCHOR,
+			'action'   => __( 'Choose pages', 'producerkit' ),
+		];
+	}
 
 	// Products without featured images.
 	$no_thumb       = new \WP_Query(
@@ -831,6 +846,27 @@ function get_dashboard_css(): string {
     .pkit-dashboard__module-status--inactive {
         background: #f3f4f6;
         color: #6b7280;
+    }
+
+    /* Page checklist */
+    .pkit-dashboard__pages-table {
+        max-width: 760px;
+        margin-top: 0.75rem;
+    }
+    .pkit-dashboard__pages-table .check-column {
+        width: 2.2em;
+    }
+    .pkit-dashboard__pages-table tbody .check-column {
+        padding: 10px 0 0 3px;
+    }
+    .pkit-dashboard__pages-table td .description {
+        margin: 0.15rem 0 0;
+    }
+    .pkit-dashboard__pages-table td a + a {
+        margin-left: 0.75rem;
+    }
+    .pkit-dashboard__pages-result {
+        margin: 0 0 0.75rem;
     }
 
     /* Platform list */

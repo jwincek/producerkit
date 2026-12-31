@@ -154,6 +154,7 @@ function pkit_uninstall(): void {
 	// reinstall would bring back the ones the owner had deleted.
 	delete_option( 'pkit_seeded_terms' );
 	delete_option( 'pkit_disabled_modules' );
+	delete_option( 'pkit_offered_pages' );
 	delete_option( 'pkit_commission_deposit_percent' );
 	delete_option( 'pkit_delete_data_on_uninstall' );
 }
