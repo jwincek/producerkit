@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-31T21:47:36+00:00\n"
+"POT-Creation-Date: 2026-12-31T22:42:05+00:00\n"
 "Project-Id-Version: ProducerKit 2.10.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -158,12 +158,12 @@ msgid "Clear everything"
 msgstr ""
 
 #: blocks/availability-board/render.php:475
-#: blocks/product-card/render.php:116
+#: blocks/product-card/render.php:126
 msgid "Price:"
 msgstr ""
 
 #: blocks/availability-board/render.php:490
-#: blocks/product-card/render.php:125
+#: blocks/product-card/render.php:135
 msgid "Available seasons"
 msgstr ""
 
@@ -173,7 +173,7 @@ msgstr ""
 
 #: blocks/commission-form/render.php:78
 #: blocks/preorder-form/render.php:193
-#: modules/event-manager/includes/render-helpers.php:243
+#: modules/event-manager/includes/render-helpers.php:234
 msgid "Sending…"
 msgstr ""
 
@@ -194,15 +194,13 @@ msgid "That is too much to send at once. Please send fewer files, or a link to t
 msgstr ""
 
 #: blocks/commission-form/render.php:120
-#: modules/event-manager/includes/render-helpers.php:195
-#: modules/event-manager/includes/render-helpers.php:201
-#: blocks/event-card/index.js:410
-#: blocks/event-list/index.js:489
+#: modules/event-manager/includes/render-helpers.php:176
+#: assets/js/editor-block-controls.js:371
 msgid "Your name"
 msgstr ""
 
 #: blocks/commission-form/render.php:125
-#: modules/event-manager/includes/admin-rsvps.php:138
+#: modules/event-manager/includes/admin-rsvps.php:134
 #: blocks/commission-form/index.js:36
 msgid "Email"
 msgstr ""
@@ -331,7 +329,7 @@ msgstr ""
 #: blocks/stand-status-banner/render.php:258
 #: modules/core/includes/single-content.php:379
 #: modules/core/includes/single-content.php:579
-#: modules/core/includes/single-content.php:619
+#: modules/core/includes/single-content.php:610
 #: modules/event-manager/includes/render-helpers.php:161
 msgid "(opens in a new tab)"
 msgstr ""
@@ -391,7 +389,7 @@ msgid "Limited"
 msgstr ""
 
 #: blocks/preorder-form/render.php:137
-#: modules/event-manager/includes/admin-rsvps.php:136
+#: modules/event-manager/includes/admin-rsvps.php:132
 #: blocks/commission-form/index.js:35
 msgid "Name"
 msgstr ""
@@ -450,11 +448,11 @@ msgstr ""
 msgid "At pickup we accept:"
 msgstr ""
 
-#: blocks/product-card/render.php:146
+#: blocks/product-card/render.php:156
 msgid "Current availability"
 msgstr ""
 
-#: blocks/product-card/render.php:160
+#: blocks/product-card/render.php:170
 #: blocks/product-card/index.js:486
 msgid "Sourced from:"
 msgstr ""
@@ -1481,7 +1479,7 @@ msgid "Declined"
 msgstr ""
 
 #: modules/commissions/includes/admin-commissions.php:56
-#: modules/event-manager/includes/render-helpers.php:34
+#: modules/event-manager/includes/render-helpers.php:36
 #: modules/event-manager/includes/render-helpers.php:97
 #: modules/pre-order/includes/admin-orders.php:55
 #: modules/pre-order/includes/order-response.php:217
@@ -1519,7 +1517,7 @@ msgid "Quote"
 msgstr ""
 
 #: modules/commissions/includes/admin-commissions.php:178
-#: modules/event-manager/includes/admin-rsvps.php:141
+#: modules/event-manager/includes/admin-rsvps.php:137
 #: modules/pre-order/includes/admin-orders.php:289
 #: modules/woocommerce/includes/admin-make-list.php:246
 msgid "Actions"
@@ -1610,7 +1608,7 @@ msgid "Note to them"
 msgstr ""
 
 #: modules/commissions/includes/admin-commissions.php:506
-#: modules/event-manager/includes/rsvp-response.php:126
+#: modules/event-manager/includes/rsvp-response.php:117
 msgid "Your note"
 msgstr ""
 
@@ -1950,7 +1948,7 @@ msgstr ""
 
 #: modules/commissions/includes/quote-response.php:206
 #: modules/core/includes/single-content.php:357
-#: modules/core/includes/single-content.php:615
+#: modules/core/includes/single-content.php:606
 #: modules/pre-order/includes/admin-orders.php:286
 #: modules/pre-order/includes/order-response.php:143
 msgid "Payment"
@@ -2058,11 +2056,11 @@ msgstr ""
 msgid "We could not save your files. Please try again, or send a link to them instead."
 msgstr ""
 
-#: modules/commissions/includes/request-files.php:507
+#: modules/commissions/includes/request-files.php:509
 msgid "You do not have permission to open this file."
 msgstr ""
 
-#: modules/commissions/includes/request-files.php:514
+#: modules/commissions/includes/request-files.php:516
 msgid "That file is no longer here."
 msgstr ""
 
@@ -2221,27 +2219,27 @@ msgid "l, F j"
 msgstr ""
 
 #. translators: Short date in a table, such as "Jan 9, 2027". See https://www.php.net/manual/datetime.format.php.
-#: modules/core/includes/event-times.php:170
+#: modules/core/includes/event-times.php:191
 msgid "M j, Y"
 msgstr ""
 
 #. translators: Short date without its year, such as "Jan 9". See https://www.php.net/manual/datetime.format.php.
-#: modules/core/includes/event-times.php:177
+#: modules/core/includes/event-times.php:198
 msgid "M j"
 msgstr ""
 
 #. translators: First or last day of an event this year, such as "January 9". See https://www.php.net/manual/datetime.format.php.
-#: modules/core/includes/event-times.php:197
+#: modules/core/includes/event-times.php:218
 msgid "F j"
 msgstr ""
 
 #. translators: First or last day of an event in another year, such as "January 9, 2027". See https://www.php.net/manual/datetime.format.php.
-#: modules/core/includes/event-times.php:199
+#: modules/core/includes/event-times.php:220
 msgid "F j, Y"
 msgstr ""
 
 #. translators: Date of an event with its year, such as "Saturday, January 9, 2027". See https://www.php.net/manual/datetime.format.php.
-#: modules/core/includes/event-times.php:217
+#: modules/core/includes/event-times.php:238
 msgid "l, F j, Y"
 msgstr ""
 
@@ -2853,25 +2851,12 @@ msgstr ""
 msgid "What to bring"
 msgstr ""
 
-#. translators: %d: number of people who have RSVPed.
 #: modules/core/includes/single-content.php:598
-#: modules/event-manager/includes/render-helpers.php:172
-#, php-format
-msgid "%d people coming"
-msgstr ""
-
-#. translators: %d: total number of RSVP spots.
-#: modules/core/includes/single-content.php:603
-#, php-format
-msgid "(%d spots total)"
-msgstr ""
-
-#: modules/core/includes/single-content.php:607
-#: modules/event-manager/includes/admin-rsvps.php:121
+#: modules/event-manager/includes/admin-rsvps.php:117
 msgid "Full"
 msgstr ""
 
-#: modules/core/includes/single-content.php:618
+#: modules/core/includes/single-content.php:609
 #: modules/event-manager/includes/render-helpers.php:160
 msgid "Donate / Pay"
 msgstr ""
@@ -2910,6 +2895,10 @@ msgstr ""
 
 #: modules/core/includes/taxonomies.php:293
 msgid "Event Type"
+msgstr ""
+
+#: modules/core/includes/token-page.php:190
+msgid "Skip to content"
 msgstr ""
 
 #: modules/event-manager/includes/abilities.php:44
@@ -2973,47 +2962,39 @@ msgstr ""
 msgid "Show"
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:116
-msgid "people coming"
-msgstr ""
-
-#: modules/event-manager/includes/admin-rsvps.php:118
-msgid "spots left"
-msgstr ""
-
-#: modules/event-manager/includes/admin-rsvps.php:130
+#: modules/event-manager/includes/admin-rsvps.php:126
 msgid "Nobody has RSVP'd to this event yet."
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:137
+#: modules/event-manager/includes/admin-rsvps.php:133
 msgid "Party"
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:139
+#: modules/event-manager/includes/admin-rsvps.php:135
 msgid "Note"
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:140
+#: modules/event-manager/includes/admin-rsvps.php:136
 msgid "Booked"
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:167
+#: modules/event-manager/includes/admin-rsvps.php:163
 msgid "Cancel"
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:190
+#: modules/event-manager/includes/admin-rsvps.php:186
 msgid "Cancel this RSVP? Their place goes back into the count."
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:191
+#: modules/event-manager/includes/admin-rsvps.php:187
 msgid "Cancelling…"
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:192
+#: modules/event-manager/includes/admin-rsvps.php:188
 msgid "Could not cancel that."
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:234
+#: modules/event-manager/includes/admin-rsvps.php:230
 msgid "You do not have permission to export RSVPs."
 msgstr ""
 
@@ -3103,53 +3084,57 @@ msgstr ""
 msgid "What to bring:"
 msgstr ""
 
-#. translators: %d: number of RSVP spots remaining.
-#: modules/event-manager/includes/render-helpers.php:180
-#, php-format
-msgid "%d spots left"
-msgstr ""
-
 #. translators: %s: event title.
-#: modules/event-manager/includes/render-helpers.php:192
+#: modules/event-manager/includes/render-helpers.php:174
 #, php-format
 msgid "RSVP for %s"
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:210
-#: modules/event-manager/includes/rsvp-response.php:123
-msgid "Party size"
+#: modules/event-manager/includes/render-helpers.php:188
+#: assets/js/editor-block-controls.js:373
+msgid "Email (optional)"
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:242
-msgid "I'm coming!"
+#: modules/event-manager/includes/render-helpers.php:202
+#: modules/woocommerce/includes/admin-make-list.php:346
+#: assets/js/editor-block-controls.js:378
+msgid "How many"
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:252
-#: blocks/event-card/index.js:383
-#: blocks/event-list/index.js:462
+#: modules/event-manager/includes/render-helpers.php:238
+#: assets/js/editor-block-controls.js:396
+msgid "Leave your email for a confirmation and a link to cancel."
+msgstr ""
+
+#: modules/event-manager/includes/render-helpers.php:248
+#: assets/js/editor-block-controls.js:359
 msgid "This event is full!"
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:256
-#: blocks/event-card/index.js:395
-#: blocks/event-list/index.js:474
+#: modules/event-manager/includes/render-helpers.php:252
+#: assets/js/editor-block-controls.js:365
 msgid "RSVPs are closed."
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:267
-#: modules/event-manager/includes/rsvp-response.php:138
+#: modules/event-manager/includes/render-helpers.php:263
+#: modules/event-manager/includes/rsvp-response.php:129
 msgid "Cancel my RSVP"
 msgstr ""
 
-#: modules/event-manager/includes/rest-extensions.php:278
+#: modules/event-manager/includes/rest-extensions.php:281
+#, php-format
+msgid "You're on the list! We've sent the details to %s."
+msgstr ""
+
+#: modules/event-manager/includes/rest-extensions.php:282
 msgid "You're on the list! See you there."
 msgstr ""
 
-#: modules/event-manager/includes/rest-extensions.php:294
+#: modules/event-manager/includes/rest-extensions.php:299
 msgid "RSVP not found or already cancelled."
 msgstr ""
 
-#: modules/event-manager/includes/rest-extensions.php:302
+#: modules/event-manager/includes/rest-extensions.php:307
 msgid "Your RSVP has been cancelled."
 msgstr ""
 
@@ -3179,15 +3164,19 @@ msgstr ""
 msgid "When"
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-response.php:132
+#: modules/event-manager/includes/rsvp-response.php:114
+msgid "Party size"
+msgstr ""
+
+#: modules/event-manager/includes/rsvp-response.php:123
 msgid "See the event page"
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-response.php:143
+#: modules/event-manager/includes/rsvp-response.php:134
 msgid "Cancelling frees your place for someone else. There is no charge either way."
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-response.php:147
+#: modules/event-manager/includes/rsvp-response.php:138
 msgid "Your booking"
 msgstr ""
 
@@ -3211,21 +3200,45 @@ msgstr ""
 msgid "This event is over."
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-table.php:192
+#: modules/event-manager/includes/rsvp-table.php:184
+msgid "That email address doesn't look right. Please check it, or leave it out."
+msgstr ""
+
+#: modules/event-manager/includes/rsvp-table.php:199
 msgid "Too many RSVPs from this connection. Please try again later."
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-table.php:214
+#: modules/event-manager/includes/rsvp-table.php:221
 msgid "It looks like you've already RSVP'd to this event!"
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-table.php:252
+#: modules/event-manager/includes/rsvp-table.php:259
 msgid "Sorry, this event is at capacity."
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-table.php:284
-#: modules/event-manager/includes/rsvp-table.php:289
+#: modules/event-manager/includes/rsvp-table.php:291
+#: modules/event-manager/includes/rsvp-table.php:296
 msgid "Could not save RSVP."
+msgstr ""
+
+#. translators: %s: number of people coming to an event.
+#: modules/event-manager/includes/rsvp-table.php:498
+#, php-format
+msgid "%s person coming"
+msgid_plural "%s people coming"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of places left at an event.
+#: modules/event-manager/includes/rsvp-table.php:513
+#, php-format
+msgid "%s spot left"
+msgid_plural "%s spots left"
+msgstr[0] ""
+msgstr[1] ""
+
+#: modules/event-manager/includes/rsvp-table.php:522
+msgid "I'm coming!"
 msgstr ""
 
 #: modules/event-manager/includes/series.php:143
@@ -3430,26 +3443,34 @@ msgstr ""
 msgid "Payment link for your %s"
 msgstr ""
 
+#: modules/notifications/includes/email-notifications.php:118
+msgid "This is an automated notification from the ProducerKit plugin."
+msgstr ""
+
 #. translators: 1: guest name, 2: event title.
-#: modules/notifications/includes/email-notifications.php:165
+#: modules/notifications/includes/email-notifications.php:177
 #, php-format
 msgid "Thanks %1$s — you are on the list for %2$s."
 msgstr ""
 
 #. translators: %d: number of people in the party.
-#: modules/notifications/includes/email-notifications.php:182
+#: modules/notifications/includes/email-notifications.php:194
 #, php-format
 msgid "Party of %d."
 msgid_plural "Party of %d."
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/notifications/includes/email-notifications.php:186
+#: modules/notifications/includes/email-notifications.php:196
+msgid "Everything about the event:"
+msgstr ""
+
+#: modules/notifications/includes/email-notifications.php:198
 msgid "Plans change — you can cancel here, which gives your place back to someone else:"
 msgstr ""
 
 #. translators: %s: event title.
-#: modules/notifications/includes/email-notifications.php:192
+#: modules/notifications/includes/email-notifications.php:205
 #, php-format
 msgid "You are booked for %s"
 msgstr ""
@@ -5330,10 +5351,6 @@ msgstr ""
 msgid "#%s"
 msgstr ""
 
-#: modules/woocommerce/includes/admin-make-list.php:346
-msgid "How many"
-msgstr ""
-
 #. translators: %s: number of items.
 #: modules/woocommerce/includes/admin-make-list.php:375
 #, php-format
@@ -6709,12 +6726,12 @@ msgid "List"
 msgstr ""
 
 #: blocks/availability-board/index.js:526
-#: blocks/event-list/index.js:551
+#: blocks/event-list/index.js:476
 msgid "All types"
 msgstr ""
 
 #: blocks/availability-board/index.js:533
-#: blocks/event-list/index.js:573
+#: blocks/event-list/index.js:498
 msgid "Empty state message"
 msgstr ""
 
@@ -6723,7 +6740,7 @@ msgid "Default Visibility"
 msgstr ""
 
 #: blocks/availability-board/index.js:572
-#: blocks/event-list/index.js:584
+#: blocks/event-list/index.js:509
 #: blocks/stand-status-banner/index.js:464
 msgid "Display Options"
 msgstr ""
@@ -6805,19 +6822,19 @@ msgstr ""
 msgid "Event data unavailable."
 msgstr ""
 
-#: blocks/event-card/index.js:452
+#: blocks/event-card/index.js:377
 msgid "Event Settings"
 msgstr ""
 
-#: blocks/event-card/index.js:462
+#: blocks/event-card/index.js:387
 msgid "Show image"
 msgstr ""
 
-#: blocks/event-card/index.js:469
+#: blocks/event-card/index.js:394
 msgid "Show RSVP form"
 msgstr ""
 
-#: blocks/event-card/index.js:476
+#: blocks/event-card/index.js:401
 msgid "Show location"
 msgstr ""
 
@@ -6829,35 +6846,35 @@ msgstr ""
 msgid "Event List"
 msgstr ""
 
-#: blocks/event-list/index.js:529
+#: blocks/event-list/index.js:454
 msgid "Event List Settings"
 msgstr ""
 
-#: blocks/event-list/index.js:533
+#: blocks/event-list/index.js:458
 msgid "Events to show"
 msgstr ""
 
-#: blocks/event-list/index.js:542
+#: blocks/event-list/index.js:467
 msgid "Show past events"
 msgstr ""
 
-#: blocks/event-list/index.js:550
+#: blocks/event-list/index.js:475
 msgid "Event type"
 msgstr ""
 
-#: blocks/event-list/index.js:561
+#: blocks/event-list/index.js:486
 msgid "Show event type filters"
 msgstr ""
 
-#: blocks/event-list/index.js:588
+#: blocks/event-list/index.js:513
 msgid "Show event images"
 msgstr ""
 
-#: blocks/event-list/index.js:595
+#: blocks/event-list/index.js:520
 msgid "Show RSVP forms"
 msgstr ""
 
-#: blocks/event-list/index.js:602
+#: blocks/event-list/index.js:527
 msgid "Show location details"
 msgstr ""
 

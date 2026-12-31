@@ -382,7 +382,9 @@ function prepare_folder(): bool {
 	}
 
 	$guards = [
-		'.htaccess'  => "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n",
+		// Apache and LiteSpeed go by the first two. OpenLiteSpeed reads only
+		// rewrite rules, which is what the third is for.
+		'.htaccess'  => "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n<IfModule mod_rewrite.c>\nRewriteEngine On\nRewriteRule .* - [F,L]\n</IfModule>\n",
 		'index.html' => '',
 	];
 

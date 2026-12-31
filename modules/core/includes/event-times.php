@@ -156,6 +156,27 @@ function describe( string $start, string $end ): array {
 }
 
 /**
+ * When an event is, on one line and for reading later: "Saturday, January 9,
+ * 2027, 6:00 pm – 9:00 pm". An email is still in the inbox next year, so the
+ * year is always there, unlike on a card.
+ */
+function in_words( int $event_id ): string {
+	$from = LocalTime\parse( (string) get_post_meta( $event_id, START, true ) );
+	$when = describe(
+		(string) get_post_meta( $event_id, START, true ),
+		(string) get_post_meta( $event_id, END, true )
+	);
+
+	if ( ! $from ) {
+		return '';
+	}
+
+	return '' !== $when['starts']
+		? "{$when['starts']} – {$when['ends']}"
+		: implode( ', ', array_filter( [ on( $from, full_date_format() ), $when['time'] ] ) );
+}
+
+/**
  * The dates alone, short enough for a table: "Jan 9 – Feb 6, 2027".
  */
 function short_dates( string $start, string $end ): string {

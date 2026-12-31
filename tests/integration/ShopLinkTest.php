@@ -98,6 +98,27 @@ final class ShopLinkTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( $range, (string) wp_json_encode( $board, JSON_UNESCAPED_UNICODE ), 'Availability Board' );
 	}
 
+	/** The card does not name the places, so "Available Available" says nothing. */
+	public function test_a_card_says_a_status_once_however_many_places_have_it(): void {
+		$id = $this->product( null );
+
+		foreach ( [ 'available', 'available', 'limited' ] as $status ) {
+			Availability\upsert(
+				[
+					'product_id'     => $id,
+					'location_id'    => self::factory()->post->create( [ 'post_type' => 'pkit_location' ] ),
+					'status'         => $status,
+					'effective_date' => current_time( 'Y-m-d' ),
+				]
+			);
+		}
+
+		$card = do_blocks( '<!-- wp:producerkit/product-card {"productId":' . $id . '} /-->' );
+
+		$this->assertSame( 1, substr_count( $card, 'pkit-availability-badge--available' ) );
+		$this->assertSame( 1, substr_count( $card, 'pkit-availability-badge--limited' ) );
+	}
+
 	public function test_one_price_is_not_written_as_a_range(): void {
 		$this->assertSame( '$45.00', Shop\price_parts( $this->product( [ 'price' => '45' ] ) )['price'] );
 		$this->assertSame( '$45.00', Shop\price_parts( $this->product( $this->sizes( [ 'prices' => [ 45, 45 ] ] ) ) )['price'] );

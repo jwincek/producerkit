@@ -233,6 +233,8 @@ For a **Product Card**, **Availability Badge** or **Event Card**, pick the item 
    - **RSVP Cap**: Drag the slider to set a max (e.g., 30). Leave at 0 for unlimited.
    - **Button Label**: Custom text (e.g., `Count me in!`).
    - **Manually Close RSVPs**: Toggle on to stop taking RSVPs regardless of cap.
+
+   Guests give a name and how many are coming. An email address is optional: those who leave one get a confirmation, with a link to cancel if their plans change.
 6. Expand the **Event Info** panel:
    - **Cost / Donation Note**: e.g., `Donation-based — suggested $10/person`
    - **What to Bring**: e.g., `A side dish or dessert to share`

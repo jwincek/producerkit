@@ -156,7 +156,7 @@ function render_order( string $token, array $order ): void {
 						<?php echo esc_html( (string) $item['qty'] ); ?> ×
 						<?php echo esc_html( (string) $item['title'] ); ?>
 						<?php if ( ! empty( $item['unit'] ) ) : ?>
-							<span style="opacity:.7;">(<?php echo esc_html( (string) $item['unit'] ); ?>)</span>
+							(<?php echo esc_html( (string) $item['unit'] ); ?>)
 						<?php endif; ?>
 					</td>
 					<td style="padding:.4em 0;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent);text-align:right;">
@@ -176,7 +176,7 @@ function render_order( string $token, array $order ): void {
 				<?php esc_html_e( 'Cancel this order', 'producerkit' ); ?>
 			</button>
 		</form>
-		<p style="opacity:.75;font-size:.9em;">
+		<p style="font-size:.9em;">
 			<?php
 			echo esc_html(
 				PaymentParts\has_paid( $state )
@@ -186,7 +186,7 @@ function render_order( string $token, array $order ): void {
 			?>
 		</p>
 	<?php else : ?>
-		<p style="opacity:.75;">
+		<p>
 			<?php esc_html_e( 'This order can no longer be cancelled online. Please get in touch if something has changed.', 'producerkit' ); ?>
 		</p>
 	<?php endif; ?>

@@ -16,7 +16,7 @@ declare(strict_types=1);
 
 namespace ProducerKit\EventManager\RSVPResponse;
 
-use ProducerKit\Core\LocalTime;
+use ProducerKit\Core\EventTimes;
 use ProducerKit\Core\TokenPage;
 use ProducerKit\EventManager\RSVP;
 
@@ -88,7 +88,7 @@ function maybe_render(): void {
  * Show the booking, with a way out of it.
  */
 function render_booking( string $token, array $rsvp, ?\WP_Post $event ): void {
-	$start = $event ? (string) get_post_meta( $event->ID, '_pkit_start_datetime', true ) : '';
+	$when = $event ? EventTimes\in_words( $event->ID ) : '';
 
 	ob_start();
 	?>
@@ -107,18 +107,9 @@ function render_booking( string $token, array $rsvp, ?\WP_Post $event ): void {
 			<dt><?php esc_html_e( 'Event', 'producerkit' ); ?></dt>
 			<dd><strong><?php echo esc_html( get_the_title( $event ) ); ?></strong></dd>
 		<?php endif; ?>
-		<?php if ( '' !== $start ) : ?>
+		<?php if ( '' !== $when ) : ?>
 			<dt><?php esc_html_e( 'When', 'producerkit' ); ?></dt>
-			<dd>
-				<?php
-				echo esc_html(
-					LocalTime\format(
-						$start,
-						(string) get_option( 'date_format' ) . ', ' . (string) get_option( 'time_format' )
-					)
-				);
-				?>
-			</dd>
+			<dd><?php echo esc_html( $when ); ?></dd>
 		<?php endif; ?>
 		<dt><?php esc_html_e( 'Party size', 'producerkit' ); ?></dt>
 		<dd><?php echo esc_html( (string) (int) $rsvp['party_size'] ); ?></dd>
@@ -139,7 +130,7 @@ function render_booking( string $token, array $rsvp, ?\WP_Post $event ): void {
 		</button>
 	</form>
 
-	<p style="opacity:.75;font-size:.9em;">
+	<p style="font-size:.9em;">
 		<?php esc_html_e( 'Cancelling frees your place for someone else. There is no charge either way.', 'producerkit' ); ?>
 	</p>
 	<?php

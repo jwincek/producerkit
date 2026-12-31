@@ -16,6 +16,10 @@ declare(strict_types=1);
 
 namespace ProducerKit\Notifications\Email;
 
+use ProducerKit\Core\EventTimes;
+use ProducerKit\Core\Locations;
+use ProducerKit\EventManager\RSVPResponse;
+
 defined( 'ABSPATH' ) || exit;
 
 /* ───────────────────────────────────────────────
@@ -88,7 +92,9 @@ function paragraph_with_link( string $text, string $url ): string {
  * @param string[] $to      Recipients. Defaults to get_recipients().
  */
 function send( string $subject, string $body, array $to = [] ): bool {
-	if ( empty( $to ) ) {
+	$to_owner = empty( $to );
+
+	if ( $to_owner ) {
 		$to = get_recipients();
 	}
 
@@ -106,7 +112,12 @@ function send( string $subject, string $body, array $to = [] ): bool {
 	$html .= '<h2 style="color:#065f46;margin-top:0;">' . esc_html( $site_name ) . '</h2>';
 	$html .= $body;
 	$html .= '<hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0 12px;">';
-	$html .= '<p style="font-size:12px;color:#9ca3af;">This is an automated notification from the ProducerKit plugin.</p>';
+	// A customer has never heard of this plugin. They have heard of the site.
+	$html .= '<p style="font-size:12px;color:#6b7280;">' . (
+		$to_owner
+			? esc_html__( 'This is an automated notification from the ProducerKit plugin.', 'producerkit' )
+			: '<a href="' . esc_url( home_url( '/' ) ) . '" style="color:inherit;">' . esc_html( untrailingslashit( home_url() ) ) . '</a>'
+	) . '</p>';
 	$html .= '</body></html>';
 
 	$headers = [ 'Content-Type: text/html; charset=UTF-8' ];
@@ -138,67 +149,87 @@ function send( string $subject, string $body, array $to = [] ): bool {
  * cancel once the tab was closed.
  */
 
-add_action(
-	'pkit_rsvp_added',
-	function ( array $rsvp, int $event_id ): void {
-		// The honeypot's fake-success receipt has id 0 and was never stored.
-		if ( 0 === (int) ( $rsvp['id'] ?? 0 ) ) {
-			return;
-		}
+add_action( 'pkit_rsvp_added', __NAMESPACE__ . '\\confirm_rsvp', 10, 2 );
 
-		$email = (string) ( $rsvp['email'] ?? '' );
-		if ( ! is_email( $email ) ) {
-			// Email is optional on the form, so this is a normal path, not an
-			// error — that guest simply has no way to cancel remotely.
-			return;
-		}
+function confirm_rsvp( array $rsvp, int $event_id ): void {
+	// The honeypot's fake-success receipt has id 0 and was never stored.
+	if ( 0 === (int) ( $rsvp['id'] ?? 0 ) ) {
+		return;
+	}
 
-		if ( ! apply_filters( 'pkit_notify_rsvp_confirmation', true, $rsvp, $event_id ) ) {
-			return;
-		}
+	$email = (string) ( $rsvp['email'] ?? '' );
+	if ( ! is_email( $email ) ) {
+		// Email is optional on the form, so this is a normal path, not an
+		// error — that guest simply has no way to cancel remotely.
+		return;
+	}
 
-		$title = get_the_title( $event_id );
-		$start = (string) get_post_meta( $event_id, '_pkit_start_datetime', true );
+	if ( ! apply_filters( 'pkit_notify_rsvp_confirmation', true, $rsvp, $event_id ) ) {
+		return;
+	}
 
-		$body = '<p>' . sprintf(
-			/* translators: 1: guest name, 2: event title. */
-			esc_html__( 'Thanks %1$s — you are on the list for %2$s.', 'producerkit' ),
-			esc_html( (string) $rsvp['name'] ),
-			'<strong>' . esc_html( $title ) . '</strong>'
-		) . '</p>';
+	// As plain text, because the subject is: "Ink &#038; Paper" in an inbox.
+	$title = html_entity_decode( get_the_title( $event_id ), ENT_QUOTES, 'UTF-8' );
+	$party = (int) ( $rsvp['party_size'] ?? 1 );
 
-		if ( '' !== $start ) {
-			$body .= '<p>' . esc_html(
-				\ProducerKit\Core\LocalTime\format(
-					$start,
-					(string) get_option( 'date_format' ) . ', ' . (string) get_option( 'time_format' )
-				)
-			) . '</p>';
-		}
+	$body = '<p>' . sprintf(
+		/* translators: 1: guest name, 2: event title. */
+		esc_html__( 'Thanks %1$s — you are on the list for %2$s.', 'producerkit' ),
+		esc_html( (string) $rsvp['name'] ),
+		'<strong>' . esc_html( $title ) . '</strong>'
+	) . '</p>';
 
-		$party = (int) ( $rsvp['party_size'] ?? 1 );
-		$body .= '<p>' . sprintf(
-			/* translators: %d: number of people in the party. */
-			esc_html( _n( 'Party of %d.', 'Party of %d.', $party, 'producerkit' ) ),
-			$party
-		) . '</p>';
+	$when = EventTimes\in_words( $event_id );
+	if ( '' !== $when ) {
+		$body .= paragraph( $when );
+	}
 
-		$body .= '<p>' . esc_html__( 'Plans change — you can cancel here, which gives your place back to someone else:', 'producerkit' ) . '<br>';
-		$body .= esc_url( \ProducerKit\EventManager\RSVPResponse\url_for( (string) $rsvp['token'] ) ) . '</p>';
+	// Only one the event's own page would show.
+	$location = Locations\for_event( $event_id );
+	if ( $location ) {
+		$body .= paragraph( implode( ', ', array_filter( [ $location->post_title, (string) get_post_meta( $location->ID, '_pkit_address', true ) ] ) ) );
+	}
 
-		send(
-			sprintf(
-				/* translators: %s: event title. */
-				__( 'You are booked for %s', 'producerkit' ),
-				$title
-			),
-			$body,
-			[ $email ]
-		);
-	},
-	10,
-	2
-);
+	/* translators: %d: number of people in the party. */
+	$body .= paragraph( sprintf( _n( 'Party of %d.', 'Party of %d.', $party, 'producerkit' ), $party ) );
+
+	$body .= paragraph_with_link( __( 'Everything about the event:', 'producerkit' ), (string) get_permalink( $event_id ) );
+	$body .= paragraph_with_link(
+		__( 'Plans change — you can cancel here, which gives your place back to someone else:', 'producerkit' ),
+		RSVPResponse\url_for( (string) $rsvp['token'] )
+	);
+
+	$sent = send(
+		sprintf(
+			/* translators: %s: event title. */
+			__( 'You are booked for %s', 'producerkit' ),
+			$title
+		),
+		$body,
+		[ $email ]
+	);
+
+	rsvp_was_confirmed( (int) $rsvp['id'], $sent );
+}
+
+/**
+ * Whether a guest's confirmation went off, for what the page tells them next.
+ *
+ * Only for a booking made in this request. An owner can suppress the email for
+ * some events and not others, and a server can fail to send it, so nothing
+ * else knows.
+ *
+ * @param bool|null $sent Given once, by confirm_rsvp().
+ */
+function rsvp_was_confirmed( int $rsvp_id, ?bool $sent = null ): bool {
+	static $confirmed = [];
+
+	if ( null !== $sent ) {
+		$confirmed[ $rsvp_id ] = $sent;
+	}
+
+	return $confirmed[ $rsvp_id ] ?? false;
+}
 
 add_action(
 	'pkit_rsvp_added',
@@ -252,13 +283,15 @@ add_action(
 			if ( $remaining <= 0 ) {
 				$body .= ' <span style="color:#991b1b;font-weight:600;">FULL</span>';
 			} elseif ( $remaining <= 5 ) {
-				$body .= ' <span style="color:#92400e;">(' . $remaining . ' spots left)</span>';
+				$body .= ' <span style="color:#92400e;">(' . esc_html( \ProducerKit\EventManager\RSVP\spots_text( $remaining ) ) . ')</span>';
 			}
 		}
 		$body .= '</td></tr>';
 		$body .= '</table>';
 
-		$body .= '<p><a href="' . esc_url( get_edit_post_link( $event_id, 'raw' ) ) . '" style="color:#065f46;">View event in admin →</a></p>';
+		// Written out, because get_edit_post_link() gives nothing to somebody who
+		// may not edit the event, and that is who has just booked.
+		$body .= '<p><a href="' . esc_url( admin_url( "post.php?post={$event_id}&action=edit" ) ) . '" style="color:#065f46;">View event in admin →</a></p>';
 
 		send( $subject, $body );
 	},
@@ -388,7 +421,7 @@ add_action(
 		$body  = '<p>The daily cleanup removed <strong>' . $count . '</strong> expired availability ';
 		$body .= ( $count === 1 ? 'entry' : 'entries' ) . ' from the database.</p>';
 		$body .= '<p>These were rows with an expiration date in the past. The availability board was already hiding them — this just cleans up the database.</p>';
-		$body .= '<p><a href="' . esc_url( admin_url( 'admin.php?page=pkit-availability' ) ) . '" style="color:#065f46;">View current availability →</a></p>';
+		$body .= '<p><a href="' . esc_url( admin_url( 'admin.php?page=producerkit-availability' ) ) . '" style="color:#065f46;">View current availability →</a></p>';
 
 		send( $subject, $body );
 	},

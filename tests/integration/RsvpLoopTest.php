@@ -148,6 +148,162 @@ final class RsvpLoopTest extends WP_UnitTestCase {
 		}
 	}
 
+	/* ── The form asks for the address ────────────────────────── */
+
+	/**
+	 * The confirmation, and the link to cancel, were there from the start. The
+	 * form never asked where to send them.
+	 */
+	public function test_the_form_has_a_box_for_an_email(): void {
+		$html = do_blocks( '<!-- wp:producerkit/event-card {"eventId":' . $this->an_event() . '} /-->' );
+		$box  = new WP_HTML_Tag_Processor( $html );
+
+		$this->assertTrue( $box->next_tag( [ 'class_name' => 'pkit-event-card__rsvp-form' ] ) );
+		while ( $box->next_tag( 'input' ) && 'email' !== $box->get_attribute( 'type' ) ) {
+			continue;
+		}
+
+		$this->assertSame( 'email', $box->get_attribute( 'type' ) );
+		$this->assertNull( $box->get_attribute( 'required' ), 'Nobody has to give one.' );
+		$this->assertSame( 'actions.updateRsvpEmail', $box->get_attribute( 'data-wp-on--input' ) );
+		$this->assertStringContainsString( '<label for="' . $box->get_attribute( 'id' ) . '">Email (optional)</label>', $html );
+		$this->assertMatchesRegularExpression( '#id="' . $box->get_attribute( 'aria-describedby' ) . '">\s*Leave your email for a confirmation#', $html, 'It says what it is for.' );
+	}
+	/** The Notifications module is off, so nothing will arrive. */
+	public function test_the_form_promises_no_email_when_none_is_sent(): void {
+		$event                     = \ProducerKit\EventManager\REST\build_event_data( get_post( $this->an_event() ) );
+		$event['rsvp']['confirms'] = false;
+
+		$html = \ProducerKit\EventManager\Render\render_event_card( $event, false, true, false );
+
+		$this->assertStringContainsString( 'type="email"', $html, 'The owner still sees it.' );
+		$this->assertStringNotContainsString( 'confirmation', $html );
+		$this->assertStringNotContainsString( 'aria-describedby', $html );
+	}
+
+
+	/** An event can be in a list and in a card of its own on the same page. */
+	public function test_two_forms_for_one_event_do_not_share_ids(): void {
+		$card = '<!-- wp:producerkit/event-card {"eventId":' . $this->an_event() . '} /-->';
+		preg_match_all( '/ id="([^"]+)"/', do_blocks( $card . $card ), $ids );
+
+		$this->assertNotEmpty( $ids[1] );
+		$this->assertSame( array_unique( $ids[1] ), $ids[1] );
+	}
+
+	/** Dropped without a word, a mistyped one leaves somebody waiting for an email. */
+	public function test_a_mistyped_address_is_sent_back(): void {
+		$event = $this->an_event();
+
+		$response = $this->book( $event, [ 'email' => 'dana@example' ] );
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( 'invalid_email', $response->get_data()['code'] );
+		$this->assertSame( 0, RSVP\get_headcount( $event ) );
+
+		$this->assertSame( 201, $this->book( $event, [ 'email' => ' ' ] )->get_status(), 'Blank is leaving it out.' );
+	}
+
+	public function test_the_page_says_where_the_confirmation_went(): void {
+		$with = $this->book( $this->an_event(), [ 'email' => 'dana@example.com' ] )->get_data();
+		$this->assertSame( "You're on the list! We've sent the details to dana@example.com.", $with['message'] );
+
+		$without = $this->book( $this->an_event() )->get_data();
+		$this->assertSame( "You're on the list! See you there.", $without['message'] );
+	}
+
+	/** @dataProvider not_sent */
+	public function test_it_does_not_say_so_when_nothing_was_sent( string $hook ): void {
+		add_filter( $hook, '__return_false' );
+
+		$data = $this->book( $this->an_event(), [ 'email' => 'dana@example.com' ] )->get_data();
+		$this->assertSame( "You're on the list! See you there.", $data['message'] );
+	}
+
+	public static function not_sent(): array {
+		return [
+			'the owner stopped it'   => [ 'pkit_notify_rsvp_confirmation' ],
+			'the server cannot send' => [ 'pre_wp_mail' ],
+		];
+	}
+
+	public function test_the_confirmation_says_when_and_where(): void {
+		$event = $this->an_event();
+		$place = self::factory()->post->create(
+			[
+				'post_type'  => 'pkit_location',
+				'post_title' => 'Garden Studio',
+			]
+		);
+		wp_update_post(
+			[
+				'ID'         => $event,
+				'post_title' => 'Ink & Paper',
+			]
+		);
+		update_post_meta( $event, '_pkit_event_location_id', $place );
+		update_post_meta( $event, '_pkit_start_datetime', '2099-01-09T18:00:00' );
+		update_post_meta( $event, '_pkit_end_datetime', '2099-01-09T21:00:00' );
+		update_post_meta( $place, '_pkit_address', '12 Mill Lane' );
+
+		$this->book( $event, [ 'email' => 'dana@example.com' ] );
+		$mail = $this->mail_to( 'dana@example.com' );
+
+		$this->assertStringContainsString( 'You are booked for Ink & Paper', $mail['subject'], 'A subject is not HTML.' );
+		$this->assertStringContainsString( 'Friday, January 9, 2099, 6:00 pm – 9:00 pm', $mail['message'] );
+		$this->assertStringContainsString( 'Garden Studio, 12 Mill Lane', $mail['message'] );
+		$this->assertStringContainsString( esc_url( get_permalink( $event ) ), $mail['message'] );
+
+		// A draft is quite likely to be somebody's home.
+		wp_update_post(
+			[
+				'ID'          => $place,
+				'post_status' => 'draft',
+			]
+		);
+		$this->book(
+			$event,
+			[
+				'name'  => 'Ada',
+				'email' => 'ada@example.com',
+			]
+		);
+		$this->assertStringNotContainsString( 'Mill Lane', $this->mail_to( 'ada@example.com' )['message'] );
+	}
+
+	/** A show that runs for weeks was confirmed for its opening hour. */
+	public function test_an_event_of_several_days_is_given_in_full(): void {
+		$event = $this->an_event();
+		update_post_meta( $event, '_pkit_start_datetime', '2099-01-09T18:00:00' );
+		update_post_meta( $event, '_pkit_end_datetime', '2099-02-06T17:00:00' );
+
+		$this->assertSame(
+			'Friday, January 9, 2099, 6:00 pm – Friday, February 6, 2099, 5:00 pm',
+			\ProducerKit\Core\EventTimes\in_words( $event )
+		);
+		$this->assertSame( '', \ProducerKit\Core\EventTimes\in_words( self::factory()->post->create( [ 'post_type' => 'pkit_event' ] ) ) );
+	}
+
+	/* ── How many are coming ──────────────────────────────────── */
+
+	public function test_one_person_is_not_one_people(): void {
+		$this->assertSame( '0 people coming', RSVP\headcount_text( 0, null ) );
+		$this->assertSame( '1 person coming · 1 spot left', RSVP\headcount_text( 1, 1 ) );
+		$this->assertSame( '1,200 people coming · 0 spots left', RSVP\headcount_text( 1200, 0 ) );
+	}
+
+	/** The page has nothing to work it out from, so each answer has to bring it. */
+	public function test_booking_and_cancelling_both_say_how_many_that_leaves(): void {
+		$event = $this->an_event( 5 );
+		$card  = '<!-- wp:producerkit/event-card {"eventId":' . $event . '} /-->';
+
+		$booked = $this->book( $event )->get_data();
+		$this->assertSame( '1 person coming · 4 spots left', $booked['summary']['text'] );
+		$this->assertStringContainsString( '1 person coming · 4 spots left</span>', do_blocks( $card ) );
+
+		$gone = rest_do_request( new WP_REST_Request( 'DELETE', '/producerkit/v1/rsvp/' . $booked['rsvp']['token'] ) );
+		$this->assertSame( '0 people coming · 5 spots left', $gone->get_data()['summary']['text'] );
+	}
+
 	/* ── The token resolves ───────────────────────────────────── */
 
 	public function test_a_token_resolves_to_its_booking(): void {
@@ -193,6 +349,28 @@ final class RsvpLoopTest extends WP_UnitTestCase {
 
 		$this->assertSame( 0, RSVP\get_event_rsvp_summary( $event )['headcount'] );
 		$this->assertNull( RSVP\find_by_token( $rsvp['token'] ) );
+	}
+
+	/** The guest is who is asking, and WordPress gives a guest no edit links. */
+	public function test_the_owners_email_links_to_the_event(): void {
+		$event = $this->an_event();
+		$this->book( $event, [ 'email' => 'dana@example.com' ] );
+
+		$owner = $this->mail_to( get_option( 'admin_email' ) );
+		$guest = $this->mail_to( 'dana@example.com' );
+
+		$this->assertStringContainsString( esc_url( admin_url( "post.php?post={$event}&action=edit" ) ), (string) ( $owner['message'] ?? '' ) );
+		$this->assertStringContainsString( 'ProducerKit plugin', (string) ( $owner['message'] ?? '' ) );
+
+		// Somebody coming to an event has never heard of it.
+		$this->assertStringNotContainsString( 'ProducerKit', (string) ( $guest['message'] ?? 'nothing sent: ProducerKit' ) );
+		$this->assertStringContainsString( '>' . untrailingslashit( home_url() ) . '</a></p></body>', $guest['message'] );
+
+		// The one about availability named a page that is not there.
+		add_filter( 'pkit_notify_availability_expired', '__return_true' );
+		$this->mail = [];
+		do_action( 'pkit_availability_expired_purged', 3 );
+		$this->assertStringContainsString( 'page=producerkit-availability"', (string) ( $this->mail[0]['message'] ?? '' ) );
 	}
 
 	public function test_the_booking_url_carries_the_token(): void {
@@ -263,6 +441,22 @@ final class RsvpLoopTest extends WP_UnitTestCase {
 	}
 
 	/* ── Helpers ──────────────────────────────────────────────── */
+
+	/**
+	 * As the form sends it.
+	 *
+	 * @param array<string, string> $fields
+	 */
+	private function book( int $event, array $fields = [] ): WP_REST_Response {
+		global $wpdb;
+		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '%pkit_rsvp_rate%'" );
+
+		$request = new WP_REST_Request( 'POST', "/producerkit/v1/events/{$event}/rsvp" );
+		$request->set_header( 'Content-Type', 'multipart/form-data; boundary=x' );
+		$request->set_body_params( $fields + [ 'name' => 'Dana' ] );
+
+		return rest_do_request( $request );
+	}
 
 	private function an_event( int $cap = 0 ): int {
 		$event = self::factory()->post->create(

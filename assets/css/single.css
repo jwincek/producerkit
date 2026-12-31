@@ -112,6 +112,32 @@
 
 /* ── The pages a customer's own link opens ─────── */
 
+/* Clear of the screen's edge in a theme that leaves no room itself. At zero
+   weight, so the theme's own padding wins. */
+:where(.pkit-token-page) {
+	padding-inline: 1rem;
+}
+
+/* Out of sight until the Tab key reaches it. */
+.pkit-skip-link:not(:focus) {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.pkit-skip-link:focus {
+	position: fixed;
+	z-index: 100000;
+	inset: 0.5rem auto auto 0.5rem;
+	padding: 0.75rem 1.25rem;
+	border-radius: var(--pkit-radius-small);
+	background: Canvas;
+	color: LinkText;
+}
+
 /* A quote, a pre-order or a booking, as the same two columns. */
 .pkit-token-page dl {
 	display: grid;

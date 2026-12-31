@@ -100,7 +100,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   both of you can look them up afterwards. The next quote starts with the same
   rounds and the same words about use.
 
+- **An email box on the RSVP form.** Guests who left an address were always meant
+  to get a confirmation, with a link to cancel, but the form never asked for one.
+  It is optional, and the page says where the confirmation went. A mistyped
+  address is sent back to be fixed. The email now also says where the event is
+  and links to its page.
+
 ### Changed
+
+- Every box on the RSVP form has its name above it. The party size was a bare "1".
 
 - The pages customers open from an email, for a quote, a pre-order or a booking,
   set out their details in two columns with lines between, like a product's page.
@@ -124,6 +132,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Booking a second event straight after the first works.** With Onsite Spam
   Guard installed, it was refused as the same message sent twice. So was booking
   again after cancelling.
+
+- **Pages customers open from an email look like the rest of your site.** In a
+  block theme they had a bare header of their own, and "proudly powered by
+  WordPress" underneath. They now have your theme's header, menu and footer, line
+  up with your other pages, and name themselves in the browser's tab.
+
+- **Pages customers open from an email are never kept by a page cache.** LiteSpeed
+  Cache and others could go on showing a quote as unanswered after it had been
+  accepted.
+
+- Small print on the booking and pre-order pages was too faint to read easily in
+  some color schemes. It now uses the page's own text color.
+
+- The Availability Board's smallest buttons are big enough to tap.
+
+- A Product Card says a status once. A piece available in two places said
+  "Available Available".
+
+- **View event in admin** works in the email you get about a new RSVP. It had an
+  empty link whenever the guest was not logged in, which is nearly always. The
+  link in the email about expired availability works too.
+
+- Emails to your customers end with your site's address. They used to say "This
+  is an automated notification from the ProducerKit plugin".
+
+- An event with one guest says "1 person coming", not "1 people coming".
+
+- An event that runs for weeks is confirmed with both its dates. The guest used
+  to see only its first evening.
 
 - An event's own **RSVP button** wording is shown. The button always said "I'm
   coming!", whatever you had typed.

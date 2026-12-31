@@ -172,7 +172,9 @@ final class SentFilesTest extends WP_UnitTestCase {
 		}
 
 		$this->assertSame( self::GIF, file_get_contents( Files\path( Files\of_row( Store\get( $c['id'] ) )[0] ) ) );
-		$this->assertStringContainsString( 'Require all denied', file_get_contents( Files\folder() . '/.htaccess' ) );
+		$lock = file_get_contents( Files\folder() . '/.htaccess' );
+		$this->assertStringContainsString( 'Require all denied', $lock );
+		$this->assertStringContainsString( 'RewriteRule .* - [F,L]', $lock, 'For a server that only reads rewrite rules.' );
 		$this->assertFileExists( Files\folder() . '/index.html' );
 		$this->assertSame(
 			[],

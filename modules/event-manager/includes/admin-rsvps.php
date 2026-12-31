@@ -112,11 +112,7 @@ function render_page(): void {
 
 		<?php if ( $summary ) : ?>
 			<p>
-				<strong><?php echo esc_html( (string) ( $summary['headcount'] ?? 0 ) ); ?></strong>
-				<?php esc_html_e( 'people coming', 'producerkit' ); ?>
-				<?php if ( null !== ( $summary['spots_left'] ?? null ) ) : ?>
-					· <?php echo esc_html( (string) $summary['spots_left'] ); ?> <?php esc_html_e( 'spots left', 'producerkit' ); ?>
-				<?php endif; ?>
+				<strong><?php echo esc_html( $summary['text'] ); ?></strong>
 				<?php if ( ! empty( $summary['is_full'] ) ) : ?>
 					· <strong style="color:#d63638;"><?php esc_html_e( 'Full', 'producerkit' ); ?></strong>
 				<?php endif; ?>

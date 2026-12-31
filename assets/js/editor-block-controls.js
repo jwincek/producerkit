@@ -329,7 +329,89 @@
 		} );
 	}
 
+	/**
+	 * What an event's RSVP area will look like, for the two blocks that show
+	 * one. The words come from the server, so they are the ones visitors see.
+	 *
+	 * @param {Object} rsvp An event's rsvp, from the REST API.
+	 * @return {Object} An element. Nothing in it can be used.
+	 */
+	function rsvpPreview( rsvp ) {
+		const base = 'pkit-event-card__rsvp';
+		const field = ( label, type, input, more ) =>
+			el(
+				'div',
+				{ className: `${ base }-field ${ more || '' }` },
+				el( 'label', null, label ),
+				el( 'input', {
+					type,
+					className: `${ base }-${ input }`,
+					defaultValue: type === 'number' ? 1 : undefined,
+					disabled: true,
+				} )
+			);
+
+		let body;
+		if ( rsvp.is_full ) {
+			body = el(
+				'p',
+				{ className: `${ base }-full` },
+				__( 'This event is full!', 'producerkit' )
+			);
+		} else if ( rsvp.closed ) {
+			body = el(
+				'p',
+				{ className: `${ base }-closed` },
+				__( 'RSVPs are closed.', 'producerkit' )
+			);
+		} else {
+			body = el(
+				'div',
+				{ className: `${ base }-form` },
+				field( __( 'Your name', 'producerkit' ), 'text', 'input' ),
+				field(
+					__( 'Email (optional)', 'producerkit' ),
+					'email',
+					'input'
+				),
+				field(
+					__( 'How many', 'producerkit' ),
+					'number',
+					'size',
+					`${ base }-field--size`
+				),
+				el(
+					'button',
+					{
+						type: 'button',
+						className: `${ base }-btn wp-element-button`,
+						disabled: true,
+					},
+					rsvp.button
+				),
+				rsvp.confirms
+					? el(
+							'p',
+							{ className: `${ base }-why` },
+							__(
+								'Leave your email for a confirmation and a link to cancel.',
+								'producerkit'
+							)
+					  )
+					: null
+			);
+		}
+
+		return el(
+			'div',
+			{ className: base },
+			el( 'div', { className: `${ base }-summary` }, rsvp.text ),
+			body
+		);
+	}
+
 	window.pkitBlockControls = {
+		rsvpPreview,
 		subjectOf,
 		whyMissing,
 		SubjectControl,
