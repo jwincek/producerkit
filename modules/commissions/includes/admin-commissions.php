@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace ProducerKit\Commissions\Admin;
 
+use ProducerKit\Commissions\Files;
 use ProducerKit\Commissions\Payments;
 use ProducerKit\Commissions\QuoteResponse;
 use ProducerKit\Commissions\Store;
@@ -145,6 +146,18 @@ function render_page(): void {
 
 		<p id="pkit-commission-status" style="min-height:1.5em;color:#2271b1;"></p>
 
+		<?php if ( Files\is_full() ) : ?>
+			<div class="notice notice-warning inline"><p>
+				<?php
+				printf(
+					/* translators: %s: a size, e.g. "1 GB". */
+					esc_html__( 'The files sent with your requests have almost filled the %s set aside for them. Delete the ones you no longer need, or customers will be asked to send links instead.', 'producerkit' ),
+					esc_html( (string) size_format( Files\limits()['storage'] ) )
+				);
+				?>
+			</p></div>
+		<?php endif; ?>
+
 		<?php if ( ! $list['commissions'] ) : ?>
 			<div class="notice notice-info inline"><p>
 				<?php
@@ -194,9 +207,7 @@ function render_page(): void {
 							<?php if ( ! empty( $c['phone'] ) ) : ?>
 								· <?php echo esc_html( (string) $c['phone'] ); ?>
 							<?php endif; ?>
-							<p style="margin:.5em 0 0;color:#3c434a;">
-								<?php echo esc_html( wp_trim_words( (string) $c['description'], 40 ) ); ?>
-							</p>
+							<?php render_description( (string) $c['description'] ); ?>
 							<?php if ( $details ) : ?>
 								<p style="margin:.25em 0 0;color:#646970;font-size:12px;">
 									<?php echo esc_html( implode( ' · ', $details ) ); ?>
@@ -213,6 +224,7 @@ function render_page(): void {
 									?>
 								</p>
 							<?php endif; ?>
+							<?php render_enclosures( $c ); ?>
 						</td>
 						<td>
 							<span style="display:inline-block;padding:2px 8px;border-radius:9px;color:#fff;font-size:12px;background:<?php echo esc_attr( status_color( $status ) ); ?>">
@@ -228,6 +240,7 @@ function render_page(): void {
 								<?php
 								render_terms( $c );
 								render_payment( $c );
+								render_agreed( $c );
 								?>
 							<?php else : ?>
 								<span style="color:#646970;">—</span>
@@ -294,6 +307,83 @@ function render_page(): void {
 }
 
 /**
+ * What they asked for, in full. A long one opens when it is wanted, since a
+ * quote for half a brief is a quote for the wrong job.
+ */
+function render_description( string $text ): void {
+	$start = wp_trim_words( $text, 40, '…' );
+
+	echo '<div style="margin:.5em 0 0;color:#3c434a;">';
+
+	if ( str_word_count( $text ) > 60 ) {
+		echo '<details><summary style="cursor:pointer;">' . esc_html( $start ) . '</summary><p>' . nl2br( esc_html( $text ) ) . '</p></details>';
+	} else {
+		echo nl2br( esc_html( $text ) );
+	}
+
+	echo '</div>';
+}
+
+/**
+ * The links and files that came with it.
+ *
+ * A link is shown as the address it goes to. These are strangers' links, and
+ * words of their choosing could say it goes somewhere else.
+ */
+function render_enclosures( array $commission ): void {
+	$links = (array) ( $commission['links'] ?? [] );
+	$files = (array) ( $commission['files'] ?? [] );
+	$small = 'margin:.25em 0 0;color:#646970;font-size:12px;';
+
+	if ( $links ) {
+		echo '<ul style="' . esc_attr( $small ) . '">';
+		foreach ( $links as $link ) {
+			printf(
+				'<li style="margin:0;"><a href="%s" target="_blank" rel="noopener noreferrer nofollow" style="overflow-wrap:anywhere;">%s</a></li>',
+				esc_url( (string) $link, [ 'http', 'https' ] ),
+				esc_html( wp_html_excerpt( (string) $link, 80, '…' ) )
+			);
+		}
+		echo '</ul>';
+	}
+
+	if ( ! $files ) {
+		return;
+	}
+
+	echo '<ul style="' . esc_attr( $small ) . '">';
+	foreach ( array_values( $files ) as $number => $file ) {
+		printf(
+			'<li style="margin:0;"><a href="%s" target="_blank" rel="noopener" style="overflow-wrap:anywhere;">%s</a> (%s)</li>',
+			esc_url( Files\url( (int) $commission['id'], $number ) ),
+			esc_html( (string) $file['name'] ),
+			esc_html( (string) size_format( (int) $file['size'] ) )
+		);
+	}
+	echo '</ul>';
+
+	$days = Files\limits()['days'];
+	?>
+	<p style="<?php echo esc_attr( $small ); ?>">
+		<button type="button" class="button-link button-link-delete pkit-delete-files" style="font-size:12px;">
+			<?php esc_html_e( 'Delete files', 'producerkit' ); ?>
+		</button>
+		<?php
+		if ( $days > 0 ) {
+			echo ' · ' . esc_html(
+				sprintf(
+					/* translators: %d: number of days. */
+					_n( 'Deleted %d day after this is finished or goes quiet', 'Deleted %d days after this is finished or goes quiet', $days, 'producerkit' ),
+					$days
+				)
+			);
+		}
+		?>
+	</p>
+	<?php
+}
+
+/**
  * The price, when it should be ready, and how much of it to ask for up front.
  *
  * A revised quote starts from the last one, so that sending a fresh link does
@@ -335,6 +425,9 @@ function render_quote_form( array $commission, string $money ): void {
 				id="pkit-date-<?php echo esc_attr( (string) $id ); ?>"
 				value="<?php echo esc_attr( (string) ( $commission['estimated_date'] ?? '' ) ); ?>">
 		</span>
+
+		<?php render_terms_fields( $commission ); ?>
+
 		<span style="grid-column:1/-1;">
 			<button type="button" class="button button-primary pkit-send-quote">
 				<?php
@@ -346,6 +439,82 @@ function render_quote_form( array $commission, string $money ): void {
 		</span>
 	</div>
 	<?php
+}
+
+/**
+ * What the price covers, folded away until somebody wants it.
+ *
+ * Open when there is something in it, so that nothing goes out unseen.
+ */
+function render_terms_fields( array $commission ): void {
+	$terms = usual_terms( $commission );
+	$id    = (string) (int) $commission['id'];
+	?>
+	<details class="pkit-terms" style="grid-column:1/-1;" <?php echo implode( '', $terms ) !== '' ? 'open' : ''; ?>>
+		<summary style="cursor:pointer;"><?php esc_html_e( 'What the price covers (optional)', 'producerkit' ); ?></summary>
+
+		<p style="margin:.75em 0;">
+			<label for="pkit-scope-<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'What is included', 'producerkit' ); ?></label>
+			<textarea class="pkit-scope widefat" rows="3" id="pkit-scope-<?php echo esc_attr( $id ); ?>"
+				placeholder="<?php esc_attr_e( 'What they get, how many, and in what form.', 'producerkit' ); ?>"><?php echo esc_textarea( $terms['scope'] ); ?></textarea>
+		</p>
+		<p style="margin:.75em 0;">
+			<label for="pkit-revisions-<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'Rounds of changes', 'producerkit' ); ?></label>
+			<input type="number" min="0" max="99" step="1" class="pkit-revisions" style="width:5em;" id="pkit-revisions-<?php echo esc_attr( $id ); ?>"
+				value="<?php echo esc_attr( $terms['revisions'] ); ?>">
+		</p>
+		<p style="margin:.75em 0;">
+			<label for="pkit-usage-<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'How it can be used', 'producerkit' ); ?></label>
+			<textarea class="pkit-usage widefat" rows="2" id="pkit-usage-<?php echo esc_attr( $id ); ?>"
+				placeholder="<?php esc_attr_e( 'For example: on your website and menus, but not on things you sell.', 'producerkit' ); ?>"><?php echo esc_textarea( $terms['usage_rights'] ); ?></textarea>
+		</p>
+		<p style="margin:.75em 0;">
+			<label for="pkit-note-<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'Note to them', 'producerkit' ); ?></label>
+			<textarea class="pkit-note widefat" rows="2" id="pkit-note-<?php echo esc_attr( $id ); ?>"><?php echo esc_textarea( $terms['maker_note'] ); ?></textarea>
+		</p>
+	</details>
+	<?php
+}
+
+/**
+ * What the form should start from: the last quote for this one, or else what
+ * was said about changes and use in the last quote for anybody.
+ *
+ * @return array{scope: string, revisions: string, usage_rights: string, maker_note: string}
+ */
+function usual_terms( array $commission ): array {
+	$terms = null === ( $commission['quoted_price'] ?? null )
+		? (array) get_option( Store\USUAL_TERMS_OPTION, [] )
+		: $commission;
+
+	$out = [];
+	foreach ( [ 'scope', 'revisions', 'usage_rights', 'maker_note' ] as $term ) {
+		$out[ $term ] = (string) ( $terms[ $term ] ?? '' );
+	}
+
+	return $out;
+}
+
+/**
+ * What was agreed, once there is no longer a form that says so.
+ */
+function render_agreed( array $commission ): void {
+	$terms = QuoteResponse\terms( $commission );
+	$note  = (string) ( $commission['maker_note'] ?? '' );
+
+	if ( '' !== $note ) {
+		$terms[ __( 'Your note', 'producerkit' ) ] = $note;
+	}
+
+	if ( ! $terms || in_array( $commission['status'], [ 'new', 'quoted' ], true ) ) {
+		return;
+	}
+
+	echo '<details style="margin-top:.4em;font-size:12px;"><summary style="cursor:pointer;">' . esc_html__( 'What the price covers', 'producerkit' ) . '</summary>';
+	foreach ( $terms as $label => $words ) {
+		printf( '<p style="margin:.5em 0;"><strong>%s</strong><br>%s</p>', esc_html( $label ), nl2br( esc_html( $words ) ) );
+	}
+	echo '</details>';
 }
 
 /**
@@ -490,6 +659,7 @@ function render_script(): void {
 			/* translators: 1: amount of money, 2: amount of money. */
 			'split'     => __( '%1$s when they accept, %2$s when the piece is finished', 'producerkit' ),
 			'tooMuch'   => __( 'That is more than the price.', 'producerkit' ),
+			'noUndo'    => __( 'Delete the files sent with this request? They cannot be brought back.', 'producerkit' ),
 		],
 	];
 	?>
@@ -503,10 +673,10 @@ function render_script(): void {
 			out.style.color = isError ? '#d63638' : '#2271b1';
 		}
 
-		function post( url, body, done ) {
+		function post( url, body, done, method ) {
 			say( cfg.i18n.saving, false );
 			fetch( url, {
-				method: 'POST',
+				method: method || 'POST',
 				credentials: 'same-origin',
 				headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.nonce },
 				body: JSON.stringify( body || {} )
@@ -571,7 +741,15 @@ function render_script(): void {
 					say( cfg.i18n.needPrice, true );
 					return;
 				}
-				var quote = { price: price, estimated_date: date };
+				var rounds = row.querySelector( '.pkit-revisions' ).value;
+				var quote = {
+					price: price,
+					estimated_date: date,
+					scope: row.querySelector( '.pkit-scope' ).value,
+					revisions: '' === rounds ? null : parseInt( rounds, 10 ),
+					usage_rights: row.querySelector( '.pkit-usage' ).value,
+					maker_note: row.querySelector( '.pkit-note' ).value
+				};
 				var deposit = row.querySelector( '.pkit-deposit' ).value;
 				if ( '' !== deposit ) {
 					quote.deposit = deposit;
@@ -580,6 +758,12 @@ function render_script(): void {
 				post( cfg.root + '/' + id + '/quote', quote, function () {
 					window.location.reload();
 				} );
+			}
+
+			if ( e.target.classList.contains( 'pkit-delete-files' ) && window.confirm( cfg.i18n.noUndo ) ) {
+				post( cfg.root + '/' + id + '/files', {}, function () {
+					window.location.reload();
+				}, 'DELETE' );
 			}
 
 			if ( e.target.classList.contains( 'pkit-set-status' ) ) {

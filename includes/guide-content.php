@@ -15,7 +15,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 return [
-	'source_hash' => '9fc8eb4d3e8087dd9ac2af0bbf61c652d05f60eaedc21606e35b0400a10e4786',
+	'source_hash' => '0eb0dbf2c77dd884bdfc1b558b5432929f0c0a7b4b23f4e7f3f1f0a87d9c8489',
 	'html'        => <<<'PKITGUIDE'
 <h1>Getting Started with ProducerKit</h1>
 <p>Welcome! This guide walks you through setting up your website's tools — your {{place_lower}} status, availability board, events, and more. You don't need to know how to code. Everything here happens through the WordPress admin.</p>
@@ -35,6 +35,7 @@ inside the <strong>ProducerKit</strong> menu.</p>
 <p><strong>Taking money up front</strong>: by default a pre-order is a reservation and nothing is charged. If you use WooCommerce, you can mark a product to take a <strong>deposit</strong> or the <strong>full price</strong> when someone orders it. First go to <strong>ProducerKit</strong> and press <strong>Switch on</strong> beside <strong>WooCommerce Settlement</strong> in the <strong>Modules</strong> table; it starts off. WooCommerce also needs an online payment method switched on, under <strong>WooCommerce → Settings → Payments</strong>. Cash on delivery doesn't count. Then open the <strong>Pre-Order Payment</strong> panel when editing that product, and give it one clear price, like &quot;$40&quot;. A $50 deposit on a nucleus colony takes $100 for two and leaves $300 for pickup; anything else in the same order still asks for nothing.</p>
 <p>The customer goes on to the payment page as they order, and gets the link by email too. Paying confirms the order. Until then it says &quot;not paid&quot; under <strong>ProducerKit → Pre-Orders</strong> and stays off the harvest list, unless you confirm it yourself. The balance is yours to collect either way: press <strong>Email payment link</strong>, or take it at the table and press <strong>Paid in person</strong>. If somebody cancels after paying, you get an email. Nothing is refunded for you; do that in WooCommerce.</p>
 <p><strong>Quotes</strong>: when you send a quote, <strong>Up front</strong> says how much of the price you want when it's accepted. Put 100% for the full price, 50% for half, 0 for nothing until the piece is finished, or choose an amount instead of a percentage. The line below shows what that comes to, and the customer sees the same terms before they accept.</p>
+<p>Open <strong>What the price covers</strong> to add what is included, how many rounds of changes, how the work can be used, and a note. All of it is optional. The customer sees it before accepting, and it stays on the request for both of you.</p>
 <p>With <strong>WooCommerce Settlement</strong> switched on, somebody who accepts goes on to pay that amount, and gets the link by email too. Paying moves the request to <strong>In progress</strong>. When you press <strong>Complete</strong>, they are emailed a link for the rest. What they have paid is on the same screen where you send quotes, with the same two buttons. If the customer said yes on the phone, press <strong>Accepted</strong> yourself, then <strong>Email payment link</strong>. Without WooCommerce, the customer is told the terms and that you will be in touch about payment.</p>
 <p><strong>Selling online</strong>: pre-orders are for pickup. To sell something you ship, or that comes in sizes, set it up as a WooCommerce product first, with its sizes, prices, stock and shipping. With <strong>WooCommerce Settlement</strong> switched on, edit the product in ProducerKit, open the <strong>Online Shop</strong> panel and choose the WooCommerce product under <strong>Sold as</strong>. Its page then shows the shop's price and a <strong>Buy online</strong> button, and &quot;Sold out online&quot; once it's gone. Change the price in WooCommerce and it changes everywhere.</p>
 <p>After the first one, you needn't set each product up by hand. In the same panel, under <strong>Copy sizes and prices from</strong>, choose a WooCommerce product that already has the right ones, and press <strong>Create shop product</strong>. You get a draft with this product's name, picture and text. Check it, enter how many you have if you count stock, and publish it in WooCommerce to put it on sale.</p>
@@ -205,7 +206,7 @@ Milling Notes and the other reading Baking Notes.</p>
 <h3>Taking orders</h3>
 <ul>
 <li><strong>Pre-Order Form</strong>: Visitors reserve products for a pickup date. See <em>Payments, QR Codes, and Pre-Orders</em> above.</li>
-<li><strong>Request Form</strong>: For things you make to order — a commission, an inquiry about bulk honey, a special order. Visitors describe what they want, you quote a price and a date, and they accept or decline from a link in their email. Needs the Commissions module. The form and its emails use your trade's own word for the job, so nobody is asked to &quot;commission a piece&quot; of honey.</li>
+<li><strong>Request Form</strong>: For things you make to order — a commission, an inquiry about bulk honey, a special order. Visitors describe what they want, you quote a price and a date, and they accept or decline from a link in their email. They can add links, and photos or PDFs if you switch on <strong>Let them send files</strong> in the block's settings. Needs the Commissions module. The form and its emails use your trade's own word for the job, so nobody is asked to &quot;commission a piece&quot; of honey.</li>
 </ul>
 <hr>
 <h2>Step 6: Create Your First Event</h2>
@@ -360,7 +361,7 @@ from your own delivery notes.</p>
 <li><strong>Events sort by date.</strong> Upcoming events appear in chronological order. An event moves to the &quot;Past&quot; section once it ends, and stops taking RSVPs. If you give no end, that is midnight on the day it starts.</li>
 <li><strong>The sidebar panels save with the post.</strong> All the Location, Product, and Event fields in the sidebar save when you click Update or Publish — no separate save button needed.</li>
 <li><strong>Admin columns save you time.</strong> The list tables for Products, Events, and Locations show key info at a glance. Use the column headers to sort.</li>
-<li><strong>You'll get email notifications.</strong> When someone RSVPs or your {{place_lower}} status is toggled, you'll get an email. These can be turned off if they get noisy — just ask Jerome.</li>
+<li><strong>You'll get email notifications.</strong> When someone RSVPs or your {{place_lower}} status is toggled, you'll get an email. To stop them, switch off <strong>Notifications</strong> in the Modules table on the ProducerKit dashboard. That stops the emails to your customers too, such as quotes and booking confirmations.</li>
 <li><strong>Export before you import.</strong> If you're doing a bulk product update, export your current products first to get the CSV format, make changes in a spreadsheet, then re-import.</li>
 </ul>
 <hr>

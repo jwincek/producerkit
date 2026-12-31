@@ -369,6 +369,7 @@ final class DataRetentionTest extends WP_UnitTestCase {
 		update_option( 'pkit_disabled_modules', [ 'commissions' ] );
 		update_option( 'pkit_offered_pages', [ 'catalog' ] );
 		update_option( 'pkit_commission_deposit_percent', 50.0 );
+		update_option( 'pkit_commission_terms', [ 'revisions' => 2 ] );
 		update_option( 'pkit_style', 'professional' );
 
 		$producer = self::factory()->user->create();
@@ -383,12 +384,37 @@ final class DataRetentionTest extends WP_UnitTestCase {
 		$this->assertFalse( get_option( 'pkit_disabled_modules' ) );
 		$this->assertFalse( get_option( 'pkit_offered_pages' ) );
 		$this->assertFalse( get_option( 'pkit_commission_deposit_percent' ) );
+		$this->assertFalse( get_option( 'pkit_commission_terms' ) );
 		$this->assertFalse( get_option( 'pkit_style' ) );
 		$this->assertSame( '', get_user_meta( $producer, 'pkit_producer_name', true ) );
 		$this->assertSame( '', get_user_meta( $producer, 'pkit_producer_profile', true ) );
 
 		$this->assertInstanceOf( WP_Post::class, get_post( $page ), 'A generated page is an ordinary page by now, and may have been edited.' );
 		$this->assertSame( '', get_post_meta( $page, '_pkit_generated_page', true ), 'The marker should not outlive the plugin that set it.' );
+	}
+
+	/**
+	 * What strangers sent in is customers' data, and goes with the rest of it.
+	 */
+	public function test_files_sent_with_requests_go_only_with_the_requests(): void {
+		$uploads = get_temp_dir() . 'pkit-' . wp_generate_password( 12, false );
+		add_filter( 'upload_dir', fn ( array $dirs ): array => array_merge( $dirs, [ 'basedir' => $uploads ] ), 1 );
+		\ProducerKit\Commissions\Files\prepare_folder();
+		file_put_contents( $uploads . '/producerkit-requests/abc', 'x' );
+		file_put_contents( $uploads . '/somebody-elses.jpg', 'x' );
+
+		update_option( 'pkit_delete_data_on_uninstall', 0 );
+		$this->run_uninstall();
+		$this->assertFileExists( $uploads . '/producerkit-requests/abc' );
+		$this->assertFalse( wp_next_scheduled( 'pkit_request_files_cleanup' ) );
+
+		update_option( 'pkit_delete_data_on_uninstall', 1 );
+		$this->run_uninstall();
+		$this->assertDirectoryDoesNotExist( $uploads . '/producerkit-requests' );
+		$this->assertFileExists( $uploads . '/somebody-elses.jpg' );
+
+		unlink( $uploads . '/somebody-elses.jpg' );
+		rmdir( $uploads );
 	}
 
 	private function an_event(): int {

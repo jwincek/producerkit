@@ -97,21 +97,6 @@ final class RequestsTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A tripped honeypot returns false — "pretend it worked" — rather than an
-	 * error, so a bot is not told which field gave it away.
-	 */
-	public function test_guard_fakes_success_when_the_honeypot_trips(): void {
-		$result = Requests\guard( [ 'name' => 'Bot' ], 'preorder', 'gotcha' );
-
-		$this->assertFalse( $result );
-		$this->assertNotWPError( $result );
-	}
-
-	public function test_guard_allows_a_clean_submission(): void {
-		$this->assertTrue( Requests\guard( [ 'name' => 'A Person' ], 'preorder', '' ) );
-	}
-
-	/**
 	 * Onsite Spam Guard is an optional dependency. With it absent the form
 	 * must stay open — failing closed would take every site without it
 	 * offline — and the honeypot plus rate limiter still apply.
@@ -127,9 +112,9 @@ final class RequestsTest extends WP_UnitTestCase {
 	/**
 	 * These three names are Onsite Spam Guard's published contract, not ours.
 	 * It falls back to reading them from $_POST, which is empty for a JSON
-	 * REST body — so a REST caller that does not forward them has the guard
-	 * score a blank submission. Getting these wrong fails silently, which is
-	 * why they are pinned here.
+	 * REST body, so a caller that takes JSON and does not forward them has the
+	 * guard score a blank submission. Getting these wrong fails silently, which
+	 * is why they are pinned here.
 	 *
 	 * @see simple_spam_shield_check() in onsite-spam-guard/includes/api.php
 	 */

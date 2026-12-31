@@ -51,7 +51,8 @@ ProducerKit gives small farms, makers, beekeepers and market gardeners a complet
 * **Ask, quote, agree** — a customer describes what they want, you quote a price and a date, and they accept or decline from a link in their email. The confirmation page shows the terms before anything is agreed.
 * **Deposits on quotes** — ask for the full price when a quote is accepted, or for part of it, or for nothing until the piece is finished. WooCommerce can collect both payments for you.
 * **Called what your trade calls it.** A potter takes commissions; a beekeeper asked about bulk honey, queens or wax answers an inquiry, and a grower takes a special order. The form, the emails, the confirmation page and the admin menu all follow your producer profile, so nobody's customer is asked to "commission a piece" of honey.
-* **A request form block** whose type and material options come from your producer profile.
+* **A request form block** whose type and material options come from your producer profile. Customers can add links, and photos or PDFs if you let them.
+* **Quotes that say what they cover** — what is included, how many rounds of changes, and how the work can be used.
 * **An admin queue** with an enforced status flow, quotes that can be revised or reissued, and five emails.
 
 = Print and search =
@@ -120,6 +121,12 @@ Write operations require `edit_posts`. Anything that touches a customer's contac
 RSVPs store the name, optional email, party size, and note a visitor submits, in a table on your own site. Nothing is sent to any external service.
 
 A guest who leaves an email address gets a link to their own booking and can cancel it themselves. Deleting an event removes its RSVPs. If you delete the plugin, you choose under **ProducerKit → Producer Profile** whether your content goes with it; the default is to leave it alone.
+
+= What happens to files customers send with a request? =
+
+They stay on your own site. The Request Form only takes files if you switch that on in the block's settings, and then only pictures and PDFs. They are kept in a private folder, not in your Media Library, and only people who can see requests can open them. They are deleted 90 days after the request is finished or goes quiet, or as soon as you press **Delete files**.
+
+If your server runs nginx, ask your host to block the folder `wp-content/uploads/producerkit-requests`. Its files have long random names that nobody could guess, but nginx ignores the file that locks the folder.
 
 = Do pre-orders process payments? =
 

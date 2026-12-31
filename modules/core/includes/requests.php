@@ -77,9 +77,15 @@ function honeypot_tripped( mixed $value ): bool {
 /**
  * The hidden field names Onsite Spam Guard looks for.
  *
- * Its public contract, not our choice of names. It falls back to reading
- * these from $_POST, which is empty for a JSON REST body — so a REST caller
- * has to forward them explicitly or the guard evaluates a blank submission.
+ * Its public contract, not our choice of names. Anything it is not handed it
+ * looks for in $_POST, which is empty for a JSON REST body, so a caller that
+ * takes JSON has to forward these or the guard evaluates a blank submission.
+ *
+ * The first is a trap box, and forwarding is not enough for that one: it is
+ * called something different on every site, so that a bot cannot learn to skip
+ * it, and only the plugin knows what. A form with the plugin's fields in it
+ * should be sent form-encoded, and the trap left out of what is forwarded when
+ * it did not arrive under this name, so that the plugin looks for itself.
  *
  * @return string[]
  */
@@ -115,24 +121,4 @@ function check_spam( array $fields, string $context ): bool|\WP_Error {
 	$result = simple_spam_shield_check( $fields, $context );
 
 	return is_wp_error( $result ) ? $result : true;
-}
-
-/**
- * Run the guards that do not depend on how a request is stored.
- *
- * Returns a WP_Error the caller can surface, or `false` to mean "silently
- * accept" — the honeypot path, where telling a bot it was caught only helps
- * it try again.
- *
- * @param array<string, mixed> $fields   Submitted values.
- * @param string               $context  Form label for the spam plugin.
- * @param mixed                $honeypot The honeypot field's value.
- * @return true|false|\WP_Error True to proceed, false to fake success.
- */
-function guard( array $fields, string $context, mixed $honeypot = '' ): bool|\WP_Error {
-	if ( honeypot_tripped( $honeypot ) ) {
-		return false;
-	}
-
-	return check_spam( $fields, $context );
 }

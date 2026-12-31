@@ -39,11 +39,30 @@ const COMMISSION_SCHEMA = [
 		'product_type'   => [ 'type' => 'string' ],
 		'material'       => [ 'type' => 'string' ],
 		'budget_range'   => [ 'type' => 'string' ],
+		'links'          => [
+			'type'  => 'array',
+			'items' => [ 'type' => 'string' ],
+		],
+		// What was sent, not where it is. Opening one takes a person.
+		'files'          => [
+			'type'  => 'array',
+			'items' => [
+				'type'       => 'object',
+				'properties' => [
+					'name' => [ 'type' => 'string' ],
+					'type' => [ 'type' => 'string' ],
+					'size' => [ 'type' => 'integer' ],
+				],
+			],
+		],
 		'deadline'       => [ 'type' => [ 'string', 'null' ] ],
 		'status'         => [ 'type' => 'string' ],
 		'quoted_price'   => [ 'type' => [ 'number', 'null' ] ],
 		'quoted_deposit' => [ 'type' => [ 'number', 'null' ] ],
 		'estimated_date' => [ 'type' => [ 'string', 'null' ] ],
+		'scope'          => [ 'type' => 'string' ],
+		'revisions'      => [ 'type' => [ 'integer', 'null' ] ],
+		'usage_rights'   => [ 'type' => 'string' ],
 		'maker_note'     => [ 'type' => 'string' ],
 		'product_id'     => [ 'type' => 'integer' ],
 		'created_at'     => [ 'type' => 'string' ],
@@ -174,7 +193,8 @@ add_action(
 						(string) ( $input['estimated_date'] ?? '' ),
 						(string) ( $input['maker_note'] ?? '' ),
 						isset( $input['deposit'] ) ? (float) $input['deposit'] : null,
-						(string) ( $input['deposit_kind'] ?? 'percent' )
+						(string) ( $input['deposit_kind'] ?? 'percent' ),
+						array_intersect_key( $input, array_flip( [ 'scope', 'revisions', 'usage_rights' ] ) )
 					);
 
 					if ( is_wp_error( $result ) ) {
@@ -219,6 +239,20 @@ add_action(
 						'estimated_date' => [
 							'type'        => 'string',
 							'description' => 'Optional estimated ready date (YYYY-MM-DD).',
+						],
+						'scope'          => [
+							'type'        => 'string',
+							'description' => 'Optional list of what the price includes.',
+						],
+						'revisions'      => [
+							'type'        => 'integer',
+							'description' => 'Optional number of rounds of changes the price includes. 0 says that there are none; leave it out to say nothing about them.',
+							'minimum'     => 0,
+							'maximum'     => 99,
+						],
+						'usage_rights'   => [
+							'type'        => 'string',
+							'description' => 'Optional statement of how the customer can use the finished work.',
 						],
 						'maker_note'     => [
 							'type'        => 'string',

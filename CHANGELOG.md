@@ -78,13 +78,55 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `--pkit-label-case`, `--pkit-label-spacing`, `--pkit-label-weight` and
   `--pkit-note-style`.
 
+- **Links and files with a request.** Somebody who wants a logo has one already,
+  and somebody who wants a poster has a photo. The Request Form now has a box
+  for links, and can take files: switch on **Let them send files** in the
+  block's settings. The starter page for a visual arts studio or a screen
+  printer has it on.
+
+  A request can bring up to five files of 10 MB each, or less if your server
+  says so: JPG, PNG, GIF, WEBP and PDF. They are checked by what is in them, not
+  by their names. They stay out of the Media Library, in a private folder, and
+  open from your requests screen for people who can see requests. They are
+  deleted 90 days after the request is finished or goes quiet, or when you press
+  **Delete files**. The words and links stay.
+
+  For developers, `pkit_request_file_limits` changes the numbers and
+  `pkit_request_file_types` the kinds.
+
+- **What a quote covers.** Under **What the price covers**, a quote can list
+  what is included, how many rounds of changes, how the work can be used, and a
+  note. The customer reads them in the email and again before accepting, and
+  both of you can look them up afterwards. The next quote starts with the same
+  rounds and the same words about use.
+
 ### Changed
 
 - The pages customers open from an email, for a quote, a pre-order or a booking,
   set out their details in two columns with lines between, like a product's page.
   They used to be a plain indented list.
 
+- Your requests screen shows the whole of what somebody asked for. It used to
+  stop after forty words.
+
 ### Fixed
+
+- **Bots that fell for Onsite Spam Guard's trap got through the Request Form.**
+  That plugin hides a box for bots to fill in, and the form was sent in a way it
+  could not read. Its check on mouse and keyboard activity, if you had switched
+  it on, was always sent blank too. Both work now.
+
+- **A request that was sent back can be sent again at once.** Anything wrong with
+  it is found before Onsite Spam Guard sees it. That plugin turns away the same
+  message twice in a minute, so somebody who fixed a wrong date was told they
+  were repeating themselves.
+
+- **The Request Form says thank you.** It hid its own message along with the
+  form, so a customer who had just sent a request saw an empty page.
+
+- Quoting again keeps your note to the customer. The note could only be set
+  through the REST API or an AI agent, and the next quote sent from the requests
+  screen wiped it.
 
 - The Stand Hours Schedule has the line around it that it was meant to have.
   Its rounded corners were cutting it off.

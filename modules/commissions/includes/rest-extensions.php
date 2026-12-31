@@ -12,6 +12,7 @@
  *   GET    /commissions                          list, optionally by status
  *   POST   /commissions/{id}/quote               send a quote
  *   POST   /commissions/{id}/status              move the status on
+ *   DELETE /commissions/{id}/files               delete what they sent with it
  *
  * The public accept/decline routes authenticate with the quote token alone —
  * the guest has no account, and the token is the capability. They are POST
@@ -23,6 +24,7 @@ declare(strict_types=1);
 
 namespace ProducerKit\Commissions\REST;
 
+use ProducerKit\Commissions\Files;
 use ProducerKit\Commissions\Payments;
 use ProducerKit\Commissions\Store;
 
@@ -90,6 +92,25 @@ function register_routes(): void {
 					'default'           => 'percent',
 					'validate_callback' => 'rest_validate_request_arg',
 				],
+				'scope'        => [
+					'type'              => 'string',
+					'validate_callback' => 'rest_validate_request_arg',
+				],
+				// Null for one that says nothing about changes. 0 says there are none.
+				'revisions'    => [
+					'type'              => [ 'integer', 'null' ],
+					'minimum'           => 0,
+					'maximum'           => 99,
+					'validate_callback' => 'rest_validate_request_arg',
+				],
+				'usage_rights' => [
+					'type'              => 'string',
+					'validate_callback' => 'rest_validate_request_arg',
+				],
+				'maker_note'   => [
+					'type'              => 'string',
+					'validate_callback' => 'rest_validate_request_arg',
+				],
 			],
 		]
 	);
@@ -100,6 +121,16 @@ function register_routes(): void {
 		[
 			'methods'             => \WP_REST_Server::CREATABLE,
 			'callback'            => __NAMESPACE__ . '\\status',
+			'permission_callback' => fn () => current_user_can( Store\manage_cap() ),
+		]
+	);
+
+	register_rest_route(
+		NAMESPACE_V1,
+		'/commissions/(?P<id>\d+)/files',
+		[
+			'methods'             => \WP_REST_Server::DELETABLE,
+			'callback'            => __NAMESPACE__ . '\\delete_files',
 			'permission_callback' => fn () => current_user_can( Store\manage_cap() ),
 		]
 	);
@@ -127,28 +158,19 @@ function create_args(): array {
 		'material'     => [ 'type' => 'string' ],
 		'budget_range' => [ 'type' => 'string' ],
 		'deadline'     => [ 'type' => 'string' ],
+		// One to a line.
+		'links'        => [ 'type' => 'string' ],
+		// Printed by a form that takes files. The files themselves come as files
+		// do, in a box named files[].
+		'files_key'    => [ 'type' => 'string' ],
 		// Honeypot. Named for what a bot expects to see, not what it does.
 		'website'      => [ 'type' => 'string' ],
 	] + array_fill_keys(
-		// Onsite Spam Guard's hidden fields. Declared so they survive into the
-		// handler: the guard falls back to $_POST, which is empty for a JSON
-		// body, so a REST submission has to carry them itself.
+		// Onsite Spam Guard's hidden fields, under the names it publishes. Its
+		// trap box usually comes under another one, which it finds for itself.
 		\ProducerKit\Core\Requests\spam_guard_fields(),
 		[ 'type' => 'string' ]
 	);
-}
-
-/**
- * A manually registered arg gets no validate_callback by default, so `type`
- * alone is documentation rather than enforcement: {"name":{"a":1}} reached
- * (string) and stored the row as the literal "Array".
- */
-function is_scalar_param( mixed $value ): bool|\WP_Error {
-	if ( is_scalar( $value ) || null === $value ) {
-		return true;
-	}
-
-	return new \WP_Error( 'rest_invalid_param', __( 'That field must be a single value.', 'producerkit' ), [ 'status' => 400 ] );
 }
 
 /**
@@ -182,6 +204,9 @@ function create( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 		'material'     => (string) $request->get_param( 'material' ),
 		'budget_range' => (string) $request->get_param( 'budget_range' ),
 		'deadline'     => (string) $request->get_param( 'deadline' ),
+		'links'        => (string) $request->get_param( 'links' ),
+		'files'        => $request->get_file_params()['files'] ?? null,
+		'files_key'    => (string) $request->get_param( 'files_key' ),
 		'honeypot'     => (string) $request->get_param( 'website' ),
 	];
 
@@ -261,13 +286,20 @@ function with_payment( array $commission ): array {
 function quote( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 	$deposit = $request->get_param( 'deposit' );
 	$kind    = (string) $request->get_param( 'deposit_kind' );
+	$rounds  = $request->get_param( 'revisions' );
+	$terms   = [
+		'scope'        => (string) $request->get_param( 'scope' ),
+		'revisions'    => null === $rounds ? null : (int) $rounds,
+		'usage_rights' => (string) $request->get_param( 'usage_rights' ),
+	];
 	$result  = Store\send_quote(
 		(int) $request->get_param( 'id' ),
 		(float) $request->get_param( 'price' ),
 		(string) $request->get_param( 'estimated_date' ),
 		(string) $request->get_param( 'maker_note' ),
 		null === $deposit ? null : (float) $deposit,
-		$kind
+		$kind,
+		$terms
 	);
 
 	if ( is_wp_error( $result ) ) {
@@ -279,6 +311,18 @@ function quote( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 	// An amount of money was right for one price and says nothing about the next.
 	if ( null !== $deposit && 'percent' === $kind ) {
 		update_option( Store\USUAL_DEPOSIT_OPTION, (float) $deposit );
+	}
+
+	// So are these two, by and large. What is included is different every time.
+	if ( $request->has_param( 'revisions' ) || $request->has_param( 'usage_rights' ) ) {
+		update_option(
+			Store\USUAL_TERMS_OPTION,
+			[
+				'revisions'    => $result['revisions'],
+				'usage_rights' => $result['usage_rights'],
+			],
+			false
+		);
 	}
 
 	return new \WP_REST_Response( $result );
@@ -296,4 +340,16 @@ function status( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 	}
 
 	return new \WP_REST_Response( $result );
+}
+
+function delete_files( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
+	$commission = Store\get( (int) $request->get_param( 'id' ) );
+
+	if ( null === $commission ) {
+		return new \WP_Error( 'not_found', __( 'Commission not found.', 'producerkit' ), [ 'status' => 404 ] );
+	}
+
+	Files\discard_for( $commission );
+
+	return new \WP_REST_Response( Store\to_public( (array) Store\get( (int) $commission['id'] ) ) );
 }

@@ -439,6 +439,15 @@ class DefaultPagesTest extends WP_UnitTestCase {
 
 	/* ── What the pages contain ────────────────────────── */
 
+	/** A designer needs to see the logo. Nobody else is given a box for files unasked. */
+	public function test_the_request_form_takes_files_where_the_job_starts_from_one(): void {
+		$this->trade( 'visual-arts' );
+		$this->assertStringContainsString( '"showFiles":true', DefaultPages\definitions()['requests']['content']() );
+
+		$this->trade( 'pottery' );
+		$this->assertStringNotContainsString( 'showFiles', DefaultPages\definitions()['requests']['content']() );
+	}
+
 	/**
 	 * Titles follow the trade, so a musician is not sent to a "Calendar".
 	 */

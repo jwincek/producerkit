@@ -119,6 +119,9 @@ function get( string $slug ): ?array {
 			// Sells what there is this week, from a stand or a counter. It
 			// decides what the starter home page leads with.
 			'from_a_stand'    => false,
+			// Needs to see things before quoting, such as a logo to work from.
+			// It decides whether the starter request form takes files.
+			'takes_files'     => false,
 		]
 	);
 

@@ -79,12 +79,19 @@ function block( string $name, array $attrs = [] ): string {
  * it keeps a farm's home page too.
  */
 function sells_from_a_stand(): bool {
+	return ! \ProducerKit\is_module_active( 'producer-profiles' ) || any_trade( 'from_a_stand' );
+}
+
+/**
+ * Whether any of the site's trades says yes to one of a profile's questions.
+ */
+function any_trade( string $flag ): bool {
 	if ( ! \ProducerKit\is_module_active( 'producer-profiles' ) ) {
-		return true;
+		return false;
 	}
 
 	foreach ( Profiles\active_profiles() as $profile ) {
-		if ( ! empty( $profile['from_a_stand'] ) ) {
+		if ( ! empty( $profile[ $flag ] ) ) {
 			return true;
 		}
 	}
@@ -184,7 +191,7 @@ function definitions(): array {
 			'about'   => __( 'A form for asking you to make something.', 'producerkit' ),
 			'needs'   => module_needed( 'commissions' ),
 			'block'   => 'producerkit/commission-form',
-			'content' => static fn (): string => block( 'commission-form' ),
+			'content' => static fn (): string => block( 'commission-form', any_trade( 'takes_files' ) ? [ 'showFiles' => true ] : [] ),
 		],
 	];
 }

@@ -23,13 +23,14 @@ declare(strict_types=1);
 
 namespace ProducerKit\Commissions\Store;
 
+use ProducerKit\Commissions\Files;
 use ProducerKit\Core\Deposits;
 use ProducerKit\Core\Requests;
 
 defined( 'ABSPATH' ) || exit;
 
 /** Schema version; bumped to trigger the self-heal below. */
-const DB_VERSION = '1.1.0';
+const DB_VERSION = '1.3.0';
 
 /** Max commission requests from one IP per hour. */
 const RATE_LIMIT_PER_IP = 3;
@@ -58,8 +59,38 @@ const QUOTE_TTL_DAYS = 30;
 /** The share of a price last asked for up front, which the next quote starts at. */
 const USUAL_DEPOSIT_OPTION = 'pkit_commission_deposit_percent';
 
+/** The changes and the use last allowed for, which the next quote starts at. */
+const USUAL_TERMS_OPTION = 'pkit_commission_terms';
+
 /** Longest accepted free-text description. */
 const MAX_DESCRIPTION = 5000;
+
+/** Most links one request can bring. */
+const MAX_LINKS = 5;
+
+/** What this form is called when Onsite Spam Guard is asked about it. */
+const SPAM_CONTEXT = 'commission';
+
+/**
+ * Tell Onsite Spam Guard about the form, so that it has a name on that
+ * plugin's settings page, and a limit on links that suits it.
+ *
+ * Its usual limit is three, which is right for a comment. Somebody asking for
+ * a logo may well send five things they like, in the box this form has for
+ * them, and mention another. Whatever the owner has set there still wins.
+ */
+add_filter(
+	'simple_spam_shield_contexts',
+	static function ( mixed $contexts ): array {
+		$contexts                 = is_array( $contexts ) ? $contexts : [];
+		$contexts[ SPAM_CONTEXT ] = [
+			'label'    => __( 'ProducerKit request form', 'producerkit' ),
+			'defaults' => [ 'simple_spam_shield_link_limit_max' => 10 ],
+		];
+
+		return $contexts;
+	}
+);
 
 add_action(
 	'plugins_loaded',
@@ -99,11 +130,16 @@ function schema_sql( string $table ): string {
         product_type   VARCHAR(100)    NOT NULL DEFAULT '',
         material       VARCHAR(100)    NOT NULL DEFAULT '',
         budget_range   VARCHAR(40)     NOT NULL DEFAULT '',
+        links          TEXT            DEFAULT NULL,
+        files          TEXT            DEFAULT NULL,
         deadline       DATE            DEFAULT NULL,
         status         VARCHAR(20)     NOT NULL DEFAULT 'new',
         quoted_price   DECIMAL(10,2)   DEFAULT NULL,
         quoted_deposit DECIMAL(10,2)   DEFAULT NULL,
         estimated_date DATE            DEFAULT NULL,
+        scope          TEXT            DEFAULT NULL,
+        revisions      SMALLINT UNSIGNED DEFAULT NULL,
+        usage_rights   TEXT            DEFAULT NULL,
         maker_note     TEXT            NOT NULL,
         quote_token    VARCHAR(64)     NOT NULL DEFAULT '',
         quote_expires  DATETIME        DEFAULT NULL,
@@ -218,39 +254,24 @@ function budget_ranges(): array {
  *     material?:     string,
  *     budget_range?: string,
  *     deadline?:     string,
+ *     links?:        string,
+ *     files?:        mixed,
+ *     files_key?:    string,
  *     honeypot?:     string,
- * } $data
+ * } $data Links are one to a line; files are as PHP gives them.
  * @return array|\WP_Error Public-safe commission on success.
  */
 function create( array $data ): array|\WP_Error {
 	global $wpdb;
 
-	// The guard scores content/author/email, and needs its own hidden fields
-	// forwarded because $_POST is empty for a JSON REST body.
-	$guard_fields = [
-		'content' => trim( (string) ( $data['description'] ?? '' ) ),
-		'author'  => (string) ( $data['name'] ?? '' ),
-		'email'   => (string) ( $data['email'] ?? '' ),
-	];
-	foreach ( Requests\spam_guard_fields() as $field ) {
-		if ( isset( $data[ $field ] ) ) {
-			$guard_fields[ $field ] = (string) $data[ $field ];
-		}
-	}
-
-	$guard = Requests\guard( $guard_fields, 'commission', $data['honeypot'] ?? '' );
-
-	// False means the honeypot tripped: hand back a plausible receipt so the
-	// bot does not learn which field caught it.
-	if ( false === $guard ) {
+	// Hand back a plausible receipt, so the bot does not learn which field
+	// caught it.
+	if ( Requests\honeypot_tripped( $data['honeypot'] ?? '' ) ) {
 		return [
 			'id'     => 0,
 			'token'  => Requests\issue_token(),
 			'status' => 'new',
 		];
-	}
-	if ( is_wp_error( $guard ) ) {
-		return $guard;
 	}
 
 	$name = sanitize_text_field( $data['name'] ?? '' );
@@ -278,6 +299,18 @@ function create( array $data ): array|\WP_Error {
 		return new \WP_Error( 'invalid_deadline', __( 'That deadline is not a valid date.', 'producerkit' ) );
 	}
 
+	$links = parse_links( (string) ( $data['links'] ?? '' ) );
+	if ( is_wp_error( $links ) ) {
+		return $links;
+	}
+
+	// Looked over here and kept further down, so that nothing is put on the
+	// server for a request that goes no further.
+	$uploads = Files\check( $data['files'] ?? null, (string) ( $data['files_key'] ?? '' ) );
+	if ( is_wp_error( $uploads ) ) {
+		return $uploads;
+	}
+
 	$budget = sanitize_key( $data['budget_range'] ?? '' );
 	if ( '' !== $budget && ! isset( budget_ranges()[ $budget ] ) ) {
 		$budget = '';
@@ -299,6 +332,20 @@ function create( array $data ): array|\WP_Error {
 		return new \WP_Error( 'rate_limited', __( 'Too many requests from this connection. Please try again later.', 'producerkit' ) );
 	}
 
+	// Last, once there is nothing left to send back to be put right. The spam
+	// plugin remembers what it has passed and refuses to see it again for a
+	// minute, so somebody who fixed a wrong date and pressed Send again would
+	// be told they were repeating themselves.
+	$spam = Requests\check_spam( spam_fields( $data, $links, array_column( $uploads, 'name' ) ), SPAM_CONTEXT );
+	if ( is_wp_error( $spam ) ) {
+		return $spam;
+	}
+
+	$files = Files\store( $uploads );
+	if ( is_wp_error( $files ) ) {
+		return $files;
+	}
+
 	$row = [
 		'token'        => Requests\issue_token(),
 		'name'         => $name,
@@ -311,6 +358,8 @@ function create( array $data ): array|\WP_Error {
 		'product_type' => known_term_slug( $data['product_type'] ?? '', 'pkit_product_type' ),
 		'material'     => known_term_slug( $data['material'] ?? '', 'pkit_material' ),
 		'budget_range' => $budget,
+		'links'        => $links ? wp_json_encode( $links ) : null,
+		'files'        => $files ? wp_json_encode( $files ) : null,
 		'deadline'     => '' !== $deadline ? $deadline : null,
 		'status'       => 'new',
 		'maker_note'   => '',
@@ -320,7 +369,7 @@ function create( array $data ): array|\WP_Error {
 	$inserted = $wpdb->insert(
 		table_name(),
 		$row,
-		[ '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' ]
+		array_fill( 0, count( $row ), '%s' )
 	);
 
 	// Capture before set_transient(): that writes to wp_options and would
@@ -328,6 +377,7 @@ function create( array $data ): array|\WP_Error {
 	$id = (int) $wpdb->insert_id;
 
 	if ( ! $inserted || ! $id ) {
+		Files\discard( $files );
 		return new \WP_Error( 'db_error', __( 'Could not save the request.', 'producerkit' ) );
 	}
 
@@ -343,6 +393,92 @@ function create( array $data ): array|\WP_Error {
 	do_action( 'pkit_commission_created', $commission );
 
 	return $commission;
+}
+
+/**
+ * The links in what somebody typed into the box for them.
+ *
+ * Most people leave the https:// off, some put two on a line, and a map's
+ * address has commas in it.
+ *
+ * @return string[]|\WP_Error
+ */
+function parse_links( string $typed ): array|\WP_Error {
+	$links = [];
+
+	$words = [];
+
+	foreach ( preg_split( '/\R/u', $typed ) ?: [] as $line ) {
+		foreach ( preg_split( '/\s+/u', $line, -1, PREG_SPLIT_NO_EMPTY ) ?: [] as $word ) {
+			$words[] = [ rtrim( $word, ',;.' ), trim( $line ) ];
+		}
+	}
+
+	foreach ( $words as [ $word, $line ] ) {
+		if ( '' === $word ) {
+			continue;
+		}
+
+		$link = preg_match( '#^[a-z][a-z0-9+.-]*:#i', $word ) && ! preg_match( '/^[^:]+:\d+(\/|$)/', $word ) ? $word : 'https://' . $word;
+		$link = sanitize_url( $link, [ 'http', 'https' ] );
+		$host = (string) wp_parse_url( $link, PHP_URL_HOST );
+
+		// https://your-bank.com@example.com goes to example.com.
+		$disguised = null !== wp_parse_url( $link, PHP_URL_USER );
+
+		if ( $disguised || ! str_contains( trim( $host, '.' ), '.' ) || mb_strlen( $link ) > 2000 ) {
+			return new \WP_Error(
+				'invalid_link',
+				sprintf(
+					/* translators: %s: what the customer typed. */
+					__( '“%s” does not look like a link. Put one web address on each line.', 'producerkit' ),
+					wp_html_excerpt( $line, 60, '…' )
+				)
+			);
+		}
+
+		$links[] = $link;
+	}
+
+	$links = array_values( array_unique( $links ) );
+
+	if ( count( $links ) > MAX_LINKS ) {
+		/* translators: %d: number of links. */
+		return new \WP_Error( 'too_many_links', sprintf( _n( 'You can add %d link.', 'You can add up to %d links.', MAX_LINKS, 'producerkit' ), MAX_LINKS ) );
+	}
+
+	return $links;
+}
+
+/**
+ * What to show Onsite Spam Guard: everything the customer wrote, and whatever
+ * of its own came back under a name it publishes.
+ *
+ * Links and the names of files go in with the message, so that its limit on
+ * links and its list of words cover them too. It has no way to look inside a
+ * file. Files\check() is all that does.
+ *
+ * @param array<string, mixed> $data  As create() takes it.
+ * @param string[]             $links
+ * @param string[]             $names The names of the files.
+ * @return array<string, string>
+ */
+function spam_fields( array $data, array $links = [], array $names = [] ): array {
+	$fields = [
+		'content' => implode( "\n", array_filter( [ trim( (string) ( $data['description'] ?? '' ) ), ...$links, ...$names ] ) ),
+		'author'  => (string) ( $data['name'] ?? '' ),
+		'email'   => (string) ( $data['email'] ?? '' ),
+	];
+
+	foreach ( Requests\spam_guard_fields() as $field ) {
+		// One that did not come is left out, not sent as blank: a blank trap box
+		// is a person, and a missing one is the plugin's to go and find.
+		if ( isset( $data[ $field ] ) ) {
+			$fields[ $field ] = (string) $data[ $field ];
+		}
+	}
+
+	return $fields;
 }
 
 /* ───────────────────────────────────────────────
@@ -517,9 +653,14 @@ function count_by_status(): array {
  *                                 is accepted, leaving the rest until the piece is
  *                                 finished. Null for all of it, 0 for none.
  * @param string     $deposit_kind 'percent' or 'fixed', as Deposits\split_line() takes it.
+ * @param array{scope?: string, revisions?: int|null, usage_rights?: string} $terms
+ *                                 What the price covers: what they get, how many
+ *                                 rounds of changes, and what they may do with it.
+ *                                 Any left out is not mentioned, which is not the
+ *                                 same as 0 rounds.
  * @return array|\WP_Error The updated commission, including quote_token.
  */
-function send_quote( int $id, float $price, string $estimated_date = '', string $maker_note = '', ?float $deposit = null, string $deposit_kind = 'percent' ): array|\WP_Error {
+function send_quote( int $id, float $price, string $estimated_date = '', string $maker_note = '', ?float $deposit = null, string $deposit_kind = 'percent', array $terms = [] ): array|\WP_Error {
 	global $wpdb;
 
 	$commission = get( $id );
@@ -548,6 +689,11 @@ function send_quote( int $id, float $price, string $estimated_date = '', string 
 		return new \WP_Error( 'invalid_date', __( 'That estimated date is not a valid date.', 'producerkit' ) );
 	}
 
+	$revisions = $terms['revisions'] ?? null;
+	if ( null !== $revisions && ( $revisions < 0 || $revisions > 99 ) ) {
+		return new \WP_Error( 'invalid_revisions', __( 'Rounds of changes has to be between 0 and 99.', 'producerkit' ) );
+	}
+
 	$quote_token = Requests\issue_token();
 	$expires     = gmdate( 'Y-m-d H:i:s', time() + ( QUOTE_TTL_DAYS * DAY_IN_SECONDS ) );
 
@@ -558,12 +704,15 @@ function send_quote( int $id, float $price, string $estimated_date = '', string 
 			'quoted_price'   => number_format( $price, 2, '.', '' ),
 			'quoted_deposit' => null === $deposit ? null : number_format( $deposit, 2, '.', '' ),
 			'estimated_date' => '' !== $estimated_date ? $estimated_date : null,
+			'scope'          => sanitize_textarea_field( $terms['scope'] ?? '' ),
+			'revisions'      => $revisions,
+			'usage_rights'   => sanitize_textarea_field( $terms['usage_rights'] ?? '' ),
 			'maker_note'     => sanitize_textarea_field( $maker_note ),
 			'quote_token'    => $quote_token,
 			'quote_expires'  => $expires,
 		],
 		[ 'id' => $id ],
-		[ '%s', '%s', '%s', '%s', '%s', '%s', '%s' ],
+		[ '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s' ],
 		[ '%d' ]
 	);
 
@@ -793,11 +942,16 @@ function to_public( array $row, bool $with_quote_token = false ): array {
 		'product_type',
 		'material',
 		'budget_range',
+		'links',
+		'files',
 		'deadline',
 		'status',
 		'quoted_price',
 		'quoted_deposit',
 		'estimated_date',
+		'scope',
+		'revisions',
+		'usage_rights',
 		'maker_note',
 		'quote_expires',
 		'product_id',
@@ -813,6 +967,16 @@ function to_public( array $row, bool $with_quote_token = false ): array {
 
 	$row['id']         = (int) ( $row['id'] ?? 0 );
 	$row['product_id'] = (int) ( $row['product_id'] ?? 0 );
+	$row['links']      = json_decode( (string) ( $row['links'] ?? '' ), true ) ?: [];
+	// What they are, and not where: this can reach the customer.
+	$row['files'] = array_map(
+		static fn ( array $file ): array => array_intersect_key( $file, array_flip( [ 'name', 'type', 'size' ] ) ),
+		Files\of_row( $row )
+	);
+
+	$row['scope']        = (string) ( $row['scope'] ?? '' );
+	$row['usage_rights'] = (string) ( $row['usage_rights'] ?? '' );
+	$row['revisions']    = isset( $row['revisions'] ) ? (int) $row['revisions'] : null;
 
 	foreach ( [ 'quoted_price', 'quoted_deposit' ] as $money ) {
 		if ( isset( $row[ $money ] ) ) {

@@ -20,6 +20,8 @@ defined( 'ABSPATH' ) || exit;
 return [
 	'label'           => __( 'Visual Arts Studio', 'producerkit' ),
 	'description'     => __( 'Photography, prints, illustration and graphic design from one studio.', 'producerkit' ),
+	// The job starts from the client's own logo, photo or copy.
+	'takes_files'     => true,
 	'taxonomies'      => [ 'pkit_material', 'pkit_finish', 'pkit_component' ],
 	'names'           => [
 		'pkit_material'  => [ __( 'Medium', 'producerkit' ), __( 'Media', 'producerkit' ) ],

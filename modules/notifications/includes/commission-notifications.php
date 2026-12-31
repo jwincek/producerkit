@@ -74,7 +74,7 @@ function table_html( array $rows ): string {
 	$html = '<table style="border-collapse:collapse;width:100%;margin:12px 0;">';
 	foreach ( $rows as $label => $value ) {
 		$html .= '<tr><td style="' . $cell . 'color:#6b7280;">' . esc_html( (string) $label )
-			. '</td><td style="' . $cell . '"><strong>' . esc_html( $value ) . '</strong></td></tr>';
+			. '</td><td style="' . $cell . '"><strong>' . nl2br( esc_html( $value ) ) . '</strong></td></tr>';
 	}
 
 	return $html . '</table>';
@@ -94,6 +94,9 @@ function request_summary( array $commission ): string {
 				__( 'Material', 'producerkit' ) => Store\term_label( (string) ( $commission['material'] ?? '' ), 'pkit_material' ),
 				__( 'Budget', 'producerkit' )   => (string) ( Store\budget_ranges()[ $commission['budget_range'] ?? '' ] ?? '' ),
 				__( 'Deadline', 'producerkit' ) => '' === $deadline ? '' : LocalTime\format( $deadline, (string) get_option( 'date_format' ) ),
+				__( 'Links', 'producerkit' )    => implode( "\n", (array) ( $commission['links'] ?? [] ) ),
+				// Their names only. Somebody has to be signed in to open one.
+				__( 'Files', 'producerkit' )    => QuoteResponse\file_names( $commission ),
 			]
 		);
 }
@@ -106,6 +109,7 @@ function quote_summary( array $commission ): string {
 		[
 			__( 'Price', 'producerkit' )           => Payments\price( $commission ),
 			__( 'Estimated ready', 'producerkit' ) => QuoteResponse\estimated_date( $commission ),
+			...QuoteResponse\terms( $commission ),
 		]
 	);
 }
