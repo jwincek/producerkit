@@ -142,26 +142,41 @@ function standing_html( array $commission ): string {
  */
 function staff_payment_html( array $commission ): string {
 	$state = Payments\state( $commission );
+	$which = PaymentParts\outstanding( $state );
+	$html  = '';
 
-	if ( ! PaymentParts\is_owed( $state ) ) {
+	if ( '' === $which ) {
 		return '';
 	}
 
-	return '' === $state['problem']
-		? paragraph(
-			sprintf(
-				/* translators: %s: amount of money. */
-				__( '%s is due online. This moves to In progress once it is paid.', 'producerkit' ),
-				$state['amount']
-			)
-		)
-		: paragraph(
+	if ( '' !== $state['problem'] ) {
+		return paragraph(
 			sprintf(
 				/* translators: %s: what went wrong. */
 				__( 'Payment could not be asked for online: %s You can send the payment link yourself once that is sorted out.', 'producerkit' ),
 				$state['problem']
 			)
 		);
+	}
+
+	if ( 'now' === $which ) {
+		$html .= paragraph(
+			sprintf(
+				/* translators: %s: amount of money. */
+				__( '%s is due online. This moves to In progress once it is paid.', 'producerkit' ),
+				$state['now']['amount']
+			)
+		);
+	}
+
+	return null === $state['later'] ? $html : $html . paragraph(
+		sprintf(
+			/* translators: 1: amount of money, 2: the name of a button. */
+			__( 'You agreed to take %1$s when the piece is finished. They are asked for it when you press %2$s.', 'producerkit' ),
+			$state['later']['amount'],
+			__( 'Complete', 'producerkit' )
+		)
+	);
 }
 
 function staff_link_html(): string {
@@ -254,7 +269,7 @@ add_action(
 			return;
 		}
 
-		$body  = paragraph(
+		$body = paragraph(
 			sprintf(
 				/* translators: 1: customer name, 2: this trade's word for a commission, lowercase singular. */
 				__( 'Thank you, %1$s — your %2$s is confirmed.', 'producerkit' ),
@@ -326,7 +341,7 @@ add_action(
 			return;
 		}
 
-		$owed  = PaymentParts\is_owed( Payments\state( $commission ) );
+		$owed  = '' !== PaymentParts\outstanding( Payments\state( $commission ) );
 		$body  = paragraph( __( 'Your piece is done. We will be in touch about getting it to you.', 'producerkit' ) );
 		$body .= $owed ? payment_html( $commission ) : '';
 		$body .= standing_html( $commission );
@@ -346,15 +361,15 @@ add_action(
 /* ── Payment link → customer, when staff ask ───── */
 
 /**
- * Email a customer the link for paying.
+ * Email a customer the link for paying what they owe next.
  *
  * @param array $commission Public-safe commission data.
- * @param array $state      Where its payment stands, from Payments\state().
  */
-function send_payment_link( array $commission, array $state ): bool {
-	$word = Vocabulary\singular_lower();
+function send_payment_link( array $commission ): bool {
+	$word    = Vocabulary\singular_lower();
+	$payment = Payments\for_customer( $commission );
 
-	$body  = paragraph(
+	$body = paragraph(
 		sprintf(
 			/* translators: 1: customer name, 2: this trade's word for a commission, lowercase singular. */
 			__( 'Hi %1$s, this is about your %2$s.', 'producerkit' ),
@@ -363,8 +378,8 @@ function send_payment_link( array $commission, array $state ): bool {
 		)
 	);
 	$body .= quote_summary( $commission );
-	/* translators: %s: amount of money. */
-	$body .= paragraph_with_link( sprintf( __( 'You can pay %s online here:', 'producerkit' ), $state['amount'] ), $state['pay_url'] );
+	$body .= paragraph( $payment['note'] );
+	$body .= paragraph_with_link( __( 'You can pay online here:', 'producerkit' ), $payment['pay_url'] );
 	$body .= standing_html( $commission );
 
 	return send_to_customer(

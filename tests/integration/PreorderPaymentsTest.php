@@ -14,6 +14,7 @@
 
 declare(strict_types=1);
 
+use ProducerKit\Core\PaymentParts;
 use ProducerKit\PreOrder\Orders;
 use ProducerKit\PreOrder\Payments;
 use ProducerKit\WooCommerce\Checkout;
@@ -82,7 +83,7 @@ final class PreorderPaymentsTest extends WP_UnitTestCase {
 
 		$this->assertSame( [ 'due', '$100.00' ], [ $state['now']['status'], $state['now']['amount'] ] );
 		$this->assertSame( [ 'due', '$300.00' ], [ $state['later']['status'], $state['later']['amount'] ] );
-		$this->assertStringContainsString( 'order-pay', Payments\pay_url( $state ) );
+		$this->assertStringContainsString( 'order-pay', PaymentParts\pay_url( $state ) );
 		$this->assertSame(
 			[ 'Please pay $100.00 online to hold your order.', '$300.00 is due at pickup.' ],
 			Payments\sentences( $order )
@@ -229,7 +230,7 @@ final class PreorderPaymentsTest extends WP_UnitTestCase {
 		$this->assertSame( 'confirmed', $order['status'] );
 		$this->assertSame( $settled + 1, did_action( 'pkit_request_settled' ) );
 		$this->assertSame( [ 'You have paid $50.00.', '$150.00 is due at pickup.' ], Payments\sentences( $order ) );
-		$this->assertSame( '', Payments\pay_url( Payments\state( $order ) ) );
+		$this->assertSame( '', PaymentParts\pay_url( Payments\state( $order ) ) );
 	}
 
 	public function test_paying_does_not_set_an_order_back_a_step(): void {
@@ -246,7 +247,7 @@ final class PreorderPaymentsTest extends WP_UnitTestCase {
 		$state = Payments\state( $order );
 
 		$this->assertSame( 'waiting', $state['now']['status'] );
-		$this->assertSame( '', Payments\pay_url( $state ) );
+		$this->assertSame( '', PaymentParts\pay_url( $state ) );
 		$this->assertSame( [ 'We are waiting for your payment of $40.00 to arrive.' ], Payments\sentences( $order ) );
 		$this->assertSame( 'pending', Orders\get_order( $order['id'] )['status'] );
 	}

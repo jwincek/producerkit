@@ -69,7 +69,7 @@ function pickup( array $order ): string {
  */
 function payment_html( array $order ): string {
 	$html    = paragraph( implode( ' ', Payments\sentences( $order ) ) );
-	$pay_url = Payments\pay_url( Payments\state( $order ) );
+	$pay_url = PaymentParts\pay_url( Payments\state( $order ) );
 
 	return '' === $pay_url ? $html : $html . paragraph_with_link( __( 'If you have not paid yet, you can do that here:', 'producerkit' ), $pay_url );
 }
@@ -132,7 +132,7 @@ add_action(
 			pickup_date( $order )
 		);
 
-		$body  = paragraph(
+		$body = paragraph(
 			sprintf(
 				/* translators: 1: customer name, 2: pickup date and place. */
 				__( '%1$s placed a pre-order. Pickup: %2$s.', 'producerkit' ),
@@ -169,7 +169,7 @@ add_action(
 			return;
 		}
 
-		$body  = paragraph(
+		$body = paragraph(
 			sprintf(
 				/* translators: 1: customer name, 2: pickup date and place. */
 				__( 'Thanks, %1$s! We received your pre-order. Pickup: %2$s.', 'producerkit' ),
@@ -199,7 +199,7 @@ add_action(
 			return;
 		}
 
-		$body  = paragraph(
+		$body = paragraph(
 			sprintf(
 				/* translators: 1: customer name, 2: pickup date and place. */
 				__( 'Hi %1$s, your pre-order is ready. Pickup: %2$s.', 'producerkit' ),
@@ -227,7 +227,7 @@ add_action(
 	function ( array $order ): void {
 		$state = Payments\state( $order );
 
-		if ( ! Payments\has_paid( $state ) || ! apply_filters( 'pkit_notify_preorder_cancelled', true, $order ) ) {
+		if ( ! PaymentParts\has_paid( $state ) || ! apply_filters( 'pkit_notify_preorder_cancelled', true, $order ) ) {
 			return;
 		}
 
@@ -264,7 +264,7 @@ add_action(
  * @param array $part  The part to pay, from Payments\state().
  */
 function send_payment_link( array $order, array $part ): bool {
-	$body  = paragraph(
+	$body = paragraph(
 		sprintf(
 			/* translators: 1: customer name, 2: pickup date and place. */
 			__( 'Hi %1$s, this is about your pre-order. Pickup: %2$s.', 'producerkit' ),

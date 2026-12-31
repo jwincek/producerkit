@@ -21,6 +21,9 @@
  * A deposit is either a fixed amount per unit or a percentage of the line.
  * Fixed scales with quantity, which is what "$50 per nuc" means. Percentage
  * is proportional by construction.
+ *
+ * A quote for a commission is split by the same rules. There is no product to
+ * hold a setting, so the maker says how much with each quote.
  */
 
 declare(strict_types=1);
@@ -105,8 +108,10 @@ function split_line( float $line_total, array $policy ): array {
 
 	$value = max( 0.0, (float) ( $policy['value'] ?? 0 ) );
 
+	// In whole cents, because 30% of $1.55 worked out as 1.55 × 0.3 falls just
+	// short of the half cent it should round up from.
 	$due_now = 'percent' === ( $policy['kind'] ?? 'fixed' )
-		? round( $line_total * ( $value / 100 ), 2 )
+		? round( round( $line_total * 100 ) * $value / 100 ) / 100
 		: round( $value, 2 );
 
 	// A deposit of zero is a reservation with extra steps; say so plainly

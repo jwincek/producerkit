@@ -443,6 +443,8 @@ function bill_to( \WC_Order $order, array $customer ): void {
 /**
  * The whole flow for an accepted commission: product, order, pay link.
  *
+ * For what its quote asks for up front. balance_checkout() does the rest.
+ *
  * @return array{order_id: int, pay_url: string}|\WP_Error
  */
 function checkout_for_commission( int $commission_id ): array|\WP_Error {
@@ -469,6 +471,7 @@ function checkout_for_commission( int $commission_id ): array|\WP_Error {
 					'qty'           => 1,
 					'title'         => commission_title( $commission ),
 					'price'         => (float) $commission['quoted_price'],
+					'due_now'       => \ProducerKit\Commissions\Payments\split_price( $commission )['now'],
 					'agreed'        => true,
 				],
 			],
@@ -495,6 +498,11 @@ function can_take_payment(): bool {
 	}
 
 	return false;
+}
+
+/** Why nobody was asked to pay, in a shop where nobody could have. */
+function no_payment_method(): \WP_Error {
+	return new \WP_Error( 'no_payment_method', __( 'WooCommerce has no online payment method switched on.', 'producerkit' ) );
 }
 
 /**
@@ -596,22 +604,25 @@ function checkout_for_preorder( array $order ): array|null|\WP_Error {
  *
  * An unpaid order that somebody cancelled or deleted in WooCommerce leaves
  * nothing to pay online, but the money is still owed. For a pre-order it moves
- * to `later`, to be settled at pickup. A commission has no pickup, and stays
- * where it is until there is a new link.
+ * to `later`, to be settled at pickup. For a commission it stays where it is
+ * until there is a new link, unless the piece is finished: nothing is "up
+ * front" any more by then, so it joins the rest.
  *
  * @return array{now: ?array, later: ?array, problem: string}|null Null when nothing was ever asked for.
  */
 function standing( string $type, int $id ): ?array {
 	$row = Settlement\get_split( $type, $id );
 
-	if ( null === $row || ( $row['deposit_due'] <= 0 && '' === $row['problem'] ) ) {
+	if ( null === $row || ( $row['deposit_due'] <= 0 && $row['balance_due'] <= 0 && '' === $row['problem'] ) ) {
 		return null;
 	}
 
 	$now   = half( $row['deposit_due'], $row['order_id'], $row['settled_at'], Settlement\DIRECT === $row['settlement'] );
 	$owing = $row['balance_due'];
 
-	if ( 'preorder' === $type && $now && DUE === $now['status'] && ! $now['order'] ) {
+	$joins = 'preorder' === $type || 'complete' === $row['status'];
+
+	if ( $joins && $now && DUE === $now['status'] && ! $now['order'] ) {
 		$owing = round( $owing + $now['amount'], 2 );
 		$now   = null;
 	}
@@ -657,10 +668,10 @@ function half( float $amount, int $order_id, ?string $settled_at, bool $in_perso
 /**
  * The link for paying a request's balance, raising an order for it if needed.
  *
- * The producer's choice, made per pre-order rather than baked into the
- * product: some customers are standing at the table with a card, some want a
- * link the night before. take_in_person() is the other half of the same
- * decision.
+ * For a pre-order this is the producer's choice, made per order rather than
+ * baked into the product: some customers are standing at the table with a card,
+ * some want a link the night before. take_in_person() is the other half of the
+ * same decision. For a commission, finishing the piece asks for it.
  *
  * Asked twice, it hands back the same link, because two live links for one
  * balance is how a customer pays twice.
@@ -691,12 +702,21 @@ function balance_checkout( string $type, int $id, array $customer = [] ): array|
 		return new \WP_Error( 'no_woocommerce', __( 'WooCommerce is not available.', 'producerkit' ) );
 	}
 
+	if ( ! can_take_payment() ) {
+		return no_payment_method();
+	}
+
+	$items = 'commission' === $type ? commission_balance_lines( $id, $balance['amount'] ) : balance_lines( $standing, $balance['amount'] );
+	if ( is_wp_error( $items ) ) {
+		return $items;
+	}
+
 	$order = wc_create_order( [ 'created_via' => 'producerkit' ] );
 	if ( is_wp_error( $order ) ) {
 		return $order;
 	}
 
-	foreach ( balance_lines( $standing, $balance['amount'] ) as $item ) {
+	foreach ( $items as $item ) {
 		$order->add_item( $item );
 	}
 
@@ -749,20 +769,51 @@ function balance_lines( array $standing, float $amount ): array {
 	}
 
 	return array_map(
-		static function ( array $line ): \WC_Order_Item_Product {
-			$name = abs( $line['amount'] - $line['full'] ) < 0.005
-				? $line['title']
-				: sprintf(
-					/* translators: 1: product name, 2: full line amount. */
-					__( 'Balance — %1$s (of %2$s)', 'producerkit' ),
-					$line['title'],
-					Deposits\money( (float) $line['full'] )
-				);
-
-			return order_line( $name, (int) $line['qty'], (float) $line['amount'], null, (string) $line['tax_class'] );
-		},
+		static fn ( array $line ): \WC_Order_Item_Product => order_line(
+			balance_name( (string) $line['title'], (float) $line['amount'], (float) $line['full'] ),
+			(int) $line['qty'],
+			(float) $line['amount'],
+			null,
+			(string) $line['tax_class']
+		),
 		$saved
 	);
+}
+
+/**
+ * What a line on a balance order is called. The counterpart of line_name().
+ */
+function balance_name( string $title, float $amount, float $full ): string {
+	return abs( $amount - $full ) < 0.005
+		? $title
+		: sprintf(
+			/* translators: 1: product name, 2: full line amount. */
+			__( 'Balance — %1$s (of %2$s)', 'producerkit' ),
+			$title,
+			Deposits\money( $full )
+		);
+}
+
+/**
+ * What to put on a commission's balance order: one line for the piece.
+ *
+ * It names the hidden product, unlike a pre-order's. That product has no stock
+ * to take twice, and it is something still to be sent, so WooCommerce leaves
+ * the paid order for the maker to finish instead of finishing it itself and
+ * telling the customer their piece is on its way.
+ *
+ * @return \WC_Order_Item_Product[]|\WP_Error
+ */
+function commission_balance_lines( int $commission_id, float $amount ): array|\WP_Error {
+	$product_id = product_for_commission( $commission_id );
+	if ( is_wp_error( $product_id ) ) {
+		return $product_id;
+	}
+
+	$commission = (array) Commissions\get( $commission_id );
+	$name       = balance_name( commission_title( $commission ), $amount, (float) $commission['quoted_price'] );
+
+	return [ order_line( $name, 1, $amount, wc_get_product( $product_id ) ?: null ) ];
 }
 
 /**
@@ -810,6 +861,22 @@ function take_in_person( string $type, int $id, string $which ): bool|\WP_Error 
 	}
 
 	return true;
+}
+
+/**
+ * Switch off every payment link for a request that is not going ahead.
+ *
+ * Nothing already paid is touched. Whether to give it back is the owner's
+ * decision, and WooCommerce is where they would do it.
+ */
+function withdraw_unpaid( string $type, int $id, string $why ): void {
+	$standing = standing( $type, $id );
+
+	foreach ( [ 'now', 'later' ] as $which ) {
+		if ( $standing[ $which ]['order'] ?? null ) {
+			withdraw( $standing[ $which ]['order'], $why );
+		}
+	}
 }
 
 /**

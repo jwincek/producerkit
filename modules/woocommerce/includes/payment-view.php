@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace ProducerKit\WooCommerce\PaymentView;
 
 use ProducerKit\Core\Deposits;
+use ProducerKit\Core\PaymentParts;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -35,6 +36,31 @@ function show( ?array $half ): ?array {
 		'in_person' => $half['in_person'],
 		'shop_url'  => $order ? (string) $order->get_edit_order_url() : '',
 	];
+}
+
+/**
+ * Both halves as the pages and emails read them.
+ *
+ * Nobody owes anything on a request that was called off. What was already paid
+ * still matters, because somebody has to decide about giving it back.
+ *
+ * @param array|null $standing From Checkout\standing().
+ * @return array{now: ?array, later: ?array}|null Null when that leaves nothing to say.
+ */
+function both( ?array $standing, bool $called_off ): ?array {
+	$parts = [
+		'now'   => show( $standing['now'] ?? null ),
+		'later' => show( $standing['later'] ?? null ),
+	];
+
+	if ( $called_off ) {
+		$parts = array_map(
+			static fn ( ?array $part ): ?array => $part && PaymentParts\DUE !== $part['status'] ? $part : null,
+			$parts
+		);
+	}
+
+	return null === $standing || ( $called_off && ! array_filter( $parts ) ) ? null : $parts;
 }
 
 function order_total( \WC_Order $order ): string {

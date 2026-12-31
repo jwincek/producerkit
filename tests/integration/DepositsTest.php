@@ -136,6 +136,22 @@ final class DepositsTest extends WP_UnitTestCase {
 		$this->assertSame( 27.00, round( $priced['due_now'] + $priced['balance'], 2 ) );
 	}
 
+	/** 1.55 × 0.3 is 0.46499… to a computer, and half a cent rounds up. */
+	public function test_a_percentage_is_not_a_cent_short(): void {
+		foreach ( [ [ 1.55, 30, 0.47 ], [ 4.35, 90, 3.92 ], [ 185.01, 50, 92.51 ] ] as [ $total, $percent, $due ] ) {
+			$split = \ProducerKit\Core\Deposits\split_line(
+				$total,
+				[
+					'mode'  => 'deposit',
+					'kind'  => 'percent',
+					'value' => $percent,
+				]
+			);
+			$this->assertSame( $due, $split['due_now'] );
+			$this->assertSame( $total, round( $split['due_now'] + $split['balance'], 2 ) );
+		}
+	}
+
 	public function test_full_mode_charges_the_whole_line(): void {
 		$id = $this->product( '9.00', [ 'payment_mode' => 'full' ] );
 

@@ -255,7 +255,7 @@ function mark_settled( string $type, int $id, string $method = VIA_WC ): bool {
 }
 
 /**
- * Record what this request takes now and what it leaves for pickup.
+ * Record what this request takes now and what it leaves for later.
  *
  * Stored rather than recomputed because a product's deposit can be edited
  * after an order is placed, and the customer is owed the split they agreed
@@ -296,7 +296,10 @@ function record_problem( string $type, int $id, string $problem ): bool {
 }
 
 /**
- * How many unfinished requests have paid online, or been asked to.
+ * How many requests still under way have paid online, or been asked to.
+ *
+ * A finished commission counts for as long as something is owed on it. One
+ * paid for all at once at the end has only the balance marked as settled.
  *
  * Asked before the module is switched off, since that is what stops anybody
  * being told about them.
@@ -312,8 +315,15 @@ function open_payments( string $type ): int {
 	}
 
 	// The two kinds share no status, so one list does for both.
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is an internal identifier.
-	return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE deposit_due > 0 AND status IN ('pending', 'confirmed', 'ready', 'accepted', 'in_progress')" );
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is an internal identifier. Disabled rather than ignored because the interpolation sits on a different line from the call.
+	return (int) $wpdb->get_var(
+		"SELECT COUNT(*) FROM {$table}
+		 WHERE deposit_due + balance_due > 0 AND (
+			status IN ('pending', 'confirmed', 'ready', 'accepted', 'in_progress')
+			OR ( status = 'complete' AND balance_settled_at IS NULL AND ( settled_at IS NULL OR balance_due > 0 ) )
+		 )"
+	);
+	// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 }
 
 /**
@@ -371,7 +381,7 @@ function mark_balance_settled( string $type, int $id, string $method = VIA_WC ):
  * Returns null when the request is gone or its table never gained the balance
  * columns, so callers can tell "no balance owed" from "cannot answer".
  *
- * @return array{settlement: string, order_id: int, settled_at: ?string, deposit_due: float, balance_due: float, balance_order_id: int, balance_settled_at: ?string, balance_method: string, problem: string}|null
+ * @return array{status: string, settlement: string, order_id: int, settled_at: ?string, deposit_due: float, balance_due: float, balance_order_id: int, balance_settled_at: ?string, balance_method: string, problem: string}|null
  */
 function get_split( string $type, int $id ): ?array {
 	global $wpdb;
@@ -384,7 +394,7 @@ function get_split( string $type, int $id ): ?array {
 	// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is an internal identifier; the id is bound. Disabled rather than ignored because the interpolation sits on a different line from the call.
 	$row = $wpdb->get_row(
 		$wpdb->prepare(
-			"SELECT settlement, wc_order_id, settled_at, deposit_due, balance_due, balance_order_id, balance_settled_at, balance_method, payment_problem
+			"SELECT status, settlement, wc_order_id, settled_at, deposit_due, balance_due, balance_order_id, balance_settled_at, balance_method, payment_problem
 			 FROM {$table} WHERE id = %d",
 			$id
 		),
@@ -397,6 +407,7 @@ function get_split( string $type, int $id ): ?array {
 	}
 
 	return [
+		'status'             => (string) $row['status'],
 		'settlement'         => (string) $row['settlement'],
 		'order_id'           => (int) $row['wc_order_id'],
 		'settled_at'         => $row['settled_at'],

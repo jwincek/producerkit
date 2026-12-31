@@ -98,30 +98,15 @@ function terms( mixed $terms, int $product_id ): mixed {
  */
 function state( mixed $state, array $order ): mixed {
 	$standing = Checkout\standing( TYPE, (int) ( $order['id'] ?? 0 ) );
+	$parts    = PaymentView\both( $standing, 'cancelled' === ( $order['status'] ?? '' ) );
 
-	if ( null === $standing ) {
+	if ( null === $parts ) {
 		return $state;
-	}
-
-	$now   = PaymentView\show( $standing['now'] );
-	$later = PaymentView\show( $standing['later'] );
-
-	// Nobody owes anything on a cancelled order. What was already paid still
-	// matters, because somebody has to decide about giving it back.
-	if ( 'cancelled' === ( $order['status'] ?? '' ) ) {
-		$now   = $now && PaymentParts\DUE !== $now['status'] ? $now : null;
-		$later = $later && PaymentParts\DUE !== $later['status'] ? $later : null;
-
-		if ( ! $now && ! $later ) {
-			return $state;
-		}
 	}
 
 	$priced = Checkout\price_preorder( $order );
 
-	return [
-		'now'      => $now,
-		'later'    => $later,
+	return $parts + [
 		'problem'  => $standing['problem'],
 		'unpriced' => is_wp_error( $priced ) ? [] : $priced['unpriced'],
 	];
@@ -149,34 +134,15 @@ function on_created( array $order ): void {
 		return;
 	}
 
-	if ( ! Checkout\can_take_payment() ) {
-		Settlement\record_problem( TYPE, $id, __( 'WooCommerce has no online payment method switched on.', 'producerkit' ) );
-		return;
-	}
-
-	$checkout = Checkout\checkout_for_preorder( $order );
+	$checkout = Checkout\can_take_payment() ? Checkout\checkout_for_preorder( $order ) : Checkout\no_payment_method();
 
 	if ( is_wp_error( $checkout ) ) {
 		Settlement\record_problem( TYPE, $id, $checkout->get_error_message() );
 	}
 }
 
-/**
- * Switch off any payment link for an order that is not going ahead.
- *
- * Nothing already paid is touched. Whether to give a deposit back is the
- * producer's decision, and WooCommerce is where they would do it.
- */
 function withdraw_unpaid( array $order ): void {
-	$standing = Checkout\standing( TYPE, (int) ( $order['id'] ?? 0 ) );
-
-	foreach ( [ 'now', 'later' ] as $which ) {
-		$half = $standing[ $which ] ?? null;
-
-		if ( $half && $half['order'] && PaymentParts\is_owed( $half ) ) {
-			Checkout\withdraw( $half['order'], __( 'The pre-order was cancelled.', 'producerkit' ) );
-		}
-	}
+	Checkout\withdraw_unpaid( TYPE, (int) ( $order['id'] ?? 0 ), __( 'The pre-order was cancelled.', 'producerkit' ) );
 }
 
 /**
@@ -355,7 +321,7 @@ function act( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 		return new \WP_Error( 'not_found', __( 'Pre-order not found.', 'producerkit' ), [ 'status' => 404 ] );
 	}
 
-	if ( Payments\outstanding( Payments\state( $order ) ) !== $which ) {
+	if ( PaymentParts\outstanding( Payments\state( $order ) ) !== $which ) {
 		return PaymentView\out_of_date();
 	}
 
