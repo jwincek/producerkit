@@ -219,6 +219,14 @@ final class SettlementTest extends WP_UnitTestCase {
 		];
 	}
 
+	/** A product that is paid for in full when it is ordered. */
+	private function paid_up_front(): int {
+		$id = (int) self::factory()->post->create( [ 'post_type' => 'pkit_product' ] );
+		update_post_meta( $id, '_pkit_payment_mode', 'full' );
+
+		return $id;
+	}
+
 	public function test_an_unparseable_line_price_refuses_the_whole_checkout(): void {
 		$result = Checkout\price_preorder(
 			[
@@ -230,7 +238,7 @@ final class SettlementTest extends WP_UnitTestCase {
 						'price'      => '4.00',
 					],
 					[
-						'product_id' => 2,
+						'product_id' => $this->paid_up_front(),
 						'qty'        => 1,
 						'title'      => 'Heritage Tomatoes',
 						'price'      => 'market price',
@@ -257,7 +265,7 @@ final class SettlementTest extends WP_UnitTestCase {
 			[
 				'items' => [
 					[
-						'product_id' => 1,
+						'product_id' => $this->paid_up_front(),
 						'qty'        => 1,
 						'title'      => 'Sweetcorn',
 						'price'      => '2 for $5',

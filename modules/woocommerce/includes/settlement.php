@@ -25,7 +25,7 @@ namespace ProducerKit\WooCommerce\Settlement;
 
 defined( 'ABSPATH' ) || exit;
 
-const DB_VERSION = '1.0.0';
+const DB_VERSION = '1.1.0';
 const OPTION     = 'pkit_wc_settlement_db_version';
 
 /** How a request is paid for. */
@@ -77,6 +77,11 @@ function columns(): array {
 		'balance_order_id'   => 'BIGINT UNSIGNED NOT NULL DEFAULT 0',
 		'balance_settled_at' => 'DATETIME DEFAULT NULL',
 		'balance_method'     => "VARCHAR(20) NOT NULL DEFAULT ''",
+
+		// Why money that should have been asked for was not, for the producer
+		// to read. In the row rather than a transient, because the order it
+		// is about may be collected weeks from now.
+		'payment_problem'    => "VARCHAR(255) NOT NULL DEFAULT ''",
 	];
 }
 
@@ -94,8 +99,8 @@ add_action( 'plugins_loaded', __NAMESPACE__ . '\\maybe_upgrade', 30 );
  * settlement columns and no way back, so every attach_order() failed silently
  * for good. The columns are the source of truth, not the option.
  *
- * The cost is one cached SHOW COLUMNS per table per request, which is why
- * has_column() memoises.
+ * The cost is one SHOW COLUMNS per table per request, which is why
+ * has_column() reads them all at once and remembers.
  */
 function maybe_upgrade(): void {
 	foreach ( tables() as $table ) {
@@ -135,19 +140,17 @@ function add_columns( string $table ): void {
 function has_column( string $table, string $column ): bool {
 	global $wpdb;
 
-	// Memoised per request. find_by_order() consults this for every table on
-	// every order status transition — including on stores that never use
-	// settlement — and an uncached SHOW COLUMNS there put four extra queries
-	// on each transition for nothing.
+	// Memoised per request, a whole table at a time. maybe_upgrade() asks
+	// about every column on every page load, and asking one by one was
+	// eighteen queries before a page had done anything.
 	$cache = &column_cache();
-	$key   = $table . '.' . $column;
 
-	if ( ! array_key_exists( $key, $cache ) ) {
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is an internal identifier; the column name is bound.
-		$cache[ $key ] = (bool) $wpdb->get_var( $wpdb->prepare( "SHOW COLUMNS FROM {$table} LIKE %s", $column ) );
+	if ( ! array_key_exists( $table, $cache ) ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is an internal identifier.
+		$cache[ $table ] = array_map( 'strval', (array) $wpdb->get_col( "SHOW COLUMNS FROM {$table}" ) );
 	}
 
-	return $cache[ $key ];
+	return in_array( $column, $cache[ $table ], true );
 }
 
 /**
@@ -156,7 +159,7 @@ function has_column( string $table, string $column ): bool {
  * A named holder rather than a static inside has_column(), so the cache can
  * be cleared when the table shape actually changes.
  *
- * @return array<string, bool>
+ * @return array<string, string[]> Table => the columns it has.
  */
 function &column_cache(): array {
 	static $cache = [];
@@ -215,8 +218,11 @@ function attach_order( string $type, int $id, int $order_id, int $product_id = 0
 
 /**
  * Record that the money has actually arrived.
+ *
+ * @param string $method VIA_WC when an order was paid, DIRECT when somebody
+ *                       handed the money over in person.
  */
-function mark_settled( string $type, int $id ): bool {
+function mark_settled( string $type, int $id, string $method = VIA_WC ): bool {
 	global $wpdb;
 
 	$table = table_for( $type );
@@ -235,8 +241,9 @@ function mark_settled( string $type, int $id ): bool {
 	// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is an internal identifier; values are bound. Disabled rather than ignored because the interpolation sits on a different line from the call.
 	$updated = $wpdb->query(
 		$wpdb->prepare(
-			"UPDATE {$table} SET settled_at = %s WHERE id = %d AND settled_at IS NULL",
+			"UPDATE {$table} SET settled_at = %s, settlement = %s WHERE id = %d AND settled_at IS NULL",
 			current_time( 'mysql', true ),
+			DIRECT === $method ? DIRECT : VIA_WC,
 			$id
 		)
 	);
@@ -271,6 +278,39 @@ function record_split( string $type, int $id, float $due_now, float $balance ): 
 		],
 		[ 'id' => $id ]
 	);
+}
+
+/**
+ * Keep the reason a payment was not asked for.
+ */
+function record_problem( string $type, int $id, string $problem ): bool {
+	global $wpdb;
+
+	$table = table_for( $type );
+	if ( null === $table || $id < 1 ) {
+		return false;
+	}
+
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin-owned table.
+	return false !== $wpdb->update( $table, [ 'payment_problem' => mb_substr( $problem, 0, 255 ) ], [ 'id' => $id ] );
+}
+
+/**
+ * How many open pre-orders have a payment part-way through.
+ *
+ * Asked before the module is switched off, since that is what stops anybody
+ * being told about them.
+ */
+function open_payments(): int {
+	global $wpdb;
+
+	$table = table_for( 'preorder' );
+	if ( null === $table || ! has_column( $table, 'payment_problem' ) ) {
+		return 0;
+	}
+
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is an internal identifier.
+	return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE deposit_due > 0 AND status IN ('pending', 'confirmed', 'ready')" );
 }
 
 /**
@@ -328,20 +368,20 @@ function mark_balance_settled( string $type, int $id, string $method = VIA_WC ):
  * Returns null when the request is gone or its table never gained the balance
  * columns, so callers can tell "no balance owed" from "cannot answer".
  *
- * @return array{deposit_due: float, balance_due: float, balance_order_id: int, balance_settled_at: ?string, balance_method: string}|null
+ * @return array{settlement: string, order_id: int, settled_at: ?string, deposit_due: float, balance_due: float, balance_order_id: int, balance_settled_at: ?string, balance_method: string, problem: string}|null
  */
 function get_split( string $type, int $id ): ?array {
 	global $wpdb;
 
 	$table = table_for( $type );
-	if ( null === $table || $id < 1 || ! has_column( $table, 'balance_due' ) ) {
+	if ( null === $table || $id < 1 || ! has_column( $table, 'payment_problem' ) ) {
 		return null;
 	}
 
 	// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is an internal identifier; the id is bound. Disabled rather than ignored because the interpolation sits on a different line from the call.
 	$row = $wpdb->get_row(
 		$wpdb->prepare(
-			"SELECT deposit_due, balance_due, balance_order_id, balance_settled_at, balance_method
+			"SELECT settlement, wc_order_id, settled_at, deposit_due, balance_due, balance_order_id, balance_settled_at, balance_method, payment_problem
 			 FROM {$table} WHERE id = %d",
 			$id
 		),
@@ -354,11 +394,15 @@ function get_split( string $type, int $id ): ?array {
 	}
 
 	return [
+		'settlement'         => (string) $row['settlement'],
+		'order_id'           => (int) $row['wc_order_id'],
+		'settled_at'         => $row['settled_at'],
 		'deposit_due'        => (float) $row['deposit_due'],
 		'balance_due'        => (float) $row['balance_due'],
 		'balance_order_id'   => (int) $row['balance_order_id'],
 		'balance_settled_at' => $row['balance_settled_at'],
 		'balance_method'     => (string) $row['balance_method'],
+		'problem'            => (string) $row['payment_problem'],
 	];
 }
 

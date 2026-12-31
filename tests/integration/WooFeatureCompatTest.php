@@ -105,6 +105,10 @@ final class WooFeatureCompatTest extends WP_UnitTestCase {
 		// The cart_checkout_blocks claim rests on this: nothing hooks the cart,
 		// registers a gateway, or adds checkout fields. If that ever changes,
 		// the declaration becomes a false claim and this test says so.
+		//
+		// Adding to this list means having checked both claims again. Each of
+		// these acts only on an order this plugin raised, which is paid for
+		// from a link and never goes through a cart or a checkout.
 		$hooks = [];
 		foreach ( glob( \ProducerKit\PLUGIN_DIR . '/modules/*/includes/*.php' ) as $file ) {
 			preg_match_all(
@@ -120,14 +124,20 @@ final class WooFeatureCompatTest extends WP_UnitTestCase {
 
 		$this->assertSame(
 			[
+				'woocommerce_available_payment_gateways',
+				'woocommerce_email_enabled_cancelled_order',
+				'woocommerce_email_enabled_customer_cancelled_order',
+				'woocommerce_email_enabled_customer_completed_order',
 				'woocommerce_order_status_cancelled',
 				'woocommerce_order_status_completed',
 				'woocommerce_order_status_processing',
 				'woocommerce_order_status_refunded',
+				'woocommerce_payment_complete_order_status',
+				'woocommerce_thankyou',
 			],
 			$hooks,
-			'Order-status transitions fire identically under HPOS and under block checkout. '
-				. 'A cart, gateway or checkout-field hook would break one of the two claims.'
+			'These fire identically under HPOS and under block checkout. A cart, '
+				. 'gateway or checkout-field hook would break one of the two claims.'
 		);
 	}
 }

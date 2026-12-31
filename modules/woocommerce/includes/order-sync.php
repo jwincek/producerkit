@@ -3,7 +3,8 @@
  * Keeping a request in step with the order that pays for it.
  *
  * One direction only: WooCommerce is the authority on whether money arrived,
- * and the request follows. Nothing here writes back to the order.
+ * and the request follows. Nothing here writes back to the order; what little
+ * does is in preorder-payments.php.
  */
 
 declare(strict_types=1);
@@ -45,7 +46,7 @@ function on_paid( int $order_id ): void {
 		 *
 		 * @param string $type     'preorder' or 'commission'.
 		 * @param int    $id       Request id.
-		 * @param int    $order_id WooCommerce order id of the balance order.
+		 * @param int    $order_id WooCommerce order id of the balance order, or 0 when it was paid in person.
 		 */
 		do_action( 'pkit_request_balance_settled', $request['type'], $request['id'], $order_id );
 
@@ -67,11 +68,11 @@ function on_paid( int $order_id ): void {
 	}
 
 	/**
-	 * Fires when a request has been paid for through WooCommerce.
+	 * Fires when a request has been paid for, or has had its deposit paid.
 	 *
 	 * @param string $type     'preorder' or 'commission'.
 	 * @param int    $id       Request id.
-	 * @param int    $order_id WooCommerce order id.
+	 * @param int    $order_id WooCommerce order id, or 0 when it was paid in person.
 	 */
 	do_action( 'pkit_request_settled', $request['type'], $request['id'], $order_id );
 }

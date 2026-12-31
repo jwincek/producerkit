@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace ProducerKit\PreOrder\Orders;
 
 use ProducerKit\Core\Requests;
+use ProducerKit\PreOrder\Payments;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -108,6 +109,9 @@ function get_client_ip(): string {
  * product title and price when it was placed, so a deleted product leaves the
  * order readable rather than dangling, and cancelling someone's whole order
  * because one item was tidied away would be worse than the orphan.
+ *
+ * Each order still open is announced first, because one of them may have a
+ * payment link in somebody's inbox that would otherwise go on working.
  */
 function on_post_delete( int $post_id, \WP_Post $post ): void {
 	global $wpdb;
@@ -116,8 +120,21 @@ function on_post_delete( int $post_id, \WP_Post $post ): void {
 		return;
 	}
 
+	$table = table_name();
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Table name is a $wpdb->prefix identifier, not user input; identifiers cannot be parameterized.
+	$open = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE location_id = %d AND status IN ('pending', 'confirmed', 'ready')", $post_id ) );
+
+	foreach ( $open ?: [] as $row ) {
+		/**
+		 * Fires just before a pre-order is deleted with its pickup location.
+		 *
+		 * @param array $order Public-safe order data.
+		 */
+		do_action( 'pkit_preorder_deleted', to_public( $row ) );
+	}
+
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin-owned table; no cache to invalidate.
-	$wpdb->delete( table_name(), [ 'location_id' => $post_id ], [ '%d' ] );
+	$wpdb->delete( $table, [ 'location_id' => $post_id ], [ '%d' ] );
 }
 
 add_action( 'before_delete_post', __NAMESPACE__ . '\\on_post_delete', 10, 2 );
@@ -381,6 +398,14 @@ function create_order( array $data ): array|\WP_Error {
 		return $items;
 	}
 
+	// A reservation can be made with no way to be reached. A payment cannot:
+	// the receipt, and the link for anyone who leaves the payment page, both
+	// go by email.
+	$email = sanitize_email( $data['email'] ?? '' );
+	if ( '' === $email && Payments\takes_money( $items ) ) {
+		return new \WP_Error( 'email_required', __( 'Please add your email address. We need it to send your receipt and payment link.', 'producerkit' ) );
+	}
+
 	// ── Rate limiting by IP. ──
 	$ip_hashed = hash_ip( get_client_ip() );
 	$rate_key  = 'pkit_preorder_rate_' . md5( $ip_hashed );
@@ -403,7 +428,7 @@ function create_order( array $data ): array|\WP_Error {
 		'token'       => $token,
 		'location_id' => $location_id,
 		'name'        => $name,
-		'email'       => sanitize_email( $data['email'] ?? '' ),
+		'email'       => $email,
 		'phone'       => sanitize_text_field( $data['phone'] ?? '' ),
 		'pickup_date' => $pickup_date,
 		'status'      => 'pending',
@@ -467,6 +492,18 @@ function get_order_by_token( string $token ): ?array {
 }
 
 /**
+ * Look up an order by its ID. For staff and for code, never for a visitor,
+ * who has a token instead.
+ */
+function get_order( int $id ): ?array {
+	global $wpdb;
+	$table = table_name();
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is a $wpdb->prefix identifier, not user input; identifiers cannot be parameterized.
+	$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d LIMIT 1", $id ) );
+	return $row ? to_public( $row ) : null;
+}
+
+/**
  * Cancel an order by token. Only pending/confirmed orders can be
  * cancelled by the customer.
  */
@@ -499,21 +536,22 @@ function update_status( int $id, string $status ): bool|\WP_Error {
 		return new \WP_Error( 'invalid_status', __( 'Unknown pre-order status.', 'producerkit' ) );
 	}
 
-	$table = table_name();
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is a $wpdb->prefix identifier, not user input; identifiers cannot be parameterized.
-	$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d LIMIT 1", $id ) );
-	if ( ! $row ) {
+	$order = get_order( $id );
+	if ( ! $order ) {
 		return new \WP_Error( 'not_found', __( 'Pre-order not found.', 'producerkit' ) );
 	}
 
-	$old = (string) $row->status;
+	$old = $order['status'];
 	if ( $old === $status ) {
 		return true;
 	}
 
-	$updated = (bool) $wpdb->update( $table, [ 'status' => $status ], [ 'id' => $id ], [ '%s' ], [ '%d' ] );
+	$updated = (bool) $wpdb->update( table_name(), [ 'status' => $status ], [ 'id' => $id ], [ '%s' ], [ '%d' ] );
 	if ( $updated ) {
-		do_action( 'pkit_preorder_status_changed', to_public( $row ), $old, $status );
+		// The order as it is now. It used to go out with the status it had
+		// just left, beside two arguments saying otherwise.
+		$order['status'] = $status;
+		do_action( 'pkit_preorder_status_changed', $order, $old, $status );
 	}
 	return $updated;
 }
@@ -523,12 +561,17 @@ function update_status( int $id, string $status ): bool|\WP_Error {
  * location), the total quantity of each product to have ready. This is
  * the sheet a farmer takes to the field.
  *
+ * An order that has not paid the money that holds it is counted separately
+ * and adds nothing to the totals, or somebody picks it for a customer who
+ * never comes back. Confirming the order by hand overrules that.
+ *
  * @param array{date_from?: string, date_to?: string, location_id?: int} $args
  * @return array<int, array{
  *     pickup_date: string,
  *     location_id: int,
  *     location_name: string,
  *     order_count: int,
+ *     unpaid_count: int,
  *     items: array<int, array{product_id: int, title: string, unit: string, total_qty: int, order_count: int}>,
  * }>
  */
@@ -556,7 +599,7 @@ function get_harvest_list( array $args = [] ): array {
 	}
 
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $where is prepared above.
-	$rows = $wpdb->get_results( "SELECT pickup_date, location_id, items FROM {$table} WHERE {$where} ORDER BY pickup_date ASC" );
+	$rows = $wpdb->get_results( "SELECT * FROM {$table} WHERE {$where} ORDER BY pickup_date ASC" );
 
 	// Group by date + location, summing per product (items are JSON per row).
 	$groups = [];
@@ -568,9 +611,16 @@ function get_harvest_list( array $args = [] ): array {
 				'location_id'   => (int) $row->location_id,
 				'location_name' => $row->location_id ? (string) get_the_title( (int) $row->location_id ) : '',
 				'order_count'   => 0,
+				'unpaid_count'  => 0,
 				'items'         => [],
 			];
 		}
+
+		if ( 'pending' === $row->status && Payments\is_unpaid( Payments\state( to_public( $row ) ) ) ) {
+			++$groups[ $key ]['unpaid_count'];
+			continue;
+		}
+
 		++$groups[ $key ]['order_count'];
 
 		foreach ( json_decode( (string) $row->items, true ) ?: [] as $item ) {

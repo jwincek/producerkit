@@ -50,6 +50,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   An event with no end stays under Upcoming until midnight, not just until it
   starts. A party that ends after midnight still counts as one evening.
 
+- **Pre-orders show what has been paid.** The Pre-Orders screen has a Payment
+  column with two buttons: **Email payment link**, and **Paid in person**, which
+  also switches off any link already sent. The customer's order page, their
+  emails and WooCommerce's receipt say what they have paid and what is left.
+  You get an email when somebody cancels an order they had paid for.
+
 ### Changed
 
 - Event times follow the time format in **Settings → General**. They were
@@ -70,7 +76,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   had WooCommerce active alongside ProducerKit gets it switched off, so if you
   add a store later, switch it on then.
 
+- Pre-order emails can be translated, and write dates the way your site does.
+
 ### Fixed
+
+- **Deposits and payment up front on pre-orders are really collected.** A
+  product could be set to take either, and nobody was ever asked to pay: no
+  WooCommerce order was raised, and the confirmation said "Payment is at
+  pickup." The form now says what each product costs up front, and goes on to
+  WooCommerce's payment page. Paying confirms the order, and an unpaid one stays
+  off the harvest list unless you confirm it yourself.
+
+  It needs the WooCommerce Settlement module, an online payment method other
+  than cash on delivery, and one clear price. Without them the pre-order is
+  still taken, and you are told why payment wasn't asked for.
+
+- A balance link cancelled in WooCommerce can be replaced. The plugin refused
+  to make another, and told you to cancel the one you had just cancelled.
+
+- Something reserved at "market price" no longer stops a deposit being taken on
+  another item in the same order.
 
 - **Every event saved in the editor has its page back.** Visitors got a "Page not
   found" for all of them, and each event card links there. The editor stores an
