@@ -94,6 +94,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   For developers, `pkit_request_file_limits` changes the numbers and
   `pkit_request_file_types` the kinds.
 
+- **What a quote covers.** Under **What the price covers**, a quote can list
+  what is included, how many rounds of changes, how the work can be used, and a
+  note. The customer reads them in the email and again before accepting, and
+  both of you can look them up afterwards. The next quote starts with the same
+  rounds and the same words about use.
+
 ### Changed
 
 - The pages customers open from an email, for a quote, a pre-order or a booking,
@@ -117,6 +123,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **The Request Form says thank you.** It hid its own message along with the
   form, so a customer who had just sent a request saw an empty page.
+
+- Quoting again keeps your note to the customer. The note could only be set
+  through the REST API or an AI agent, and the next quote sent from the requests
+  screen wiped it.
 
 - The Stand Hours Schedule has the line around it that it was meant to have.
   Its rounded corners were cutting it off.

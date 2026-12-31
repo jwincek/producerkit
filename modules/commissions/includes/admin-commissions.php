@@ -240,6 +240,7 @@ function render_page(): void {
 								<?php
 								render_terms( $c );
 								render_payment( $c );
+								render_agreed( $c );
 								?>
 							<?php else : ?>
 								<span style="color:#646970;">—</span>
@@ -424,6 +425,9 @@ function render_quote_form( array $commission, string $money ): void {
 				id="pkit-date-<?php echo esc_attr( (string) $id ); ?>"
 				value="<?php echo esc_attr( (string) ( $commission['estimated_date'] ?? '' ) ); ?>">
 		</span>
+
+		<?php render_terms_fields( $commission ); ?>
+
 		<span style="grid-column:1/-1;">
 			<button type="button" class="button button-primary pkit-send-quote">
 				<?php
@@ -435,6 +439,82 @@ function render_quote_form( array $commission, string $money ): void {
 		</span>
 	</div>
 	<?php
+}
+
+/**
+ * What the price covers, folded away until somebody wants it.
+ *
+ * Open when there is something in it, so that nothing goes out unseen.
+ */
+function render_terms_fields( array $commission ): void {
+	$terms = usual_terms( $commission );
+	$id    = (string) (int) $commission['id'];
+	?>
+	<details class="pkit-terms" style="grid-column:1/-1;" <?php echo implode( '', $terms ) !== '' ? 'open' : ''; ?>>
+		<summary style="cursor:pointer;"><?php esc_html_e( 'What the price covers (optional)', 'producerkit' ); ?></summary>
+
+		<p style="margin:.75em 0;">
+			<label for="pkit-scope-<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'What is included', 'producerkit' ); ?></label>
+			<textarea class="pkit-scope widefat" rows="3" id="pkit-scope-<?php echo esc_attr( $id ); ?>"
+				placeholder="<?php esc_attr_e( 'What they get, how many, and in what form.', 'producerkit' ); ?>"><?php echo esc_textarea( $terms['scope'] ); ?></textarea>
+		</p>
+		<p style="margin:.75em 0;">
+			<label for="pkit-revisions-<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'Rounds of changes', 'producerkit' ); ?></label>
+			<input type="number" min="0" max="99" step="1" class="pkit-revisions" style="width:5em;" id="pkit-revisions-<?php echo esc_attr( $id ); ?>"
+				value="<?php echo esc_attr( $terms['revisions'] ); ?>">
+		</p>
+		<p style="margin:.75em 0;">
+			<label for="pkit-usage-<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'How it can be used', 'producerkit' ); ?></label>
+			<textarea class="pkit-usage widefat" rows="2" id="pkit-usage-<?php echo esc_attr( $id ); ?>"
+				placeholder="<?php esc_attr_e( 'For example: on your website and menus, but not on things you sell.', 'producerkit' ); ?>"><?php echo esc_textarea( $terms['usage_rights'] ); ?></textarea>
+		</p>
+		<p style="margin:.75em 0;">
+			<label for="pkit-note-<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'Note to them', 'producerkit' ); ?></label>
+			<textarea class="pkit-note widefat" rows="2" id="pkit-note-<?php echo esc_attr( $id ); ?>"><?php echo esc_textarea( $terms['maker_note'] ); ?></textarea>
+		</p>
+	</details>
+	<?php
+}
+
+/**
+ * What the form should start from: the last quote for this one, or else what
+ * was said about changes and use in the last quote for anybody.
+ *
+ * @return array{scope: string, revisions: string, usage_rights: string, maker_note: string}
+ */
+function usual_terms( array $commission ): array {
+	$terms = null === ( $commission['quoted_price'] ?? null )
+		? (array) get_option( Store\USUAL_TERMS_OPTION, [] )
+		: $commission;
+
+	$out = [];
+	foreach ( [ 'scope', 'revisions', 'usage_rights', 'maker_note' ] as $term ) {
+		$out[ $term ] = (string) ( $terms[ $term ] ?? '' );
+	}
+
+	return $out;
+}
+
+/**
+ * What was agreed, once there is no longer a form that says so.
+ */
+function render_agreed( array $commission ): void {
+	$terms = QuoteResponse\terms( $commission );
+	$note  = (string) ( $commission['maker_note'] ?? '' );
+
+	if ( '' !== $note ) {
+		$terms[ __( 'Your note', 'producerkit' ) ] = $note;
+	}
+
+	if ( ! $terms || in_array( $commission['status'], [ 'new', 'quoted' ], true ) ) {
+		return;
+	}
+
+	echo '<details style="margin-top:.4em;font-size:12px;"><summary style="cursor:pointer;">' . esc_html__( 'What the price covers', 'producerkit' ) . '</summary>';
+	foreach ( $terms as $label => $words ) {
+		printf( '<p style="margin:.5em 0;"><strong>%s</strong><br>%s</p>', esc_html( $label ), nl2br( esc_html( $words ) ) );
+	}
+	echo '</details>';
 }
 
 /**
@@ -661,7 +741,15 @@ function render_script(): void {
 					say( cfg.i18n.needPrice, true );
 					return;
 				}
-				var quote = { price: price, estimated_date: date };
+				var rounds = row.querySelector( '.pkit-revisions' ).value;
+				var quote = {
+					price: price,
+					estimated_date: date,
+					scope: row.querySelector( '.pkit-scope' ).value,
+					revisions: '' === rounds ? null : parseInt( rounds, 10 ),
+					usage_rights: row.querySelector( '.pkit-usage' ).value,
+					maker_note: row.querySelector( '.pkit-note' ).value
+				};
 				var deposit = row.querySelector( '.pkit-deposit' ).value;
 				if ( '' !== deposit ) {
 					quote.deposit = deposit;

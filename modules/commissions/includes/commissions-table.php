@@ -30,7 +30,7 @@ use ProducerKit\Core\Requests;
 defined( 'ABSPATH' ) || exit;
 
 /** Schema version; bumped to trigger the self-heal below. */
-const DB_VERSION = '1.2.0';
+const DB_VERSION = '1.3.0';
 
 /** Max commission requests from one IP per hour. */
 const RATE_LIMIT_PER_IP = 3;
@@ -58,6 +58,9 @@ const QUOTE_TTL_DAYS = 30;
 
 /** The share of a price last asked for up front, which the next quote starts at. */
 const USUAL_DEPOSIT_OPTION = 'pkit_commission_deposit_percent';
+
+/** The changes and the use last allowed for, which the next quote starts at. */
+const USUAL_TERMS_OPTION = 'pkit_commission_terms';
 
 /** Longest accepted free-text description. */
 const MAX_DESCRIPTION = 5000;
@@ -134,6 +137,9 @@ function schema_sql( string $table ): string {
         quoted_price   DECIMAL(10,2)   DEFAULT NULL,
         quoted_deposit DECIMAL(10,2)   DEFAULT NULL,
         estimated_date DATE            DEFAULT NULL,
+        scope          TEXT            DEFAULT NULL,
+        revisions      SMALLINT UNSIGNED DEFAULT NULL,
+        usage_rights   TEXT            DEFAULT NULL,
         maker_note     TEXT            NOT NULL,
         quote_token    VARCHAR(64)     NOT NULL DEFAULT '',
         quote_expires  DATETIME        DEFAULT NULL,
@@ -647,9 +653,14 @@ function count_by_status(): array {
  *                                 is accepted, leaving the rest until the piece is
  *                                 finished. Null for all of it, 0 for none.
  * @param string     $deposit_kind 'percent' or 'fixed', as Deposits\split_line() takes it.
+ * @param array{scope?: string, revisions?: int|null, usage_rights?: string} $terms
+ *                                 What the price covers: what they get, how many
+ *                                 rounds of changes, and what they may do with it.
+ *                                 Any left out is not mentioned, which is not the
+ *                                 same as 0 rounds.
  * @return array|\WP_Error The updated commission, including quote_token.
  */
-function send_quote( int $id, float $price, string $estimated_date = '', string $maker_note = '', ?float $deposit = null, string $deposit_kind = 'percent' ): array|\WP_Error {
+function send_quote( int $id, float $price, string $estimated_date = '', string $maker_note = '', ?float $deposit = null, string $deposit_kind = 'percent', array $terms = [] ): array|\WP_Error {
 	global $wpdb;
 
 	$commission = get( $id );
@@ -678,6 +689,11 @@ function send_quote( int $id, float $price, string $estimated_date = '', string 
 		return new \WP_Error( 'invalid_date', __( 'That estimated date is not a valid date.', 'producerkit' ) );
 	}
 
+	$revisions = $terms['revisions'] ?? null;
+	if ( null !== $revisions && ( $revisions < 0 || $revisions > 99 ) ) {
+		return new \WP_Error( 'invalid_revisions', __( 'Rounds of changes has to be between 0 and 99.', 'producerkit' ) );
+	}
+
 	$quote_token = Requests\issue_token();
 	$expires     = gmdate( 'Y-m-d H:i:s', time() + ( QUOTE_TTL_DAYS * DAY_IN_SECONDS ) );
 
@@ -688,12 +704,15 @@ function send_quote( int $id, float $price, string $estimated_date = '', string 
 			'quoted_price'   => number_format( $price, 2, '.', '' ),
 			'quoted_deposit' => null === $deposit ? null : number_format( $deposit, 2, '.', '' ),
 			'estimated_date' => '' !== $estimated_date ? $estimated_date : null,
+			'scope'          => sanitize_textarea_field( $terms['scope'] ?? '' ),
+			'revisions'      => $revisions,
+			'usage_rights'   => sanitize_textarea_field( $terms['usage_rights'] ?? '' ),
 			'maker_note'     => sanitize_textarea_field( $maker_note ),
 			'quote_token'    => $quote_token,
 			'quote_expires'  => $expires,
 		],
 		[ 'id' => $id ],
-		[ '%s', '%s', '%s', '%s', '%s', '%s', '%s' ],
+		[ '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s' ],
 		[ '%d' ]
 	);
 
@@ -930,6 +949,9 @@ function to_public( array $row, bool $with_quote_token = false ): array {
 		'quoted_price',
 		'quoted_deposit',
 		'estimated_date',
+		'scope',
+		'revisions',
+		'usage_rights',
 		'maker_note',
 		'quote_expires',
 		'product_id',
@@ -951,6 +973,10 @@ function to_public( array $row, bool $with_quote_token = false ): array {
 		static fn ( array $file ): array => array_intersect_key( $file, array_flip( [ 'name', 'type', 'size' ] ) ),
 		Files\of_row( $row )
 	);
+
+	$row['scope']        = (string) ( $row['scope'] ?? '' );
+	$row['usage_rights'] = (string) ( $row['usage_rights'] ?? '' );
+	$row['revisions']    = isset( $row['revisions'] ) ? (int) $row['revisions'] : null;
 
 	foreach ( [ 'quoted_price', 'quoted_deposit' ] as $money ) {
 		if ( isset( $row[ $money ] ) ) {

@@ -205,6 +205,7 @@ function render_details( array $commission ): void {
 		__( 'Price', 'producerkit' )              => Payments\price( $commission ),
 		__( 'Payment', 'producerkit' )            => Payments\sentence( $commission ),
 		__( 'Estimated ready', 'producerkit' )    => estimated_date( $commission ),
+		...terms( $commission ),
 		__( 'What you asked for', 'producerkit' ) => (string) $commission['description'],
 		__( 'Links you sent', 'producerkit' )     => implode( "\n", (array) ( $commission['links'] ?? [] ) ),
 		__( 'Files you sent', 'producerkit' )     => file_names( $commission ),
@@ -217,6 +218,32 @@ function render_details( array $commission ): void {
 		<?php endforeach; ?>
 	</dl>
 	<?php
+}
+
+/**
+ * What the price covers, as label => words, without anything that was not said.
+ *
+ * @return array<string, string>
+ */
+function terms( array $commission ): array {
+	$rounds = $commission['revisions'] ?? null;
+
+	if ( null === $rounds ) {
+		$changes = '';
+	} elseif ( 0 === (int) $rounds ) {
+		$changes = __( 'None', 'producerkit' );
+	} else {
+		/* translators: %d: how many times the customer can ask for changes. */
+		$changes = sprintf( _n( '%d round', '%d rounds', (int) $rounds, 'producerkit' ), (int) $rounds );
+	}
+
+	return array_filter(
+		[
+			__( 'What is included', 'producerkit' )   => (string) ( $commission['scope'] ?? '' ),
+			__( 'Changes included', 'producerkit' )   => $changes,
+			__( 'How it can be used', 'producerkit' ) => (string) ( $commission['usage_rights'] ?? '' ),
+		]
+	);
 }
 
 /**

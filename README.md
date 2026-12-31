@@ -199,6 +199,7 @@ Kept as its own table rather than folded into pre-orders, because at submission 
 
 - **Spam, last.** With [Onsite Spam Guard](https://github.com/jwincek/onsite-spam-guard) installed, the form carries its hidden fields and `create()` asks it about each request, links and file names included. The form is sent form-encoded because the plugin's trap box has a different name on every site and is only looked for in `$_POST`. It is asked after everything else has been checked, since it refuses to see the same message twice in a minute.
 - **Files are a stranger's.** `Commissions\Files` takes them only with a request, only from a form that prints its key (the block's `showFiles`), and only as pictures or PDFs by content. They get random names in `uploads/producerkit-requests`, which has an `.htaccess` denying everything; on a server that ignores it, such as nginx, the names are what protects them, so add a rule for that folder. Staff open them through `admin-post.php`, and `to_public()` never says where they are. `pkit_request_file_limits` sets the count, size, total storage and days kept, and `pkit_request_file_types` the kinds.
+- **Terms in words.** `scope`, `revisions` and `usage_rights` say what the price covers. A null `revisions` means nothing was said; 0 means none are included.
 - **Terms in money.** A quote can ask for part of its price up front. The form takes a percentage or an amount, and `quoted_deposit` stores what it came to, because that is what the customer agrees to. Null means the whole price, and 0 means nothing until the piece is finished.
 
 Managed under **ProducerKit → Commissions**: the request queue with a status filter, an inline quote form, and one-click moves along the machine. The **Commission Request Form** block puts the public form on any page — its type and material dropdowns come from your producer profile, so a woodworker's customers pick a Wood Species and a beekeeper's pick a Floral Source with no configuration.
@@ -382,7 +383,7 @@ All under `producerkit/v1`. 29 custom endpoints plus standard WP REST for each C
 | GET | `/commissions/token/{token}` | Token | The customer's own view |
 | POST | `/commissions/quote/{token}/accept` | Token | Accept a quote |
 | POST | `/commissions/quote/{token}/decline` | Token | Decline a quote |
-| POST | `/commissions/{id}/quote` | Editor+ | Send a quote, with an optional `deposit` and `deposit_kind` (`percent` or `fixed`) |
+| POST | `/commissions/{id}/quote` | Editor+ | Send a quote, with an optional `deposit` and `deposit_kind` (`percent` or `fixed`), `scope`, `revisions`, `usage_rights` and `maker_note` |
 | POST | `/commissions/{id}/status` | Editor+ | Move the status on |
 | DELETE | `/commissions/{id}/files` | Editor+ | Delete the files sent with it |
 | POST | `/commissions/{id}/payment` | Editor+ | Email the payment link, or record payment in person (WooCommerce module) |

@@ -109,6 +109,7 @@ function quote_summary( array $commission ): string {
 		[
 			__( 'Price', 'producerkit' )           => Payments\price( $commission ),
 			__( 'Estimated ready', 'producerkit' ) => QuoteResponse\estimated_date( $commission ),
+			...QuoteResponse\terms( $commission ),
 		]
 	);
 }

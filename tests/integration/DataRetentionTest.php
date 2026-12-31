@@ -369,6 +369,7 @@ final class DataRetentionTest extends WP_UnitTestCase {
 		update_option( 'pkit_disabled_modules', [ 'commissions' ] );
 		update_option( 'pkit_offered_pages', [ 'catalog' ] );
 		update_option( 'pkit_commission_deposit_percent', 50.0 );
+		update_option( 'pkit_commission_terms', [ 'revisions' => 2 ] );
 		update_option( 'pkit_style', 'professional' );
 
 		$producer = self::factory()->user->create();
@@ -383,6 +384,7 @@ final class DataRetentionTest extends WP_UnitTestCase {
 		$this->assertFalse( get_option( 'pkit_disabled_modules' ) );
 		$this->assertFalse( get_option( 'pkit_offered_pages' ) );
 		$this->assertFalse( get_option( 'pkit_commission_deposit_percent' ) );
+		$this->assertFalse( get_option( 'pkit_commission_terms' ) );
 		$this->assertFalse( get_option( 'pkit_style' ) );
 		$this->assertSame( '', get_user_meta( $producer, 'pkit_producer_name', true ) );
 		$this->assertSame( '', get_user_meta( $producer, 'pkit_producer_profile', true ) );

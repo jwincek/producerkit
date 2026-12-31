@@ -92,6 +92,25 @@ function register_routes(): void {
 					'default'           => 'percent',
 					'validate_callback' => 'rest_validate_request_arg',
 				],
+				'scope'        => [
+					'type'              => 'string',
+					'validate_callback' => 'rest_validate_request_arg',
+				],
+				// Null for one that says nothing about changes. 0 says there are none.
+				'revisions'    => [
+					'type'              => [ 'integer', 'null' ],
+					'minimum'           => 0,
+					'maximum'           => 99,
+					'validate_callback' => 'rest_validate_request_arg',
+				],
+				'usage_rights' => [
+					'type'              => 'string',
+					'validate_callback' => 'rest_validate_request_arg',
+				],
+				'maker_note'   => [
+					'type'              => 'string',
+					'validate_callback' => 'rest_validate_request_arg',
+				],
 			],
 		]
 	);
@@ -267,13 +286,20 @@ function with_payment( array $commission ): array {
 function quote( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 	$deposit = $request->get_param( 'deposit' );
 	$kind    = (string) $request->get_param( 'deposit_kind' );
+	$rounds  = $request->get_param( 'revisions' );
+	$terms   = [
+		'scope'        => (string) $request->get_param( 'scope' ),
+		'revisions'    => null === $rounds ? null : (int) $rounds,
+		'usage_rights' => (string) $request->get_param( 'usage_rights' ),
+	];
 	$result  = Store\send_quote(
 		(int) $request->get_param( 'id' ),
 		(float) $request->get_param( 'price' ),
 		(string) $request->get_param( 'estimated_date' ),
 		(string) $request->get_param( 'maker_note' ),
 		null === $deposit ? null : (float) $deposit,
-		$kind
+		$kind,
+		$terms
 	);
 
 	if ( is_wp_error( $result ) ) {
@@ -285,6 +311,18 @@ function quote( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 	// An amount of money was right for one price and says nothing about the next.
 	if ( null !== $deposit && 'percent' === $kind ) {
 		update_option( Store\USUAL_DEPOSIT_OPTION, (float) $deposit );
+	}
+
+	// So are these two, by and large. What is included is different every time.
+	if ( $request->has_param( 'revisions' ) || $request->has_param( 'usage_rights' ) ) {
+		update_option(
+			Store\USUAL_TERMS_OPTION,
+			[
+				'revisions'    => $result['revisions'],
+				'usage_rights' => $result['usage_rights'],
+			],
+			false
+		);
 	}
 
 	return new \WP_REST_Response( $result );
