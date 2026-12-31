@@ -63,14 +63,19 @@
 
 	/**
 	 * Combine date + time into ISO string.
+	 *
+	 * With no time chosen, a start is the first minute of its day and an end is
+	 * the last. An end at 00:00 would close a show before its final day began.
+	 * The page leaves both out, see event-times.php.
 	 * @param date
 	 * @param time
+	 * @param unset
 	 */
-	function joinDatetime( date, time ) {
+	function joinDatetime( date, time, unset ) {
 		if ( ! date ) {
 			return '';
 		}
-		return date + 'T' + ( time || '00:00' ) + ':00';
+		return date + 'T' + ( time || unset ) + ':00';
 	}
 
 	/* ─────────────────────────────────────────────
@@ -126,6 +131,10 @@
 
 		// Validation.
 		const noStartDate = ! meta._pkit_start_datetime;
+		const endsTooEarly =
+			!! meta._pkit_start_datetime &&
+			!! meta._pkit_end_datetime &&
+			meta._pkit_end_datetime <= meta._pkit_start_datetime;
 
 		// After every hook, never before one: a hook that runs only
 		// sometimes is a hook React cannot account for.
@@ -179,7 +188,7 @@
 					onChange( val ) {
 						updateMeta(
 							'_pkit_start_datetime',
-							joinDatetime( val, start.time )
+							joinDatetime( val, start.time, '00:00' )
 						);
 					},
 					style: { flex: 1 },
@@ -191,7 +200,7 @@
 					onChange( val ) {
 						updateMeta(
 							'_pkit_start_datetime',
-							joinDatetime( start.date, val )
+							joinDatetime( start.date, val, '00:00' )
 						);
 					},
 					style: { flex: 1 },
@@ -220,7 +229,7 @@
 					onChange( val ) {
 						updateMeta(
 							'_pkit_end_datetime',
-							joinDatetime( val, end.time )
+							joinDatetime( val, end.time, '23:59' )
 						);
 					},
 					style: { flex: 1 },
@@ -232,12 +241,36 @@
 					onChange( val ) {
 						updateMeta(
 							'_pkit_end_datetime',
-							joinDatetime( end.date || start.date, val )
+							joinDatetime( end.date || start.date, val, '23:59' )
 						);
 					},
 					style: { flex: 1 },
 				} )
 			),
+
+			el(
+				'p',
+				{ className: 'components-base-control__help' },
+				__(
+					'For a show that runs for days or weeks, choose its closing day. It stays under Upcoming until then.',
+					'producerkit'
+				)
+			),
+
+			endsTooEarly
+				? el(
+						Notice,
+						{
+							status: 'warning',
+							isDismissible: false,
+							style: { marginBottom: '12px' },
+						},
+						__(
+							'The end is not after the start, so it will not be shown. Set it later, or clear its date.',
+							'producerkit'
+						)
+				  )
+				: null,
 
 			// Location.
 			el( SelectControl, {

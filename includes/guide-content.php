@@ -15,7 +15,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 return [
-	'source_hash' => '01997132fbfc997c1b550f915c9ccdaea469eb708d91e3f621afd543b3290ea1',
+	'source_hash' => '096b562e00d1414b944bb158f81dc9e0dea9c800d3ddb861a77792e589c3d6c8',
 	'html'        => <<<'PKITGUIDE'
 <h1>Getting Started with ProducerKit</h1>
 <p>Welcome! This guide walks you through setting up your website's tools — your {{place_lower}} status, availability board, events, and more. You don't need to know how to code. Everything here happens through the WordPress admin.</p>
@@ -164,7 +164,7 @@ Milling Notes and the other reading Baking Notes.</p>
 </ul>
 <h3>Events Page</h3>
 <ul>
-<li><strong>Event List</strong>: Shows upcoming events with RSVP forms.
+<li><strong>Event List</strong>: Shows events that are on now or still to come, with RSVP forms.
 <ul>
 <li>Add the block, toggle whether to show past events too.</li>
 <li>RSVP forms appear automatically for events that have RSVPs enabled.</li>
@@ -194,7 +194,7 @@ Milling Notes and the other reading Baking Notes.</p>
 <li>In the sidebar, you'll see an <strong>Event Details</strong> panel:
 <ul>
 <li><strong>Start</strong>: Pick a date and time using the date and time pickers.</li>
-<li><strong>End</strong>: Pick the end date and time. Defaults to the same day.</li>
+<li><strong>End</strong>: Pick the end date and time. Defaults to the same day. For an exhibition or anything else that runs for days, choose its closing day; the card then shows both dates, such as <code>January 9 – February 6</code>.</li>
 <li><strong>Location</strong>: Select your Farm Stand (or another location) from the dropdown.</li>
 <li><strong>Donation / Payment Link</strong>: Your Venmo link for the event.</li>
 </ul>
@@ -335,7 +335,7 @@ from your own delivery notes.</p>
 <li><strong>The admin bar toggle works on your phone.</strong> Open the WordPress app, visit any page on your site, and tap your {{place_lower}} status dot to open or close from the field.</li>
 <li><strong>Availability expires automatically.</strong> If you set an expiration date on an availability entry, it drops off the board on its own. A daily cleanup job removes expired entries from the database.</li>
 <li><strong>&quot;Copy Last Week&quot; is your friend.</strong> On the availability page, click Copy Last Week to pre-fill from current data, then adjust the few things that changed. Much faster than starting from scratch.</li>
-<li><strong>Events sort by date.</strong> Upcoming events appear in chronological order. Past events move to the &quot;Past&quot; section automatically.</li>
+<li><strong>Events sort by date.</strong> Upcoming events appear in chronological order. An event moves to the &quot;Past&quot; section once it ends, and stops taking RSVPs. If you give no end, that is midnight on the day it starts.</li>
 <li><strong>The sidebar panels save with the post.</strong> All the Location, Product, and Event fields in the sidebar save when you click Update or Publish — no separate save button needed.</li>
 <li><strong>Admin columns save you time.</strong> The list tables for Products, Events, and Locations show key info at a glance. Use the column headers to sort.</li>
 <li><strong>You'll get email notifications.</strong> When someone RSVPs or your {{place_lower}} status is toggled, you'll get an email. These can be turned off if they get noisy — just ask Jerome.</li>

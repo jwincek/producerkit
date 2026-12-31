@@ -32,42 +32,6 @@
 		);
 	}
 
-	/**
-	 * Format an ISO datetime as "Saturday, April 12" / "2:00 PM – 5:00 PM".
-	 * @param start
-	 * @param end
-	 */
-	function formatEventDate( start, end ) {
-		if ( ! start ) {
-			return {};
-		}
-		const s = new Date( start );
-		if ( isNaN( s ) ) {
-			return {};
-		}
-		const dateStr = s.toLocaleDateString( undefined, {
-			weekday: 'long',
-			month: 'long',
-			day: 'numeric',
-		} );
-		let timeStr = s.toLocaleTimeString( undefined, {
-			hour: 'numeric',
-			minute: '2-digit',
-		} );
-		if ( end ) {
-			const e = new Date( end );
-			if ( ! isNaN( e ) ) {
-				timeStr +=
-					' \u2013 ' +
-					e.toLocaleTimeString( undefined, {
-						hour: 'numeric',
-						minute: '2-digit',
-					} );
-			}
-		}
-		return { date: dateStr, time: timeStr };
-	}
-
 	registerBlockType( 'producerkit/event-list', {
 		edit: function EditEventList( props ) {
 			const attributes = props.attributes;
@@ -312,7 +276,7 @@
 			 * @param isPast
 			 */
 			function renderEventCard( ev, isPast ) {
-				const dt = formatEventDate( ev.start, ev.end );
+				const dt = ev.when;
 				const rsvp = ev.rsvp;
 
 				return el(

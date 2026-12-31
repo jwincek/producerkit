@@ -33,42 +33,6 @@
 		);
 	}
 
-	/**
-	 * Format an ISO datetime for display.
-	 * @param start
-	 * @param end
-	 */
-	function formatEventDate( start, end ) {
-		if ( ! start ) {
-			return {};
-		}
-		const s = new Date( start );
-		if ( isNaN( s ) ) {
-			return {};
-		}
-		const dateStr = s.toLocaleDateString( undefined, {
-			weekday: 'long',
-			month: 'long',
-			day: 'numeric',
-		} );
-		let timeStr = s.toLocaleTimeString( undefined, {
-			hour: 'numeric',
-			minute: '2-digit',
-		} );
-		if ( end ) {
-			const e = new Date( end );
-			if ( ! isNaN( e ) ) {
-				timeStr +=
-					' \u2013 ' +
-					e.toLocaleTimeString( undefined, {
-						hour: 'numeric',
-						minute: '2-digit',
-					} );
-			}
-		}
-		return { date: dateStr, time: timeStr };
-	}
-
 	registerBlockType( 'producerkit/event-card', {
 		edit: function EditEventCard( props ) {
 			const attributes = props.attributes;
@@ -245,7 +209,7 @@
 			}
 
 			// Live preview — mirrors render_event_card() structure.
-			const dt = formatEventDate( ev.start, ev.end );
+			const dt = ev.when;
 			const rsvp = ev.rsvp;
 
 			return el(

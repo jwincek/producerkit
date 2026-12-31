@@ -94,7 +94,7 @@ final class LocalTimeTest extends WP_UnitTestCase {
 
 		$html = \ProducerKit\Core\SingleContent\render_event_details( get_post( $event ) );
 
-		$this->assertStringContainsString( '7:00 PM', $html );
+		$this->assertStringContainsString( '7:00 pm', $html );
 		$this->assertStringContainsString( '6:30 pm', $html, 'Doors open half an hour before the start, not the day before.' );
 	}
 

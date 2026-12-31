@@ -70,6 +70,28 @@ function is_series( int $post_id ): bool {
 }
 
 /**
+ * Meta query clause that leaves series out: is_series(), said in SQL.
+ *
+ * An empty rule is no rule. The editor stores one on every event it saves,
+ * because it sends back all the fields it was given.
+ *
+ * @return array<int|string, mixed>
+ */
+function not_a_series(): array {
+	return [
+		'relation' => 'OR',
+		[
+			'key'     => '_pkit_recurrence_rule',
+			'compare' => 'NOT EXISTS',
+		],
+		[
+			'key'   => '_pkit_recurrence_rule',
+			'value' => '',
+		],
+	];
+}
+
+/**
  * Is this post one occurrence of a series?
  */
 function is_occurrence( int $post_id ): bool {
@@ -697,10 +719,7 @@ function hide_series_from_public_queries( \WP_Query $query ): void {
 
 	$meta_query = (array) $query->get( 'meta_query' );
 
-	$meta_query[] = [
-		'key'     => '_pkit_recurrence_rule',
-		'compare' => 'NOT EXISTS',
-	];
+	$meta_query[] = not_a_series();
 
 	$query->set( 'meta_query', $meta_query );
 }

@@ -68,6 +68,7 @@ ProducerKit gives small farms, makers, beekeepers and market gardeners a complet
 * **Farm events** — pizza nights, potlucks, workshops, tours — with event types, schedules, and optional donation links.
 * **RSVPs** — visitors RSVP with a party size and get a confirmation email with a link to their booking, which they can cancel themselves. Rate-limited and spam-protected.
 * **Guest list screen** — see who is coming to each event with a headcount and spots remaining, cancel a booking on someone's behalf, and download the list as CSV to take to the door.
+* **Exhibitions and other long runs** — give a show its closing day, and it stays listed until then with both dates on its card.
 * **Event list and event card blocks** for upcoming and past events.
 
 = Built for the modern block editor =

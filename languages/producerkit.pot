@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-30T23:59:40+00:00\n"
+"POT-Creation-Date: 2026-12-31T00:21:25+00:00\n"
 "Project-Id-Version: ProducerKit 2.9.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -119,10 +119,10 @@ msgstr ""
 #: blocks/availability-board/render.php:284
 #: includes/admin-dashboard.php:308
 #: modules/availability-board/includes/admin-quick-entry.php:116
-#: modules/core/includes/admin-columns.php:275
+#: modules/core/includes/admin-columns.php:272
 #: modules/core/includes/single-content.php:127
 #: modules/core/includes/single-content.php:320
-#: modules/core/includes/single-content.php:484
+#: modules/core/includes/single-content.php:486
 #: modules/notifications/includes/commission-notifications.php:63
 msgid "Type"
 msgstr ""
@@ -167,10 +167,10 @@ msgid "The Commissions module is turned off, so this form is not shown to visito
 msgstr ""
 
 #: blocks/commission-form/render.php:85
+#: modules/event-manager/includes/render-helpers.php:194
 #: modules/event-manager/includes/render-helpers.php:200
-#: modules/event-manager/includes/render-helpers.php:206
-#: blocks/event-card/index.js:469
-#: blocks/event-list/index.js:517
+#: blocks/event-card/index.js:433
+#: blocks/event-list/index.js:481
 msgid "Your name"
 msgstr ""
 
@@ -230,17 +230,17 @@ msgid "No upcoming events right now — check back soon!"
 msgstr ""
 
 #: blocks/event-list/render.php:99
-#: blocks/event-list/index.js:248
+#: blocks/event-list/index.js:212
 msgid "All Events"
 msgstr ""
 
 #: blocks/event-list/render.php:117
-#: blocks/event-list/index.js:267
+#: blocks/event-list/index.js:231
 msgid "Upcoming"
 msgstr ""
 
 #: blocks/event-list/render.php:129
-#: blocks/event-list/index.js:276
+#: blocks/event-list/index.js:240
 msgid "Past Events"
 msgstr ""
 
@@ -284,9 +284,9 @@ msgstr ""
 #: blocks/location-info/render.php:139
 #: blocks/stand-status-banner/render.php:261
 #: modules/core/includes/single-content.php:363
-#: modules/core/includes/single-content.php:561
-#: modules/core/includes/single-content.php:601
-#: modules/event-manager/includes/render-helpers.php:167
+#: modules/core/includes/single-content.php:563
+#: modules/core/includes/single-content.php:603
+#: modules/event-manager/includes/render-helpers.php:161
 msgid "(opens in a new tab)"
 msgstr ""
 
@@ -601,7 +601,7 @@ msgstr ""
 
 #: includes/admin-dashboard.php:232
 #: modules/availability-board/includes/admin-quick-entry.php:25
-#: modules/core/includes/admin-columns.php:33
+#: modules/core/includes/admin-columns.php:35
 #: modules/core/includes/product-fields.php:48
 #: modules/core/includes/single-content.php:190
 msgid "Availability"
@@ -636,7 +636,7 @@ msgstr ""
 #: includes/admin-dashboard.php:307
 #: modules/availability-board/includes/admin-quick-entry.php:117
 #: modules/commissions/includes/admin-commissions.php:158
-#: modules/core/includes/admin-columns.php:276
+#: modules/core/includes/admin-columns.php:273
 #: modules/core/includes/single-content.php:310
 #: modules/pre-order/includes/admin-orders.php:215
 #: modules/pre-order/includes/order-response.php:132
@@ -1085,7 +1085,7 @@ msgstr ""
 
 #: modules/availability-board/includes/admin-quick-entry.php:85
 #: modules/availability-board/includes/fresh-sheet.php:92
-#: modules/event-manager/includes/render-helpers.php:130
+#: modules/event-manager/includes/render-helpers.php:124
 msgid "Location:"
 msgstr ""
 
@@ -1223,12 +1223,12 @@ msgid "Declined"
 msgstr ""
 
 #: modules/commissions/includes/admin-commissions.php:50
-#: modules/event-manager/includes/render-helpers.php:40
-#: modules/event-manager/includes/render-helpers.php:103
+#: modules/event-manager/includes/render-helpers.php:34
+#: modules/event-manager/includes/render-helpers.php:97
 #: modules/pre-order/includes/admin-orders.php:53
 #: modules/pre-order/includes/order-response.php:189
-#: blocks/event-card/index.js:306
-#: blocks/event-list/index.js:367
+#: blocks/event-card/index.js:270
+#: blocks/event-list/index.js:331
 msgid "Cancelled"
 msgstr ""
 
@@ -1278,7 +1278,7 @@ msgstr ""
 
 #: modules/commissions/includes/admin-commissions.php:250
 #: modules/commissions/includes/quote-response.php:177
-#: modules/core/includes/admin-columns.php:32
+#: modules/core/includes/admin-columns.php:34
 #: modules/core/includes/product-fields.php:47
 #: modules/core/includes/single-content.php:103
 #: assets/js/editor-product.js:142
@@ -1352,7 +1352,7 @@ msgid "No preference"
 msgstr ""
 
 #: modules/commissions/includes/commissions-table.php:252
-#: modules/event-manager/includes/rsvp-table.php:160
+#: modules/event-manager/includes/rsvp-table.php:164
 #: modules/pre-order/includes/orders-table.php:362
 msgid "Please provide your name."
 msgstr ""
@@ -1580,16 +1580,16 @@ msgstr ""
 msgid "Retrieve all published sales locations with address, type, hours, and open/closed status."
 msgstr ""
 
-#: modules/core/includes/admin-columns.php:132
+#: modules/core/includes/admin-columns.php:134
 msgid "Event Date"
 msgstr ""
 
-#: modules/core/includes/admin-columns.php:133
+#: modules/core/includes/admin-columns.php:135
 #: modules/core/includes/meta-labels.php:49
 #: modules/core/includes/post-types.php:243
-#: modules/core/includes/single-content.php:493
+#: modules/core/includes/single-content.php:495
 #: modules/pre-order/includes/admin-orders.php:214
-#: assets/js/editor-event.js:244
+#: assets/js/editor-event.js:277
 #: assets/js/editor-source.js:134
 #: blocks/stand-hours-schedule/index.js:357
 #: blocks/stand-status-banner/index.js:469
@@ -1597,15 +1597,19 @@ msgstr ""
 msgid "Location"
 msgstr ""
 
-#: modules/core/includes/admin-columns.php:134
-#: modules/core/includes/single-content.php:576
+#: modules/core/includes/admin-columns.php:136
+#: modules/core/includes/single-content.php:578
 #: modules/event-manager/includes/admin-rsvps.php:34
 #: modules/event-manager/includes/admin-rsvps.php:35
 #: modules/event-manager/includes/admin-rsvps.php:81
 msgid "RSVPs"
 msgstr ""
 
-#: modules/core/includes/admin-columns.php:277
+#: modules/core/includes/admin-columns.php:159
+msgid "Past"
+msgstr ""
+
+#: modules/core/includes/admin-columns.php:274
 #: modules/core/includes/single-content.php:327
 #: assets/js/editor-location.js:83
 msgid "Address"
@@ -1649,6 +1653,35 @@ msgstr ""
 #: modules/core/includes/deposits.php:153
 #, php-format
 msgid "%s deposit per item when you order, balance at pickup."
+msgstr ""
+
+#: modules/core/includes/event-times.php:147
+msgid "l, F j"
+msgstr ""
+
+#. translators: Short date in a table, such as "Jan 9, 2027". See https://www.php.net/manual/datetime.format.php.
+#: modules/core/includes/event-times.php:170
+msgid "M j, Y"
+msgstr ""
+
+#. translators: Short date without its year, such as "Jan 9". See https://www.php.net/manual/datetime.format.php.
+#: modules/core/includes/event-times.php:177
+msgid "M j"
+msgstr ""
+
+#. translators: First or last day of an event this year, such as "January 9". See https://www.php.net/manual/datetime.format.php.
+#: modules/core/includes/event-times.php:197
+msgid "F j"
+msgstr ""
+
+#. translators: First or last day of an event in another year, such as "January 9, 2027". See https://www.php.net/manual/datetime.format.php.
+#: modules/core/includes/event-times.php:199
+msgid "F j, Y"
+msgstr ""
+
+#. translators: Date of an event with its year, such as "Saturday, January 9, 2027". See https://www.php.net/manual/datetime.format.php.
+#: modules/core/includes/event-times.php:217
+msgid "l, F j, Y"
 msgstr ""
 
 #: modules/core/includes/meta-labels.php:45
@@ -1708,43 +1741,43 @@ msgid "Shown on the product page. Free-form."
 msgstr ""
 
 #: modules/core/includes/meta-labels.php:65
-#: assets/js/editor-event.js:974
+#: assets/js/editor-event.js:1007
 msgid "Also appearing"
 msgstr ""
 
 #: modules/core/includes/meta-labels.php:66
-#: assets/js/editor-event.js:988
+#: assets/js/editor-event.js:1021
 msgid "Who else is on this — another maker, another act, a co-teacher."
 msgstr ""
 
 #: modules/core/includes/meta-labels.php:69
-#: assets/js/editor-event.js:1005
+#: assets/js/editor-event.js:1038
 msgid "Doors open"
 msgstr ""
 
 #: modules/core/includes/meta-labels.php:70
-#: assets/js/editor-event.js:1015
+#: assets/js/editor-event.js:1048
 msgid "When people can arrive, if that is earlier than when it starts."
 msgstr ""
 
 #: modules/core/includes/meta-labels.php:73
-#: assets/js/editor-event.js:1046
+#: assets/js/editor-event.js:1079
 msgid "Age restriction"
 msgstr ""
 
 #: modules/core/includes/meta-labels.php:74
-#: assets/js/editor-event.js:1059
+#: assets/js/editor-event.js:1092
 msgid "Leave blank if anyone can come."
 msgstr ""
 
 #: modules/core/includes/meta-labels.php:77
-#: assets/js/editor-event.js:1068
+#: assets/js/editor-event.js:1101
 msgid "Ticket link"
 msgstr ""
 
 #: modules/core/includes/meta-labels.php:78
 #: modules/producer-profiles/profiles/musician.php:54
-#: assets/js/editor-event.js:1079
+#: assets/js/editor-event.js:1112
 msgid "Where tickets are sold. This plugin does not sell them."
 msgstr ""
 
@@ -2101,7 +2134,7 @@ msgid "Used in"
 msgstr ""
 
 #: modules/core/includes/single-content.php:341
-#: modules/core/includes/single-content.php:597
+#: modules/core/includes/single-content.php:599
 msgid "Payment"
 msgstr ""
 
@@ -2113,55 +2146,63 @@ msgstr ""
 msgid "Running low"
 msgstr ""
 
-#: modules/core/includes/single-content.php:462
+#: modules/core/includes/single-content.php:461
 #: modules/event-manager/includes/rsvp-table.php:145
 msgid "This event has been cancelled."
 msgstr ""
 
 #: modules/core/includes/single-content.php:468
-#: assets/js/editor-event.js:176
-#: assets/js/editor-event.js:217
-msgid "Date"
+msgid "Starts"
+msgstr ""
+
+#: modules/core/includes/single-content.php:469
+msgid "Ends"
 msgstr ""
 
 #: modules/core/includes/single-content.php:472
-#: assets/js/editor-event.js:188
-#: assets/js/editor-event.js:229
+#: assets/js/editor-event.js:185
+#: assets/js/editor-event.js:226
+msgid "Date"
+msgstr ""
+
+#: modules/core/includes/single-content.php:473
+#: assets/js/editor-event.js:197
+#: assets/js/editor-event.js:238
 msgid "Time"
 msgstr ""
 
-#: modules/core/includes/single-content.php:550
+#: modules/core/includes/single-content.php:552
 msgid "Cost"
 msgstr ""
 
-#: modules/core/includes/single-content.php:560
+#: modules/core/includes/single-content.php:562
 msgid "Buy tickets"
 msgstr ""
 
-#: modules/core/includes/single-content.php:569
+#: modules/core/includes/single-content.php:571
 msgid "What to bring"
 msgstr ""
 
 #. translators: %d: number of people who have RSVPed.
-#: modules/core/includes/single-content.php:580
-#: modules/event-manager/includes/render-helpers.php:178
+#: modules/core/includes/single-content.php:582
+#: modules/event-manager/includes/render-helpers.php:172
 #, php-format
 msgid "%d people coming"
 msgstr ""
 
 #. translators: %d: total number of RSVP spots.
-#: modules/core/includes/single-content.php:585
+#: modules/core/includes/single-content.php:587
 #, php-format
 msgid "(%d spots total)"
 msgstr ""
 
-#: modules/core/includes/single-content.php:589
+#: modules/core/includes/single-content.php:591
 #: modules/event-manager/includes/admin-rsvps.php:121
 msgid "Full"
 msgstr ""
 
-#: modules/core/includes/single-content.php:600
-#: modules/event-manager/includes/render-helpers.php:166
+#: modules/core/includes/single-content.php:602
+#: modules/event-manager/includes/render-helpers.php:160
 msgid "Donate / Pay"
 msgstr ""
 
@@ -2376,67 +2417,67 @@ msgstr ""
 msgid "A BYDAY ordinal must be between -5 and 5."
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:116
+#: modules/event-manager/includes/render-helpers.php:110
 msgid "Date:"
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:120
+#: modules/event-manager/includes/render-helpers.php:114
 msgid "Time:"
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:147
+#: modules/event-manager/includes/render-helpers.php:141
 msgid "Cost:"
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:154
+#: modules/event-manager/includes/render-helpers.php:148
 msgid "What to bring:"
 msgstr ""
 
 #. translators: %d: number of RSVP spots remaining.
-#: modules/event-manager/includes/render-helpers.php:186
+#: modules/event-manager/includes/render-helpers.php:180
 #, php-format
 msgid "%d spots left"
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:197
+#: modules/event-manager/includes/render-helpers.php:191
 msgid "RSVP form"
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:215
+#: modules/event-manager/includes/render-helpers.php:209
 #: modules/event-manager/includes/rsvp-response.php:123
 msgid "Party size"
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:251
+#: modules/event-manager/includes/render-helpers.php:245
 msgid "I'm coming!"
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:262
-#: blocks/event-card/index.js:442
-#: blocks/event-list/index.js:490
+#: modules/event-manager/includes/render-helpers.php:256
+#: blocks/event-card/index.js:406
+#: blocks/event-list/index.js:454
 msgid "This event is full!"
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:266
-#: blocks/event-card/index.js:454
-#: blocks/event-list/index.js:502
+#: modules/event-manager/includes/render-helpers.php:260
+#: blocks/event-card/index.js:418
+#: blocks/event-list/index.js:466
 msgid "RSVPs are closed."
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:277
+#: modules/event-manager/includes/render-helpers.php:271
 #: modules/event-manager/includes/rsvp-response.php:138
 msgid "Cancel my RSVP"
 msgstr ""
 
-#: modules/event-manager/includes/rest-extensions.php:300
+#: modules/event-manager/includes/rest-extensions.php:279
 msgid "You're on the list! See you there."
 msgstr ""
 
-#: modules/event-manager/includes/rest-extensions.php:316
+#: modules/event-manager/includes/rest-extensions.php:295
 msgid "RSVP not found or already cancelled."
 msgstr ""
 
-#: modules/event-manager/includes/rest-extensions.php:324
+#: modules/event-manager/includes/rest-extensions.php:303
 msgid "Your RSVP has been cancelled."
 msgstr ""
 
@@ -2494,64 +2535,68 @@ msgstr ""
 msgid "RSVPs are closed for this event."
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-table.php:175
+#: modules/event-manager/includes/rsvp-table.php:159
+msgid "This event is over."
+msgstr ""
+
+#: modules/event-manager/includes/rsvp-table.php:179
 msgid "Too many RSVPs from this connection. Please try again later."
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-table.php:197
+#: modules/event-manager/includes/rsvp-table.php:201
 msgid "It looks like you've already RSVP'd to this event!"
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-table.php:224
+#: modules/event-manager/includes/rsvp-table.php:228
 msgid "Sorry, this event is at capacity."
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-table.php:256
-#: modules/event-manager/includes/rsvp-table.php:261
+#: modules/event-manager/includes/rsvp-table.php:260
+#: modules/event-manager/includes/rsvp-table.php:265
 msgid "Could not save RSVP."
 msgstr ""
 
-#: modules/event-manager/includes/series.php:121
+#: modules/event-manager/includes/series.php:143
 msgid "That is not an event."
 msgstr ""
 
-#: modules/event-manager/includes/series.php:125
-#: modules/event-manager/includes/series.php:488
+#: modules/event-manager/includes/series.php:147
+#: modules/event-manager/includes/series.php:510
 msgid "That event has no recurrence rule."
 msgstr ""
 
-#: modules/event-manager/includes/series.php:134
+#: modules/event-manager/includes/series.php:156
 msgid "A recurring event needs a start date and time before its occurrences can be worked out."
 msgstr ""
 
-#: modules/event-manager/includes/series.php:494
+#: modules/event-manager/includes/series.php:516
 msgid "That event has no start date."
 msgstr ""
 
 #. translators: %d: number of occurrences.
-#: modules/event-manager/includes/series.php:774
+#: modules/event-manager/includes/series.php:793
 #, php-format
 msgid "%d occurrence"
 msgid_plural "%d occurrences"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/event-manager/includes/series.php:795
-#: assets/js/editor-event.js:923
+#: modules/event-manager/includes/series.php:814
+#: assets/js/editor-event.js:956
 msgid "Recurrence"
 msgstr ""
 
-#: modules/event-manager/includes/series.php:814
+#: modules/event-manager/includes/series.php:833
 msgid "Series"
 msgstr ""
 
 #. translators: %s: the series this occurrence belongs to.
-#: modules/event-manager/includes/series.php:830
+#: modules/event-manager/includes/series.php:849
 #, php-format
 msgid "One of %s"
 msgstr ""
 
-#: modules/event-manager/includes/series.php:835
+#: modules/event-manager/includes/series.php:854
 msgid "Edited — the series will not overwrite it"
 msgstr ""
 
@@ -4251,20 +4296,20 @@ msgstr ""
 msgid "WooCommerce Settlement"
 msgstr ""
 
-#: assets/js/editor-event.js:115
+#: assets/js/editor-event.js:120
 msgid "— Select Location —"
 msgstr ""
 
-#: assets/js/editor-event.js:121
-#: assets/js/editor-event.js:576
-#: assets/js/editor-event.js:611
+#: assets/js/editor-event.js:126
+#: assets/js/editor-event.js:609
+#: assets/js/editor-event.js:644
 #: assets/js/editor-product.js:327
 #: assets/js/editor-product.js:357
 #: assets/js/editor-product.js:610
 #: blocks/availability-badge/index.js:58
 #: blocks/availability-badge/index.js:70
 #: blocks/availability-board/index.js:159
-#: blocks/event-card/index.js:170
+#: blocks/event-card/index.js:134
 #: blocks/location-info/index.js:112
 #: blocks/preorder-form/index.js:60
 #: blocks/product-card/index.js:216
@@ -4274,125 +4319,133 @@ msgstr ""
 msgid "(untitled)"
 msgstr ""
 
-#: assets/js/editor-event.js:140
+#: assets/js/editor-event.js:149
 msgid "Event Details"
 msgstr ""
 
-#: assets/js/editor-event.js:153
+#: assets/js/editor-event.js:162
 msgid "Set a start date before publishing."
 msgstr ""
 
-#: assets/js/editor-event.js:164
+#: assets/js/editor-event.js:173
 #: assets/js/editor-location.js:313
 msgid "Start"
 msgstr ""
 
-#: assets/js/editor-event.js:205
+#: assets/js/editor-event.js:214
 #: assets/js/editor-location.js:322
 msgid "End"
 msgstr ""
 
-#: assets/js/editor-event.js:253
+#: assets/js/editor-event.js:254
+msgid "For a show that runs for days or weeks, choose its closing day. It stays under Upcoming until then."
+msgstr ""
+
+#: assets/js/editor-event.js:268
+msgid "The end is not after the start, so it will not be shown. Set it later, or clear its date."
+msgstr ""
+
+#: assets/js/editor-event.js:286
 msgid "Where is this event happening?"
 msgstr ""
 
-#: assets/js/editor-event.js:258
+#: assets/js/editor-event.js:291
 msgid "Donation / Payment Link"
 msgstr ""
 
-#: assets/js/editor-event.js:263
+#: assets/js/editor-event.js:296
 msgid "https://venmo.com/examplefarm"
 msgstr ""
 
-#: assets/js/editor-event.js:267
+#: assets/js/editor-event.js:300
 msgid "Venmo link or other payment URL."
 msgstr ""
 
-#: assets/js/editor-event.js:304
+#: assets/js/editor-event.js:337
 msgid "RSVP Settings"
 msgstr ""
 
-#: assets/js/editor-event.js:310
+#: assets/js/editor-event.js:343
 msgid "Enable RSVPs"
 msgstr ""
 
-#: assets/js/editor-event.js:315
+#: assets/js/editor-event.js:348
 msgid "Allow visitors to RSVP on the front end."
 msgstr ""
 
-#: assets/js/editor-event.js:326
+#: assets/js/editor-event.js:359
 msgid "RSVP Cap"
 msgstr ""
 
-#: assets/js/editor-event.js:333
+#: assets/js/editor-event.js:366
 msgid "0 = unlimited. Total headcount including party sizes."
 msgstr ""
 
-#: assets/js/editor-event.js:340
+#: assets/js/editor-event.js:373
 msgid "Button Label"
 msgstr ""
 
-#: assets/js/editor-event.js:346
+#: assets/js/editor-event.js:379
 msgid "Custom text for the RSVP button."
 msgstr ""
 
-#: assets/js/editor-event.js:353
+#: assets/js/editor-event.js:386
 msgid "Manually Close RSVPs"
 msgstr ""
 
-#: assets/js/editor-event.js:358
+#: assets/js/editor-event.js:391
 msgid "Close RSVPs regardless of the cap."
 msgstr ""
 
-#: assets/js/editor-event.js:397
+#: assets/js/editor-event.js:430
 msgid "Event Info"
 msgstr ""
 
-#: assets/js/editor-event.js:403
+#: assets/js/editor-event.js:436
 msgid "Cost / Donation Note"
 msgstr ""
 
-#: assets/js/editor-event.js:408
+#: assets/js/editor-event.js:441
 msgid "Donation-based — suggested $10/person"
 msgstr ""
 
-#: assets/js/editor-event.js:412
+#: assets/js/editor-event.js:445
 msgid "Shown on the event card."
 msgstr ""
 
-#: assets/js/editor-event.js:416
+#: assets/js/editor-event.js:449
 msgid "What to Bring"
 msgstr ""
 
-#: assets/js/editor-event.js:421
+#: assets/js/editor-event.js:454
 msgid "A side dish or dessert to share"
 msgstr ""
 
-#: assets/js/editor-event.js:425
+#: assets/js/editor-event.js:458
 msgid "Shown on the event card with a 🧺 icon."
 msgstr ""
 
-#: assets/js/editor-event.js:432
+#: assets/js/editor-event.js:465
 msgid "Event Cancelled"
 msgstr ""
 
-#: assets/js/editor-event.js:437
+#: assets/js/editor-event.js:470
 msgid "Mark this event as cancelled. It will show a cancelled badge."
 msgstr ""
 
-#: assets/js/editor-event.js:450
+#: assets/js/editor-event.js:483
 msgid "This event is marked as cancelled. It will display with a cancelled badge on the front end."
 msgstr ""
 
-#: assets/js/editor-event.js:535
+#: assets/js/editor-event.js:568
 msgid "Featured Products"
 msgstr ""
 
-#: assets/js/editor-event.js:546
+#: assets/js/editor-event.js:579
 msgid "What you are bringing to this one. Shown on the event in the API, so a booth listing can name the three things worth the trip."
 msgstr ""
 
-#: assets/js/editor-event.js:582
+#: assets/js/editor-event.js:615
 #: assets/js/editor-location.js:421
 #: assets/js/editor-location.js:493
 #: assets/js/editor-location.js:846
@@ -4400,91 +4453,91 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-#: assets/js/editor-event.js:603
+#: assets/js/editor-event.js:636
 msgid "— Add a product —"
 msgstr ""
 
-#: assets/js/editor-event.js:628
+#: assets/js/editor-event.js:661
 msgid "No products created yet. Add them under Catalog in the sidebar."
 msgstr ""
 
-#: assets/js/editor-event.js:632
+#: assets/js/editor-event.js:665
 msgid "Every product is already featured."
 msgstr ""
 
-#: assets/js/editor-event.js:785
+#: assets/js/editor-event.js:818
 msgid "Repeats"
 msgstr ""
 
-#: assets/js/editor-event.js:789
+#: assets/js/editor-event.js:822
 msgid "Does not repeat"
 msgstr ""
 
-#: assets/js/editor-event.js:793
+#: assets/js/editor-event.js:826
 msgid "Every week"
 msgstr ""
 
-#: assets/js/editor-event.js:797
+#: assets/js/editor-event.js:830
 msgid "Every other week"
 msgstr ""
 
-#: assets/js/editor-event.js:801
+#: assets/js/editor-event.js:834
 msgid "Every month, on this date"
 msgstr ""
 
-#: assets/js/editor-event.js:805
+#: assets/js/editor-event.js:838
 msgid "Every month, on the first of this weekday"
 msgstr ""
 
-#: assets/js/editor-event.js:812
+#: assets/js/editor-event.js:845
 msgid "Every month, on the last of this weekday"
 msgstr ""
 
-#: assets/js/editor-event.js:819
+#: assets/js/editor-event.js:852
 msgid "Every year"
 msgstr ""
 
-#: assets/js/editor-event.js:823
+#: assets/js/editor-event.js:856
 msgid "Custom rule…"
 msgstr ""
 
-#: assets/js/editor-event.js:837
+#: assets/js/editor-event.js:870
 msgid "Worked out from this event’s own start date."
 msgstr ""
 
-#: assets/js/editor-event.js:841
+#: assets/js/editor-event.js:874
 msgid "Set a start date first — the pattern is worked out from it."
 msgstr ""
 
-#: assets/js/editor-event.js:852
+#: assets/js/editor-event.js:885
 msgid "Recurrence rule"
 msgstr ""
 
-#: assets/js/editor-event.js:855
+#: assets/js/editor-event.js:888
 msgid "An iCal RRULE. Supported: FREQ, INTERVAL, COUNT, UNTIL, BYDAY, BYMONTHDAY, BYMONTH."
 msgstr ""
 
-#: assets/js/editor-event.js:891
+#: assets/js/editor-event.js:924
 msgid "Next dates"
 msgstr ""
 
-#: assets/js/editor-event.js:903
+#: assets/js/editor-event.js:936
 msgid "…and more. Dates are created about a year ahead and topped up daily."
 msgstr ""
 
-#: assets/js/editor-event.js:994
+#: assets/js/editor-event.js:1027
 msgid "Paste their web address after the name to link to them."
 msgstr ""
 
-#: assets/js/editor-event.js:1032
+#: assets/js/editor-event.js:1065
 msgid "Doors are at or after the start time, so they will not be shown. Set them earlier, or clear them."
 msgstr ""
 
-#: assets/js/editor-event.js:1052
+#: assets/js/editor-event.js:1085
 msgid "e.g. 18+, All ages, Under-12s with an adult"
 msgstr ""
 
-#: assets/js/editor-event.js:1097
+#: assets/js/editor-event.js:1130
 msgid "Who and When"
 msgstr ""
 
@@ -4977,7 +5030,7 @@ msgid "Location filter"
 msgstr ""
 
 #: blocks/availability-board/index.js:542
-#: blocks/event-list/index.js:587
+#: blocks/event-list/index.js:551
 msgid "Empty state message"
 msgstr ""
 
@@ -4986,7 +5039,7 @@ msgid "Default Visibility"
 msgstr ""
 
 #: blocks/availability-board/index.js:584
-#: blocks/event-list/index.js:597
+#: blocks/event-list/index.js:561
 #: blocks/stand-status-banner/index.js:482
 msgid "Display Options"
 msgstr ""
@@ -5039,76 +5092,76 @@ msgstr ""
 msgid "The form appears on the front end. Type and material options come from your producer profile."
 msgstr ""
 
-#: blocks/event-card/index.js:139
+#: blocks/event-card/index.js:103
 msgid "Event not found. It may be unpublished or not yet scheduled."
 msgstr ""
 
-#: blocks/event-card/index.js:191
-#: blocks/event-card/index.js:238
+#: blocks/event-card/index.js:155
+#: blocks/event-card/index.js:202
 msgid "Event Card"
 msgstr ""
 
-#: blocks/event-card/index.js:194
+#: blocks/event-card/index.js:158
 msgid "Select an event"
 msgstr ""
 
-#: blocks/event-card/index.js:241
+#: blocks/event-card/index.js:205
 msgid "Event data unavailable."
 msgstr ""
 
-#: blocks/event-card/index.js:507
+#: blocks/event-card/index.js:471
 msgid "Event Settings"
 msgstr ""
 
-#: blocks/event-card/index.js:511
+#: blocks/event-card/index.js:475
 msgid "Select Event"
 msgstr ""
 
-#: blocks/event-card/index.js:521
+#: blocks/event-card/index.js:485
 msgid "Show image"
 msgstr ""
 
-#: blocks/event-card/index.js:528
+#: blocks/event-card/index.js:492
 msgid "Show RSVP form"
 msgstr ""
 
-#: blocks/event-card/index.js:535
+#: blocks/event-card/index.js:499
 msgid "Show location"
 msgstr ""
 
-#: blocks/event-list/index.js:138
+#: blocks/event-list/index.js:102
 msgid "Could not load event data."
 msgstr ""
 
-#: blocks/event-list/index.js:185
+#: blocks/event-list/index.js:149
 msgid "Event List"
 msgstr ""
 
-#: blocks/event-list/index.js:557
+#: blocks/event-list/index.js:521
 msgid "Event List Settings"
 msgstr ""
 
-#: blocks/event-list/index.js:561
+#: blocks/event-list/index.js:525
 msgid "Events to show"
 msgstr ""
 
-#: blocks/event-list/index.js:570
+#: blocks/event-list/index.js:534
 msgid "Show past events"
 msgstr ""
 
-#: blocks/event-list/index.js:577
+#: blocks/event-list/index.js:541
 msgid "Show event type filters"
 msgstr ""
 
-#: blocks/event-list/index.js:601
+#: blocks/event-list/index.js:565
 msgid "Show event images"
 msgstr ""
 
-#: blocks/event-list/index.js:608
+#: blocks/event-list/index.js:572
 msgid "Show RSVP forms"
 msgstr ""
 
-#: blocks/event-list/index.js:615
+#: blocks/event-list/index.js:579
 msgid "Show location details"
 msgstr ""
 

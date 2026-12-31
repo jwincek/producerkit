@@ -15,6 +15,8 @@ declare(strict_types=1);
 
 namespace ProducerKit\Core\AdminColumns;
 
+use ProducerKit\Core\EventTimes;
+
 defined( 'ABSPATH' ) || exit;
 
 /* ───────────────────────────────────────────────
@@ -148,18 +150,13 @@ add_action(
 				$end   = get_post_meta( $post_id, '_pkit_end_datetime', true );
 
 				if ( $start ) {
-					$start_ts = strtotime( $start );
-					echo esc_html( date_i18n( 'M j, Y', $start_ts ) );
+					echo esc_html( EventTimes\short_dates( (string) $start, (string) $end ) );
 					echo '<br><span style="font-size:12px;opacity:0.7">';
-					echo esc_html( date_i18n( 'g:i A', $start_ts ) );
-					if ( $end ) {
-						echo ' – ' . esc_html( date_i18n( 'g:i A', strtotime( $end ) ) );
-					}
+					echo esc_html( EventTimes\describe( (string) $start, (string) $end )['time'] );
 					echo '</span>';
 
-					// Past event indicator.
-					if ( $start_ts < current_time( 'timestamp' ) ) {
-						echo '<br><span style="font-size:11px;color:#6b7280;font-style:italic">Past</span>';
+					if ( EventTimes\is_over( $post_id ) ) {
+						echo '<br><span style="font-size:11px;color:#6b7280;font-style:italic">' . esc_html__( 'Past', 'producerkit' ) . '</span>';
 					}
 				} else {
 					echo '<span style="opacity:0.4">—</span>';
