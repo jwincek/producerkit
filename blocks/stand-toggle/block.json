@@ -14,6 +14,7 @@
             "default": 0
         }
     },
+    "usesContext": [ "postId", "postType" ],
     "supports": {
         "html": false,
         "inserter": true,

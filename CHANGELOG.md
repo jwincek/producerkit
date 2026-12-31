@@ -78,6 +78,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   asked for the full price once, not twice. Without WooCommerce the customer is
   told the same terms, and you collect the money yourself.
 
+- **Blocks know which page they're on.** The Product Card, Availability Badge,
+  Event Card and location blocks showed visitors nothing until you picked an
+  item for each one. Left alone, they now show the product, event or location
+  whose page they are on. Lay out one product template, or one Query Loop, and
+  it works for everything in it. A block that can't tell what to show says so in
+  the editor.
+
+- **Location blocks find your place by themselves.** With nothing picked, the
+  Location Info, Stand Status Banner, Stand Hours Schedule, Stand Quick Toggle
+  and Pre-Order Form use your main location: the first one you added that isn't
+  a retailer. Pick one in the block's settings to show another. The pages
+  ProducerKit creates no longer have a location fixed in them.
+
+- **An Event List of one type**, such as an Exhibitions page without the
+  workshops, and an Availability Board of one product type. Choose it in the
+  block's settings. A type includes the ones under it on the board.
+
 - **Pre-orders show what has been paid.** The Pre-Orders screen has a Payment
   column with two buttons: **Email payment link**, and **Paid in person**, which
   also switches off any link already sent. The customer's order page, their
@@ -120,7 +137,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Location Info, secondary text that is no longer gray, and outlines in place
   of tinted boxes.
 
+- **Payment options** on the Location Info and Stand Status Banner has its real
+  name. The setting said Venmo, and always covered every kind of payment link.
+
+- The Event List's filter buttons are the types in that list. They were every
+  type you had ever used, so some of them emptied the page.
+
+- The pre-order form always says where to collect from, once you have published
+  a location.
+
 ### Fixed
+
+- **The Event List's filters work.** Pressing one highlighted the button and hid
+  nothing. A heading such as "Past Events" now goes too when nothing under it
+  matches.
+
+- Two Availability Boards or Event Lists on one page keep their own filters.
+  Using one changed the other, and both counted the same items.
+
+- A product with two types is found by either one on the Availability Board, and
+  an event with two types by either one in the Event List. Only the first
+  counted.
+
+- In the editor, the Availability Board's filters look the way they do on the
+  page. They were a line of plain text.
+
+- The messages shown when there are no events, or nothing available, can be
+  translated.
+
+- Choosing a product, event or location for a block is no longer limited to the
+  first hundred.
 
 - The Availability Board shows which filters are on. A ticked box was white on
   white, an unticked one had no outline, and the chosen type was a solid shape

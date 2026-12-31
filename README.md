@@ -36,6 +36,7 @@ producerkit/
 ├── assets/js/
 │   ├── store.js                       # Shared Interactivity store (one namespace)
 │   └── interactivity/                 # Feature modules; blocks import these
+│   ├── editor-block-controls.js       # The item picker and placeholders blocks share
 │   ├── editor-location.js             # Location CPT sidebar panels
 │   ├── editor-product.js              # Product CPT sidebar panels
 │   ├── editor-product-grid.js         # Product Grid: a Query Loop variation
@@ -50,6 +51,7 @@ producerkit/
 │   │       ├── availability-table.php # Custom DB table + CRUD + expiration cron
 │   │       ├── payment-parts.php      # One payment, worded for customer and staff
 │   │       ├── shop.php               # The price and status to show, shop first
+│   │       ├── block-subject.php      # Which product, event or location a block shows
 │   │       ├── product-fields.php     # Price and status as a block bindings source
 │   │       ├── product-grid.php       # The Product Grid as a template, a page and a pattern
 │   │       ├── rest-api.php           # REST routes under producerkit/v1
@@ -111,7 +113,7 @@ producerkit/
 ├── blocks/                            # Flat directory, all blocks
 │   ├── product-card/                  # Single product display
 │   ├── availability-badge/            # Inline status badge
-│   ├── location-info/                 # Location card with Venmo
+│   ├── location-info/                 # Location card with payment options
 │   ├── stand-status-banner/           # Interactivity API, live polling
 │   ├── stand-toggle/                  # Editor-only admin control
 │   ├── stand-hours-schedule/          # Weekly schedule grid (semantic table)
@@ -267,6 +269,12 @@ All blocks use the **no-build IIFE** pattern for editor scripts — plain JS usi
 
 Front-end view scripts use the **Interactivity API** (WP 6.5+) where reactivity is needed, loaded as ES modules via `viewScriptModule` in `block.json`.
 
+### What a Block Shows
+
+A block about one product, event or location asks `ProducerKit\Core\BlockSubject\find()` which one, and never reads its ID attribute directly. In order: the item picked in the block's settings, the item whose page or Query Loop entry this is, and for a location, the main one (`Locations\main_id()`). An item that was picked and has since been unpublished shows nothing, because falling back would put a different one in its place.
+
+The block has to list `postId` and `postType` under `usesContext`. In the editor, `assets/js/editor-block-controls.js` applies the same order and supplies the picker, the type menu and the placeholder. `bin/make-block-assets.php` adds it to the dependencies of any block script that uses `window.pkitBlockControls`.
+
 ### Product Grid
 
 Not a block of its own: a variation of core's Query Loop (`producerkit/product-grid`), so filtering, ordering, pagination and per-part styling come from core. What core cannot supply is the price and the status, because `core/post-meta` refuses keys that start with an underscore and a status is a table row rather than meta. `modules/core/includes/product-fields.php` registers a block bindings source, `producerkit/product`, with two fields, `price` and `status`. A paragraph or heading bound to one of them prints nothing when the product has no value for it.
@@ -285,12 +293,12 @@ A profile that sets `'from_a_stand' => true` gets a starter home page about toda
 
 Lessons learned and patterns established during development:
 
-- **Store state for shared data, context for per-element identifiers.** `wp_interactivity_state()` for filter state; `data-wp-context` only for read-only values like `filterStatus`, `itemStatus`, `groupSlug`.
+- **Context for whatever a visitor can change in one block.** `wp_interactivity_state()` is shared by the whole page, so two boards that kept their filters there changed each other. A filter lives in its own block's `data-wp-context`, and an element inside reads it by inheritance. Setting an inherited key writes to the block that declared it.
 - **Never declare defaults in `store()` for server-initialized properties.** Client-side defaults overwrite `wp_interactivity_state()` values.
 - **Object maps for multi-value filters.** `{ abundant: true, limited: false }` instead of arrays. The proxy tracks individual property flips but not array reassignment.
 - **Iterate `allStatuses` array, not `for...in`.** The proxy may not track `for...in` enumeration as a dependency on individual properties.
 - **Read ALL properties without `break`.** Early exit skips dependency registration for unread properties.
-- **Add `[hidden] { display: none }` overrides** when CSS sets explicit `display` on elements using the `hidden` attribute.
+- **`hidden` loses to any `display` in a stylesheet.** One rule in `assets/css/shared.css` settles it for every element with a `pkit-` class, so give one to anything that is bound to `hidden`.
 
 ## Accessibility
 

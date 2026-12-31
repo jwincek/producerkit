@@ -321,3 +321,30 @@ function register_event_type(): void {
 		);
 	}
 }
+
+/**
+ * Put one type first among the types something has.
+ *
+ * Cards and boards name an item by its first type. In a list limited to
+ * workshops, something that is both an exhibition and a workshop is there
+ * because it is a workshop, so that is what to call it.
+ *
+ * @param string[] $slugs
+ * @param string[] $names  In the same order as the slugs.
+ * @param string   $wanted The slug to lead with. '' changes nothing.
+ * @return array{0: string[], 1: string[]} Slugs, then names.
+ */
+function lead_with( array $slugs, array $names, string $wanted ): array {
+	$slugs = array_values( $slugs );
+	$names = array_values( $names );
+	$at    = array_search( $wanted, $slugs, true );
+
+	if ( '' === $wanted || false === $at ) {
+		return [ $slugs, $names ];
+	}
+
+	$slug = array_splice( $slugs, $at, 1 );
+	$name = array_splice( $names, $at, 1 );
+
+	return [ array_merge( $slug, $slugs ), array_merge( $name, $names ) ];
+}

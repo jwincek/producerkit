@@ -9,8 +9,9 @@
  * @param components
  * @param data
  * @param i18n
+ * @param controls
  */
-( function ( blocks, element, blockEditor, components, data, i18n ) {
+( function ( blocks, element, blockEditor, components, data, i18n, controls ) {
 	'use strict';
 
 	const el = element.createElement;
@@ -21,10 +22,10 @@
 	const InspectorControls = blockEditor.InspectorControls;
 	const useBlockProps = blockEditor.useBlockProps;
 	const PanelBody = components.PanelBody;
-	const ComboboxControl = components.ComboboxControl;
 	const ToggleControl = components.ToggleControl;
 	const Placeholder = components.Placeholder;
 	const useSelect = data.useSelect;
+	const decodeEntities = window.wp.htmlEntities.decodeEntities;
 
 	registerBlockType( 'producerkit/preorder-form', {
 		edit: function EditPreorderForm( props ) {
@@ -32,39 +33,32 @@
 			const setAttributes = props.setAttributes;
 			const blockProps = useBlockProps();
 
-			const locations = useSelect( function ( select ) {
-				return (
-					select( 'core' ).getEntityRecords(
-						'postType',
-						'pkit_location',
-						{
-							per_page: 50,
-							status: 'publish',
-							_fields: 'id,title',
-						}
-					) || []
-				);
-			}, [] );
-
-			const options = [
-				{
-					value: 0,
-					label: __( '(no specific location)', 'producerkit' ),
+			const subject = controls.subjectOf(
+				'pkit_location',
+				attributes.locationId,
+				props.context
+			);
+			const location = useSelect(
+				function ( select ) {
+					return subject.id
+						? select( 'core' ).getEntityRecord(
+								'postType',
+								'pkit_location',
+								subject.id
+						  )
+						: null;
 				},
-			].concat(
-				locations.map( function ( l ) {
-					return {
-						value: l.id,
-						label:
-							l.title?.rendered ||
-							__( '(untitled)', 'producerkit' ),
-					};
-				} )
+				[ subject.id ]
 			);
 
-			const selected = options.filter( function ( o ) {
-				return o.value === ( attributes.locationId || 0 );
-			} )[ 0 ];
+			let pickup = __( '(none)', 'producerkit' );
+			if ( subject.from === 'template' ) {
+				pickup = __( 'the one whose page this is', 'producerkit' );
+			} else if ( location ) {
+				pickup =
+					decodeEntities( location.title?.rendered || '' ) ||
+					__( '(untitled)', 'producerkit' );
+			}
 
 			return el(
 				Fragment,
@@ -78,19 +72,14 @@
 							title: __( 'Pre-Order Settings', 'producerkit' ),
 							initialOpen: true,
 						},
-						el( ComboboxControl, {
+						el( controls.SubjectControl, {
+							postType: 'pkit_location',
 							label: __( 'Pickup location', 'producerkit' ),
-							value: attributes.locationId || 0,
-							options,
-							onChange( val ) {
-								setAttributes( {
-									locationId: val ? Number( val ) : 0,
-								} );
+							value: attributes.locationId,
+							context: props.context,
+							onChange( id ) {
+								setAttributes( { locationId: id } );
 							},
-							help: __(
-								'Shown in confirmations; its payment options appear after submitting.',
-								'producerkit'
-							),
 						} ),
 						el( ToggleControl, {
 							label: __(
@@ -120,9 +109,7 @@
 								'Visitors pick products and a pickup date, then pay at the stand. Pickup location: %1$s. %2$s The full form renders on the front end and needs the Pre-Orders module enabled.',
 								'producerkit'
 							),
-							selected
-								? selected.label
-								: __( '(none)', 'producerkit' ),
+							pickup,
 							attributes.onlyAvailable
 								? __(
 										'Sold-out products are hidden.',
@@ -141,5 +128,6 @@
 	window.wp.blockEditor,
 	window.wp.components,
 	window.wp.data,
-	window.wp.i18n
+	window.wp.i18n,
+	window.pkitBlockControls
 );

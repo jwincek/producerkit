@@ -15,7 +15,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 return [
-	'source_hash' => '2c979fc1b9a9a8776b990ab8552cc5d6a0805394ebbffd3c762c1f2a2a5af3ad',
+	'source_hash' => '2c56c1090b356a545ad70e62a2556117596432b4eb4819299b5bfe0e406eb272',
 	'html'        => <<<'PKITGUIDE'
 <h1>Getting Started with ProducerKit</h1>
 <p>Welcome! This guide walks you through setting up your website's tools — your {{place_lower}} status, availability board, events, and more. You don't need to know how to code. Everything here happens through the WordPress admin.</p>
@@ -147,9 +147,9 @@ Milling Notes and the other reading Baking Notes.</p>
 <h3>Homepage (recommended blocks)</h3>
 <ul>
 <li>
-<p><strong>Stand Status Banner</strong>: Shows open/closed with address, hours, and Venmo link.</p>
+<p><strong>Stand Status Banner</strong>: Shows open/closed with address, hours, and payment links.</p>
 <ul>
-<li>Add the block, select your {{place_lower}} location in the sidebar.</li>
+<li>Add the block, and it shows your main location. To show another, choose it in the sidebar.</li>
 <li>Pick a layout: Banner (full-width), Compact (strip), or Card (centered).</li>
 <li>Turn on &quot;Auto-refresh&quot; if you want it to update without page reload.</li>
 </ul>
@@ -159,7 +159,7 @@ Milling Notes and the other reading Baking Notes.</p>
 <ul>
 <li>Add the block, choose Grid or List layout.</li>
 <li>The filters let visitors narrow by status or product type.</li>
-<li>You can choose which statuses are shown by default.</li>
+<li>You can choose which statuses are shown by default, or limit the board to one <strong>Product type</strong>.</li>
 </ul>
 </li>
 </ul>
@@ -180,11 +180,13 @@ Milling Notes and the other reading Baking Notes.</p>
 <li><strong>Event List</strong>: Shows events that are on now or still to come, with RSVP forms.
 <ul>
 <li>Add the block, toggle whether to show past events too.</li>
+<li>To make a page for one kind of event, such as exhibitions, choose it under <strong>Event type</strong>.</li>
 <li>RSVP forms appear automatically for events that have RSVPs enabled.</li>
 </ul>
 </li>
 </ul>
 <h3>Anywhere</h3>
+<p>For a <strong>Product Card</strong>, <strong>Availability Badge</strong> or <strong>Event Card</strong>, pick the item in the block. The location blocks don't need one: they show your main location, which is the first one you added that isn't a retailer, unless you pick another. In a template or a Query Loop, leave them all alone and each shows the item it's beside.</p>
 <ul>
 <li><strong>Event Card</strong>: Feature a single event (like the next pizza night) on any page.</li>
 <li><strong>Product Card</strong>: Highlight a specific product.</li>

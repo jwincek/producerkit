@@ -25,13 +25,21 @@
             "type": "boolean",
             "default": true
         },
-        "defaultStatusFilter": {
-            "type": "string",
-            "default": "abundant,available,limited"
+        "defaultStatuses": {
+            "type": "array",
+            "items": {
+                "type": "string",
+                "enum": ["abundant", "available", "limited", "sold_out", "unavailable"]
+            },
+            "default": ["abundant", "available", "limited"]
         },
         "locationId": {
             "type": "number",
             "default": 0
+        },
+        "productType": {
+            "type": "string",
+            "default": ""
         },
         "layout": {
             "type": "string",
@@ -40,7 +48,7 @@
         },
         "emptyMessage": {
             "type": "string",
-            "default": "Check back soon — we're updating what's available this week!"
+            "default": ""
         }
     },
     "supports": {

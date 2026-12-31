@@ -123,7 +123,7 @@
 
 /* ── Venmo link ────────────────────────────────── */
 
-a.pkit-stand-banner__venmo-link {
+a.pkit-stand-banner__payment-link {
     display: inline-block;
     margin-top: 0.5rem;
     font-size: 0.85rem;
@@ -136,8 +136,8 @@ a.pkit-stand-banner__venmo-link {
     transition: background 0.15s;
 }
 
-.pkit-stand-banner__venmo-link:hover,
-.pkit-stand-banner__venmo-link:focus {
+.pkit-stand-banner__payment-link:hover,
+.pkit-stand-banner__payment-link:focus {
     background: var(--pkit-hover);
 }
 
@@ -234,7 +234,7 @@ a.pkit-stand-banner__venmo-link {
     font-size: 0.8rem;
 }
 
-.pkit-stand-banner--compact .pkit-stand-banner__venmo-link {
+.pkit-stand-banner--compact .pkit-stand-banner__payment-link {
     margin-top: 0;
     padding: 0.25rem 0.6rem;
     font-size: 0.8rem;
@@ -273,14 +273,14 @@ a.pkit-stand-banner__venmo-link {
         animation: none;
     }
 
-    .pkit-stand-banner__venmo-link {
+    .pkit-stand-banner__payment-link {
         transition: none;
     }
 }
 
 /* ── Focus styles ──────────────────────────────── */
 
-.pkit-stand-banner__venmo-link:focus-visible {
+.pkit-stand-banner__payment-link:focus-visible {
     outline: 2px solid currentcolor;
     outline-offset: 2px;
 }
@@ -324,7 +324,7 @@ a.pkit-stand-banner__venmo-link {
         border-color: CanvasText;
     }
 
-    .pkit-stand-banner__venmo-link {
+    .pkit-stand-banner__payment-link {
         border-color: LinkText;
         color: LinkText;
     }

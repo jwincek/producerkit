@@ -33,9 +33,13 @@
             "type": "boolean",
             "default": true
         },
+        "eventType": {
+            "type": "string",
+            "default": ""
+        },
         "emptyMessage": {
             "type": "string",
-            "default": "No upcoming events right now — check back soon!"
+            "default": ""
         }
     },
     "supports": {

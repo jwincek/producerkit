@@ -4,15 +4,16 @@
  * @param element
  * @param blockEditor
  * @param components
- * @param data
  * @param i18n
  * @param url
+ * @param controls
  */
-( function ( blocks, element, blockEditor, components, data, i18n, url ) {
+( function ( blocks, element, blockEditor, components, i18n, url, controls ) {
 	'use strict';
 
 	const el = element.createElement;
 	const __ = i18n.__;
+	const _n = i18n._n;
 	const addQueryArgs = url.addQueryArgs;
 	const sprintf = i18n.sprintf;
 	const Fragment = element.Fragment;
@@ -26,10 +27,8 @@
 	const CheckboxControl = components.CheckboxControl;
 	const SelectControl = components.SelectControl;
 	const TextControl = components.TextControl;
-	const ComboboxControl = components.ComboboxControl;
 	const Placeholder = components.Placeholder;
 	const Spinner = components.Spinner;
-	const useSelect = data.useSelect;
 
 	const ALL_STATUSES = [
 		'abundant',
@@ -57,17 +56,44 @@
 		return STATUS_LABELS[ slug ] || slug;
 	}
 
+	// What visitors read when the setting is left empty. Written there and not
+	// saved as the setting's default, which could never be translated.
+	const EMPTY_MESSAGE = __(
+		"Check back soon — we're updating what's available this week!",
+		'producerkit'
+	);
+
 	/**
-	 * Parse the comma-separated defaultStatusFilter into an array.
-	 * @param str
+	 * The count, worded as the page words it.
+	 *
+	 * @param {number} showing
+	 * @param {number} total
 	 */
-	function parseActiveStatuses( str ) {
-		return ( str || '' )
-			.split( ',' )
-			.map( function ( s ) {
-				return s.trim();
-			} )
-			.filter( Boolean );
+	function countText( showing, total ) {
+		if ( showing === total ) {
+			return sprintf(
+				/* translators: %d: number of items shown on the availability board. */
+				_n(
+					'Showing %d item',
+					'Showing %d items',
+					total,
+					'producerkit'
+				),
+				total
+			);
+		}
+
+		return sprintf(
+			/* translators: 1: items currently showing. 2: items on the board in total. */
+			_n(
+				'Showing %1$d of %2$d item',
+				'Showing %1$d of %2$d items',
+				total,
+				'producerkit'
+			),
+			showing,
+			total
+		);
 	}
 
 	registerBlockType( 'producerkit/availability-board', {
@@ -80,6 +106,12 @@
 			const showPrices = attributes.showPrices;
 			const showQuantityNotes = attributes.showQuantityNotes;
 			const locationId = attributes.locationId;
+			const productType = attributes.productType;
+
+			// None ticked hides nothing, which is the same as all of them.
+			const shownStatuses = attributes.defaultStatuses.length
+				? attributes.defaultStatuses
+				: ALL_STATUSES;
 
 			// Board data from REST.
 			const _board = useState( null );
@@ -102,6 +134,7 @@
 					fetch(
 						addQueryArgs( getRestBase() + '/board', {
 							location: locationId || undefined,
+							product_type: productType || undefined,
 						} )
 					)
 						.then( function ( r ) {
@@ -127,38 +160,7 @@
 							setLoading( false );
 						} );
 				},
-				[ locationId ]
-			);
-
-			// Location list for the picker.
-			const locations = useSelect( function ( select ) {
-				return (
-					select( 'core' ).getEntityRecords(
-						'postType',
-						'pkit_location',
-						{
-							per_page: 50,
-							status: 'publish',
-							_fields: 'id,title',
-						}
-					) || []
-				);
-			}, [] );
-
-			const locationOptions = [
-				{
-					value: 0,
-					label: __( '\u2014 All locations \u2014', 'producerkit' ),
-				},
-			].concat(
-				locations.map( function ( l ) {
-					return {
-						value: l.id,
-						label:
-							l.title?.rendered ||
-							__( '(untitled)', 'producerkit' ),
-					};
-				} )
+				[ locationId, productType ]
 			);
 
 			const blockProps = useBlockProps( {
@@ -205,8 +207,25 @@
 			}
 
 			// Empty board.
-			const groups = board.groups || [];
+			// The page hides the other statuses until a visitor asks for them.
+			const groups = ( board.groups || [] )
+				.map( function ( group ) {
+					return Object.assign( {}, group, {
+						items: group.items.filter( function ( item ) {
+							return shownStatuses.includes( item.status );
+						} ),
+					} );
+				} )
+				.filter( function ( group ) {
+					return group.items.length > 0;
+				} );
 			const total = board.total_items || 0;
+			const showing = groups.reduce( function ( sum, group ) {
+				return sum + group.items.length;
+			}, 0 );
+			const hidden = ( board.statuses || [] ).filter( function ( s ) {
+				return ! shownStatuses.includes( s );
+			} );
 
 			if ( total === 0 ) {
 				return el(
@@ -219,7 +238,7 @@
 						el(
 							'p',
 							{ className: 'pkit-avail-board__empty' },
-							attributes.emptyMessage
+							attributes.emptyMessage.trim() || EMPTY_MESSAGE
 						)
 					)
 				);
@@ -234,87 +253,79 @@
 					'section',
 					blockProps,
 
-					// Filter toolbar preview.
-					showFilters
-						? el(
-								'div',
-								{ className: 'pkit-avail-board__filters' },
-								el(
-									'div',
+					// What is showing, as the page says it, with the filters
+					// folded away.
+					el(
+						'p',
+						{ className: 'pkit-avail-board__state' },
+						el(
+							'span',
+							{ className: 'pkit-avail-board__count' },
+							countText( showing, total )
+						),
+						showFilters && ! hidden.length
+							? el(
+									'span',
 									{
 										className:
-											'pkit-avail-board__filter-group',
-										role: 'toolbar',
+											'pkit-avail-board__state-note',
 									},
-									el(
+									__(
+										'· everything on the board',
+										'producerkit'
+									)
+							  )
+							: null,
+						showFilters
+							? hidden.map( function ( status ) {
+									return el(
 										'span',
 										{
-											className:
-												'pkit-avail-board__filter-label',
+											key: status,
+											className: 'pkit-avail-board__pill',
 										},
-										__( 'Show:', 'producerkit' )
-									),
-									( board.statuses || [] ).map(
-										function ( s ) {
-											const isActive =
-												parseActiveStatuses(
-													attributes.defaultStatusFilter
-												).indexOf( s ) !== -1;
-											return el(
-												'span',
-												{
-													key: s,
-													className:
-														'pkit-avail-board__filter-btn pkit-availability-badge pkit-availability-badge--' +
-														s +
-														( isActive
-															? ' pkit-avail-board__filter-btn--active'
-															: '' ),
-												},
-												statusLabel( s )
-											);
-										}
-									)
-								),
-								( board.filter_types || [] ).length > 1
-									? el(
-											'div',
-											{
-												className:
-													'pkit-avail-board__filter-group',
-												role: 'toolbar',
-											},
-											el(
-												'span',
-												{
-													className:
-														'pkit-avail-board__filter-label',
-												},
-												__( 'Type:', 'producerkit' )
-											),
-											el(
-												'span',
-												{
-													className:
-														'pkit-avail-board__filter-btn pkit-avail-board__filter-btn--active',
-												},
-												__( 'All', 'producerkit' )
-											),
-											( board.filter_types || [] ).map(
-												function ( ft ) {
-													return el(
-														'span',
-														{
-															key: ft.slug,
-															className:
-																'pkit-avail-board__filter-btn',
-														},
-														ft.label
-													);
-												}
+										el(
+											'span',
+											null,
+											sprintf(
+												/* translators: %s: an availability status, e.g. "Sold out". */
+												__(
+													'hiding %s',
+													'producerkit'
+												),
+												statusLabel( status )
 											)
-									  )
-									: null
+										),
+										el(
+											'button',
+											{
+												type: 'button',
+												disabled: true,
+												'aria-hidden': true,
+											},
+											'\u00d7'
+										)
+									);
+							  } )
+							: null
+					),
+					showFilters
+						? el(
+								'span',
+								{ className: 'pkit-avail-board__disclosure' },
+								el(
+									'span',
+									{
+										className: 'pkit-avail-board__caret',
+										'aria-hidden': true,
+									},
+									'\u203a'
+								),
+								el(
+									'span',
+									null,
+									__( 'Filter', 'producerkit' )
+								)
 						  )
 						: null,
 
@@ -462,35 +473,7 @@
 								} )
 							)
 						);
-					} ),
-
-					// Footer.
-					el(
-						'p',
-						{ className: 'pkit-avail-board__footer' },
-						sprintf(
-							/* translators: %d: number of items shown. */
-							__( 'Showing %d items', 'producerkit' ),
-							total
-						),
-						board.generated_at
-							? el(
-									'span',
-									{
-										className:
-											'pkit-avail-board__timestamp',
-									},
-									new Date(
-										board.generated_at
-									).toLocaleString( undefined, {
-										month: 'short',
-										day: 'numeric',
-										hour: 'numeric',
-										minute: '2-digit',
-									} )
-							  )
-							: null
-					)
+					} )
 				)
 			);
 
@@ -498,10 +481,6 @@
 			 * Sidebar inspector — shared across all render branches.
 			 */
 			function renderInspector() {
-				const activeDefaults = parseActiveStatuses(
-					attributes.defaultStatusFilter
-				);
-
 				return el(
 					InspectorControls,
 					null,
@@ -528,19 +507,32 @@
 								setAttributes( { layout: val } );
 							},
 						} ),
-						el( ComboboxControl, {
-							label: __( 'Location filter', 'producerkit' ),
-							value: locationId || '',
-							options: locationOptions,
-							onChange( val ) {
-								setAttributes( {
-									locationId: val ? Number( val ) : 0,
-								} );
+						el( controls.SubjectControl, {
+							postType: 'pkit_location',
+							unpicked: __( 'All locations', 'producerkit' ),
+							help: __(
+								'Pick a location to show only what is available there.',
+								'producerkit'
+							),
+							value: locationId,
+							context: props.context,
+							onChange( id ) {
+								setAttributes( { locationId: id } );
+							},
+						} ),
+						el( controls.TermControl, {
+							taxonomy: 'pkit_product_type',
+							label: __( 'Product type', 'producerkit' ),
+							all: __( 'All types', 'producerkit' ),
+							value: productType,
+							onChange( slug ) {
+								setAttributes( { productType: slug } );
 							},
 						} ),
 						el( TextControl, {
 							label: __( 'Empty state message', 'producerkit' ),
 							value: attributes.emptyMessage,
+							placeholder: EMPTY_MESSAGE,
 							onChange( val ) {
 								setAttributes( { emptyMessage: val } );
 							},
@@ -556,23 +548,19 @@
 							return el( CheckboxControl, {
 								key: status,
 								label: statusLabel( status ),
-								checked:
-									activeDefaults.indexOf( status ) !== -1,
+								checked: shownStatuses.includes( status ),
 								onChange( checked ) {
-									let list = parseActiveStatuses(
-										attributes.defaultStatusFilter
-									);
-									if ( checked ) {
-										if ( list.indexOf( status ) === -1 ) {
-											list.push( status );
-										}
-									} else {
-										list = list.filter( function ( s ) {
-											return s !== status;
-										} );
-									}
+									// Kept in the order they are listed in.
 									setAttributes( {
-										defaultStatusFilter: list.join( ',' ),
+										defaultStatuses: ALL_STATUSES.filter(
+											function ( s ) {
+												return s === status
+													? checked
+													: shownStatuses.includes(
+															s
+													  );
+											}
+										),
 									} );
 								},
 							} );
@@ -622,7 +610,7 @@
 	window.wp.element,
 	window.wp.blockEditor,
 	window.wp.components,
-	window.wp.data,
 	window.wp.i18n,
-	window.wp.url
+	window.wp.url,
+	window.pkitBlockControls
 );

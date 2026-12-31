@@ -4,73 +4,31 @@
  * @param element
  * @param blockEditor
  * @param components
- * @param data
  * @param i18n
+ * @param controls
  */
-( function ( blocks, element, blockEditor, components, data, i18n ) {
+( function ( blocks, element, blockEditor, components, i18n, controls ) {
 	'use strict';
 
 	const el = element.createElement;
 	const __ = i18n.__;
 	const { registerBlockType } = blocks;
 	const { InspectorControls, useBlockProps } = blockEditor;
-	const { PanelBody, ComboboxControl, Placeholder } = components;
-	const { useSelect } = data;
+	const { PanelBody } = components;
 
 	registerBlockType( 'producerkit/availability-badge', {
 		edit: function EditAvailabilityBadge( props ) {
-			const { attributes, setAttributes } = props;
-			const { productId, locationId } = attributes;
+			const { attributes, setAttributes, context } = props;
+			const subject = controls.subjectOf(
+				'pkit_product',
+				attributes.productId,
+				context
+			);
 			const blockProps = useBlockProps();
 
-			const products = useSelect( function ( select ) {
-				return (
-					select( 'core' ).getEntityRecords(
-						'postType',
-						'pkit_product',
-						{
-							per_page: 100,
-							status: 'publish',
-							_fields: 'id,title',
-						}
-					) || []
-				);
-			}, [] );
-
-			const locations = useSelect( function ( select ) {
-				return (
-					select( 'core' ).getEntityRecords(
-						'postType',
-						'pkit_location',
-						{
-							per_page: 50,
-							status: 'publish',
-							_fields: 'id,title',
-						}
-					) || []
-				);
-			}, [] );
-
-			const productOptions = products.map( function ( p ) {
-				return {
-					value: p.id,
-					label:
-						p.title?.rendered || __( '(untitled)', 'producerkit' ),
-				};
-			} );
-
-			const locationOptions = [
-				{ value: 0, label: __( '— Any location —', 'producerkit' ) },
-			].concat(
-				locations.map( function ( l ) {
-					return {
-						value: l.id,
-						label:
-							l.title?.rendered ||
-							__( '(untitled)', 'producerkit' ),
-					};
-				} )
-			);
+			function pick( id ) {
+				setAttributes( { productId: id } );
+			}
 
 			return el(
 				element.Fragment,
@@ -84,24 +42,24 @@
 							title: __( 'Badge Settings', 'producerkit' ),
 							initialOpen: true,
 						},
-						el( ComboboxControl, {
-							label: __( 'Product', 'producerkit' ),
-							value: productId || '',
-							options: productOptions,
-							onChange( val ) {
-								setAttributes( {
-									productId: val ? Number( val ) : 0,
-								} );
-							},
+						el( controls.SubjectControl, {
+							postType: 'pkit_product',
+							value: attributes.productId,
+							context,
+							onChange: pick,
 						} ),
-						el( ComboboxControl, {
-							label: __( 'Location (optional)', 'producerkit' ),
-							value: locationId || '',
-							options: locationOptions,
-							onChange( val ) {
-								setAttributes( {
-									locationId: val ? Number( val ) : 0,
-								} );
+						el( controls.SubjectControl, {
+							postType: 'pkit_location',
+							label: __( 'Availability at', 'producerkit' ),
+							unpicked: __( 'Any location', 'producerkit' ),
+							help: __(
+								'Pick a location to show only what is available there.',
+								'producerkit'
+							),
+							value: attributes.locationId,
+							context,
+							onChange( id ) {
+								setAttributes( { locationId: id } );
 							},
 						} )
 					)
@@ -109,17 +67,17 @@
 				el(
 					'div',
 					blockProps,
-					! productId
-						? el( Placeholder, {
+					! subject.id && subject.from !== 'template'
+						? el( controls.SubjectPlaceholder, {
+								postType: 'pkit_product',
+								subject,
+								context,
 								icon: 'visibility',
 								label: __(
 									'Availability Badge',
 									'producerkit'
 								),
-								instructions: __(
-									'Select a product in the sidebar.',
-									'producerkit'
-								),
+								onChange: pick,
 						  } )
 						: el(
 								'span',
@@ -138,6 +96,6 @@
 	window.wp.element,
 	window.wp.blockEditor,
 	window.wp.components,
-	window.wp.data,
-	window.wp.i18n
+	window.wp.i18n,
+	window.pkitBlockControls
 );

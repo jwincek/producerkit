@@ -4,18 +4,25 @@
  *
  * Accessibility: screen-reader label "Availability:" before the badge,
  * role="status" on the wrapper for context.
+ *
+ * @var array    $attributes
+ * @var string   $content
+ * @var WP_Block $block
  */
 
 declare(strict_types=1);
 
 defined( 'ABSPATH' ) || exit;
 
-$product_id  = (int) ( $attributes['productId'] ?? 0 );
-$location_id = (int) ( $attributes['locationId'] ?? 0 );
-
-if ( $product_id < 1 ) {
+$product = \ProducerKit\Core\BlockSubject\find( 'pkit_product', $attributes['productId'] ?? 0, $block );
+if ( ! $product ) {
 	return;
 }
+
+$product_id = $product->ID;
+
+// 0 is any location, not the main one: most products are sold everywhere.
+$location_id = (int) ( $attributes['locationId'] ?? 0 );
 
 // A location's badge is about that place, so the online shop has no say in it.
 $rows = $location_id > 0
@@ -28,8 +35,7 @@ if ( empty( $rows ) ) {
 
 $row          = $rows[0];
 $status_text  = \ProducerKit\Core\Availability\status_label( (string) $row->status );
-$product      = get_post( $product_id );
-$product_name = $product ? $product->post_title : '';
+$product_name = $product->post_title;
 
 $wrapper_attrs = get_block_wrapper_attributes(
 	[

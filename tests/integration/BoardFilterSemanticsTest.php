@@ -108,8 +108,8 @@ final class BoardFilterSemanticsTest extends WP_UnitTestCase {
 	public function test_the_drawer_is_wired_to_its_disclosure(): void {
 		$render = $this->render();
 
-		$this->assertStringContainsString( 'data-wp-bind--aria-expanded="state.filtersOpen"', $render );
-		$this->assertStringContainsString( 'data-wp-bind--hidden="!state.filtersOpen"', $render );
+		$this->assertStringContainsString( 'data-wp-bind--aria-expanded="context.filtersOpen"', $render );
+		$this->assertStringContainsString( 'data-wp-bind--hidden="!context.filtersOpen"', $render );
 		$this->assertStringContainsString( 'aria-controls=', $render );
 		// Pattern, not a literal: phpcbf aligns the => in this array, so the
 		// padding shifts whenever a longer key is added.
@@ -138,18 +138,18 @@ final class BoardFilterSemanticsTest extends WP_UnitTestCase {
 	/**
 	 * Clear restores the board's configuration, not all-statuses-on.
 	 *
-	 * defaultStatusFilter is the producer's decision about what a customer
+	 * defaultStatuses is the producer's decision about what a customer
 	 * should see. A first pass had "clear" turning everything on, which
 	 * quietly overruled it — press clear on a board set up to hide sold-out
 	 * items and you saw more than it was configured to show.
 	 */
 	public function test_clear_restores_the_configured_default(): void {
 		$this->assertMatchesRegularExpression(
-			"/'defaultStatuses'\s*=> clone \\\$status_map/",
+			"/'defaultStatuses'\s*=> \(object\) \\\$status_map/",
 			$this->render()
 		);
 		$this->assertMatchesRegularExpression(
-			'/state\.activeStatuses\[ keys\[ i \] \] =\s*state\.defaultStatuses\[ keys\[ i \] \] === true;/s',
+			'/ctx\.activeStatuses\[ keys\[ i \] \] =\s*ctx\.defaultStatuses\[ keys\[ i \] \] === true;/s',
 			$this->store()
 		);
 	}

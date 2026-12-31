@@ -26,6 +26,7 @@
             "default": true
         }
     },
+    "usesContext": [ "postId", "postType" ],
     "supports": {
         "html": false,
         "interactivity": true,

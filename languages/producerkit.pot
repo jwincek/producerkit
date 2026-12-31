@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-31T04:38:27+00:00\n"
+"POT-Creation-Date: 2026-12-31T05:16:06+00:00\n"
 "Project-Id-Version: ProducerKit 2.9.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -16,7 +16,7 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: producerkit.php:3
-#: producerkit.php:385
+#: producerkit.php:403
 #: includes/admin-dashboard.php:32
 #: includes/admin-dashboard.php:33
 #: includes/admin-dashboard.php:145
@@ -46,78 +46,83 @@ msgid "https://github.com/jwincek"
 msgstr ""
 
 #. translators: %s: product name.
-#: blocks/availability-badge/render.php:46
+#: blocks/availability-badge/render.php:52
 #, php-format
 msgid "%s availability:"
 msgstr ""
 
-#: blocks/availability-badge/render.php:48
+#: blocks/availability-badge/render.php:54
 msgid "Availability:"
 msgstr ""
 
-#: blocks/availability-board/render.php:25
+#: blocks/availability-board/render.php:29
+#: blocks/availability-board/index.js:61
 msgid "Check back soon — we're updating what's available this week!"
 msgstr ""
 
-#: blocks/availability-board/render.php:104
+#: blocks/availability-board/render.php:109
 msgid "Product Availability"
 msgstr ""
 
 #. translators: %d: number of items shown on the availability board.
-#: blocks/availability-board/render.php:124
-#: assets/js/interactivity/availability-board.js:292
+#: blocks/availability-board/render.php:129
+#: assets/js/interactivity/availability-board.js:233
+#: blocks/availability-board/index.js:76
 #, js-format,php-format
 msgid "Showing %d item"
 msgid_plural "Showing %d items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: blocks/availability-board/render.php:132
+#: blocks/availability-board/render.php:137
+#: blocks/availability-board/index.js:273
 msgid "· everything on the board"
 msgstr ""
 
 #. translators: %s: an availability status, e.g. "Sold out".
-#: blocks/availability-board/render.php:153
-#, php-format
+#: blocks/availability-board/render.php:158
+#: blocks/availability-board/index.js:292
+#, js-format,php-format
 msgid "hiding %s"
 msgstr ""
 
 #. translators: %s: an availability status, e.g. "Sold out".
-#: blocks/availability-board/render.php:165
+#: blocks/availability-board/render.php:170
 #, php-format
 msgid "Show %s again"
 msgstr ""
 
 #. translators: %s: a product type, e.g. "Bread".
-#: blocks/availability-board/render.php:184
+#: blocks/availability-board/render.php:189
 #, php-format
 msgid "%s only"
 msgstr ""
 
-#: blocks/availability-board/render.php:192
+#: blocks/availability-board/render.php:197
 msgid "Show all types"
 msgstr ""
 
 #. translators: %s: a trade field value, e.g. "Stoneware".
-#: blocks/availability-board/render.php:223
+#: blocks/availability-board/render.php:228
 #, php-format
 msgid "Stop filtering by %s"
 msgstr ""
 
-#: blocks/availability-board/render.php:245
-#: assets/js/interactivity/availability-board.js:318
+#: blocks/availability-board/render.php:250
+#: assets/js/interactivity/availability-board.js:259
+#: blocks/availability-board/index.js:327
 msgid "Filter"
 msgstr ""
 
-#: blocks/availability-board/render.php:261
+#: blocks/availability-board/render.php:266
 msgid "Show these statuses"
 msgstr ""
 
-#: blocks/availability-board/render.php:262
+#: blocks/availability-board/render.php:267
 msgid "Show these"
 msgstr ""
 
-#: blocks/availability-board/render.php:284
+#: blocks/availability-board/render.php:289
 #: includes/admin-dashboard.php:308
 #: modules/availability-board/includes/admin-quick-entry.php:116
 #: modules/core/includes/admin-columns.php:272
@@ -128,37 +133,36 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-#: blocks/availability-board/render.php:285
+#: blocks/availability-board/render.php:290
 msgid "Filter by product type"
 msgstr ""
 
-#: blocks/availability-board/render.php:295
+#: blocks/availability-board/render.php:300
 #: modules/commissions/includes/admin-commissions.php:123
 #: modules/pre-order/includes/admin-orders.php:260
-#: blocks/availability-board/index.js:301
 msgid "All"
 msgstr ""
 
 #. translators: %s: trade field name, e.g. Clay Body.
-#: blocks/availability-board/render.php:323
+#: blocks/availability-board/render.php:328
 #, php-format
 msgid "Filter by %s"
 msgstr ""
 
-#: blocks/availability-board/render.php:349
+#: blocks/availability-board/render.php:354
 msgid "Any"
 msgstr ""
 
-#: blocks/availability-board/render.php:384
+#: blocks/availability-board/render.php:389
 msgid "Clear everything"
 msgstr ""
 
-#: blocks/availability-board/render.php:483
+#: blocks/availability-board/render.php:475
 #: blocks/product-card/render.php:116
 msgid "Price:"
 msgstr ""
 
-#: blocks/availability-board/render.php:498
+#: blocks/availability-board/render.php:490
 #: blocks/product-card/render.php:125
 msgid "Available seasons"
 msgstr ""
@@ -170,8 +174,8 @@ msgstr ""
 #: blocks/commission-form/render.php:85
 #: modules/event-manager/includes/render-helpers.php:194
 #: modules/event-manager/includes/render-helpers.php:200
-#: blocks/event-card/index.js:433
-#: blocks/event-list/index.js:481
+#: blocks/event-card/index.js:410
+#: blocks/event-list/index.js:489
 msgid "Your name"
 msgstr ""
 
@@ -218,7 +222,7 @@ msgid "Needed by (optional)"
 msgstr ""
 
 #: blocks/commission-form/render.php:159
-#: blocks/preorder-form/render.php:175
+#: blocks/preorder-form/render.php:181
 msgid "Website"
 msgstr ""
 
@@ -226,22 +230,23 @@ msgstr ""
 msgid "Send request"
 msgstr ""
 
-#: blocks/event-list/render.php:23
+#: blocks/event-list/render.php:27
+#: blocks/event-list/index.js:32
 msgid "No upcoming events right now — check back soon!"
 msgstr ""
 
 #: blocks/event-list/render.php:99
-#: blocks/event-list/index.js:212
+#: blocks/event-list/index.js:220
 msgid "All Events"
 msgstr ""
 
-#: blocks/event-list/render.php:117
-#: blocks/event-list/index.js:231
+#: blocks/event-list/render.php:121
+#: blocks/event-list/index.js:239
 msgid "Upcoming"
 msgstr ""
 
-#: blocks/event-list/render.php:129
-#: blocks/event-list/index.js:240
+#: blocks/event-list/render.php:137
+#: blocks/event-list/index.js:248
 msgid "Past Events"
 msgstr ""
 
@@ -252,28 +257,28 @@ msgid "%s — Location Details"
 msgstr ""
 
 #: blocks/location-info/render.php:73
-#: blocks/stand-status-banner/render.php:67
+#: blocks/stand-status-banner/render.php:64
 #: modules/core/includes/single-content.php:313
-#: blocks/location-info/index.js:224
-#: blocks/stand-status-banner/index.js:177
+#: blocks/location-info/index.js:198
+#: blocks/stand-status-banner/index.js:157
 msgid "Open Now"
 msgstr ""
 
 #: blocks/location-info/render.php:73
 #: blocks/stand-hours-schedule/render.php:127
-#: blocks/stand-status-banner/render.php:68
+#: blocks/stand-status-banner/render.php:65
 #: includes/admin-dashboard.php:160
 #: modules/commissions/includes/admin-commissions.php:249
 #: modules/core/includes/single-content.php:313
-#: blocks/location-info/index.js:225
-#: blocks/stand-hours-schedule/index.js:337
-#: blocks/stand-status-banner/index.js:178
-#: blocks/stand-toggle/index.js:248
+#: blocks/location-info/index.js:199
+#: blocks/stand-hours-schedule/index.js:308
+#: blocks/stand-status-banner/index.js:158
+#: blocks/stand-toggle/index.js:245
 msgid "Closed"
 msgstr ""
 
 #: blocks/location-info/render.php:86
-#: blocks/stand-status-banner/render.php:226
+#: blocks/stand-status-banner/render.php:223
 msgid "Address:"
 msgstr ""
 
@@ -282,8 +287,8 @@ msgid "Get directions"
 msgstr ""
 
 #: blocks/location-info/render.php:101
-#: blocks/location-info/render.php:139
-#: blocks/stand-status-banner/render.php:261
+#: blocks/location-info/render.php:138
+#: blocks/stand-status-banner/render.php:258
 #: modules/core/includes/single-content.php:363
 #: modules/core/includes/single-content.php:563
 #: modules/core/includes/single-content.php:603
@@ -293,119 +298,119 @@ msgstr ""
 
 #: blocks/location-info/render.php:108
 #: blocks/stand-hours-schedule/render.php:69
-#: blocks/stand-status-banner/render.php:234
+#: blocks/stand-status-banner/render.php:231
 msgid "Hours:"
 msgstr ""
 
-#: blocks/location-info/render.php:116
-#: blocks/location-info/index.js:269
+#: blocks/location-info/render.php:115
+#: blocks/location-info/index.js:243
 msgid "Payment options:"
 msgstr ""
 
 #. translators: 1: payment service name, 2: account handle.
-#: blocks/location-info/render.php:131
+#: blocks/location-info/render.php:130
 #: modules/core/includes/single-content.php:355
 #, php-format
 msgid "%1$s (@%2$s)"
 msgstr ""
 
 #. translators: %s: payment method label.
-#: blocks/location-info/render.php:170
+#: blocks/location-info/render.php:169
 #: modules/availability-board/includes/fresh-sheet.php:167
 #, php-format
 msgid "QR code: pay with %s"
 msgstr ""
 
 #. translators: %s: payment method label.
-#: blocks/location-info/render.php:180
+#: blocks/location-info/render.php:179
 #: modules/availability-board/includes/fresh-sheet.php:177
 #, php-format
 msgid "Scan to pay with %s"
 msgstr ""
 
-#: blocks/preorder-form/render.php:70
-#: blocks/preorder-form/render.php:219
-#: blocks/preorder-form/render.php:234
+#: blocks/preorder-form/render.php:76
+#: blocks/preorder-form/render.php:225
+#: blocks/preorder-form/render.php:240
 #: modules/pre-order/includes/payments.php:113
 msgid "Payment is at pickup."
 msgstr ""
 
-#: blocks/preorder-form/render.php:90
+#: blocks/preorder-form/render.php:96
 msgid "Pre-order form"
 msgstr ""
 
-#: blocks/preorder-form/render.php:97
+#: blocks/preorder-form/render.php:103
 msgid "What would you like to reserve?"
 msgstr ""
 
-#: blocks/preorder-form/render.php:109
+#: blocks/preorder-form/render.php:115
 #: modules/core/includes/availability-table.php:119
-#: blocks/availability-board/index.js:45
-#: blocks/product-card/index.js:36
+#: blocks/availability-board/index.js:44
+#: blocks/product-card/index.js:45
 msgid "Limited"
 msgstr ""
 
-#: blocks/preorder-form/render.php:132
+#: blocks/preorder-form/render.php:138
 #: modules/event-manager/includes/admin-rsvps.php:136
 #: blocks/commission-form/index.js:35
 msgid "Name"
 msgstr ""
 
-#: blocks/preorder-form/render.php:138
+#: blocks/preorder-form/render.php:144
 msgid "Email (for confirmation)"
 msgstr ""
 
-#: blocks/preorder-form/render.php:148
+#: blocks/preorder-form/render.php:154
 msgid "Phone"
 msgstr ""
 
-#: blocks/preorder-form/render.php:153
+#: blocks/preorder-form/render.php:159
 msgid "Pickup date"
 msgstr ""
 
 #. translators: %s: comma-separated list of weekday names.
-#: blocks/preorder-form/render.php:162
+#: blocks/preorder-form/render.php:168
 #, php-format
 msgid "Pickup days: %s."
 msgstr ""
 
-#: blocks/preorder-form/render.php:170
+#: blocks/preorder-form/render.php:176
 msgid "Note (optional)"
 msgstr ""
 
-#: blocks/preorder-form/render.php:184
+#: blocks/preorder-form/render.php:190
 msgid "Place Pre-Order"
 msgstr ""
 
-#: blocks/preorder-form/render.php:186
+#: blocks/preorder-form/render.php:192
 msgid "Place Pre-Order and Pay"
 msgstr ""
 
-#: blocks/preorder-form/render.php:188
+#: blocks/preorder-form/render.php:194
 msgid "Sending…"
 msgstr ""
 
-#: blocks/preorder-form/render.php:192
+#: blocks/preorder-form/render.php:198
 msgid "No payment now — pay when you pick up."
 msgstr ""
 
-#: blocks/preorder-form/render.php:196
+#: blocks/preorder-form/render.php:202
 msgid "You will see the exact amount on the next page, before you pay. We hold your order once it is paid."
 msgstr ""
 
-#: blocks/preorder-form/render.php:202
+#: blocks/preorder-form/render.php:208
 msgid "Pre-order received!"
 msgstr ""
 
-#: blocks/preorder-form/render.php:208
+#: blocks/preorder-form/render.php:214
 msgid "Go to payment"
 msgstr ""
 
-#: blocks/preorder-form/render.php:213
+#: blocks/preorder-form/render.php:219
 msgid "We'll have it ready on your pickup date. If your plans change, you can view or cancel it here:"
 msgstr ""
 
-#: blocks/preorder-form/render.php:220
+#: blocks/preorder-form/render.php:226
 msgid "At pickup we accept:"
 msgstr ""
 
@@ -414,56 +419,56 @@ msgid "Current availability"
 msgstr ""
 
 #: blocks/product-card/render.php:160
-#: blocks/product-card/index.js:503
+#: blocks/product-card/index.js:486
 msgid "Sourced from:"
 msgstr ""
 
 #: blocks/stand-hours-schedule/render.php:42
 #: modules/stand-status/includes/rest-extensions.php:271
 #: assets/js/editor-location.js:186
-#: blocks/stand-hours-schedule/index.js:29
+#: blocks/stand-hours-schedule/index.js:27
 msgid "Sunday"
 msgstr ""
 
 #: blocks/stand-hours-schedule/render.php:43
 #: modules/stand-status/includes/rest-extensions.php:272
 #: assets/js/editor-location.js:187
-#: blocks/stand-hours-schedule/index.js:30
+#: blocks/stand-hours-schedule/index.js:28
 msgid "Monday"
 msgstr ""
 
 #: blocks/stand-hours-schedule/render.php:44
 #: modules/stand-status/includes/rest-extensions.php:273
 #: assets/js/editor-location.js:188
-#: blocks/stand-hours-schedule/index.js:31
+#: blocks/stand-hours-schedule/index.js:29
 msgid "Tuesday"
 msgstr ""
 
 #: blocks/stand-hours-schedule/render.php:45
 #: modules/stand-status/includes/rest-extensions.php:274
 #: assets/js/editor-location.js:189
-#: blocks/stand-hours-schedule/index.js:32
+#: blocks/stand-hours-schedule/index.js:30
 msgid "Wednesday"
 msgstr ""
 
 #: blocks/stand-hours-schedule/render.php:46
 #: modules/stand-status/includes/rest-extensions.php:275
 #: assets/js/editor-location.js:190
-#: blocks/stand-hours-schedule/index.js:33
+#: blocks/stand-hours-schedule/index.js:31
 msgid "Thursday"
 msgstr ""
 
 #: blocks/stand-hours-schedule/render.php:47
 #: modules/stand-status/includes/rest-extensions.php:276
 #: assets/js/editor-location.js:191
-#: blocks/stand-hours-schedule/index.js:34
+#: blocks/stand-hours-schedule/index.js:32
 msgid "Friday"
 msgstr ""
 
 #: blocks/stand-hours-schedule/render.php:48
 #: modules/stand-status/includes/rest-extensions.php:277
 #: assets/js/editor-location.js:192
-#: blocks/stand-hours-schedule/index.js:35
+#: blocks/stand-hours-schedule/index.js:33
 msgid "Saturday"
 msgstr ""
 
@@ -474,7 +479,7 @@ msgid "%s — Weekly Schedule"
 msgstr ""
 
 #: blocks/stand-hours-schedule/render.php:74
-#: blocks/stand-hours-schedule/index.js:268
+#: blocks/stand-hours-schedule/index.js:239
 msgid "No schedule set yet."
 msgstr ""
 
@@ -490,62 +495,64 @@ msgid "Hours"
 msgstr ""
 
 #: blocks/stand-hours-schedule/render.php:109
-#: blocks/stand-hours-schedule/index.js:325
+#: blocks/stand-hours-schedule/index.js:296
 msgid "Today"
 msgstr ""
 
-#: blocks/stand-status-banner/render.php:80
+#: blocks/stand-status-banner/render.php:77
 msgid "ago"
 msgstr ""
 
 #. translators: %1$s: season start date, %2$s: season end date.
 #. translators: 1: season start date, 2: season end date.
-#: blocks/stand-status-banner/render.php:103
-#: blocks/stand-status-banner/index.js:356
+#: blocks/stand-status-banner/render.php:100
+#: blocks/stand-status-banner/index.js:326
 #, js-format,php-format
 msgid "Our season runs %1$s – %2$s. See you then!"
 msgstr ""
 
 #. translators: %1$s: season start date, %2$s: season end date.
 #. translators: 1: season start date, 2: season end date.
-#: blocks/stand-status-banner/render.php:112
+#: blocks/stand-status-banner/render.php:109
 #: includes/admin-dashboard.php:190
-#: blocks/stand-status-banner/index.js:378
+#: blocks/stand-status-banner/index.js:348
 #, js-format,php-format
 msgid "Season: %1$s – %2$s"
 msgstr ""
 
 #. translators: %s = stand name
-#: blocks/stand-status-banner/render.php:140
+#: blocks/stand-status-banner/render.php:137
 #, php-format
 msgid "%s — Farm Stand Status"
 msgstr ""
 
 #. translators: %s: date and time the stand next opens.
 #. translators: %s: the next date the stand opens.
-#: blocks/stand-status-banner/render.php:192
-#: blocks/stand-status-banner/index.js:324
+#: blocks/stand-status-banner/render.php:189
+#: blocks/stand-status-banner/index.js:294
 #, js-format,php-format
 msgid "Next open: %s"
 msgstr ""
 
 #. translators: %s: human-readable time since the last status update (e.g. "5 mins ago").
 #. translators: %s: a relative time, e.g. "4 hours ago".
-#: blocks/stand-status-banner/render.php:204
-#: blocks/stand-status-banner/index.js:335
+#: blocks/stand-status-banner/render.php:201
+#: blocks/stand-status-banner/index.js:305
 #, js-format,php-format
 msgid "Updated %s"
 msgstr ""
 
 #. translators: 1: payment service name, 2: account handle.
-#: blocks/stand-status-banner/render.php:249
-#, php-format
+#: blocks/stand-status-banner/render.php:246
+#: blocks/stand-status-banner/index.js:416
+#, js-format,php-format
 msgid "Pay with %1$s (@%2$s)"
 msgstr ""
 
 #. translators: %s: payment method label.
-#: blocks/stand-status-banner/render.php:256
-#, php-format
+#: blocks/stand-status-banner/render.php:253
+#: blocks/stand-status-banner/index.js:425
+#, js-format,php-format
 msgid "Pay online: %s"
 msgstr ""
 
@@ -577,7 +584,7 @@ msgid "Locations"
 msgstr ""
 
 #: includes/admin-dashboard.php:88
-#: includes/default-pages.php:161
+#: includes/default-pages.php:113
 #: includes/guide.php:49
 #: modules/core/includes/post-types.php:282
 msgid "Events"
@@ -585,7 +592,7 @@ msgstr ""
 
 #: includes/admin-dashboard.php:159
 #: assets/js/editor-location.js:400
-#: blocks/stand-toggle/index.js:247
+#: blocks/stand-toggle/index.js:244
 msgid "Open"
 msgstr ""
 
@@ -608,7 +615,7 @@ msgid "drafts"
 msgstr ""
 
 #: includes/admin-dashboard.php:221
-#: includes/default-pages.php:793
+#: includes/default-pages.php:745
 #: modules/core/includes/payment-parts.php:164
 msgid "View"
 msgstr ""
@@ -652,7 +659,7 @@ msgid "Module"
 msgstr ""
 
 #: includes/admin-dashboard.php:307
-#: includes/default-pages.php:707
+#: includes/default-pages.php:659
 #: modules/availability-board/includes/admin-quick-entry.php:117
 #: modules/commissions/includes/admin-commissions.php:163
 #: modules/core/includes/admin-columns.php:273
@@ -663,7 +670,7 @@ msgid "Status"
 msgstr ""
 
 #: includes/admin-dashboard.php:309
-#: includes/default-pages.php:708
+#: includes/default-pages.php:660
 msgid "Action"
 msgstr ""
 
@@ -726,8 +733,8 @@ msgstr ""
 #: includes/admin-dashboard.php:413
 #: includes/admin-dashboard.php:421
 #: modules/core/includes/availability-table.php:118
-#: blocks/availability-board/index.js:44
-#: blocks/product-card/index.js:35
+#: blocks/availability-board/index.js:43
+#: blocks/product-card/index.js:44
 msgid "Available"
 msgstr ""
 
@@ -853,143 +860,143 @@ msgstr ""
 msgid "The guide could not be loaded. Reinstalling the plugin should restore it."
 msgstr ""
 
-#: includes/default-pages.php:170
+#: includes/default-pages.php:122
 msgid "Everything you make, in a grid of photos."
 msgstr ""
 
-#: includes/default-pages.php:179
+#: includes/default-pages.php:131
 msgid "Home (starter)"
 msgstr ""
 
-#: includes/default-pages.php:181
+#: includes/default-pages.php:133
 msgid "What you have this week, and what is coming up. It won't replace your front page."
 msgstr ""
 
-#: includes/default-pages.php:182
+#: includes/default-pages.php:134
 msgid "Your newest work, and what is coming up. It won't replace your front page."
 msgstr ""
 
-#: includes/default-pages.php:189
+#: includes/default-pages.php:141
 msgid "Visit"
 msgstr ""
 
-#: includes/default-pages.php:190
+#: includes/default-pages.php:142
 msgid "Where to find you, and when you are open."
 msgstr ""
 
-#: includes/default-pages.php:192
+#: includes/default-pages.php:144
 msgid "Needs a location first."
 msgstr ""
 
-#: includes/default-pages.php:194
+#: includes/default-pages.php:146
 msgid "Add a location"
 msgstr ""
 
-#: includes/default-pages.php:208
+#: includes/default-pages.php:162
 msgid "What is coming up, with a way to RSVP."
 msgstr ""
 
-#: includes/default-pages.php:221
+#: includes/default-pages.php:175
 msgid "Pre-orders"
 msgstr ""
 
-#: includes/default-pages.php:222
+#: includes/default-pages.php:176
 msgid "A form for reserving things to pick up."
 msgstr ""
 
-#: includes/default-pages.php:230
+#: includes/default-pages.php:184
 msgid "A form for asking you to make something."
 msgstr ""
 
 #. translators: %s: module name, e.g. "Pre-Orders".
-#: includes/default-pages.php:303
+#: includes/default-pages.php:255
 #, php-format
 msgid "The %s module is switched off."
 msgstr ""
 
-#: includes/default-pages.php:307
+#: includes/default-pages.php:259
 msgid "See modules"
 msgstr ""
 
-#: includes/default-pages.php:333
+#: includes/default-pages.php:285
 msgid "Nothing you have published can be pre-ordered. The form leaves out anything sold out, and anything your online shop sells in sizes."
 msgstr ""
 
-#: includes/default-pages.php:342
+#: includes/default-pages.php:294
 msgid "Needs something to order first."
 msgstr ""
 
-#: includes/default-pages.php:344
+#: includes/default-pages.php:296
 msgid "Add New Product"
 msgstr ""
 
-#: includes/default-pages.php:551
+#: includes/default-pages.php:503
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: includes/default-pages.php:628
+#: includes/default-pages.php:580
 msgid "Created as drafts. Look each one over, then publish it:"
 msgstr ""
 
-#: includes/default-pages.php:640
+#: includes/default-pages.php:592
 msgid "No pages were ticked, so none were created."
 msgstr ""
 
 #. translators: %s: list of page titles.
-#: includes/default-pages.php:647
+#: includes/default-pages.php:599
 #, php-format
 msgid "Left alone, because it already exists or cannot be created yet: %s."
 msgstr ""
 
 #. translators: %s: list of page titles.
-#: includes/default-pages.php:658
+#: includes/default-pages.php:610
 #, php-format
 msgid "WordPress could not save: %s. Please try again."
 msgstr ""
 
-#: includes/default-pages.php:689
+#: includes/default-pages.php:641
 msgid "Pages"
 msgstr ""
 
-#: includes/default-pages.php:692
+#: includes/default-pages.php:644
 msgid "Tick the pages you want on your site. They are created as drafts with everything in place, and pages you already have are never changed."
 msgstr ""
 
-#: includes/default-pages.php:705
+#: includes/default-pages.php:657
 msgid "Create"
 msgstr ""
 
-#: includes/default-pages.php:706
+#: includes/default-pages.php:658
 msgid "Page"
 msgstr ""
 
-#: includes/default-pages.php:722
+#: includes/default-pages.php:674
 msgid "Create pages"
 msgstr ""
 
 #. translators: %s: name of a block pattern, e.g. "Portfolio section".
-#: includes/default-pages.php:731
+#: includes/default-pages.php:683
 #, php-format
 msgid "To show your work on a page you already have, edit that page and insert the “%s” pattern."
 msgstr ""
 
-#: includes/default-pages.php:738
+#: includes/default-pages.php:690
 msgid "Some themes add published pages to your menu by themselves. If yours doesn't:"
 msgstr ""
 
-#: includes/default-pages.php:739
+#: includes/default-pages.php:691
 msgid "Edit your menu"
 msgstr ""
 
-#: includes/default-pages.php:780
+#: includes/default-pages.php:732
 msgid "Not created"
 msgstr ""
 
-#: includes/default-pages.php:788
+#: includes/default-pages.php:740
 msgid "Edit"
 msgstr ""
 
-#: includes/default-pages.php:799
+#: includes/default-pages.php:751
 msgid "Restore"
 msgstr ""
 
@@ -1006,7 +1013,7 @@ msgstr ""
 #: modules/availability-board/includes/admin-quick-entry.php:115
 #: modules/core/includes/post-types.php:172
 #: modules/pre-order/includes/admin-orders.php:128
-#: blocks/availability-badge/index.js:88
+#: assets/js/editor-block-controls.js:32
 msgid "Product"
 msgstr ""
 
@@ -1014,6 +1021,7 @@ msgstr ""
 #: modules/core/includes/post-types.php:281
 #: modules/event-manager/includes/admin-rsvps.php:95
 #: modules/event-manager/includes/rsvp-response.php:107
+#: assets/js/editor-block-controls.js:52
 msgid "Event"
 msgstr ""
 
@@ -1232,6 +1240,7 @@ msgid "Location:"
 msgstr ""
 
 #: modules/availability-board/includes/admin-quick-entry.php:88
+#: blocks/availability-board/index.js:512
 msgid "All locations"
 msgstr ""
 
@@ -1292,7 +1301,7 @@ msgstr ""
 msgid "We accept"
 msgstr ""
 
-#: modules/availability-board/includes/rest-extensions.php:239
+#: modules/availability-board/includes/rest-extensions.php:245
 #: assets/js/editor-location.js:74
 msgid "Other"
 msgstr ""
@@ -1370,8 +1379,8 @@ msgstr ""
 #: modules/event-manager/includes/render-helpers.php:97
 #: modules/pre-order/includes/admin-orders.php:55
 #: modules/pre-order/includes/order-response.php:217
-#: blocks/event-card/index.js:270
-#: blocks/event-list/index.js:331
+#: blocks/event-card/index.js:247
+#: blocks/event-list/index.js:339
 msgid "Cancelled"
 msgstr ""
 
@@ -1474,7 +1483,7 @@ msgid "Enter a price before sending the quote."
 msgstr ""
 
 #: modules/commissions/includes/admin-commissions.php:483
-#: blocks/stand-toggle/index.js:280
+#: blocks/stand-toggle/index.js:277
 msgid "Saving…"
 msgstr ""
 
@@ -1882,11 +1891,9 @@ msgstr ""
 #: modules/core/includes/post-types.php:243
 #: modules/core/includes/single-content.php:495
 #: modules/pre-order/includes/admin-orders.php:284
+#: assets/js/editor-block-controls.js:72
 #: assets/js/editor-event.js:277
 #: assets/js/editor-source.js:134
-#: blocks/stand-hours-schedule/index.js:357
-#: blocks/stand-status-banner/index.js:469
-#: blocks/stand-toggle/index.js:187
 msgid "Location"
 msgstr ""
 
@@ -1915,20 +1922,20 @@ msgid "Shown on the products and events you publish, when more than one producer
 msgstr ""
 
 #: modules/core/includes/availability-table.php:117
-#: blocks/availability-board/index.js:43
-#: blocks/product-card/index.js:34
+#: blocks/availability-board/index.js:42
+#: blocks/product-card/index.js:43
 msgid "Abundant"
 msgstr ""
 
 #: modules/core/includes/availability-table.php:120
-#: blocks/availability-board/index.js:46
-#: blocks/product-card/index.js:37
+#: blocks/availability-board/index.js:45
+#: blocks/product-card/index.js:46
 msgid "Sold out"
 msgstr ""
 
 #: modules/core/includes/availability-table.php:121
-#: blocks/availability-board/index.js:47
-#: blocks/product-card/index.js:38
+#: blocks/availability-board/index.js:46
+#: blocks/product-card/index.js:47
 msgid "Unavailable"
 msgstr ""
 
@@ -2855,14 +2862,14 @@ msgid "I'm coming!"
 msgstr ""
 
 #: modules/event-manager/includes/render-helpers.php:256
-#: blocks/event-card/index.js:406
-#: blocks/event-list/index.js:454
+#: blocks/event-card/index.js:383
+#: blocks/event-list/index.js:462
 msgid "This event is full!"
 msgstr ""
 
 #: modules/event-manager/includes/render-helpers.php:260
-#: blocks/event-card/index.js:418
-#: blocks/event-list/index.js:466
+#: blocks/event-card/index.js:395
+#: blocks/event-list/index.js:474
 msgid "RSVPs are closed."
 msgstr ""
 
@@ -2871,15 +2878,15 @@ msgstr ""
 msgid "Cancel my RSVP"
 msgstr ""
 
-#: modules/event-manager/includes/rest-extensions.php:279
+#: modules/event-manager/includes/rest-extensions.php:305
 msgid "You're on the list! See you there."
 msgstr ""
 
-#: modules/event-manager/includes/rest-extensions.php:295
+#: modules/event-manager/includes/rest-extensions.php:321
 msgid "RSVP not found or already cancelled."
 msgstr ""
 
-#: modules/event-manager/includes/rest-extensions.php:303
+#: modules/event-manager/includes/rest-extensions.php:329
 msgid "Your RSVP has been cancelled."
 msgstr ""
 
@@ -5057,7 +5064,7 @@ msgid "Stand Status"
 msgstr ""
 
 #: producerkit.php:112
-#: blocks/availability-board/index.js:198
+#: blocks/availability-board/index.js:200
 msgid "Availability Board"
 msgstr ""
 
@@ -5073,27 +5080,99 @@ msgstr ""
 msgid "WooCommerce Settlement"
 msgstr ""
 
-#: assets/js/editor-event.js:120
-msgid "— Select Location —"
+#: assets/js/editor-block-controls.js:33
+msgid "This product"
 msgstr ""
 
+#: assets/js/editor-block-controls.js:34
+msgid "“This product” follows the page: use it in a product template or a Query Loop. Pick a product to always show that one."
+msgstr ""
+
+#: assets/js/editor-block-controls.js:38
+msgid "Pick a product to show here. In a product template or a Query Loop there is no need: the block shows each product in turn."
+msgstr ""
+
+#: assets/js/editor-block-controls.js:42
+msgid "Shows the product whose page this is."
+msgstr ""
+
+#: assets/js/editor-block-controls.js:46
+msgid "Shows this product once it is published."
+msgstr ""
+
+#: assets/js/editor-block-controls.js:53
+msgid "This event"
+msgstr ""
+
+#: assets/js/editor-block-controls.js:54
+msgid "“This event” follows the page: use it in an event template or a Query Loop. Pick an event to always show that one."
+msgstr ""
+
+#: assets/js/editor-block-controls.js:58
+msgid "Pick an event to show here. In an event template or a Query Loop there is no need: the block shows each event in turn."
+msgstr ""
+
+#: assets/js/editor-block-controls.js:62
+msgid "Shows the event whose page this is."
+msgstr ""
+
+#: assets/js/editor-block-controls.js:66
+msgid "Shows this event once it is published and has a date."
+msgstr ""
+
+#: assets/js/editor-block-controls.js:73
+msgid "This location"
+msgstr ""
+
+#: assets/js/editor-block-controls.js:74
+msgid "Pick a location to always show that one. Otherwise the block shows your main location, or on a location’s own page, that location."
+msgstr ""
+
+#: assets/js/editor-block-controls.js:78
+msgid "Publish a location and it will show here."
+msgstr ""
+
+#: assets/js/editor-block-controls.js:82
+msgid "Shows the location whose page this is."
+msgstr ""
+
+#: assets/js/editor-block-controls.js:86
+msgid "Shows this location once it is published."
+msgstr ""
+
+#. translators: %s: the name of a location.
+#: assets/js/editor-block-controls.js:160
+#, js-format
+msgid "Main location (%s)"
+msgstr ""
+
+#: assets/js/editor-block-controls.js:163
+msgid "Main location"
+msgstr ""
+
+#: assets/js/editor-block-controls.js:207
 #: assets/js/editor-event.js:126
 #: assets/js/editor-event.js:609
 #: assets/js/editor-event.js:644
 #: assets/js/editor-product.js:333
 #: assets/js/editor-product.js:363
 #: assets/js/editor-product.js:616
-#: blocks/availability-badge/index.js:58
-#: blocks/availability-badge/index.js:70
-#: blocks/availability-board/index.js:159
-#: blocks/event-card/index.js:134
-#: blocks/location-info/index.js:112
 #: blocks/preorder-form/index.js:60
-#: blocks/product-card/index.js:216
-#: blocks/stand-hours-schedule/index.js:159
-#: blocks/stand-status-banner/index.js:165
-#: blocks/stand-toggle/index.js:97
 msgid "(untitled)"
+msgstr ""
+
+#: assets/js/editor-block-controls.js:219
+msgid "(no longer published)"
+msgstr ""
+
+#. translators: %s: the slug of a deleted type, e.g. "exhibition".
+#: assets/js/editor-block-controls.js:316
+#, js-format
+msgid "%s (no longer exists)"
+msgstr ""
+
+#: assets/js/editor-event.js:120
+msgid "— Select Location —"
 msgstr ""
 
 #: assets/js/editor-event.js:149
@@ -5716,116 +5795,105 @@ msgid "Source Details"
 msgstr ""
 
 #. translators: 1: items currently showing. 2: items on the board in total.
-#: assets/js/interactivity/availability-board.js:304
+#: assets/js/interactivity/availability-board.js:245
+#: blocks/availability-board/index.js:88
 #, js-format
 msgid "Showing %1$d of %2$d item"
 msgid_plural "Showing %1$d of %2$d items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/interactivity/availability-board.js:317
+#: assets/js/interactivity/availability-board.js:258
 msgid "Hide filters"
 msgstr ""
 
-#: blocks/availability-badge/index.js:63
-msgid "— Any location —"
-msgstr ""
-
-#: blocks/availability-badge/index.js:84
+#: blocks/availability-badge/index.js:42
 msgid "Badge Settings"
 msgstr ""
 
-#: blocks/availability-badge/index.js:98
-msgid "Location (optional)"
+#: blocks/availability-badge/index.js:53
+msgid "Availability at"
 msgstr ""
 
-#: blocks/availability-badge/index.js:115
+#: blocks/availability-badge/index.js:54
+msgid "Any location"
+msgstr ""
+
+#: blocks/availability-badge/index.js:55
+#: blocks/availability-board/index.js:513
+msgid "Pick a location to show only what is available there."
+msgstr ""
+
+#: blocks/availability-badge/index.js:76
 msgid "Availability Badge"
 msgstr ""
 
-#: blocks/availability-badge/index.js:119
-msgid "Select a product in the sidebar."
-msgstr ""
-
-#: blocks/availability-badge/index.js:130
+#: blocks/availability-badge/index.js:88
 msgid "Available (preview)"
 msgstr ""
 
-#: blocks/availability-board/index.js:121
+#: blocks/availability-board/index.js:154
 msgid "Could not load board data."
 msgstr ""
 
-#: blocks/availability-board/index.js:151
-msgid "— All locations —"
-msgstr ""
-
-#: blocks/availability-board/index.js:201
+#: blocks/availability-board/index.js:203
 msgid "Board data unavailable."
 msgstr ""
 
-#: blocks/availability-board/index.js:255
-msgid "Show:"
-msgstr ""
-
-#: blocks/availability-board/index.js:293
-msgid "Type:"
-msgstr ""
-
-#. translators: %d: number of items shown.
-#: blocks/availability-board/index.js:473
-#, js-format
-msgid "Showing %d items"
-msgstr ""
-
-#: blocks/availability-board/index.js:511
+#: blocks/availability-board/index.js:490
 msgid "Board Settings"
 msgstr ""
 
-#: blocks/availability-board/index.js:515
-#: blocks/stand-status-banner/index.js:486
+#: blocks/availability-board/index.js:494
+#: blocks/stand-status-banner/index.js:468
 msgid "Layout"
 msgstr ""
 
-#: blocks/availability-board/index.js:519
+#: blocks/availability-board/index.js:498
 msgid "Grid"
 msgstr ""
 
-#: blocks/availability-board/index.js:523
+#: blocks/availability-board/index.js:502
 msgid "List"
 msgstr ""
 
-#: blocks/availability-board/index.js:532
-msgid "Location filter"
+#: blocks/availability-board/index.js:525
+msgid "Product type"
 msgstr ""
 
-#: blocks/availability-board/index.js:542
+#: blocks/availability-board/index.js:526
 #: blocks/event-list/index.js:551
+msgid "All types"
+msgstr ""
+
+#: blocks/availability-board/index.js:533
+#: blocks/event-list/index.js:573
 msgid "Empty state message"
 msgstr ""
 
-#: blocks/availability-board/index.js:552
+#: blocks/availability-board/index.js:544
 msgid "Default Visibility"
 msgstr ""
 
-#: blocks/availability-board/index.js:584
-#: blocks/event-list/index.js:561
-#: blocks/stand-status-banner/index.js:482
+#: blocks/availability-board/index.js:572
+#: blocks/event-list/index.js:584
+#: blocks/stand-status-banner/index.js:464
 msgid "Display Options"
 msgstr ""
 
-#: blocks/availability-board/index.js:588
+#: blocks/availability-board/index.js:576
 msgid "Show filter controls"
 msgstr ""
 
-#: blocks/availability-board/index.js:595
+#: blocks/availability-board/index.js:583
 msgid "Show product images"
 msgstr ""
 
-#: blocks/availability-board/index.js:602
+#: blocks/availability-board/index.js:590
 msgid "Show prices"
 msgstr ""
 
-#: blocks/availability-board/index.js:609
+#: blocks/availability-board/index.js:597
 msgid "Show quantity notes"
 msgstr ""
 
@@ -5861,337 +5929,301 @@ msgstr ""
 msgid "The form appears on the front end. Type and material options come from your producer profile."
 msgstr ""
 
-#: blocks/event-card/index.js:103
+#: blocks/event-card/index.js:106
 msgid "Event not found. It may be unpublished or not yet scheduled."
 msgstr ""
 
-#: blocks/event-card/index.js:155
-#: blocks/event-card/index.js:202
+#: blocks/event-card/index.js:136
+#: blocks/event-card/index.js:173
 msgid "Event Card"
 msgstr ""
 
-#: blocks/event-card/index.js:158
-msgid "Select an event"
-msgstr ""
-
-#: blocks/event-card/index.js:205
+#: blocks/event-card/index.js:178
 msgid "Event data unavailable."
 msgstr ""
 
-#: blocks/event-card/index.js:471
+#: blocks/event-card/index.js:452
 msgid "Event Settings"
 msgstr ""
 
-#: blocks/event-card/index.js:475
-msgid "Select Event"
-msgstr ""
-
-#: blocks/event-card/index.js:485
+#: blocks/event-card/index.js:462
 msgid "Show image"
 msgstr ""
 
-#: blocks/event-card/index.js:492
+#: blocks/event-card/index.js:469
 msgid "Show RSVP form"
 msgstr ""
 
-#: blocks/event-card/index.js:499
+#: blocks/event-card/index.js:476
 msgid "Show location"
 msgstr ""
 
-#: blocks/event-list/index.js:102
+#: blocks/event-list/index.js:113
 msgid "Could not load event data."
 msgstr ""
 
-#: blocks/event-list/index.js:149
+#: blocks/event-list/index.js:160
 msgid "Event List"
 msgstr ""
 
-#: blocks/event-list/index.js:521
+#: blocks/event-list/index.js:529
 msgid "Event List Settings"
 msgstr ""
 
-#: blocks/event-list/index.js:525
+#: blocks/event-list/index.js:533
 msgid "Events to show"
 msgstr ""
 
-#: blocks/event-list/index.js:534
+#: blocks/event-list/index.js:542
 msgid "Show past events"
 msgstr ""
 
-#: blocks/event-list/index.js:541
+#: blocks/event-list/index.js:550
+msgid "Event type"
+msgstr ""
+
+#: blocks/event-list/index.js:561
 msgid "Show event type filters"
 msgstr ""
 
-#: blocks/event-list/index.js:565
+#: blocks/event-list/index.js:588
 msgid "Show event images"
 msgstr ""
 
-#: blocks/event-list/index.js:572
+#: blocks/event-list/index.js:595
 msgid "Show RSVP forms"
 msgstr ""
 
-#: blocks/event-list/index.js:579
+#: blocks/event-list/index.js:602
 msgid "Show location details"
 msgstr ""
 
-#: blocks/location-info/index.js:81
+#: blocks/location-info/index.js:84
 msgid "Could not load location data."
 msgstr ""
 
-#: blocks/location-info/index.js:136
-#: blocks/location-info/index.js:183
+#: blocks/location-info/index.js:117
+#: blocks/location-info/index.js:154
 msgid "Location Info"
 msgstr ""
 
-#: blocks/location-info/index.js:139
-#: blocks/stand-hours-schedule/index.js:187
-#: blocks/stand-status-banner/index.js:217
-msgid "Select a location"
-msgstr ""
-
-#: blocks/location-info/index.js:186
+#: blocks/location-info/index.js:159
 msgid "Location data unavailable."
 msgstr ""
 
-#: blocks/location-info/index.js:300
+#: blocks/location-info/index.js:274
 msgid "QR renders on the front end"
 msgstr ""
 
-#: blocks/location-info/index.js:365
+#: blocks/location-info/index.js:343
 msgid "Location Settings"
 msgstr ""
 
-#: blocks/location-info/index.js:369
-msgid "Select Location"
-msgstr ""
-
-#: blocks/location-info/index.js:379
+#: blocks/location-info/index.js:353
 msgid "Show open/closed status"
 msgstr ""
 
-#: blocks/location-info/index.js:389
+#: blocks/location-info/index.js:363
 msgid "Show payment options"
 msgstr ""
 
-#: blocks/location-info/index.js:394
+#: blocks/location-info/index.js:368
 msgid "Links and accepted-payment badges from the location’s Payment Options panel."
 msgstr ""
 
-#: blocks/location-info/index.js:400
+#: blocks/location-info/index.js:374
 msgid "Show payment QR code"
 msgstr ""
 
-#: blocks/location-info/index.js:405
+#: blocks/location-info/index.js:379
 msgid "A scannable code for the first payment link — handy for signage at the stand."
 msgstr ""
 
-#: blocks/preorder-form/index.js:52
-msgid "(no specific location)"
+#: blocks/preorder-form/index.js:54
+msgid "(none)"
 msgstr ""
 
-#: blocks/preorder-form/index.js:78
+#: blocks/preorder-form/index.js:56
+msgid "the one whose page this is"
+msgstr ""
+
+#: blocks/preorder-form/index.js:72
 msgid "Pre-Order Settings"
 msgstr ""
 
-#: blocks/preorder-form/index.js:82
+#: blocks/preorder-form/index.js:77
 msgid "Pickup location"
 msgstr ""
 
-#: blocks/preorder-form/index.js:90
-msgid "Shown in confirmations; its payment options appear after submitting."
-msgstr ""
-
-#: blocks/preorder-form/index.js:96
+#: blocks/preorder-form/index.js:85
 msgid "Hide sold-out products"
 msgstr ""
 
-#: blocks/preorder-form/index.js:112
+#: blocks/preorder-form/index.js:101
 msgid "Pre-Order Form"
 msgstr ""
 
 #. translators: 1: pickup location name, 2: a sentence about whether sold-out products are shown.
-#: blocks/preorder-form/index.js:119
+#: blocks/preorder-form/index.js:108
 #, js-format
 msgid "Visitors pick products and a pickup date, then pay at the stand. Pickup location: %1$s. %2$s The full form renders on the front end and needs the Pre-Orders module enabled."
 msgstr ""
 
-#: blocks/preorder-form/index.js:125
-msgid "(none)"
-msgstr ""
-
-#: blocks/preorder-form/index.js:127
+#: blocks/preorder-form/index.js:114
 msgid "Sold-out products are hidden."
 msgstr ""
 
-#: blocks/preorder-form/index.js:131
+#: blocks/preorder-form/index.js:118
 msgid "All products are shown."
 msgstr ""
 
-#: blocks/product-card/index.js:165
+#: blocks/product-card/index.js:179
 msgid "Could not load product data."
 msgstr ""
 
-#: blocks/product-card/index.js:296
-#: blocks/product-card/index.js:343
+#: blocks/product-card/index.js:286
+#: blocks/product-card/index.js:323
 msgid "Product Card"
 msgstr ""
 
-#: blocks/product-card/index.js:299
-msgid "Select a product"
-msgstr ""
-
-#: blocks/product-card/index.js:346
+#: blocks/product-card/index.js:328
 msgid "Product data unavailable."
 msgstr ""
 
-#: blocks/product-card/index.js:487
+#: blocks/product-card/index.js:470
 msgid "No availability set"
 msgstr ""
 
-#: blocks/product-card/index.js:551
+#: blocks/product-card/index.js:538
 msgid "Product Settings"
 msgstr ""
 
-#: blocks/product-card/index.js:555
-msgid "Select Product"
-msgstr ""
-
-#: blocks/product-card/index.js:565
+#: blocks/product-card/index.js:548
 msgid "Show availability status"
 msgstr ""
 
-#: blocks/product-card/index.js:575
+#: blocks/product-card/index.js:558
 msgid "Show source / grain info"
 msgstr ""
 
-#: blocks/stand-hours-schedule/index.js:128
+#: blocks/stand-hours-schedule/index.js:131
 msgid "Could not load schedule data."
 msgstr ""
 
-#: blocks/stand-hours-schedule/index.js:181
-#: blocks/stand-hours-schedule/index.js:231
+#: blocks/stand-hours-schedule/index.js:162
+#: blocks/stand-hours-schedule/index.js:199
 msgid "Stand Hours Schedule"
 msgstr ""
 
-#: blocks/stand-hours-schedule/index.js:234
+#: blocks/stand-hours-schedule/index.js:204
 msgid "Schedule data unavailable."
 msgstr ""
 
-#: blocks/stand-hours-schedule/index.js:353
+#: blocks/stand-hours-schedule/index.js:328
 msgid "Schedule Settings"
 msgstr ""
 
-#: blocks/stand-hours-schedule/index.js:367
+#: blocks/stand-hours-schedule/index.js:338
 msgid "Highlight today"
 msgstr ""
 
-#: blocks/stand-status-banner/index.js:134
+#: blocks/stand-status-banner/index.js:137
 msgid "Could not load stand data."
 msgstr ""
 
-#: blocks/stand-status-banner/index.js:211
-#: blocks/stand-status-banner/index.js:261
+#: blocks/stand-status-banner/index.js:191
+#: blocks/stand-status-banner/index.js:228
 msgid "Stand Status Banner"
 msgstr ""
 
-#: blocks/stand-status-banner/index.js:264
+#: blocks/stand-status-banner/index.js:233
 msgid "Stand data unavailable. Check that this location is still published."
 msgstr ""
 
-#. translators: %s: a Venmo handle without the @.
-#: blocks/stand-status-banner/index.js:443
-#, js-format
-msgid "Pay with Venmo (@%s)"
-msgstr ""
-
-#: blocks/stand-status-banner/index.js:465
-#: blocks/stand-toggle/index.js:183
+#: blocks/stand-status-banner/index.js:451
+#: blocks/stand-toggle/index.js:172
 msgid "Stand Selection"
 msgstr ""
 
-#: blocks/stand-status-banner/index.js:490
+#: blocks/stand-status-banner/index.js:472
 msgid "Full Banner"
 msgstr ""
 
-#: blocks/stand-status-banner/index.js:494
+#: blocks/stand-status-banner/index.js:476
 msgid "Compact Strip"
 msgstr ""
 
-#: blocks/stand-status-banner/index.js:498
+#: blocks/stand-status-banner/index.js:480
 msgid "Card"
 msgstr ""
 
-#: blocks/stand-status-banner/index.js:507
+#: blocks/stand-status-banner/index.js:489
 msgid "Show address"
 msgstr ""
 
-#: blocks/stand-status-banner/index.js:514
+#: blocks/stand-status-banner/index.js:496
 msgid "Show hours"
 msgstr ""
 
-#: blocks/stand-status-banner/index.js:521
-msgid "Show Venmo link"
+#: blocks/stand-status-banner/index.js:503
+msgid "Show payment link"
 msgstr ""
 
-#: blocks/stand-status-banner/index.js:528
+#: blocks/stand-status-banner/index.js:510
 msgid "Show season dates"
 msgstr ""
 
-#: blocks/stand-status-banner/index.js:538
+#: blocks/stand-status-banner/index.js:520
 msgid "Live Updates"
 msgstr ""
 
-#: blocks/stand-status-banner/index.js:542
+#: blocks/stand-status-banner/index.js:524
 msgid "Auto-refresh status (polls every 60s)"
 msgstr ""
 
 #. translators: %s: OPEN or CLOSED.
-#: blocks/stand-toggle/index.js:151
+#: blocks/stand-toggle/index.js:136
 #, js-format
 msgid "Stand is now %s."
 msgstr ""
 
-#: blocks/stand-toggle/index.js:153
+#: blocks/stand-toggle/index.js:138
 msgid "OPEN"
 msgstr ""
 
-#: blocks/stand-toggle/index.js:154
+#: blocks/stand-toggle/index.js:139
 msgid "CLOSED"
 msgstr ""
 
-#: blocks/stand-toggle/index.js:164
+#: blocks/stand-toggle/index.js:149
 msgid "Error updating stand status."
 msgstr ""
 
-#: blocks/stand-toggle/index.js:204
+#: blocks/stand-toggle/index.js:192
 msgid "Stand Quick Toggle"
 msgstr ""
 
-#: blocks/stand-toggle/index.js:208
-msgid "Select a location in the sidebar."
-msgstr ""
-
-#: blocks/stand-toggle/index.js:235
+#: blocks/stand-toggle/index.js:220
 msgid "Stand is OPEN"
 msgstr ""
 
-#: blocks/stand-toggle/index.js:239
+#: blocks/stand-toggle/index.js:224
 msgid "Stand is CLOSED"
 msgstr ""
 
-#: blocks/stand-toggle/index.js:255
+#: blocks/stand-toggle/index.js:252
 msgid "Status message (optional)"
 msgstr ""
 
-#: blocks/stand-toggle/index.js:263
+#: blocks/stand-toggle/index.js:260
 msgid "e.g. \"Back at 2 PM\" or \"Sold out for today\""
 msgstr ""
 
-#: blocks/stand-toggle/index.js:281
+#: blocks/stand-toggle/index.js:278
 msgid "Update Stand Status"
 msgstr ""
 
-#: blocks/stand-toggle/index.js:292
+#: blocks/stand-toggle/index.js:289
 msgid "Error"
 msgstr ""
 
@@ -6292,7 +6324,7 @@ msgstr ""
 
 #: blocks/stand-status-banner/block.json
 msgctxt "block description"
-msgid "A prominent banner showing the farm stand's current open/closed status, address, hours, Venmo link, and custom status message. Uses the Interactivity API for reactive updates."
+msgid "A prominent banner showing the farm stand's current open/closed status, address, hours, payment link, and custom status message. Uses the Interactivity API for reactive updates."
 msgstr ""
 
 #: blocks/stand-toggle/block.json

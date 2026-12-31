@@ -156,15 +156,15 @@ You can also build a page yourself. Go to any page in the editor (or create a ne
 
 ### Homepage (recommended blocks)
 
-- **Stand Status Banner**: Shows open/closed with address, hours, and Venmo link.
-  - Add the block, select your {{place_lower}} location in the sidebar.
+- **Stand Status Banner**: Shows open/closed with address, hours, and payment links.
+  - Add the block, and it shows your main location. To show another, choose it in the sidebar.
   - Pick a layout: Banner (full-width), Compact (strip), or Card (centered).
   - Turn on "Auto-refresh" if you want it to update without page reload.
 
 - **Availability Board**: Shows what's available this week.
   - Add the block, choose Grid or List layout.
   - The filters let visitors narrow by status or product type.
-  - You can choose which statuses are shown by default.
+  - You can choose which statuses are shown by default, or limit the board to one **Product type**.
 
 ### Portfolio or Catalog Page
 
@@ -179,9 +179,12 @@ You can also build a page yourself. Go to any page in the editor (or create a ne
 
 - **Event List**: Shows events that are on now or still to come, with RSVP forms.
   - Add the block, toggle whether to show past events too.
+  - To make a page for one kind of event, such as exhibitions, choose it under **Event type**.
   - RSVP forms appear automatically for events that have RSVPs enabled.
 
 ### Anywhere
+
+For a **Product Card**, **Availability Badge** or **Event Card**, pick the item in the block. The location blocks don't need one: they show your main location, which is the first one you added that isn't a retailer, unless you pick another. In a template or a Query Loop, leave them all alone and each shows the item it's beside.
 
 - **Event Card**: Feature a single event (like the next pizza night) on any page.
 - **Product Card**: Highlight a specific product.

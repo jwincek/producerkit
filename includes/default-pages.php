@@ -32,6 +32,7 @@ declare(strict_types=1);
 namespace ProducerKit\DefaultPages;
 
 use ProducerKit\Commissions\Vocabulary;
+use ProducerKit\Core\Locations;
 use ProducerKit\Core\ProductGrid;
 use ProducerKit\PreOrder\Orderable;
 use ProducerKit\ProducerProfiles\Profiles;
@@ -52,52 +53,6 @@ const OFFERED_OPTION = 'pkit_offered_pages';
 
 /** Where the checklist is on the dashboard. */
 const ANCHOR = 'pkit-pages';
-
-/**
- * The location a page's blocks should point at.
- *
- * The producer's own stand comes first — a retailer that carries your goods is
- * not the place to send someone to visit you.
- */
-function primary_location_id(): int {
-	$own = get_posts(
-		[
-			'post_type'     => 'pkit_location',
-			'post_status'   => 'publish',
-			'numberposts'   => 1,
-			'fields'        => 'ids',
-			'no_found_rows' => true,
-			'meta_query'    => [
-				'relation' => 'OR',
-				[
-					'key'     => '_pkit_location_type',
-					'value'   => 'retailer',
-					'compare' => '!=',
-				],
-				[
-					'key'     => '_pkit_location_type',
-					'compare' => 'NOT EXISTS',
-				],
-			],
-		]
-	);
-
-	if ( $own ) {
-		return (int) $own[0];
-	}
-
-	$any = get_posts(
-		[
-			'post_type'     => 'pkit_location',
-			'post_status'   => 'publish',
-			'numberposts'   => 1,
-			'fields'        => 'ids',
-			'no_found_rows' => true,
-		]
-	);
-
-	return $any ? (int) $any[0] : 0;
-}
 
 /**
  * Serialise one dynamic block. All of these render server-side, so they are
@@ -154,9 +109,6 @@ function sells_from_a_stand(): bool {
  * @return array<string, array{slug: string, title: string, about: string, needs: ?array{text: string, url: string, action: string}, block: string, content: callable(): string}>
  */
 function definitions(): array {
-	$location_id = primary_location_id();
-	$loc_attr    = $location_id > 0 ? [ 'locationId' => $location_id ] : [];
-
 	$event_type = get_post_type_object( 'pkit_event' );
 	$events     = $event_type ? (string) $event_type->labels->menu_name : __( 'Events', 'producerkit' );
 	$catalog    = ProductGrid\label();
@@ -182,23 +134,25 @@ function definitions(): array {
 				: __( 'Your newest work, and what is coming up. It won\'t replace your front page.', 'producerkit' ),
 			'needs'   => null,
 			'block'   => '',
-			'content' => static fn (): string => home_content( $loc_attr ),
+			'content' => __NAMESPACE__ . '\\home_content',
 		],
 		'visit'     => [
 			'slug'    => 'visit',
 			'title'   => __( 'Visit', 'producerkit' ),
 			'about'   => __( 'Where to find you, and when you are open.', 'producerkit' ),
-			'needs'   => $location_id > 0 ? null : [
+			'needs'   => Locations\main_id() > 0 ? null : [
 				'text'   => __( 'Needs a location first.', 'producerkit' ),
 				'url'    => admin_url( 'post-new.php?post_type=pkit_location' ),
 				'action' => __( 'Add a location', 'producerkit' ),
 			],
 			'block'   => 'producerkit/location-info',
+			// No location named here or below. Left alone, these blocks show the
+			// main one, and go on doing so if it is ever replaced.
 			'content' => static fn (): string => implode(
 				"\n\n",
 				[
-					block( 'location-info', $loc_attr ),
-					block( 'stand-hours-schedule', $loc_attr ),
+					block( 'location-info' ),
+					block( 'stand-hours-schedule' ),
 				]
 			),
 		],
@@ -222,7 +176,7 @@ function definitions(): array {
 			'about'   => __( 'A form for reserving things to pick up.', 'producerkit' ),
 			'needs'   => preorders_need(),
 			'block'   => 'producerkit/preorder-form',
-			'content' => static fn (): string => block( 'preorder-form', $loc_attr ),
+			'content' => static fn (): string => block( 'preorder-form' ),
 		],
 		'requests'  => [
 			'slug'    => sanitize_title( $requests ),
@@ -244,14 +198,12 @@ function catalog_content(): string {
  *
  * A stand's is about today: is it open, and what is there. Anyone else's is
  * about the work, whether or not there is any of it left to buy.
- *
- * @param array<string, int> $loc_attr
  */
-function home_content( array $loc_attr ): string {
+function home_content(): string {
 	$blocks = [];
 
 	if ( sells_from_a_stand() ) {
-		$blocks[] = block( 'stand-status-banner', $loc_attr );
+		$blocks[] = block( 'stand-status-banner' );
 		$blocks[] = block(
 			'availability-board',
 			[

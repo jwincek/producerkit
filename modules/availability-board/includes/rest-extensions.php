@@ -116,16 +116,21 @@ function get_board( \WP_REST_Request $request ): \WP_REST_Response {
 		$where_parts[] = \ProducerKit\Core\Availability\location_clause( $location_id, 'a.location_id' );
 	}
 
-	// Product type filter (join to taxonomy).
-	$product_type_slug = sanitize_text_field( $request->get_param( 'product_type' ) );
-	$type_join         = '';
-	if ( $product_type_slug ) {
-		$type_join     = "
-            INNER JOIN {$wpdb->term_relationships} tr ON tr.object_id = p.ID
-            INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id AND tt.taxonomy = 'pkit_product_type'
-            INNER JOIN {$wpdb->terms} t ON t.term_id = tt.term_id
-        ";
-		$where_parts[] = $wpdb->prepare( 't.slug = %s', $product_type_slug );
+	// Product type filter. A type brings the ones under it, as it does in every
+	// other list of products, and one that no longer exists matches nothing.
+	$product_type_slug = sanitize_title( (string) $request->get_param( 'product_type' ) );
+	if ( '' !== $product_type_slug ) {
+		$type  = get_term_by( 'slug', $product_type_slug, 'pkit_product_type' );
+		$types = $type instanceof \WP_Term
+			? array_merge( [ $type->term_id ], (array) get_term_children( $type->term_id, 'pkit_product_type' ) )
+			: [ 0 ];
+
+		$where_parts[] = "p.ID IN (
+            SELECT tr.object_id
+            FROM {$wpdb->term_relationships} tr
+            INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id
+            WHERE tt.taxonomy = 'pkit_product_type' AND tt.term_id IN (" . implode( ',', array_map( 'intval', $types ) ) . ')
+        )';
 	}
 
 	$where = implode( ' AND ', $where_parts );
@@ -145,11 +150,10 @@ function get_board( \WP_REST_Request $request ): \WP_REST_Response {
             p.post_excerpt AS product_excerpt
         FROM {$table} a
         INNER JOIN {$wpdb->posts} p ON p.ID = a.product_id
-        {$type_join}
         WHERE {$where}
     ";
 
-	$rows = $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- every variable fragment in $sql is built with $wpdb->prepare() above; remaining interpolations are wpdb table names.
+	$rows = $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- every variable fragment in $sql is built with $wpdb->prepare() or intval() above; remaining interpolations are wpdb table names.
 
 	// Which row speaks for each product, decided by the same rule as every
 	// other path: the most recent statement wins. This used to fall out of the
@@ -189,6 +193,8 @@ function get_board( \WP_REST_Request $request ): \WP_REST_Response {
 			? wp_list_pluck( $types, 'slug' )
 			: [];
 
+		[ $type_slugs, $type_names ] = \ProducerKit\Core\Taxonomies\lead_with( $type_slugs, $type_names, $product_type_slug );
+
 		// Season terms.
 		$seasons      = get_the_terms( $pid, 'pkit_season' );
 		$season_names = ( $seasons && ! is_wp_error( $seasons ) )
@@ -215,8 +221,8 @@ function get_board( \WP_REST_Request $request ): \WP_REST_Response {
 			'notes'           => $row->notes,
 			'price'           => $price_parts['price'],
 			'unit'            => $price_parts['unit'],
-			'product_types'   => array_values( $type_names ),
-			'product_slugs'   => array_values( $type_slugs ),
+			'product_types'   => $type_names,
+			'product_slugs'   => $type_slugs,
 			'seasons'         => array_values( $season_names ),
 			// Trade fields the active producer profile switched on — a
 			// potter's Clay Body, a printer's Ink. Keyed by taxonomy so the

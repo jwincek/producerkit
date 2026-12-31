@@ -6,8 +6,9 @@
  * @param components
  * @param i18n
  * @param url
+ * @param controls
  */
-( function ( blocks, element, blockEditor, components, i18n, url ) {
+( function ( blocks, element, blockEditor, components, i18n, url, controls ) {
 	'use strict';
 
 	const el = element.createElement;
@@ -26,6 +27,13 @@
 	const Placeholder = components.Placeholder;
 	const Spinner = components.Spinner;
 
+	// What visitors read when the setting is left empty. Written there and not
+	// saved as the setting's default, which could never be translated.
+	const EMPTY_MESSAGE = __(
+		'No upcoming events right now — check back soon!',
+		'producerkit'
+	);
+
 	function getRestBase() {
 		return (
 			( window.pkitSettings || {} ).restBase || '/wp-json/producerkit/v1'
@@ -42,6 +50,7 @@
 			const showRsvp = attributes.showRsvp;
 			const showLocation = attributes.showLocation;
 			const showTypeFilters = attributes.showTypeFilters;
+			const eventType = attributes.eventType;
 
 			// Event data from REST.
 			const _upcoming = useState( null );
@@ -69,6 +78,7 @@
 						fetch(
 							addQueryArgs( getRestBase() + '/events/upcoming', {
 								per_page: perPage,
+								event_type: eventType || undefined,
 							} )
 						).then( function ( r ) {
 							if ( ! r.ok ) {
@@ -82,6 +92,7 @@
 							fetch(
 								addQueryArgs( getRestBase() + '/events/past', {
 									per_page: perPage,
+									event_type: eventType || undefined,
 								} )
 							).then( function ( r ) {
 								if ( ! r.ok ) {
@@ -109,7 +120,7 @@
 							setLoading( false );
 						} );
 				},
-				[ perPage, showPastEvents ]
+				[ perPage, showPastEvents, eventType ]
 			);
 
 			const blockProps = useBlockProps( {
@@ -169,7 +180,7 @@
 						el(
 							'p',
 							{ className: 'pkit-event-list__empty' },
-							attributes.emptyMessage
+							attributes.emptyMessage.trim() || EMPTY_MESSAGE
 						)
 					)
 				);
@@ -178,16 +189,13 @@
 			// Collect unique event types for the filter toolbar preview.
 			const typeMap = {};
 			( upcoming || [] ).concat( past || [] ).forEach( function ( ev ) {
-				if (
-					ev.event_types &&
-					ev.event_types[ 0 ] &&
-					ev.event_slugs &&
-					ev.event_slugs[ 0 ]
-				) {
-					typeMap[ ev.event_slugs[ 0 ] ] = ev.event_types[ 0 ];
-				}
+				( ev.event_slugs || [] ).forEach( function ( slug, i ) {
+					typeMap[ slug ] = ev.event_types[ i ];
+				} );
 			} );
-			const typeEntries = Object.keys( typeMap );
+			const typeEntries = Object.keys( typeMap ).sort( function ( a, b ) {
+				return typeMap[ a ].localeCompare( typeMap[ b ] );
+			} );
 
 			// Live preview.
 			return el(
@@ -199,7 +207,7 @@
 					blockProps,
 
 					// Type filter toolbar.
-					showTypeFilters && typeEntries.length > 1
+					showTypeFilters && ! eventType && typeEntries.length > 1
 						? el(
 								'div',
 								{ className: 'pkit-event-list__filters' },
@@ -537,19 +545,34 @@
 								setAttributes( { showPastEvents: val } );
 							},
 						} ),
-						el( ToggleControl, {
-							label: __(
-								'Show event type filters',
-								'producerkit'
-							),
-							checked: showTypeFilters,
-							onChange( val ) {
-								setAttributes( { showTypeFilters: val } );
+						el( controls.TermControl, {
+							taxonomy: 'pkit_event_type',
+							label: __( 'Event type', 'producerkit' ),
+							all: __( 'All types', 'producerkit' ),
+							value: eventType,
+							onChange( slug ) {
+								setAttributes( { eventType: slug } );
 							},
 						} ),
+						// With one type there is nothing to filter by.
+						eventType
+							? null
+							: el( ToggleControl, {
+									label: __(
+										'Show event type filters',
+										'producerkit'
+									),
+									checked: showTypeFilters,
+									onChange( val ) {
+										setAttributes( {
+											showTypeFilters: val,
+										} );
+									},
+							  } ),
 						el( TextControl, {
 							label: __( 'Empty state message', 'producerkit' ),
 							value: attributes.emptyMessage,
+							placeholder: EMPTY_MESSAGE,
 							onChange( val ) {
 								setAttributes( { emptyMessage: val } );
 							},
@@ -593,5 +616,6 @@
 	window.wp.blockEditor,
 	window.wp.components,
 	window.wp.i18n,
-	window.wp.url
+	window.wp.url,
+	window.pkitBlockControls
 );

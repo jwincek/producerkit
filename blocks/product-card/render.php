@@ -5,25 +5,25 @@
  * Accessibility: <article> with aria-label, decorative image,
  * screen-reader labels on price and availability, focus-visible
  * on links handled in CSS.
+ *
+ * @var array    $attributes
+ * @var string   $content
+ * @var WP_Block $block
  */
 
 declare(strict_types=1);
 
 defined( 'ABSPATH' ) || exit;
 
-$product_id        = (int) ( $attributes['productId'] ?? 0 );
 $show_availability = (bool) ( $attributes['showAvailability'] ?? true );
 $show_source       = (bool) ( $attributes['showSource'] ?? false );
 
-if ( $product_id < 1 ) {
+$product = \ProducerKit\Core\BlockSubject\find( 'pkit_product', $attributes['productId'] ?? 0, $block );
+if ( ! $product ) {
 	return;
 }
 
-$product = get_post( $product_id );
-if ( ! $product || $product->post_type !== 'pkit_product' || $product->post_status !== 'publish' ) {
-	return;
-}
-
+$product_id    = $product->ID;
 $price_parts   = \ProducerKit\Core\Shop\price_parts( $product_id );
 $price         = $price_parts['price'];
 $unit          = $price_parts['unit'];

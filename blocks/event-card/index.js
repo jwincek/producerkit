@@ -4,11 +4,11 @@
  * @param element
  * @param blockEditor
  * @param components
- * @param data
  * @param i18n
  * @param url
+ * @param controls
  */
-( function ( blocks, element, blockEditor, components, data, i18n, url ) {
+( function ( blocks, element, blockEditor, components, i18n, url, controls ) {
 	'use strict';
 
 	const el = element.createElement;
@@ -22,10 +22,8 @@
 	const useBlockProps = blockEditor.useBlockProps;
 	const PanelBody = components.PanelBody;
 	const ToggleControl = components.ToggleControl;
-	const ComboboxControl = components.ComboboxControl;
 	const Placeholder = components.Placeholder;
 	const Spinner = components.Spinner;
-	const useSelect = data.useSelect;
 
 	function getRestBase() {
 		return (
@@ -37,7 +35,12 @@
 		edit: function EditEventCard( props ) {
 			const attributes = props.attributes;
 			const setAttributes = props.setAttributes;
-			const eventId = attributes.eventId;
+			const subject = controls.subjectOf(
+				'pkit_event',
+				attributes.eventId,
+				props.context
+			);
+			const eventId = subject.id;
 			const showImage = attributes.showImage;
 			const showRsvp = attributes.showRsvp;
 			const showLocation = attributes.showLocation;
@@ -112,34 +115,11 @@
 				[ eventId ]
 			);
 
-			// Event list for the picker.
-			const events = useSelect( function ( select ) {
-				return (
-					select( 'core' ).getEntityRecords(
-						'postType',
-						'pkit_event',
-						{
-							per_page: 100,
-							status: 'publish',
-							_fields: 'id,title',
-						}
-					) || []
-				);
-			}, [] );
-
-			const options = events.map( function ( e ) {
-				return {
-					value: e.id,
-					label:
-						e.title?.rendered || __( '(untitled)', 'producerkit' ),
-				};
-			} );
-
 			const blockProps = useBlockProps( {
 				className: 'pkit-event-card-wrapper',
 			} );
 
-			// No event selected — placeholder with inline picker.
+			// Nothing to show here yet.
 			if ( ! eventId ) {
 				return el(
 					Fragment,
@@ -148,23 +128,14 @@
 					el(
 						'div',
 						blockProps,
-						el(
-							Placeholder,
-							{
-								icon: 'calendar',
-								label: __( 'Event Card', 'producerkit' ),
-							},
-							el( ComboboxControl, {
-								label: __( 'Select an event', 'producerkit' ),
-								value: '',
-								options,
-								onChange( val ) {
-									setAttributes( {
-										eventId: val ? Number( val ) : 0,
-									} );
-								},
-							} )
-						)
+						el( controls.SubjectPlaceholder, {
+							postType: 'pkit_event',
+							subject,
+							context: props.context,
+							icon: 'calendar',
+							label: __( 'Event Card', 'producerkit' ),
+							onChange: pick,
+						} )
 					)
 				);
 			}
@@ -200,9 +171,15 @@
 						el( Placeholder, {
 							icon: 'warning',
 							label: __( 'Event Card', 'producerkit' ),
-							instructions:
+							instructions: controls.whyMissing(
+								'pkit_event',
+								subject,
 								error ||
-								__( 'Event data unavailable.', 'producerkit' ),
+									__(
+										'Event data unavailable.',
+										'producerkit'
+									)
+							),
 						} )
 					)
 				);
@@ -461,6 +438,10 @@
 				)
 			);
 
+			function pick( id ) {
+				setAttributes( { eventId: id } );
+			}
+
 			function renderInspector() {
 				return el(
 					InspectorControls,
@@ -471,15 +452,11 @@
 							title: __( 'Event Settings', 'producerkit' ),
 							initialOpen: true,
 						},
-						el( ComboboxControl, {
-							label: __( 'Select Event', 'producerkit' ),
-							value: eventId || '',
-							options,
-							onChange( val ) {
-								setAttributes( {
-									eventId: val ? Number( val ) : 0,
-								} );
-							},
+						el( controls.SubjectControl, {
+							postType: 'pkit_event',
+							value: attributes.eventId,
+							context: props.context,
+							onChange: pick,
 						} ),
 						el( ToggleControl, {
 							label: __( 'Show image', 'producerkit' ),
@@ -512,7 +489,7 @@
 	window.wp.element,
 	window.wp.blockEditor,
 	window.wp.components,
-	window.wp.data,
 	window.wp.i18n,
-	window.wp.url
+	window.wp.url,
+	window.pkitBlockControls
 );

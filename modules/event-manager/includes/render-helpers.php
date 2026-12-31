@@ -50,7 +50,7 @@ function render_event_card( array $event, bool $show_image, bool $show_rsvp, boo
 	// Interactivity API context for filtering + RSVP.
 	$rsvp_context = wp_json_encode(
 		[
-			'eventType'     => $type_slug,
+			'eventTypes'    => $event['event_slugs'],
 			'eventId'       => $id,
 			'rsvpName'      => '',
 			'rsvpEmail'     => '',

@@ -13,7 +13,7 @@
             "type": "number",
             "default": 0
         },
-        "showVenmo": {
+        "showPayments": {
             "type": "boolean",
             "default": true
         },
@@ -26,6 +26,7 @@
             "default": false
         }
     },
+    "usesContext": [ "postId", "postType" ],
     "supports": {
         "html": false,
         "align": [

@@ -14,17 +14,12 @@ declare(strict_types=1);
 
 defined( 'ABSPATH' ) || exit;
 
-$event_id      = (int) ( $attributes['eventId'] ?? 0 );
 $show_image    = (bool) ( $attributes['showImage'] ?? true );
 $show_rsvp     = (bool) ( $attributes['showRsvp'] ?? true );
 $show_location = (bool) ( $attributes['showLocation'] ?? true );
 
-if ( $event_id < 1 ) {
-	return;
-}
-
-$event_post = get_post( $event_id );
-if ( ! $event_post || $event_post->post_type !== 'pkit_event' || $event_post->post_status !== 'publish' ) {
+$event_post = \ProducerKit\Core\BlockSubject\find( 'pkit_event', $attributes['eventId'] ?? 0, $block );
+if ( ! $event_post ) {
 	return;
 }
 

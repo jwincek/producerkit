@@ -4,10 +4,10 @@
  * @param element
  * @param blockEditor
  * @param components
- * @param data
  * @param i18n
+ * @param controls
  */
-( function ( blocks, element, blockEditor, components, data, i18n ) {
+( function ( blocks, element, blockEditor, components, i18n, controls ) {
 	'use strict';
 
 	const el = element.createElement;
@@ -22,10 +22,8 @@
 	const PanelBody = components.PanelBody;
 	const ToggleControl = components.ToggleControl;
 	const SelectControl = components.SelectControl;
-	const ComboboxControl = components.ComboboxControl;
 	const Placeholder = components.Placeholder;
 	const Spinner = components.Spinner;
-	const useSelect = data.useSelect;
 
 	function getRestBase() {
 		return (
@@ -86,10 +84,15 @@
 		edit: function EditBanner( props ) {
 			const attributes = props.attributes;
 			const setAttributes = props.setAttributes;
-			const locationId = attributes.locationId;
+			const subject = controls.subjectOf(
+				'pkit_location',
+				attributes.locationId,
+				props.context
+			);
+			const locationId = subject.id;
 			const showAddress = attributes.showAddress;
 			const showHours = attributes.showHours;
-			const showVenmo = attributes.showVenmo;
+			const showPayments = attributes.showPayments;
 			const showSeasonDates = attributes.showSeasonDates;
 			const layout = attributes.layout;
 			const pollingEnabled = attributes.pollingEnabled;
@@ -143,29 +146,6 @@
 				[ locationId ]
 			);
 
-			// Location list for the picker.
-			const locations = useSelect( function ( select ) {
-				return (
-					select( 'core' ).getEntityRecords(
-						'postType',
-						'pkit_location',
-						{
-							per_page: 50,
-							status: 'publish',
-							_fields: 'id,title',
-						}
-					) || []
-				);
-			}, [] );
-
-			const options = locations.map( function ( l ) {
-				return {
-					value: l.id,
-					label:
-						l.title?.rendered || __( '(untitled)', 'producerkit' ),
-				};
-			} );
-
 			// Derive display values from stand data.
 			const statusSlug = stand
 				? stand.is_open
@@ -178,11 +158,10 @@
 					: __( 'Closed', 'producerkit' )
 				: '';
 			const timeAgo = stand ? formatTimeAgo( stand.last_toggled ) : '';
-			const venmoUrl =
-				stand && stand.venmo_handle
-					? 'https://venmo.com/' +
-					  stand.venmo_handle.replace( /^@/, '' )
-					: '';
+			// The first method that is a link, as on the page.
+			const payLink = ( ( stand && stand.payment_methods ) || [] ).find(
+				( method ) => method.is_link
+			);
 			const hasSeasonDates =
 				stand && stand.season_start && stand.season_end;
 
@@ -195,7 +174,7 @@
 
 			// --- Render ---
 
-			// No location selected: show placeholder with inline picker.
+			// Nothing to show here yet.
 			if ( ! locationId ) {
 				return el(
 					Fragment,
@@ -204,26 +183,14 @@
 					el(
 						'div',
 						blockProps,
-						el(
-							Placeholder,
-							{
-								icon: 'store',
-								label: __(
-									'Stand Status Banner',
-									'producerkit'
-								),
-							},
-							el( ComboboxControl, {
-								label: __( 'Select a location', 'producerkit' ),
-								value: '',
-								options,
-								onChange( val ) {
-									setAttributes( {
-										locationId: val ? Number( val ) : 0,
-									} );
-								},
-							} )
-						)
+						el( controls.SubjectPlaceholder, {
+							postType: 'pkit_location',
+							subject,
+							context: props.context,
+							icon: 'store',
+							label: __( 'Stand Status Banner', 'producerkit' ),
+							onChange: pick,
+						} )
 					)
 				);
 			}
@@ -259,12 +226,15 @@
 						el( Placeholder, {
 							icon: 'warning',
 							label: __( 'Stand Status Banner', 'producerkit' ),
-							instructions:
+							instructions: controls.whyMissing(
+								'pkit_location',
+								subject,
 								error ||
-								__(
-									'Stand data unavailable. Check that this location is still published.',
-									'producerkit'
-								),
+									__(
+										'Stand data unavailable. Check that this location is still published.',
+										'producerkit'
+									)
+							),
 						} )
 					)
 				);
@@ -421,13 +391,13 @@
 									stand.hours
 							  )
 							: null,
-						// Venmo.
-						showVenmo && venmoUrl
+						// Payment link.
+						showPayments && payLink
 							? el(
 									'span',
 									{
 										className:
-											'pkit-stand-banner__venmo-link',
+											'pkit-stand-banner__payment-link',
 									},
 									el(
 										'span',
@@ -438,19 +408,35 @@
 										},
 										'\uD83D\uDCB8'
 									),
-									sprintf(
-										/* translators: %s: a Venmo handle without the @. */
-										__(
-											'Pay with Venmo (@%s)',
-											'producerkit'
-										),
-										stand.venmo_handle.replace( /^@/, '' )
+									[ 'venmo', 'cashapp', 'paypal' ].includes(
+										payLink.type
 									)
+										? sprintf(
+												/* translators: 1: payment service name, 2: account handle. */
+												__(
+													'Pay with %1$s (@%2$s)',
+													'producerkit'
+												),
+												payLink.label,
+												payLink.value
+										  )
+										: sprintf(
+												/* translators: %s: payment method label. */
+												__(
+													'Pay online: %s',
+													'producerkit'
+												),
+												payLink.label
+										  )
 							  )
 							: null
 					)
 				)
 			);
+
+			function pick( id ) {
+				setAttributes( { locationId: id } );
+			}
 
 			/**
 			 * Sidebar inspector — extracted to avoid repeating in every branch.
@@ -465,15 +451,11 @@
 							title: __( 'Stand Selection', 'producerkit' ),
 							initialOpen: true,
 						},
-						el( ComboboxControl, {
-							label: __( 'Location', 'producerkit' ),
-							value: locationId || '',
-							options,
-							onChange( val ) {
-								setAttributes( {
-									locationId: val ? Number( val ) : 0,
-								} );
-							},
+						el( controls.SubjectControl, {
+							postType: 'pkit_location',
+							value: attributes.locationId,
+							context: props.context,
+							onChange: pick,
 						} )
 					),
 					el(
@@ -518,10 +500,10 @@
 							},
 						} ),
 						el( ToggleControl, {
-							label: __( 'Show Venmo link', 'producerkit' ),
-							checked: showVenmo,
+							label: __( 'Show payment link', 'producerkit' ),
+							checked: showPayments,
 							onChange( val ) {
-								setAttributes( { showVenmo: val } );
+								setAttributes( { showPayments: val } );
 							},
 						} ),
 						el( ToggleControl, {
@@ -558,6 +540,6 @@
 	window.wp.element,
 	window.wp.blockEditor,
 	window.wp.components,
-	window.wp.data,
-	window.wp.i18n
+	window.wp.i18n,
+	window.pkitBlockControls
 );

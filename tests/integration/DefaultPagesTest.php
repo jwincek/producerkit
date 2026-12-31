@@ -334,19 +334,16 @@ class DefaultPagesTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'post_type=pkit_location', $row['needs']['url'] );
 		$this->assertSame( [], DefaultPages\create( [ 'visit' ] )['created'], 'Ticking it anyway changes nothing.' );
 
-		$location = $this->make_location();
+		$first = $this->make_location();
+		$page  = $this->create( 'visit' );
 
-		$this->assertStringContainsString( '"locationId":' . $location, $this->create( 'visit' )->post_content );
-	}
+		$this->assertStringContainsString( 'The Stand', do_blocks( $page->post_content ) );
 
-	/**
-	 * A retailer that carries your goods is not where someone visits you.
-	 */
-	public function test_a_retailer_is_not_used_as_the_visit_location(): void {
-		$this->make_location( 'retailer' );
-		$own = $this->make_location( 'stand' );
-
-		$this->assertSame( $own, DefaultPages\primary_location_id() );
+		// It names no location, so it follows a move to a new one.
+		$this->assertStringNotContainsString( 'locationId', $page->post_content );
+		wp_delete_post( $first, true );
+		$this->make_location();
+		$this->assertStringContainsString( 'The Stand', do_blocks( $page->post_content ) );
 	}
 
 	public function test_the_preorder_page_waits_for_something_to_order(): void {

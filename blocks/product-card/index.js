@@ -10,8 +10,18 @@
  * @param data
  * @param i18n
  * @param url
+ * @param controls
  */
-( function ( blocks, element, blockEditor, components, data, i18n, url ) {
+( function (
+	blocks,
+	element,
+	blockEditor,
+	components,
+	data,
+	i18n,
+	url,
+	controls
+) {
 	'use strict';
 
 	const el = element.createElement;
@@ -25,7 +35,6 @@
 	const useBlockProps = blockEditor.useBlockProps;
 	const PanelBody = components.PanelBody;
 	const ToggleControl = components.ToggleControl;
-	const ComboboxControl = components.ComboboxControl;
 	const Spinner = components.Spinner;
 	const Placeholder = components.Placeholder;
 	const useSelect = data.useSelect;
@@ -48,7 +57,12 @@
 		edit: function EditProductCard( props ) {
 			const attributes = props.attributes;
 			const setAttributes = props.setAttributes;
-			const productId = attributes.productId;
+			const subject = controls.subjectOf(
+				'pkit_product',
+				attributes.productId,
+				props.context
+			);
+			const productId = subject.id;
 			const showAvailability = attributes.showAvailability;
 			const showSource = attributes.showSource;
 
@@ -192,31 +206,6 @@
 				[ productId ]
 			);
 
-			// Product list for the picker.
-			const products = useSelect( function ( select ) {
-				return (
-					select( 'core' ).getEntityRecords(
-						'postType',
-						'pkit_product',
-						{
-							per_page: 100,
-							status: 'publish',
-							_fields: 'id,title',
-						}
-					) || []
-				);
-			}, [] );
-
-			const options = products.map( function ( p ) {
-				return {
-					value: p.id,
-					label:
-						p.title?.rendered ||
-						p.title?.raw ||
-						__( '(untitled)', 'producerkit' ),
-				};
-			} );
-
 			const blockProps = useBlockProps( {
 				className: 'pkit-product-card',
 			} );
@@ -280,7 +269,7 @@
 				} );
 			}
 
-			// No product selected — placeholder with inline picker.
+			// Nothing to show here yet.
 			if ( ! productId ) {
 				return el(
 					Fragment,
@@ -289,23 +278,14 @@
 					el(
 						'div',
 						blockProps,
-						el(
-							Placeholder,
-							{
-								icon: 'tag',
-								label: __( 'Product Card', 'producerkit' ),
-							},
-							el( ComboboxControl, {
-								label: __( 'Select a product', 'producerkit' ),
-								value: '',
-								options,
-								onChange( val ) {
-									setAttributes( {
-										productId: val ? Number( val ) : 0,
-									} );
-								},
-							} )
-						)
+						el( controls.SubjectPlaceholder, {
+							postType: 'pkit_product',
+							subject,
+							context: props.context,
+							icon: 'tag',
+							label: __( 'Product Card', 'producerkit' ),
+							onChange: pick,
+						} )
 					)
 				);
 			}
@@ -341,12 +321,15 @@
 						el( Placeholder, {
 							icon: 'warning',
 							label: __( 'Product Card', 'producerkit' ),
-							instructions:
+							instructions: controls.whyMissing(
+								'pkit_product',
+								subject,
 								error ||
-								__(
-									'Product data unavailable.',
-									'producerkit'
-								),
+									__(
+										'Product data unavailable.',
+										'producerkit'
+									)
+							),
 						} )
 					)
 				);
@@ -541,6 +524,10 @@
 				)
 			);
 
+			function pick( id ) {
+				setAttributes( { productId: id } );
+			}
+
 			function renderInspector() {
 				return el(
 					InspectorControls,
@@ -551,15 +538,11 @@
 							title: __( 'Product Settings', 'producerkit' ),
 							initialOpen: true,
 						},
-						el( ComboboxControl, {
-							label: __( 'Select Product', 'producerkit' ),
-							value: productId || '',
-							options,
-							onChange( val ) {
-								setAttributes( {
-									productId: val ? Number( val ) : 0,
-								} );
-							},
+						el( controls.SubjectControl, {
+							postType: 'pkit_product',
+							value: attributes.productId,
+							context: props.context,
+							onChange: pick,
 						} ),
 						el( ToggleControl, {
 							label: __(
@@ -593,5 +576,6 @@
 	window.wp.components,
 	window.wp.data,
 	window.wp.i18n,
-	window.wp.url
+	window.wp.url,
+	window.pkitBlockControls
 );

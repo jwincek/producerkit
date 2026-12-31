@@ -4,10 +4,10 @@
  * @param element
  * @param blockEditor
  * @param components
- * @param data
  * @param i18n
+ * @param controls
  */
-( function ( blocks, element, blockEditor, components, data, i18n ) {
+( function ( blocks, element, blockEditor, components, i18n, controls ) {
 	'use strict';
 
 	const el = element.createElement;
@@ -19,11 +19,9 @@
 	const InspectorControls = blockEditor.InspectorControls;
 	const useBlockProps = blockEditor.useBlockProps;
 	const PanelBody = components.PanelBody;
-	const ComboboxControl = components.ComboboxControl;
 	const ToggleControl = components.ToggleControl;
 	const Placeholder = components.Placeholder;
 	const Spinner = components.Spinner;
-	const useSelect = data.useSelect;
 
 	function getRestBase() {
 		return (
@@ -36,8 +34,13 @@
 		edit: function EditLocationInfo( props ) {
 			const attributes = props.attributes;
 			const setAttributes = props.setAttributes;
-			const locationId = attributes.locationId;
-			const showVenmo = attributes.showVenmo;
+			const subject = controls.subjectOf(
+				'pkit_location',
+				attributes.locationId,
+				props.context
+			);
+			const locationId = subject.id;
+			const showPayments = attributes.showPayments;
 			const showStatus = attributes.showStatus;
 			const showQR = attributes.showQR;
 
@@ -90,29 +93,6 @@
 				[ locationId ]
 			);
 
-			// Location list for the picker.
-			const locations = useSelect( function ( select ) {
-				return (
-					select( 'core' ).getEntityRecords(
-						'postType',
-						'pkit_location',
-						{
-							per_page: 50,
-							status: 'publish',
-							_fields: 'id,title',
-						}
-					) || []
-				);
-			}, [] );
-
-			const options = locations.map( function ( l ) {
-				return {
-					value: l.id,
-					label:
-						l.title?.rendered || __( '(untitled)', 'producerkit' ),
-				};
-			} );
-
 			const blockProps = useBlockProps( {
 				className: 'pkit-location-info',
 			} );
@@ -120,7 +100,7 @@
 			// Payment methods come enriched from the stand info endpoint.
 			const payMethods = ( stand && stand.payment_methods ) || [];
 
-			// No location selected — placeholder with inline picker.
+			// Nothing to show here yet.
 			if ( ! locationId ) {
 				return el(
 					Fragment,
@@ -129,23 +109,14 @@
 					el(
 						'div',
 						blockProps,
-						el(
-							Placeholder,
-							{
-								icon: 'store',
-								label: __( 'Location Info', 'producerkit' ),
-							},
-							el( ComboboxControl, {
-								label: __( 'Select a location', 'producerkit' ),
-								value: '',
-								options,
-								onChange( val ) {
-									setAttributes( {
-										locationId: val ? Number( val ) : 0,
-									} );
-								},
-							} )
-						)
+						el( controls.SubjectPlaceholder, {
+							postType: 'pkit_location',
+							subject,
+							context: props.context,
+							icon: 'store',
+							label: __( 'Location Info', 'producerkit' ),
+							onChange: pick,
+						} )
 					)
 				);
 			}
@@ -181,12 +152,15 @@
 						el( Placeholder, {
 							icon: 'warning',
 							label: __( 'Location Info', 'producerkit' ),
-							instructions:
+							instructions: controls.whyMissing(
+								'pkit_location',
+								subject,
 								error ||
-								__(
-									'Location data unavailable.',
-									'producerkit'
-								),
+									__(
+										'Location data unavailable.',
+										'producerkit'
+									)
+							),
 						} )
 					)
 				);
@@ -256,7 +230,7 @@
 						: null,
 
 					// Payment options.
-					showVenmo && payMethods.length
+					showPayments && payMethods.length
 						? el(
 								'div',
 								{ className: 'pkit-location-info__payments' },
@@ -355,6 +329,10 @@
 				)
 			);
 
+			function pick( id ) {
+				setAttributes( { locationId: id } );
+			}
+
 			function renderInspector() {
 				return el(
 					InspectorControls,
@@ -365,15 +343,11 @@
 							title: __( 'Location Settings', 'producerkit' ),
 							initialOpen: true,
 						},
-						el( ComboboxControl, {
-							label: __( 'Select Location', 'producerkit' ),
-							value: locationId || '',
-							options,
-							onChange( val ) {
-								setAttributes( {
-									locationId: val ? Number( val ) : 0,
-								} );
-							},
+						el( controls.SubjectControl, {
+							postType: 'pkit_location',
+							value: attributes.locationId,
+							context: props.context,
+							onChange: pick,
 						} ),
 						el( ToggleControl, {
 							label: __(
@@ -387,9 +361,9 @@
 						} ),
 						el( ToggleControl, {
 							label: __( 'Show payment options', 'producerkit' ),
-							checked: showVenmo,
+							checked: showPayments,
 							onChange( val ) {
-								setAttributes( { showVenmo: val } );
+								setAttributes( { showPayments: val } );
 							},
 							help: __(
 								'Links and accepted-payment badges from the location\u2019s Payment Options panel.',
@@ -417,6 +391,6 @@
 	window.wp.element,
 	window.wp.blockEditor,
 	window.wp.components,
-	window.wp.data,
-	window.wp.i18n
+	window.wp.i18n,
+	window.pkitBlockControls
 );
