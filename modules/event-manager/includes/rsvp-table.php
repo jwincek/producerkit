@@ -149,7 +149,7 @@ function add_rsvp( array $data ): array|\WP_Error {
 	$event_id = (int) ( $data['event_id'] ?? 0 );
 	$event    = get_post( $event_id );
 
-	if ( ! $event || $event->post_type !== 'pkit_event' || $event->post_status !== 'publish' ) {
+	if ( ! $event || $event->post_type !== 'pkit_event' || $event->post_status !== 'publish' || Requests\is_locked( $event ) ) {
 		return new \WP_Error( 'invalid_event', __( 'Event not found.', 'producerkit' ) );
 	}
 

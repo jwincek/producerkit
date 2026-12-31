@@ -320,14 +320,15 @@ function create_occurrence( \WP_Post $series, \DateTimeImmutable $date ): int {
 
 	$post_id = wp_insert_post(
 		[
-			'post_type'    => 'pkit_event',
-			'post_status'  => $series->post_status,
-			'post_title'   => $series->post_title,
-			'post_content' => $series->post_content,
-			'post_excerpt' => $series->post_excerpt,
-			'post_author'  => $series->post_author,
-			'post_parent'  => $series->ID,
-			'post_date'    => $series->post_date,
+			'post_type'     => 'pkit_event',
+			'post_status'   => $series->post_status,
+			'post_password' => wp_slash( $series->post_password ),
+			'post_title'    => $series->post_title,
+			'post_content'  => $series->post_content,
+			'post_excerpt'  => $series->post_excerpt,
+			'post_author'   => $series->post_author,
+			'post_parent'   => $series->ID,
+			'post_date'     => $series->post_date,
 		],
 		true
 	);
@@ -380,11 +381,12 @@ function refresh_occurrence( int $post_id, \WP_Post $series, \DateTimeImmutable 
 
 	wp_update_post(
 		[
-			'ID'           => $post_id,
-			'post_title'   => $series->post_title,
-			'post_content' => $series->post_content,
-			'post_excerpt' => $series->post_excerpt,
-			'post_status'  => $series->post_status,
+			'ID'            => $post_id,
+			'post_title'    => $series->post_title,
+			'post_content'  => $series->post_content,
+			'post_excerpt'  => $series->post_excerpt,
+			'post_status'   => $series->post_status,
+			'post_password' => wp_slash( $series->post_password ),
 		]
 	);
 

@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-31T22:42:05+00:00\n"
+"POT-Creation-Date: 2026-12-31T23:11:38+00:00\n"
 "Project-Id-Version: ProducerKit 2.10.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -16,7 +16,7 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: producerkit.php:3
-#: producerkit.php:407
+#: producerkit.php:409
 #: includes/admin-dashboard.php:32
 #: includes/admin-dashboard.php:33
 #: includes/admin-dashboard.php:145
@@ -126,9 +126,9 @@ msgstr ""
 #: includes/admin-dashboard.php:308
 #: modules/availability-board/includes/admin-quick-entry.php:116
 #: modules/core/includes/admin-columns.php:272
-#: modules/core/includes/single-content.php:143
-#: modules/core/includes/single-content.php:336
-#: modules/core/includes/single-content.php:502
+#: modules/core/includes/single-content.php:154
+#: modules/core/includes/single-content.php:347
+#: modules/core/includes/single-content.php:506
 #: modules/notifications/includes/commission-notifications.php:93
 msgid "Type"
 msgstr ""
@@ -173,7 +173,7 @@ msgstr ""
 
 #: blocks/commission-form/render.php:78
 #: blocks/preorder-form/render.php:193
-#: modules/event-manager/includes/render-helpers.php:234
+#: modules/event-manager/includes/render-helpers.php:259
 msgid "Sending…"
 msgstr ""
 
@@ -194,7 +194,7 @@ msgid "That is too much to send at once. Please send fewer files, or a link to t
 msgstr ""
 
 #: blocks/commission-form/render.php:120
-#: modules/event-manager/includes/render-helpers.php:176
+#: modules/event-manager/includes/render-helpers.php:201
 #: assets/js/editor-block-controls.js:371
 msgid "Your name"
 msgstr ""
@@ -296,7 +296,7 @@ msgstr ""
 
 #: blocks/location-info/render.php:73
 #: blocks/stand-status-banner/render.php:64
-#: modules/core/includes/single-content.php:329
+#: modules/core/includes/single-content.php:340
 #: blocks/location-info/index.js:198
 #: blocks/stand-status-banner/index.js:157
 msgid "Open Now"
@@ -307,7 +307,7 @@ msgstr ""
 #: blocks/stand-status-banner/render.php:65
 #: includes/admin-dashboard.php:160
 #: modules/commissions/includes/admin-commissions.php:262
-#: modules/core/includes/single-content.php:329
+#: modules/core/includes/single-content.php:340
 #: blocks/location-info/index.js:199
 #: blocks/stand-hours-schedule/index.js:308
 #: blocks/stand-status-banner/index.js:158
@@ -327,10 +327,10 @@ msgstr ""
 #: blocks/location-info/render.php:101
 #: blocks/location-info/render.php:138
 #: blocks/stand-status-banner/render.php:258
-#: modules/core/includes/single-content.php:379
-#: modules/core/includes/single-content.php:579
-#: modules/core/includes/single-content.php:610
-#: modules/event-manager/includes/render-helpers.php:161
+#: modules/core/includes/single-content.php:390
+#: modules/core/includes/single-content.php:583
+#: modules/core/includes/single-content.php:602
+#: modules/event-manager/includes/render-helpers.php:142
 msgid "(opens in a new tab)"
 msgstr ""
 
@@ -347,7 +347,7 @@ msgstr ""
 
 #. translators: 1: payment service name, 2: account handle.
 #: blocks/location-info/render.php:130
-#: modules/core/includes/single-content.php:371
+#: modules/core/includes/single-content.php:382
 #, php-format
 msgid "%1$s (@%2$s)"
 msgstr ""
@@ -458,49 +458,49 @@ msgid "Sourced from:"
 msgstr ""
 
 #: blocks/stand-hours-schedule/render.php:42
-#: modules/stand-status/includes/rest-extensions.php:271
+#: modules/stand-status/includes/rest-extensions.php:270
 #: assets/js/editor-location.js:186
 #: blocks/stand-hours-schedule/index.js:27
 msgid "Sunday"
 msgstr ""
 
 #: blocks/stand-hours-schedule/render.php:43
-#: modules/stand-status/includes/rest-extensions.php:272
+#: modules/stand-status/includes/rest-extensions.php:271
 #: assets/js/editor-location.js:187
 #: blocks/stand-hours-schedule/index.js:28
 msgid "Monday"
 msgstr ""
 
 #: blocks/stand-hours-schedule/render.php:44
-#: modules/stand-status/includes/rest-extensions.php:273
+#: modules/stand-status/includes/rest-extensions.php:272
 #: assets/js/editor-location.js:188
 #: blocks/stand-hours-schedule/index.js:29
 msgid "Tuesday"
 msgstr ""
 
 #: blocks/stand-hours-schedule/render.php:45
-#: modules/stand-status/includes/rest-extensions.php:274
+#: modules/stand-status/includes/rest-extensions.php:273
 #: assets/js/editor-location.js:189
 #: blocks/stand-hours-schedule/index.js:30
 msgid "Wednesday"
 msgstr ""
 
 #: blocks/stand-hours-schedule/render.php:46
-#: modules/stand-status/includes/rest-extensions.php:275
+#: modules/stand-status/includes/rest-extensions.php:274
 #: assets/js/editor-location.js:190
 #: blocks/stand-hours-schedule/index.js:31
 msgid "Thursday"
 msgstr ""
 
 #: blocks/stand-hours-schedule/render.php:47
-#: modules/stand-status/includes/rest-extensions.php:276
+#: modules/stand-status/includes/rest-extensions.php:275
 #: assets/js/editor-location.js:191
 #: blocks/stand-hours-schedule/index.js:32
 msgid "Friday"
 msgstr ""
 
 #: blocks/stand-hours-schedule/render.php:48
-#: modules/stand-status/includes/rest-extensions.php:277
+#: modules/stand-status/includes/rest-extensions.php:276
 #: assets/js/editor-location.js:192
 #: blocks/stand-hours-schedule/index.js:33
 msgid "Saturday"
@@ -523,7 +523,7 @@ msgid "Day"
 msgstr ""
 
 #: blocks/stand-hours-schedule/render.php:85
-#: modules/core/includes/single-content.php:350
+#: modules/core/includes/single-content.php:361
 #: assets/js/editor-location.js:99
 msgid "Hours"
 msgstr ""
@@ -662,7 +662,7 @@ msgstr ""
 #: modules/availability-board/includes/admin-quick-entry.php:25
 #: modules/core/includes/admin-columns.php:35
 #: modules/core/includes/product-fields.php:48
-#: modules/core/includes/single-content.php:206
+#: modules/core/includes/single-content.php:217
 msgid "Availability"
 msgstr ""
 
@@ -697,7 +697,7 @@ msgstr ""
 #: modules/availability-board/includes/admin-quick-entry.php:117
 #: modules/commissions/includes/admin-commissions.php:176
 #: modules/core/includes/admin-columns.php:273
-#: modules/core/includes/single-content.php:326
+#: modules/core/includes/single-content.php:337
 #: modules/pre-order/includes/admin-orders.php:288
 #: modules/pre-order/includes/order-response.php:139
 msgid "Status"
@@ -1338,7 +1338,7 @@ msgstr ""
 
 #: modules/availability-board/includes/admin-quick-entry.php:85
 #: modules/availability-board/includes/fresh-sheet.php:92
-#: modules/event-manager/includes/render-helpers.php:124
+#: modules/event-manager/includes/render-helpers.php:105
 msgid "Location:"
 msgstr ""
 
@@ -1405,7 +1405,7 @@ msgstr ""
 msgid "We accept"
 msgstr ""
 
-#: modules/availability-board/includes/rest-extensions.php:245
+#: modules/availability-board/includes/rest-extensions.php:246
 #: assets/js/editor-location.js:74
 msgid "Other"
 msgstr ""
@@ -1480,7 +1480,7 @@ msgstr ""
 
 #: modules/commissions/includes/admin-commissions.php:56
 #: modules/event-manager/includes/render-helpers.php:36
-#: modules/event-manager/includes/render-helpers.php:97
+#: modules/event-manager/includes/render-helpers.php:78
 #: modules/pre-order/includes/admin-orders.php:55
 #: modules/pre-order/includes/order-response.php:217
 #: blocks/event-card/index.js:247
@@ -1940,15 +1940,15 @@ msgstr ""
 #: modules/commissions/includes/quote-response.php:205
 #: modules/core/includes/admin-columns.php:34
 #: modules/core/includes/product-fields.php:47
-#: modules/core/includes/single-content.php:103
+#: modules/core/includes/single-content.php:114
 #: modules/notifications/includes/commission-notifications.php:110
 #: assets/js/editor-product.js:149
 msgid "Price"
 msgstr ""
 
 #: modules/commissions/includes/quote-response.php:206
-#: modules/core/includes/single-content.php:357
-#: modules/core/includes/single-content.php:606
+#: modules/core/includes/single-content.php:368
+#: modules/core/includes/single-content.php:598
 #: modules/pre-order/includes/admin-orders.php:286
 #: modules/pre-order/includes/order-response.php:143
 msgid "Payment"
@@ -2109,35 +2109,35 @@ msgstr ""
 msgid "Retrieve a list of all published farm products with their type, season, price, and unit."
 msgstr ""
 
-#: modules/core/includes/abilities.php:175
+#: modules/core/includes/abilities.php:176
 msgid "Get Product Sources"
 msgstr ""
 
-#: modules/core/includes/abilities.php:176
+#: modules/core/includes/abilities.php:177
 msgid "Retrieve the grain origins and partner farms linked to a product."
 msgstr ""
 
-#: modules/core/includes/abilities.php:235
+#: modules/core/includes/abilities.php:236
 msgid "Get Current Availability"
 msgstr ""
 
-#: modules/core/includes/abilities.php:236
+#: modules/core/includes/abilities.php:237
 msgid "Retrieve the current availability status of all products, optionally filtered by product or location."
 msgstr ""
 
-#: modules/core/includes/abilities.php:297
+#: modules/core/includes/abilities.php:298
 msgid "Update Product Availability"
 msgstr ""
 
-#: modules/core/includes/abilities.php:298
+#: modules/core/includes/abilities.php:299
 msgid "Set the availability status of a product at a location for a given date."
 msgstr ""
 
-#: modules/core/includes/abilities.php:372
+#: modules/core/includes/abilities.php:373
 msgid "List Locations"
 msgstr ""
 
-#: modules/core/includes/abilities.php:373
+#: modules/core/includes/abilities.php:374
 msgid "Retrieve all published sales locations with address, type, hours, and open/closed status."
 msgstr ""
 
@@ -2148,7 +2148,7 @@ msgstr ""
 #: modules/core/includes/admin-columns.php:135
 #: modules/core/includes/meta-labels.php:49
 #: modules/core/includes/post-types.php:243
-#: modules/core/includes/single-content.php:511
+#: modules/core/includes/single-content.php:515
 #: modules/pre-order/includes/admin-orders.php:284
 #: assets/js/editor-block-controls.js:72
 #: assets/js/editor-event.js:277
@@ -2157,7 +2157,6 @@ msgid "Location"
 msgstr ""
 
 #: modules/core/includes/admin-columns.php:136
-#: modules/core/includes/single-content.php:594
 #: modules/event-manager/includes/admin-rsvps.php:34
 #: modules/event-manager/includes/admin-rsvps.php:35
 #: modules/event-manager/includes/admin-rsvps.php:81
@@ -2169,7 +2168,7 @@ msgid "Past"
 msgstr ""
 
 #: modules/core/includes/admin-columns.php:274
-#: modules/core/includes/single-content.php:343
+#: modules/core/includes/single-content.php:354
 #: assets/js/editor-location.js:83
 msgid "Address"
 msgstr ""
@@ -2781,83 +2780,78 @@ msgstr ""
 msgid "Tip: export your existing products first to see the format, then edit the CSV and re-import."
 msgstr ""
 
-#: modules/core/includes/single-content.php:119
+#: modules/core/includes/single-content.php:130
 msgid "Buy online"
 msgstr ""
 
-#: modules/core/includes/single-content.php:122
+#: modules/core/includes/single-content.php:133
 msgid "Sold out online"
 msgstr ""
 
-#: modules/core/includes/single-content.php:158
+#: modules/core/includes/single-content.php:169
 msgid "Where to find it"
 msgstr ""
 
-#: modules/core/includes/single-content.php:184
+#: modules/core/includes/single-content.php:195
 #: modules/core/includes/taxonomies.php:262
 msgid "Season"
 msgstr ""
 
-#: modules/core/includes/single-content.php:227
+#: modules/core/includes/single-content.php:238
 msgid "Sourced from"
 msgstr ""
 
-#: modules/core/includes/single-content.php:295
+#: modules/core/includes/single-content.php:306
 msgid "Used in"
 msgstr ""
 
-#: modules/core/includes/single-content.php:397
+#: modules/core/includes/single-content.php:408
 msgid "Available here"
 msgstr ""
 
-#: modules/core/includes/single-content.php:408
+#: modules/core/includes/single-content.php:419
 msgid "Running low"
 msgstr ""
 
-#: modules/core/includes/single-content.php:477
+#: modules/core/includes/single-content.php:481
 #: modules/event-manager/includes/rsvp-table.php:158
 msgid "This event has been cancelled."
 msgstr ""
 
-#: modules/core/includes/single-content.php:484
+#: modules/core/includes/single-content.php:488
 msgid "Starts"
 msgstr ""
 
-#: modules/core/includes/single-content.php:485
+#: modules/core/includes/single-content.php:489
 msgid "Ends"
 msgstr ""
 
-#: modules/core/includes/single-content.php:488
+#: modules/core/includes/single-content.php:492
 #: assets/js/editor-event.js:185
 #: assets/js/editor-event.js:226
 msgid "Date"
 msgstr ""
 
-#: modules/core/includes/single-content.php:489
+#: modules/core/includes/single-content.php:493
 #: assets/js/editor-event.js:197
 #: assets/js/editor-event.js:238
 msgid "Time"
 msgstr ""
 
-#: modules/core/includes/single-content.php:568
+#: modules/core/includes/single-content.php:572
 msgid "Cost"
 msgstr ""
 
-#: modules/core/includes/single-content.php:578
+#: modules/core/includes/single-content.php:582
 msgid "Buy tickets"
 msgstr ""
 
-#: modules/core/includes/single-content.php:587
+#: modules/core/includes/single-content.php:591
 msgid "What to bring"
 msgstr ""
 
-#: modules/core/includes/single-content.php:598
-#: modules/event-manager/includes/admin-rsvps.php:117
-msgid "Full"
-msgstr ""
-
-#: modules/core/includes/single-content.php:609
-#: modules/event-manager/includes/render-helpers.php:160
+#: modules/core/includes/single-content.php:601
+#: modules/event-manager/includes/render-helpers.php:141
 msgid "Donate / Pay"
 msgstr ""
 
@@ -2962,6 +2956,10 @@ msgstr ""
 msgid "Show"
 msgstr ""
 
+#: modules/event-manager/includes/admin-rsvps.php:117
+msgid "Full"
+msgstr ""
+
 #: modules/event-manager/includes/admin-rsvps.php:126
 msgid "Nobody has RSVP'd to this event yet."
 msgstr ""
@@ -2996,6 +2994,10 @@ msgstr ""
 
 #: modules/event-manager/includes/admin-rsvps.php:230
 msgid "You do not have permission to export RSVPs."
+msgstr ""
+
+#: modules/event-manager/includes/event-page.php:72
+msgid "RSVP"
 msgstr ""
 
 #: modules/event-manager/includes/recurrence.php:75
@@ -3068,73 +3070,73 @@ msgstr ""
 msgid "A BYDAY ordinal must be between -5 and 5."
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:110
+#: modules/event-manager/includes/render-helpers.php:91
 msgid "Date:"
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:114
+#: modules/event-manager/includes/render-helpers.php:95
 msgid "Time:"
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:141
+#: modules/event-manager/includes/render-helpers.php:122
 msgid "Cost:"
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:148
+#: modules/event-manager/includes/render-helpers.php:129
 msgid "What to bring:"
 msgstr ""
 
 #. translators: %s: event title.
-#: modules/event-manager/includes/render-helpers.php:174
+#: modules/event-manager/includes/render-helpers.php:199
 #, php-format
 msgid "RSVP for %s"
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:188
+#: modules/event-manager/includes/render-helpers.php:213
 #: assets/js/editor-block-controls.js:373
 msgid "Email (optional)"
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:202
+#: modules/event-manager/includes/render-helpers.php:227
 #: modules/woocommerce/includes/admin-make-list.php:346
 #: assets/js/editor-block-controls.js:378
 msgid "How many"
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:238
+#: modules/event-manager/includes/render-helpers.php:263
 #: assets/js/editor-block-controls.js:396
 msgid "Leave your email for a confirmation and a link to cancel."
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:248
+#: modules/event-manager/includes/render-helpers.php:273
 #: assets/js/editor-block-controls.js:359
 msgid "This event is full!"
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:252
+#: modules/event-manager/includes/render-helpers.php:277
 #: assets/js/editor-block-controls.js:365
 msgid "RSVPs are closed."
 msgstr ""
 
-#: modules/event-manager/includes/render-helpers.php:263
+#: modules/event-manager/includes/render-helpers.php:288
 #: modules/event-manager/includes/rsvp-response.php:129
 msgid "Cancel my RSVP"
 msgstr ""
 
-#: modules/event-manager/includes/rest-extensions.php:281
+#: modules/event-manager/includes/rest-extensions.php:283
 #, php-format
 msgid "You're on the list! We've sent the details to %s."
 msgstr ""
 
-#: modules/event-manager/includes/rest-extensions.php:282
+#: modules/event-manager/includes/rest-extensions.php:284
 msgid "You're on the list! See you there."
 msgstr ""
 
-#: modules/event-manager/includes/rest-extensions.php:299
+#: modules/event-manager/includes/rest-extensions.php:301
 msgid "RSVP not found or already cancelled."
 msgstr ""
 
-#: modules/event-manager/includes/rest-extensions.php:307
+#: modules/event-manager/includes/rest-extensions.php:309
 msgid "Your RSVP has been cancelled."
 msgstr ""
 
@@ -3246,7 +3248,7 @@ msgid "That is not an event."
 msgstr ""
 
 #: modules/event-manager/includes/series.php:147
-#: modules/event-manager/includes/series.php:510
+#: modules/event-manager/includes/series.php:512
 msgid "That event has no recurrence rule."
 msgstr ""
 
@@ -3254,34 +3256,34 @@ msgstr ""
 msgid "A recurring event needs a start date and time before its occurrences can be worked out."
 msgstr ""
 
-#: modules/event-manager/includes/series.php:516
+#: modules/event-manager/includes/series.php:518
 msgid "That event has no start date."
 msgstr ""
 
 #. translators: %d: number of occurrences.
-#: modules/event-manager/includes/series.php:793
+#: modules/event-manager/includes/series.php:795
 #, php-format
 msgid "%d occurrence"
 msgid_plural "%d occurrences"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/event-manager/includes/series.php:814
+#: modules/event-manager/includes/series.php:816
 #: assets/js/editor-event.js:956
 msgid "Recurrence"
 msgstr ""
 
-#: modules/event-manager/includes/series.php:833
+#: modules/event-manager/includes/series.php:835
 msgid "Series"
 msgstr ""
 
 #. translators: %s: the series this occurrence belongs to.
-#: modules/event-manager/includes/series.php:849
+#: modules/event-manager/includes/series.php:851
 #, php-format
 msgid "One of %s"
 msgstr ""
 
-#: modules/event-manager/includes/series.php:854
+#: modules/event-manager/includes/series.php:856
 msgid "Edited — the series will not overwrite it"
 msgstr ""
 
@@ -5190,13 +5192,13 @@ msgid "Edit Stand Settings"
 msgstr ""
 
 #. translators: %s: opening time (e.g. "9:00 AM").
-#: modules/stand-status/includes/rest-extensions.php:314
+#: modules/stand-status/includes/rest-extensions.php:313
 #, php-format
 msgid "Today at %s"
 msgstr ""
 
 #. translators: %s: opening time (e.g. "9:00 AM").
-#: modules/stand-status/includes/rest-extensions.php:318
+#: modules/stand-status/includes/rest-extensions.php:317
 #, php-format
 msgid "Tomorrow at %s"
 msgstr ""
@@ -6074,7 +6076,7 @@ msgid "Enable RSVPs"
 msgstr ""
 
 #: assets/js/editor-event.js:348
-msgid "Allow visitors to RSVP on the front end."
+msgid "Adds a form to the event page, and to the Event List and Event Card blocks."
 msgstr ""
 
 #: assets/js/editor-event.js:359

@@ -156,6 +156,12 @@ class ModuleTogglesTest extends WP_UnitTestCase {
 	private function toggle( string $slug ): void {
 		wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
 
+		// Core looks for updates on admin_init, and says so in a warning when
+		// wordpress.org is slow to answer. Nothing here is about that.
+		foreach ( [ 'core', 'plugins', 'themes' ] as $what ) {
+			remove_action( 'admin_init', "_maybe_update_{$what}" );
+		}
+
 		// admin_init has listeners in core that object to running anywhere else.
 		set_current_screen( 'dashboard' );
 

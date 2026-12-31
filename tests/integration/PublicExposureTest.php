@@ -27,10 +27,10 @@ final class PublicExposureTest extends WP_UnitTestCase {
 	 */
 	public static function withheld(): array {
 		return [
-			'draft'     => [ [ 'post_status' => 'draft' ] ],
-			'private'   => [ [ 'post_status' => 'private' ] ],
-			'trashed'   => [ [ 'post_status' => 'trash' ] ],
-			'password'  => [ [ 'post_password' => 'hush' ] ],
+			'draft'    => [ [ 'post_status' => 'draft' ] ],
+			'private'  => [ [ 'post_status' => 'private' ] ],
+			'trashed'  => [ [ 'post_status' => 'trash' ] ],
+			'password' => [ [ 'post_password' => 'hush' ] ],
 		];
 	}
 
@@ -145,6 +145,173 @@ final class PublicExposureTest extends WP_UnitTestCase {
 			]
 		);
 		$this->assertNotFalse( $saved );
+	}
+
+	/* ── Behind a password, everywhere else ───────────────────── */
+
+	/**
+	 * WordPress keeps the title of a protected item public and nothing else.
+	 * Its lists carried on with the price, the time and the address.
+	 */
+	public function test_the_lists_leave_out_what_is_behind_a_password(): void {
+		$open   = $this->one_of_each( 'Open', [] );
+		$hidden = $this->one_of_each( 'Cellar', [ 'post_password' => 'hush' ] );
+		update_post_meta( $open['pkit_event'], '_pkit_featured_product_ids', [ $open['pkit_product'], $hidden['pkit_product'] ] );
+
+		$lists                                   = $this->every_public_list( $open['pkit_location'] );
+		$lists['the products an event features'] = (string) wp_json_encode( $this->get( "/events/{$open['pkit_event']}/details" )->get_data()['products'] );
+
+		foreach ( $lists as $where => $shown ) {
+			$this->assertStringContainsString( 'Open', $shown, "Nothing at all in {$where}, so this proves nothing." );
+			$this->assertStringNotContainsString( 'Cellar', $shown, "Given away by {$where}." );
+		}
+
+		$this->assertSame( 404, $this->get( "/stand/{$hidden['pkit_location']}/info" )->get_status() );
+		$this->assertSame( 200, $this->get( "/stand/{$open['pkit_location']}/info" )->get_status() );
+
+		if ( function_exists( 'wp_get_ability' ) ) {
+			$info = wp_get_ability( 'producerkit/get-stand-info' );
+			$this->assertStringNotContainsString( 'Cellar', (string) wp_json_encode( $info->execute( [ 'location_id' => $hidden['pkit_location'] ] ) ) );
+			$this->assertStringContainsString( 'Open Street', (string) wp_json_encode( $info->execute( [ 'location_id' => $open['pkit_location'] ] ) ) );
+		}
+	}
+
+	/**
+	 * WordPress's own route for a post blanks its content and leaves its meta.
+	 *
+	 * @dataProvider kept_in_meta
+	 */
+	public function test_the_details_are_not_in_wordpress_s_own_route( string $type, string $key ): void {
+		// The test library forgets registered meta between tests, before 7.2.
+		ProducerKit\Core\Meta_Fields\register();
+		ProducerKit\EventManager\Meta\register();
+
+		$id    = $this->post( $type, 'Hidden', [ 'post_password' => 'hush' ] );
+		$route = '/' . get_post_type_object( $type )->rest_base;
+		update_post_meta( $id, $key, '1 Hidden Street' );
+
+		$said = function ( string $path, array $params = [], array $body = [] ): string {
+			$request = new WP_REST_Request( 'GET', '/producerkit/v1' . $path );
+			$request->set_query_params( $params );
+			$request->set_body_params( $body );
+			if ( $body ) {
+				$request->set_header( 'Content-Type', 'application/json' );
+				$request->set_body( (string) wp_json_encode( $body ) );
+			}
+
+			return (string) wp_json_encode( rest_do_request( $request )->get_data() );
+		};
+
+		$this->assertStringNotContainsString( 'Hidden St', $said( "{$route}/{$id}" ) );
+		$this->assertStringNotContainsString( 'Hidden St', $said( $route ) );
+
+		// A wrong one is only turned away in the address of a single item.
+		$this->assertStringNotContainsString( 'Hidden St', $said( "{$route}/{$id}", [ 'password' => 'guess' ] ) );
+		$this->assertStringNotContainsString( 'Hidden St', $said( "{$route}/{$id}", [], [ 'password' => 'guess' ] ) );
+		$this->assertStringNotContainsString( 'Hidden St', $said( $route, [ 'password' => 'guess' ] ) );
+
+		$this->assertStringContainsString( 'Hidden St', $said( "{$route}/{$id}", [ 'password' => 'hush' ] ), 'The right one still opens it.' );
+
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
+		$this->assertStringContainsString( 'Hidden St', $said( "{$route}/{$id}", [ 'context' => 'edit' ] ), 'The editor needs it.' );
+
+		// And without a password there is nothing to keep in.
+		wp_set_current_user( 0 );
+		wp_update_post(
+			[
+				'ID'            => $id,
+				'post_password' => '',
+			]
+		);
+		$this->assertStringContainsString( 'Hidden St', $said( "{$route}/{$id}" ) );
+	}
+
+	/** @return array<string, array{0: string, 1: string}> */
+	public static function kept_in_meta(): array {
+		return [
+			'a product'  => [ 'pkit_product', '_pkit_price' ],
+			'a source'   => [ 'pkit_source', '_pkit_source_location' ],
+			'a location' => [ 'pkit_location', '_pkit_address' ],
+			'an event'   => [ 'pkit_event', '_pkit_cost_note' ],
+		];
+	}
+
+	public function test_nothing_is_ordered_from_behind_a_password(): void {
+		$open   = $this->one_of_each( 'Open', [] );
+		$hidden = $this->one_of_each( 'Cellar', [ 'post_password' => 'hush' ] );
+		$order  = static fn ( int $product, int $location ) => ProducerKit\PreOrder\Orders\create_order(
+			[
+				'name'        => 'Jimmy',
+				'email'       => 'jimmy@example.com',
+				'location_id' => $location,
+				'pickup_date' => wp_date( 'Y-m-d', time() + WEEK_IN_SECONDS ),
+				'items'       => [
+					[
+						'product_id' => $product,
+						'qty'        => 1,
+					],
+				],
+			]
+		);
+
+		$this->assertSame( 'invalid_product', $order( $hidden['pkit_product'], $open['pkit_location'] )->get_error_code() );
+		$this->assertSame( 'invalid_location', $order( $open['pkit_product'], $hidden['pkit_location'] )->get_error_code() );
+		$this->assertNotWPError( $order( $open['pkit_product'], $open['pkit_location'] ) );
+	}
+
+	/**
+	 * @param array<string, string> $state
+	 * @return array<string, int>
+	 */
+	private function one_of_each( string $name, array $state ): array {
+		$ids = [
+			'pkit_location' => $this->post( 'pkit_location', "{$name} Studio", $state ),
+			'pkit_product'  => $this->post( 'pkit_product', "{$name} Print", $state ),
+			'pkit_event'    => $this->post( 'pkit_event', "{$name} Evening", $state ),
+			'past'          => $this->post( 'pkit_event', "{$name} Last Year", $state ),
+		];
+
+		update_post_meta( $ids['pkit_location'], '_pkit_address', "1 {$name} Street" );
+		update_post_meta( $ids['pkit_location'], '_pkit_location_type', 'stand' );
+		update_post_meta( $ids['pkit_product'], '_pkit_price', '$45' );
+		update_post_meta( $ids['pkit_event'], '_pkit_start_datetime', wp_date( 'Y-m-d\TH:i:s', time() + WEEK_IN_SECONDS ) );
+		update_post_meta( $ids['past'], '_pkit_start_datetime', '2020-01-10T18:00:00' );
+
+		ProducerKit\Core\Availability\upsert(
+			[
+				'product_id'     => $ids['pkit_product'],
+				'location_id'    => 0,
+				'status'         => 'available',
+				'effective_date' => wp_date( 'Y-m-d', time() - DAY_IN_SECONDS ),
+			]
+		);
+
+		return $ids;
+	}
+
+	/** @return array<string, string> */
+	private function every_public_list( int $location ): array {
+		$lists = [
+			'the Event List block'         => do_blocks( '<!-- wp:producerkit/event-list {"showPastEvents":true} /-->' ),
+			'the Availability Board block' => do_blocks( '<!-- wp:producerkit/availability-board /-->' ),
+			'the pre-order form'           => (string) wp_json_encode( ProducerKit\PreOrder\Orderable\products() ),
+			'what a location has'          => (string) wp_json_encode( ProducerKit\Core\Availability\get_for_location( $location ) ),
+		];
+
+		foreach ( [ '/events/upcoming', '/events/past', '/availability', '/board', '/stands' ] as $path ) {
+			$lists[ $path ] = (string) wp_json_encode( $this->get( $path )->get_data() );
+		}
+
+		if ( function_exists( 'wp_get_ability' ) ) {
+			foreach ( [ 'list-products', 'list-locations', 'list-upcoming-events', 'get-availability', 'get-board' ] as $name ) {
+				$ability = wp_get_ability( "producerkit/{$name}" );
+				$answer  = $ability->get_input_schema() ? $ability->execute( [] ) : $ability->execute();
+
+				$lists[ "the {$name} ability" ] = (string) wp_json_encode( $answer );
+			}
+		}
+
+		return $lists;
 	}
 
 	/** @param array<string, int> $params */

@@ -12,10 +12,38 @@ declare(strict_types=1);
 namespace ProducerKit\Core\REST;
 
 use ProducerKit\Core\Availability;
+use ProducerKit\Core\Requests;
 
 defined( 'ABSPATH' ) || exit;
 
 add_action( 'rest_api_init', __NAMESPACE__ . '\\register_routes' );
+
+foreach ( [ 'pkit_product', 'pkit_source', 'pkit_location', 'pkit_event' ] as $pkit_type ) {
+	add_filter( "rest_prepare_{$pkit_type}", __NAMESPACE__ . '\\withhold_meta', 10, 3 );
+}
+unset( $pkit_type );
+
+/**
+ * Keep the details in when WordPress keeps the words in.
+ *
+ * It blanks the content and the excerpt of something behind a password, and
+ * leaves its meta as it was. Here that is a price, the time of an event, or
+ * the address of somebody's studio.
+ */
+function withhold_meta( \WP_REST_Response $response, \WP_Post $post, \WP_REST_Request $request ): \WP_REST_Response {
+	// Core takes the password as a parameter too. It turns a wrong one away
+	// only when it is in the address of a single item, so it is compared here.
+	$given = $request['password'];
+	if ( ! Requests\is_locked( $post ) || ( is_string( $given ) && hash_equals( $post->post_password, $given ) ) ) {
+		return $response;
+	}
+
+	$data = $response->get_data();
+	unset( $data['meta'] );
+	$response->set_data( $data );
+
+	return $response;
+}
 
 function register_routes(): void {
 	$namespace = 'producerkit/v1';
@@ -263,10 +291,11 @@ function get_event_details( \WP_REST_Request $request ): \WP_REST_Response {
 	if ( ! empty( $product_ids ) ) {
 		$posts    = get_posts(
 			[
-				'post_type'   => 'pkit_product',
-				'post__in'    => $product_ids,
-				'numberposts' => 20,
-				'post_status' => 'publish',
+				'post_type'    => 'pkit_product',
+				'post__in'     => $product_ids,
+				'numberposts'  => 20,
+				'post_status'  => 'publish',
+				'has_password' => false,
 			]
 		);
 		$products = array_map(

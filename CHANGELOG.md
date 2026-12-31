@@ -100,6 +100,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   both of you can look them up afterwards. The next quote starts with the same
   rounds and the same words about use.
 
+- **An RSVP form on the event's own page.** The page said how many were coming and
+  had nowhere to say you were. The form is there whenever RSVPs are on, with
+  nothing to set up, until the event is over or cancelled. Add `#rsvp` to the
+  page's address to send somebody straight to it.
+
 - **An email box on the RSVP form.** Guests who left an address were always meant
   to get a confirmation, with a link to cancel, but the form never asked for one.
   It is optional, and the page says where the confirmation went. A mistyped
@@ -118,6 +123,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stop after forty words.
 
 ### Fixed
+
+- **A password keeps the details in too.** WordPress hides the words of a
+  password-protected product, event, location or source. The price, times and
+  address stayed on its page, in the page's data for search engines, in the
+  events list, the board, the pre-order form, and in the answers the site gives
+  to apps and AI agents. They now stay in until the password is given, and
+  nobody can RSVP to or order something they can't open. The title still shows
+  in WordPress's own lists, as it does for any post. A password on a repeating
+  event is now on each of its dates.
+
+- A summary WordPress makes from a page's words no longer runs on into the
+  details below them, such as "Cost $10".
 
 - **Bots that fell for Onsite Spam Guard's trap got through the Request Form.**
   That plugin hides a box for bots to fill in, and the form was sent in a way it

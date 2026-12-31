@@ -132,10 +132,8 @@ function update_stand_status( \WP_REST_Request $request ): \WP_REST_Response {
 }
 
 function get_stand_info( \WP_REST_Request $request ): \WP_REST_Response {
-	$location_id = $request->get_param( 'id' );
-
-	$post = get_post( $location_id );
-	if ( ! $post || $post->post_type !== 'pkit_location' || $post->post_status !== 'publish' ) {
+	$post = \ProducerKit\Core\BlockSubject\if_public( 'pkit_location', (int) $request->get_param( 'id' ) );
+	if ( ! $post ) {
 		return new \WP_REST_Response( [ 'message' => 'Stand not found.' ], 404 );
 	}
 
@@ -145,10 +143,11 @@ function get_stand_info( \WP_REST_Request $request ): \WP_REST_Response {
 function list_stands( \WP_REST_Request $request ): \WP_REST_Response {
 	$locations = get_posts(
 		[
-			'post_type'   => 'pkit_location',
-			'post_status' => 'publish',
-			'numberposts' => 50,
-			'meta_query'  => [
+			'post_type'    => 'pkit_location',
+			'post_status'  => 'publish',
+			'has_password' => false,
+			'numberposts'  => 50,
+			'meta_query'   => [
 				[
 					'key'   => '_pkit_location_type',
 					'value' => 'stand',
