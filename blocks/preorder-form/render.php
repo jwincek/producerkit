@@ -40,7 +40,8 @@ foreach ( \ProducerKit\Core\Availability\get_all_current() as $row ) {
 	}
 }
 
-$orderable = [];
+$orderable     = [];
+$paid_up_front = [];
 foreach ( $products as $product ) {
 	$shop = \ProducerKit\Core\Shop\listing( $product->ID );
 	if ( null !== $shop && $shop['has_options'] ) {
@@ -53,6 +54,11 @@ foreach ( $products as $product ) {
 		continue;
 	}
 
+	$terms = \ProducerKit\PreOrder\Payments\terms( $product->ID );
+	if ( '' !== $terms ) {
+		$paid_up_front[] = $product->ID;
+	}
+
 	$price_parts = \ProducerKit\Core\Shop\price_parts( $product->ID );
 	$orderable[] = [
 		'id'     => $product->ID,
@@ -60,6 +66,7 @@ foreach ( $products as $product ) {
 		'price'  => $price_parts['price'],
 		'unit'   => $price_parts['unit'],
 		'status' => $status,
+		'terms'  => $terms,
 	];
 }
 
@@ -98,6 +105,11 @@ $context = [
 	'submitted'        => false,
 	'error'            => '',
 	'token'            => '',
+	// Products that ask for money before pickup. Choosing one changes what
+	// the form says and asks for; the amounts are worked out on the server.
+	'paidUpFront'      => $paid_up_front,
+	'payUrl'           => '',
+	'payNote'          => __( 'Payment is at pickup.', 'producerkit' ),
 	// Template for the "view or cancel" link. The token is only known once the
 	// order comes back, so the store substitutes it; the URL has to be built
 	// in PHP because home_url() is not available to the view module.
@@ -138,6 +150,9 @@ $wrapper_attrs = get_block_wrapper_attributes(
 						<?php if ( $product['status'] === 'limited' ) : ?>
 							<span class="pkit-preorder-form__product-status"><?php esc_html_e( 'Limited', 'producerkit' ); ?></span>
 						<?php endif; ?>
+						<?php if ( $product['terms'] ) : ?>
+							<span class="pkit-preorder-form__product-terms"><?php echo esc_html( $product['terms'] ); ?></span>
+						<?php endif; ?>
 					</label>
 					<input
 						type="number"
@@ -161,8 +176,14 @@ $wrapper_attrs = get_block_wrapper_attributes(
 						data-field="name" data-wp-on--input="actions.updateField">
 			</p>
 			<p>
-				<label for="<?php echo esc_attr( $form_id ); ?>-email"><?php esc_html_e( 'Email (for confirmation)', 'producerkit' ); ?></label>
-				<input type="email" id="<?php echo esc_attr( $form_id ); ?>-email"
+				<label for="<?php echo esc_attr( $form_id ); ?>-email">
+					<?php esc_html_e( 'Email (for confirmation)', 'producerkit' ); ?>
+					<?php if ( $paid_up_front ) : ?>
+						<span aria-hidden="true" data-wp-bind--hidden="!state.paysUpFront" hidden>*</span>
+					<?php endif; ?>
+				</label>
+				<input type="email" id="<?php echo esc_attr( $form_id ); ?>-email" autocomplete="email"
+						<?php echo $paid_up_front ? 'data-wp-bind--required="state.paysUpFront"' : ''; ?>
 						data-field="email" data-wp-on--input="actions.updateField">
 			</p>
 			<p>
@@ -202,25 +223,43 @@ $wrapper_attrs = get_block_wrapper_attributes(
 		<p class="pkit-preorder-form__error" role="alert" data-wp-bind--hidden="!context.error" data-wp-text="context.error" hidden></p>
 
 		<button type="submit" class="pkit-preorder-form__submit wp-element-button" data-wp-bind--disabled="context.submitting">
-			<span data-wp-bind--hidden="context.submitting"><?php esc_html_e( 'Place Pre-Order', 'producerkit' ); ?></span>
+			<span data-wp-bind--hidden="state.hidesPlainSubmit"><?php esc_html_e( 'Place Pre-Order', 'producerkit' ); ?></span>
+			<?php if ( $paid_up_front ) : ?>
+				<span data-wp-bind--hidden="state.hidesPaySubmit" hidden><?php esc_html_e( 'Place Pre-Order and Pay', 'producerkit' ); ?></span>
+			<?php endif; ?>
 			<span data-wp-bind--hidden="!context.submitting" hidden><?php esc_html_e( 'Sending…', 'producerkit' ); ?></span>
 		</button>
 
-		<p class="pkit-preorder-form__disclaimer">
+		<p class="pkit-preorder-form__disclaimer" data-wp-bind--hidden="state.paysUpFront">
 			<?php esc_html_e( 'No payment now — pay when you pick up.', 'producerkit' ); ?>
 		</p>
+		<?php if ( $paid_up_front ) : ?>
+			<p class="pkit-preorder-form__disclaimer" data-wp-bind--hidden="!state.paysUpFront" hidden>
+				<?php esc_html_e( 'You will see the exact amount on the next page, before you pay. We hold your order once it is paid.', 'producerkit' ); ?>
+			</p>
+		<?php endif; ?>
 	</form>
 
 	<div class="pkit-preorder-form__success" role="status" data-wp-bind--hidden="!context.submitted" hidden>
 		<h3><?php esc_html_e( 'Pre-order received!', 'producerkit' ); ?></h3>
+
+		<?php // What this order in particular owes. Filled in when it comes back, and only for one paid online. ?>
+		<div data-wp-bind--hidden="!context.payUrl" hidden>
+			<p data-wp-text="context.payNote"></p>
+			<p>
+				<a class="wp-element-button" data-wp-bind--href="context.payUrl" href="#"><?php esc_html_e( 'Go to payment', 'producerkit' ); ?></a>
+			</p>
+		</div>
+
 		<p>
 			<?php esc_html_e( 'We\'ll have it ready on your pickup date. If your plans change, you can view or cancel it here:', 'producerkit' ); ?>
 			<a data-wp-bind--href="state.orderUrl" data-wp-text="state.orderUrl" href="#"></a>
 		</p>
 
 		<?php if ( $payment_methods ) : ?>
-			<p class="pkit-preorder-form__pay-note">
-				<?php esc_html_e( 'Payment is at pickup. We accept:', 'producerkit' ); ?>
+			<p class="pkit-preorder-form__pay-note" data-wp-bind--hidden="context.payUrl">
+				<span data-wp-text="context.payNote"><?php esc_html_e( 'Payment is at pickup.', 'producerkit' ); ?></span>
+				<?php esc_html_e( 'At pickup we accept:', 'producerkit' ); ?>
 				<?php foreach ( $payment_methods as $i => $method ) : ?>
 					<?php
 					if ( $i > 0 ) {
@@ -234,7 +273,7 @@ $wrapper_attrs = get_block_wrapper_attributes(
 				<?php endforeach; ?>
 			</p>
 		<?php else : ?>
-			<p class="pkit-preorder-form__pay-note"><?php esc_html_e( 'Payment is at pickup.', 'producerkit' ); ?></p>
+			<p class="pkit-preorder-form__pay-note" data-wp-bind--hidden="context.payUrl" data-wp-text="context.payNote"><?php esc_html_e( 'Payment is at pickup.', 'producerkit' ); ?></p>
 		<?php endif; ?>
 	</div>
 </section>

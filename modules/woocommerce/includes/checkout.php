@@ -14,16 +14,20 @@ declare(strict_types=1);
 
 namespace ProducerKit\WooCommerce\Checkout;
 
-use ProducerKit\Core\Deposits;
-
 use ProducerKit\Commissions\Store as Commissions;
+use ProducerKit\Core\Deposits;
 use ProducerKit\WooCommerce\Settlement;
-
 
 defined( 'ABSPATH' ) || exit;
 
-/** Meta linking a generated product back to the request it came from. */
+/** Meta linking a generated product or order back to the request it came from. */
 const REQUEST_META = '_pkit_request';
+
+/** Meta on a deposit order: what each line still owes, for the balance order. */
+const BALANCE_META = '_pkit_balance_lines';
+
+/** Meta on an order this plugin cancelled itself, because nobody should pay it. */
+const WITHDRAWN_META = '_pkit_withdrawn';
 
 // The confirmation page fires this when a customer accepts. Without a listener
 // checkout_for_commission() had no caller at all outside the tests, so an
@@ -198,18 +202,23 @@ function chargeable_price( string $display ): ?float {
 /**
  * Total a pre-order from its line items.
  *
- * Any line that is not unambiguously priced refuses the whole checkout and
- * names the product, which turns a silent mischarge into a visible problem the
- * operator can fix.
+ * Any line to be charged for that is not unambiguously priced refuses the
+ * whole checkout and names the product, which turns a silent mischarge into a
+ * visible problem the operator can fix.
+ *
+ * A line that is only reserved is another matter. Nothing is charged for it,
+ * so tomatoes at "market price" are no reason to stop taking a deposit on the
+ * bees in the same order. It is named in `unpriced` and left out of the sums.
  *
  * @param array $order Public-safe pre-order data.
- * @return array{lines: array<int, array{product_id: int, qty: int, title: string, price: float}>, total: float}|\WP_Error
+ * @return array{lines: array<int, array{product_id: int, qty: int, title: string, price: float}>, total: float, due_now: float, balance: float, unpriced: string[]}|\WP_Error
  */
 function price_preorder( array $order ): array|\WP_Error {
-	$lines   = [];
-	$total   = 0.0;
-	$due_now = 0.0;
-	$balance = 0.0;
+	$lines    = [];
+	$unpriced = [];
+	$total    = 0.0;
+	$due_now  = 0.0;
+	$balance  = 0.0;
 
 	foreach ( (array) ( $order['items'] ?? [] ) as $item ) {
 		// An amount is only there when it came from the shop as a number.
@@ -217,12 +226,20 @@ function price_preorder( array $order ): array|\WP_Error {
 			? (float) $item['amount']
 			: chargeable_price( (string) ( $item['price'] ?? '' ) );
 
+		$product_id = (int) ( $item['product_id'] ?? 0 );
+		$policy     = Deposits\for_product( $product_id );
+
+		if ( null === $parsed && ! Deposits\asks_now( $policy ) ) {
+			$unpriced[] = (string) ( $item['title'] ?? '' );
+			continue;
+		}
+
 		if ( null === $parsed ) {
 			return new \WP_Error(
 				'unpriceable',
 				sprintf(
 					/* translators: %s: product name. */
-					__( '“%s” has no numeric price, so this order cannot be paid for online. Give it a price like "4.00" and try again.', 'producerkit' ),
+					__( '“%s” does not have one clear price, so it could not be paid for online. Give it a price like “4.00”.', 'producerkit' ),
 					(string) ( $item['title'] ?? '' )
 				)
 			);
@@ -230,12 +247,10 @@ function price_preorder( array $order ): array|\WP_Error {
 
 		$qty        = max( 1, (int) ( $item['qty'] ?? 1 ) );
 		$each       = (float) $parsed;
-		$product_id = (int) ( $item['product_id'] ?? 0 );
 		$line_total = round( $each * $qty, 2 );
 
 		// Fixed deposits are quoted per item, so they scale with quantity
 		// before the split; percentages are proportional either way.
-		$policy = Deposits\for_product( $product_id );
 		if ( Deposits\MODE_DEPOSIT === $policy['mode'] && 'fixed' === $policy['kind'] ) {
 			$policy['value'] = round( $policy['value'] * $qty, 2 );
 		}
@@ -257,15 +272,16 @@ function price_preorder( array $order ): array|\WP_Error {
 		];
 	}
 
-	if ( ! $lines ) {
+	if ( ! $lines && ! $unpriced ) {
 		return new \WP_Error( 'empty_order', __( 'That order has no items to charge for.', 'producerkit' ) );
 	}
 
 	return [
-		'lines'   => $lines,
-		'total'   => round( $total, 2 ),
-		'due_now' => round( $due_now, 2 ),
-		'balance' => round( $balance, 2 ),
+		'lines'    => $lines,
+		'total'    => round( $total, 2 ),
+		'due_now'  => round( $due_now, 2 ),
+		'balance'  => round( $balance, 2 ),
+		'unpriced' => $unpriced,
 	];
 }
 
@@ -292,6 +308,51 @@ function line_name( array $line, float $due_now, float $full ): string {
 }
 
 /**
+ * An order line for an amount this plugin worked out itself.
+ *
+ * WooCommerce prices a line from its product, which a deposit does not match
+ * and a typed price does not have.
+ *
+ * WooCommerce adds tax to whatever a line holds. Where a shop shows its prices
+ * with the tax in, the customer has been shown an amount that includes it, so
+ * it comes out here and WooCommerce puts it back. Leaving it in would charge a
+ * British customer VAT twice.
+ *
+ * @param float            $shown   The amount as the customer was told it.
+ * @param \WC_Product|null $product The shop's product, where there is one. Naming
+ *                                  it on the line is what takes it out of stock.
+ */
+function order_line( string $name, int $qty, float $shown, ?\WC_Product $product = null, string $tax_class = '' ): \WC_Order_Item_Product {
+	$item = new \WC_Order_Item_Product();
+
+	if ( $product ) {
+		$item->set_product( $product );
+		$tax_class = tax_class( $product );
+	}
+
+	$item->set_name( $name );
+	$item->set_quantity( $qty );
+	$item->set_tax_class( $tax_class );
+
+	$charge = $shown;
+	if ( UNTAXED !== $tax_class && wc_tax_enabled() && 'incl' === get_option( 'woocommerce_tax_display_shop' ) ) {
+		$charge -= array_sum( \WC_Tax::calc_tax( $shown, \WC_Tax::get_base_tax_rates( $tax_class ), true ) );
+	}
+
+	$item->set_subtotal( (string) $charge );
+	$item->set_total( (string) $charge );
+
+	return $item;
+}
+
+/** WooCommerce's own mark for an order line that no tax applies to. */
+const UNTAXED = '0';
+
+function tax_class( \WC_Product $product ): string {
+	return $product->is_taxable() ? (string) $product->get_tax_class() : UNTAXED;
+}
+
+/**
  * Raise a pending WooCommerce order for a request and hand back its pay URL.
  *
  * A draft order rather than a cart redirect: the customer may be opening the
@@ -308,7 +369,7 @@ function create_order( string $type, int $id, array $args ): array|\WP_Error {
 		return new \WP_Error( 'no_woocommerce', __( 'WooCommerce is not available.', 'producerkit' ) );
 	}
 
-	$order = wc_create_order();
+	$order = wc_create_order( [ 'created_via' => 'producerkit' ] );
 	if ( is_wp_error( $order ) ) {
 		return $order;
 	}
@@ -341,31 +402,24 @@ function create_order( string $type, int $id, array $args ): array|\WP_Error {
 			continue;
 		}
 
-		$item = new \WC_Order_Item_Product();
-		$item->set_name( line_name( $line, $due_now, $full ) );
-		$item->set_quantity( $qty );
-		$item->set_subtotal( (string) $due_now );
-		$item->set_total( (string) $due_now );
-		$order->add_item( $item );
+		$order->add_item( order_line( line_name( $line, $due_now, $full ), $qty, $due_now, $product ?: null ) );
 	}
 
 	if ( 0 === $charged ) {
+		$order->delete( true );
+
 		return new \WP_Error(
 			'nothing_due',
 			__( 'Nothing on this order is payable up front, so no payment is needed.', 'producerkit' )
 		);
 	}
 
-	if ( ! empty( $args['email'] ) ) {
-		$order->set_billing_email( (string) $args['email'] );
-	}
-	if ( ! empty( $args['name'] ) ) {
-		$parts = explode( ' ', trim( (string) $args['name'] ), 2 );
-		$order->set_billing_first_name( $parts[0] );
-		$order->set_billing_last_name( $parts[1] ?? '' );
-	}
+	bill_to( $order, $args );
 
 	$order->update_meta_data( REQUEST_META, $type . ':' . $id );
+	if ( ! empty( $args['balance_lines'] ) ) {
+		$order->update_meta_data( BALANCE_META, $args['balance_lines'] );
+	}
 	$order->calculate_totals();
 	$order->set_status( 'pending', __( 'Awaiting payment for a ProducerKit request.', 'producerkit' ) );
 	$order->save();
@@ -396,6 +450,22 @@ function create_order( string $type, int $id, array $args ): array|\WP_Error {
 		'order_id' => $order_id,
 		'pay_url'  => (string) $order->get_checkout_payment_url(),
 	];
+}
+
+/**
+ * Put the customer's name and email on an order, as far as they are known.
+ *
+ * @param array{name?: string, email?: string} $customer
+ */
+function bill_to( \WC_Order $order, array $customer ): void {
+	if ( ! empty( $customer['email'] ) ) {
+		$order->set_billing_email( (string) $customer['email'] );
+	}
+	if ( ! empty( $customer['name'] ) ) {
+		$parts = explode( ' ', trim( (string) $customer['name'] ), 2 );
+		$order->set_billing_first_name( $parts[0] );
+		$order->set_billing_last_name( $parts[1] ?? '' );
+	}
 }
 
 /**
@@ -434,20 +504,51 @@ function checkout_for_commission( int $commission_id ): array|\WP_Error {
 }
 
 /**
- * Raise a payment for a pre-order and hand back the pay URL.
+ * Whether WooCommerce has a way to take a payment online.
  *
- * This is the join that was missing. price_preorder() has computed lines and
- * totals since the module was written and create_order() has known how to
- * raise an order for either request type, but nothing ever called the two
- * together for a pre-order — so the readme's promise of a payment link for
- * "a request" was only ever true for commissions.
+ * Cash on delivery does not count. WooCommerce marks an order placed with it
+ * as paid straight away, which for a deposit would be recording money that
+ * nobody has seen.
+ */
+function can_take_payment(): bool {
+	if ( ! function_exists( 'WC' ) ) {
+		return false;
+	}
+
+	foreach ( WC()->payment_gateways()->payment_gateways() as $gateway ) {
+		if ( 'cod' !== $gateway->id && 'yes' === $gateway->enabled ) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+/**
+ * The shop's own product for a pre-order line, when it can supply the line.
+ *
+ * With it on the order, paying takes the item out of the shop's stock, so the
+ * last print cannot be sold twice. A shop that has run out is left out of it,
+ * because WooCommerce would refuse the payment, and the producer may have more
+ * on the table than the shop knows about.
+ */
+function shop_product( int $product_id, int $qty ): ?\WC_Product {
+	$product = \ProducerKit\WooCommerce\ShopLink\product_for( $product_id );
+
+	return $product && $product->is_purchasable() && $product->is_in_stock() && $product->has_enough_stock( $qty )
+		? $product
+		: null;
+}
+
+/**
+ * Raise a payment for a pre-order and hand back the pay URL.
  *
  * Returns null, not an error, when the order is reserve-only. That is the
  * ordinary case and the overwhelmingly common one: no product on the order
  * asks for money up front, so there is nothing to pay and the caller should
  * carry on rather than show a failure.
  *
- * @param array $order A pre-order row as Orders\get() returns it.
+ * @param array $order Public-safe pre-order data.
  * @return array{order_id: int, pay_url: string, due_now: float, balance: float}|null|\WP_Error
  */
 function checkout_for_preorder( array $order ): array|null|\WP_Error {
@@ -465,13 +566,36 @@ function checkout_for_preorder( array $order ): array|null|\WP_Error {
 		return null;
 	}
 
+	$balance_lines = [];
+	foreach ( $priced['lines'] as &$line ) {
+		$product = shop_product( $line['product_id'], $line['qty'] );
+		if ( $product ) {
+			$line['wc_product_id'] = $product->get_id();
+		}
+
+		if ( $line['balance'] > 0 ) {
+			// Tax follows the product, so ask the shop's product even when it
+			// cannot supply the line.
+			$taxed_as        = \ProducerKit\WooCommerce\ShopLink\product_for( $line['product_id'] );
+			$balance_lines[] = [
+				'title'     => $line['title'],
+				'qty'       => $line['qty'],
+				'amount'    => $line['balance'],
+				'full'      => $line['line_total'],
+				'tax_class' => $taxed_as ? tax_class( $taxed_as ) : '',
+			];
+		}
+	}
+	unset( $line );
+
 	$result = create_order(
 		'preorder',
 		$id,
 		[
-			'name'  => (string) ( $order['name'] ?? '' ),
-			'email' => (string) ( $order['email'] ?? '' ),
-			'lines' => $priced['lines'],
+			'name'          => (string) ( $order['name'] ?? '' ),
+			'email'         => (string) ( $order['email'] ?? '' ),
+			'lines'         => $priced['lines'],
+			'balance_lines' => $balance_lines,
 		]
 	);
 
@@ -487,65 +611,132 @@ function checkout_for_preorder( array $order ): array|null|\WP_Error {
 	];
 }
 
+/* ───────────────────────────────────────────────
+ * Where a request stands
+ * ─────────────────────────────────────────────── */
+
+/** Nothing has been paid. */
+const DUE = 'due';
+
+/** WooCommerce is waiting for it to arrive, such as a check or a transfer. */
+const WAITING = 'waiting';
+
+const PAID = 'paid';
+
+/** Paid, and then cancelled or refunded in WooCommerce. */
+const REVERSED = 'reversed';
+
 /**
- * Raise the second, balance-paying order for a request.
+ * Both halves of a request's payment, worked out from its row and its orders.
+ *
+ * Each half is null, or its status, the amount as the customer was told it,
+ * the WooCommerce order if there is one, and whether it was paid in person.
+ *
+ * An unpaid order that somebody cancelled or deleted in WooCommerce leaves
+ * nothing to pay online, but the money is still owed. It moves to `later`.
+ *
+ * @return array{now: ?array, later: ?array, problem: string}|null Null when nothing was ever asked for.
+ */
+function standing( string $type, int $id ): ?array {
+	$row = Settlement\get_split( $type, $id );
+
+	if ( null === $row || ( $row['deposit_due'] <= 0 && '' === $row['problem'] ) ) {
+		return null;
+	}
+
+	$now   = half( $row['deposit_due'], $row['order_id'], $row['settled_at'], Settlement\DIRECT === $row['settlement'] );
+	$owing = $row['balance_due'];
+
+	if ( $now && DUE === $now['status'] && ! $now['order'] ) {
+		$owing = round( $owing + $now['amount'], 2 );
+		$now   = null;
+	}
+
+	return [
+		'now'     => $now,
+		'later'   => half( $owing, $row['balance_order_id'], $row['balance_settled_at'], Settlement\DIRECT === $row['balance_method'] ),
+		'problem' => $row['problem'],
+	];
+}
+
+/**
+ * @return array{status: string, amount: float, order: ?\WC_Order, in_person: bool}|null
+ */
+function half( float $amount, int $order_id, ?string $settled_at, bool $in_person ): ?array {
+	if ( $amount <= 0 ) {
+		return null;
+	}
+
+	$order = $order_id > 0 ? wc_get_order( $order_id ) : null;
+	$order = $order instanceof \WC_Order ? $order : null;
+
+	if ( null !== $settled_at ) {
+		$reversed = ! $in_person && $order && $order->has_status( [ 'refunded', 'cancelled' ] );
+
+		return [
+			'status'    => $reversed ? REVERSED : PAID,
+			'amount'    => $amount,
+			'order'     => $in_person ? null : $order,
+			'in_person' => $in_person,
+		];
+	}
+
+	return [
+		'status'    => $order && $order->has_status( 'on-hold' ) ? WAITING : DUE,
+		'amount'    => $amount,
+		// Only an order that can still be paid counts as one.
+		'order'     => $order && ( $order->needs_payment() || $order->has_status( 'on-hold' ) ) ? $order : null,
+		'in_person' => false,
+	];
+}
+
+/**
+ * The link for paying a request's balance, raising an order for it if needed.
  *
  * The producer's choice, made per pre-order rather than baked into the
  * product: some customers are standing at the table with a card, some want a
- * link the night before. take_balance_directly() is the other half of the
- * same decision.
+ * link the night before. take_in_person() is the other half of the same
+ * decision.
  *
- * Refuses rather than duplicates if a balance order already exists, because
- * two live pay links for the same balance is how a customer pays twice.
+ * Asked twice, it hands back the same link, because two live links for one
+ * balance is how a customer pays twice.
  *
+ * @param array{name?: string, email?: string} $customer
  * @return array{order_id: int, pay_url: string}|\WP_Error
  */
 function balance_checkout( string $type, int $id, array $customer = [] ): array|\WP_Error {
-	$row = Settlement\get_split( $type, $id );
+	$standing = standing( $type, $id );
+	$balance  = $standing['later'] ?? null;
 
-	if ( null === $row ) {
-		return new \WP_Error( 'bad_request', __( 'That request does not exist.', 'producerkit' ) );
-	}
-
-	if ( null !== $row['balance_settled_at'] ) {
-		return new \WP_Error( 'already_paid', __( 'The balance on this has already been paid.', 'producerkit' ) );
-	}
-
-	if ( $row['balance_order_id'] > 0 ) {
-		return new \WP_Error(
-			'already_raised',
-			__( 'A balance payment link already exists for this. Cancel that order first if you need a new one.', 'producerkit' )
-		);
-	}
-
-	if ( $row['balance_due'] <= 0 ) {
+	if ( null === $balance ) {
 		return new \WP_Error( 'nothing_due', __( 'There is no balance outstanding on this.', 'producerkit' ) );
+	}
+
+	if ( DUE !== $balance['status'] ) {
+		return new \WP_Error( 'already_paid', __( 'The balance on this has already been paid, or is on its way.', 'producerkit' ) );
+	}
+
+	if ( $balance['order'] ) {
+		return [
+			'order_id' => (int) $balance['order']->get_id(),
+			'pay_url'  => (string) $balance['order']->get_checkout_payment_url(),
+		];
 	}
 
 	if ( ! function_exists( 'wc_create_order' ) ) {
 		return new \WP_Error( 'no_woocommerce', __( 'WooCommerce is not available.', 'producerkit' ) );
 	}
 
-	$order = wc_create_order();
+	$order = wc_create_order( [ 'created_via' => 'producerkit' ] );
 	if ( is_wp_error( $order ) ) {
 		return $order;
 	}
 
-	$item = new \WC_Order_Item_Product();
-	$item->set_name( __( 'Balance due at pickup', 'producerkit' ) );
-	$item->set_quantity( 1 );
-	$item->set_subtotal( (string) $row['balance_due'] );
-	$item->set_total( (string) $row['balance_due'] );
-	$order->add_item( $item );
+	foreach ( balance_lines( $standing, $balance['amount'] ) as $item ) {
+		$order->add_item( $item );
+	}
 
-	if ( ! empty( $customer['email'] ) ) {
-		$order->set_billing_email( (string) $customer['email'] );
-	}
-	if ( ! empty( $customer['name'] ) ) {
-		$parts = explode( ' ', trim( (string) $customer['name'] ), 2 );
-		$order->set_billing_first_name( $parts[0] );
-		$order->set_billing_last_name( $parts[1] ?? '' );
-	}
+	bill_to( $order, $customer );
 
 	$order->update_meta_data( REQUEST_META, $type . ':' . $id . ':balance' );
 	$order->calculate_totals();
@@ -573,30 +764,100 @@ function balance_checkout( string $type, int $id, array $customer = [] ): array|
 }
 
 /**
- * Record that the producer took the balance in person.
+ * What to put on a balance order: a line for each product still owed on.
  *
- * The other half of the per-request choice. No WooCommerce order is involved,
+ * The deposit order remembers them, because a deposit setting may have been
+ * changed since. When they do not add up to what is owed, as when an unpaid
+ * deposit has joined the balance, one line says the whole amount instead.
+ *
+ * None of them names the shop's product. The deposit already took it out of
+ * stock, and a second line would take it out again.
+ *
+ * @return \WC_Order_Item_Product[]
+ */
+function balance_lines( array $standing, float $amount ): array {
+	$deposit = $standing['now']['order'] ?? null;
+	$saved   = $deposit ? $deposit->get_meta( BALANCE_META ) : [];
+	$saved   = is_array( $saved ) ? $saved : [];
+
+	if ( abs( array_sum( array_column( $saved, 'amount' ) ) - $amount ) >= 0.005 ) {
+		return [ order_line( __( 'Balance due at pickup', 'producerkit' ), 1, $amount ) ];
+	}
+
+	return array_map(
+		static function ( array $line ): \WC_Order_Item_Product {
+			$name = abs( $line['amount'] - $line['full'] ) < 0.005
+				? $line['title']
+				: sprintf(
+					/* translators: 1: product name, 2: full line amount. */
+					__( 'Balance — %1$s (of %2$s)', 'producerkit' ),
+					$line['title'],
+					Deposits\money( (float) $line['full'] )
+				);
+
+			return order_line( $name, (int) $line['qty'], (float) $line['amount'], null, (string) $line['tax_class'] );
+		},
+		$saved
+	);
+}
+
+/**
+ * Record that the producer took what was owed in person.
+ *
+ * The other half of the per-request choice. No WooCommerce order is raised,
  * which is deliberate: money handed over at a pickup table is not a thing
  * WooCommerce witnessed, and inventing an order to represent it would make the
  * store's takings wrong.
+ *
+ * Any payment link already sent is switched off, or the customer could pay
+ * for the same thing again.
+ *
+ * @param string $which 'now' or 'later', so a screen left open cannot settle
+ *                      something other than what it was showing.
  */
-function take_balance_directly( string $type, int $id ): bool|\WP_Error {
-	$row = Settlement\get_split( $type, $id );
+function take_in_person( string $type, int $id, string $which ): bool|\WP_Error {
+	$half = standing( $type, $id )[ $which ] ?? null;
 
-	if ( null === $row ) {
-		return new \WP_Error( 'bad_request', __( 'That request does not exist.', 'producerkit' ) );
+	if ( null === $half ) {
+		return new \WP_Error( 'nothing_due', __( 'There is nothing outstanding on this.', 'producerkit' ) );
 	}
 
-	if ( null !== $row['balance_settled_at'] ) {
-		return new \WP_Error( 'already_paid', __( 'The balance on this has already been paid.', 'producerkit' ) );
+	if ( ! in_array( $half['status'], [ DUE, WAITING ], true ) ) {
+		return new \WP_Error( 'already_paid', __( 'That has already been paid.', 'producerkit' ) );
 	}
 
-	if ( ! Settlement\mark_balance_settled( $type, $id, Settlement\DIRECT ) ) {
+	$recorded = 'now' === $which
+		? Settlement\mark_settled( $type, $id, Settlement\DIRECT )
+		: Settlement\mark_balance_settled( $type, $id, Settlement\DIRECT );
+
+	if ( ! $recorded ) {
 		return new \WP_Error( 'not_recorded', __( 'Could not record that payment. Please reload and try again.', 'producerkit' ) );
 	}
 
-	/** This is the same event as a paid balance order, by a different route. */
-	do_action( 'pkit_request_balance_settled', $type, $id, 0 );
+	if ( $half['order'] ) {
+		withdraw( $half['order'], __( 'Paid in person instead.', 'producerkit' ) );
+	}
+
+	// The same two events as a paid order, by a different route.
+	if ( 'now' === $which ) {
+		do_action( 'pkit_request_settled', $type, $id, 0 );
+	} else {
+		do_action( 'pkit_request_balance_settled', $type, $id, 0 );
+	}
 
 	return true;
+}
+
+/**
+ * Stop an order from being paid, if it has not been already.
+ *
+ * Marked, because to WooCommerce this is a sale that fell through, and it
+ * would write to say so. That is the wrong thing to hear for a producer who
+ * has just been handed the cash, and worse for the customer who paid it.
+ */
+function withdraw( \WC_Order $order, string $why ): void {
+	if ( $order->needs_payment() || $order->has_status( 'on-hold' ) ) {
+		$order->update_meta_data( WITHDRAWN_META, 'yes' );
+		$order->update_status( 'cancelled', $why );
+	}
 }

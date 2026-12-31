@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-31T00:21:25+00:00\n"
+"POT-Creation-Date: 2026-12-31T01:46:22+00:00\n"
 "Project-Id-Version: ProducerKit 2.9.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -133,7 +133,7 @@ msgstr ""
 
 #: blocks/availability-board/render.php:295
 #: modules/commissions/includes/admin-commissions.php:118
-#: modules/pre-order/includes/admin-orders.php:190
+#: modules/pre-order/includes/admin-orders.php:295
 #: blocks/availability-board/index.js:301
 msgid "All"
 msgstr ""
@@ -217,7 +217,7 @@ msgid "Needed by (optional)"
 msgstr ""
 
 #: blocks/commission-form/render.php:159
-#: blocks/preorder-form/render.php:196
+#: blocks/preorder-form/render.php:217
 msgid "Website"
 msgstr ""
 
@@ -322,75 +322,90 @@ msgstr ""
 msgid "Scan to pay with %s"
 msgstr ""
 
-#: blocks/preorder-form/render.php:120
+#: blocks/preorder-form/render.php:112
+#: blocks/preorder-form/render.php:261
+#: blocks/preorder-form/render.php:276
+#: modules/pre-order/includes/payments.php:170
+msgid "Payment is at pickup."
+msgstr ""
+
+#: blocks/preorder-form/render.php:132
 msgid "Pre-order form"
 msgstr ""
 
-#: blocks/preorder-form/render.php:127
+#: blocks/preorder-form/render.php:139
 msgid "What would you like to reserve?"
 msgstr ""
 
-#: blocks/preorder-form/render.php:139
+#: blocks/preorder-form/render.php:151
 #: modules/core/includes/availability-table.php:119
 #: blocks/availability-board/index.js:45
 #: blocks/product-card/index.js:36
 msgid "Limited"
 msgstr ""
 
-#: blocks/preorder-form/render.php:159
+#: blocks/preorder-form/render.php:174
 #: modules/event-manager/includes/admin-rsvps.php:136
 #: blocks/commission-form/index.js:35
 msgid "Name"
 msgstr ""
 
-#: blocks/preorder-form/render.php:164
+#: blocks/preorder-form/render.php:180
 msgid "Email (for confirmation)"
 msgstr ""
 
-#: blocks/preorder-form/render.php:169
+#: blocks/preorder-form/render.php:190
 msgid "Phone"
 msgstr ""
 
-#: blocks/preorder-form/render.php:174
+#: blocks/preorder-form/render.php:195
 msgid "Pickup date"
 msgstr ""
 
 #. translators: %s: comma-separated list of weekday names.
-#: blocks/preorder-form/render.php:183
+#: blocks/preorder-form/render.php:204
 #, php-format
 msgid "Pickup days: %s."
 msgstr ""
 
-#: blocks/preorder-form/render.php:191
+#: blocks/preorder-form/render.php:212
 msgid "Note (optional)"
 msgstr ""
 
-#: blocks/preorder-form/render.php:205
+#: blocks/preorder-form/render.php:226
 msgid "Place Pre-Order"
 msgstr ""
 
-#: blocks/preorder-form/render.php:206
+#: blocks/preorder-form/render.php:228
+msgid "Place Pre-Order and Pay"
+msgstr ""
+
+#: blocks/preorder-form/render.php:230
 msgid "Sending…"
 msgstr ""
 
-#: blocks/preorder-form/render.php:210
+#: blocks/preorder-form/render.php:234
 msgid "No payment now — pay when you pick up."
 msgstr ""
 
-#: blocks/preorder-form/render.php:215
+#: blocks/preorder-form/render.php:238
+msgid "You will see the exact amount on the next page, before you pay. We hold your order once it is paid."
+msgstr ""
+
+#: blocks/preorder-form/render.php:244
 msgid "Pre-order received!"
 msgstr ""
 
-#: blocks/preorder-form/render.php:217
+#: blocks/preorder-form/render.php:250
+msgid "Go to payment"
+msgstr ""
+
+#: blocks/preorder-form/render.php:255
 msgid "We'll have it ready on your pickup date. If your plans change, you can view or cancel it here:"
 msgstr ""
 
-#: blocks/preorder-form/render.php:223
-msgid "Payment is at pickup. We accept:"
-msgstr ""
-
-#: blocks/preorder-form/render.php:237
-msgid "Payment is at pickup."
+#: blocks/preorder-form/render.php:262
+msgid "At pickup we accept:"
 msgstr ""
 
 #: blocks/product-card/render.php:146
@@ -550,7 +565,7 @@ msgstr ""
 #: includes/admin-dashboard.php:80
 #: modules/core/includes/post-types.php:204
 #: modules/core/includes/post-types.php:213
-#: assets/js/editor-product.js:285
+#: assets/js/editor-product.js:291
 msgid "Sources"
 msgstr ""
 
@@ -592,6 +607,7 @@ msgid "drafts"
 msgstr ""
 
 #: includes/admin-dashboard.php:221
+#: modules/pre-order/includes/admin-orders.php:183
 msgid "View"
 msgstr ""
 
@@ -638,8 +654,8 @@ msgstr ""
 #: modules/commissions/includes/admin-commissions.php:158
 #: modules/core/includes/admin-columns.php:273
 #: modules/core/includes/single-content.php:310
-#: modules/pre-order/includes/admin-orders.php:215
-#: modules/pre-order/includes/order-response.php:132
+#: modules/pre-order/includes/admin-orders.php:323
+#: modules/pre-order/includes/order-response.php:139
 msgid "Status"
 msgstr ""
 
@@ -879,7 +895,7 @@ msgstr ""
 #: includes/guide.php:48
 #: modules/availability-board/includes/admin-quick-entry.php:115
 #: modules/core/includes/post-types.php:172
-#: modules/pre-order/includes/admin-orders.php:110
+#: modules/pre-order/includes/admin-orders.php:127
 #: blocks/availability-badge/index.js:88
 msgid "Product"
 msgstr ""
@@ -933,16 +949,24 @@ msgstr ""
 msgid "Accepted quotes and pre-orders stop being sent to WooCommerce for payment. You would arrange payment directly instead."
 msgstr ""
 
-#: includes/modules.php:207
+#. translators: %d: number of pre-orders.
+#: includes/modules.php:210
+#, php-format
+msgid "%d pre-order still to be collected has paid online, or been asked to. Until you switch this back on, it will say that payment is at pickup."
+msgid_plural "%d pre-orders still to be collected have paid online, or been asked to. Until you switch this back on, they will say that payment is at pickup."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/modules.php:233
 msgid "Sells your products and takes payment through WooCommerce, which is not active on this site."
 msgstr ""
 
-#: includes/modules.php:210
+#: includes/modules.php:236
 msgid "Sells your products through WooCommerce, and takes payment for accepted quotes and for pre-orders of anything you mark for a deposit or full payment up front."
 msgstr ""
 
 #. translators: %d: number of products linked to a WooCommerce product.
-#: includes/modules.php:278
+#: includes/modules.php:304
 #, php-format
 msgid "%d product is linked to your online shop. Its page would lose the button to buy it, and show the price typed in ProducerKit."
 msgid_plural "%d products are linked to your online shop. Their pages would lose the button to buy them, and show the prices typed in ProducerKit."
@@ -950,7 +974,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of published pages using the block.
-#: includes/modules.php:317
+#: includes/modules.php:343
 #, php-format
 msgid "%d published page uses its block, and would render nothing there."
 msgid_plural "%d published pages use its block, and would render nothing there."
@@ -1138,7 +1162,7 @@ msgid "Fresh Sheet"
 msgstr ""
 
 #: modules/availability-board/includes/fresh-sheet.php:85
-#: modules/pre-order/includes/admin-orders.php:72
+#: modules/pre-order/includes/admin-orders.php:73
 msgid "Print"
 msgstr ""
 
@@ -1225,8 +1249,8 @@ msgstr ""
 #: modules/commissions/includes/admin-commissions.php:50
 #: modules/event-manager/includes/render-helpers.php:34
 #: modules/event-manager/includes/render-helpers.php:97
-#: modules/pre-order/includes/admin-orders.php:53
-#: modules/pre-order/includes/order-response.php:189
+#: modules/pre-order/includes/admin-orders.php:54
+#: modules/pre-order/includes/order-response.php:229
 #: blocks/event-card/index.js:270
 #: blocks/event-list/index.js:331
 msgid "Cancelled"
@@ -1256,7 +1280,7 @@ msgstr ""
 
 #: modules/commissions/includes/admin-commissions.php:160
 #: modules/event-manager/includes/admin-rsvps.php:141
-#: modules/pre-order/includes/admin-orders.php:216
+#: modules/pre-order/includes/admin-orders.php:324
 msgid "Actions"
 msgstr ""
 
@@ -1281,7 +1305,7 @@ msgstr ""
 #: modules/core/includes/admin-columns.php:34
 #: modules/core/includes/product-fields.php:47
 #: modules/core/includes/single-content.php:103
-#: assets/js/editor-product.js:142
+#: assets/js/editor-product.js:148
 msgid "Price"
 msgstr ""
 
@@ -1353,7 +1377,7 @@ msgstr ""
 
 #: modules/commissions/includes/commissions-table.php:252
 #: modules/event-manager/includes/rsvp-table.php:164
-#: modules/pre-order/includes/orders-table.php:362
+#: modules/pre-order/includes/orders-table.php:379
 msgid "Please provide your name."
 msgstr ""
 
@@ -1384,8 +1408,8 @@ msgstr ""
 #: modules/commissions/includes/commissions-table.php:497
 #: modules/commissions/includes/commissions-table.php:576
 #: modules/commissions/includes/rest-extensions.php:207
-#: modules/woocommerce/includes/checkout.php:76
-#: modules/woocommerce/includes/checkout.php:409
+#: modules/woocommerce/includes/checkout.php:80
+#: modules/woocommerce/includes/checkout.php:479
 msgid "Commission not found."
 msgstr ""
 
@@ -1435,7 +1459,7 @@ msgstr ""
 
 #: modules/commissions/includes/quote-response.php:102
 #: modules/event-manager/includes/rsvp-response.php:71
-#: modules/pre-order/includes/order-response.php:73
+#: modules/pre-order/includes/order-response.php:74
 msgid "That form had expired"
 msgstr ""
 
@@ -1588,7 +1612,7 @@ msgstr ""
 #: modules/core/includes/meta-labels.php:49
 #: modules/core/includes/post-types.php:243
 #: modules/core/includes/single-content.php:495
-#: modules/pre-order/includes/admin-orders.php:214
+#: modules/pre-order/includes/admin-orders.php:319
 #: assets/js/editor-event.js:277
 #: assets/js/editor-source.js:134
 #: blocks/stand-hours-schedule/index.js:357
@@ -1639,18 +1663,18 @@ msgstr ""
 msgid "Unavailable"
 msgstr ""
 
-#: modules/core/includes/deposits.php:136
+#: modules/core/includes/deposits.php:147
 msgid "Paid in full when you order."
 msgstr ""
 
 #. translators: %s: percentage, e.g. "25".
-#: modules/core/includes/deposits.php:146
+#: modules/core/includes/deposits.php:157
 #, php-format
 msgid "%s%% deposit when you order, balance at pickup."
 msgstr ""
 
 #. translators: %s: formatted money amount, e.g. "$50.00".
-#: modules/core/includes/deposits.php:153
+#: modules/core/includes/deposits.php:164
 #, php-format
 msgid "%s deposit per item when you order, balance at pickup."
 msgstr ""
@@ -1721,7 +1745,7 @@ msgid "What was done to it in between — grind, cure, age, finish."
 msgstr ""
 
 #: modules/core/includes/meta-labels.php:61
-#: assets/js/editor-product.js:190
+#: assets/js/editor-product.js:196
 msgid "Growing / Baking Notes"
 msgstr ""
 
@@ -2135,6 +2159,8 @@ msgstr ""
 
 #: modules/core/includes/single-content.php:341
 #: modules/core/includes/single-content.php:599
+#: modules/pre-order/includes/admin-orders.php:321
+#: modules/pre-order/includes/order-response.php:143
 msgid "Payment"
 msgstr ""
 
@@ -2614,287 +2640,564 @@ msgid "To accept or decline, open:"
 msgstr ""
 
 #. translators: 1: guest name, 2: event title.
-#: modules/notifications/includes/email-notifications.php:146
+#: modules/notifications/includes/email-notifications.php:151
 #, php-format
 msgid "Thanks %1$s — you are on the list for %2$s."
 msgstr ""
 
 #. translators: %d: number of people in the party.
-#: modules/notifications/includes/email-notifications.php:163
+#: modules/notifications/includes/email-notifications.php:168
 #, php-format
 msgid "Party of %d."
 msgid_plural "Party of %d."
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/notifications/includes/email-notifications.php:167
+#: modules/notifications/includes/email-notifications.php:172
 msgid "Plans change — you can cancel here, which gives your place back to someone else:"
 msgstr ""
 
 #. translators: %s: event title.
-#: modules/notifications/includes/email-notifications.php:173
+#: modules/notifications/includes/email-notifications.php:178
 #, php-format
 msgid "You are booked for %s"
 msgstr ""
 
-#: modules/notifications/includes/preorder-notifications.php:78
+#. translators: 1: pickup date, 2: pickup location.
+#: modules/notifications/includes/preorder-notifications.php:60
+#, php-format
+msgid "%1$s, at %2$s"
+msgstr ""
+
+#: modules/notifications/includes/preorder-notifications.php:84
+msgid "If you have not paid yet, you can do that here:"
+msgstr ""
+
+#: modules/notifications/includes/preorder-notifications.php:93
 msgid "Plans change — you can view or cancel this order here:"
 msgstr ""
 
-#: modules/pre-order/includes/abilities.php:56
-msgid "Farm Pre-Orders"
+#. translators: %s: what went wrong.
+#: modules/notifications/includes/preorder-notifications.php:112
+#, php-format
+msgid "The customer was not asked to pay online: %s They have been told you will be in touch about payment."
+msgstr ""
+
+#. translators: %s: amount of money.
+#: modules/notifications/includes/preorder-notifications.php:122
+#, php-format
+msgid "They were asked to pay %s online. The order stays off your harvest list until they do, or until you confirm it yourself."
+msgstr ""
+
+#. translators: 1: customer name, 2: pickup date.
+#: modules/notifications/includes/preorder-notifications.php:140
+#, php-format
+msgid "New pre-order: %1$s, pickup %2$s"
+msgstr ""
+
+#. translators: 1: customer name, 2: pickup date and place.
+#: modules/notifications/includes/preorder-notifications.php:148
+#, php-format
+msgid "%1$s placed a pre-order. Pickup: %2$s."
+msgstr ""
+
+#. translators: %s: email address.
+#: modules/notifications/includes/preorder-notifications.php:157
+#, php-format
+msgid "Email: %s"
+msgstr ""
+
+#. translators: %s: phone number.
+#: modules/notifications/includes/preorder-notifications.php:161
+#, php-format
+msgid "Phone: %s"
+msgstr ""
+
+#. translators: %s: the customer's note.
+#: modules/notifications/includes/preorder-notifications.php:165
+#, php-format
+msgid "Note: %s"
+msgstr ""
+
+#: modules/notifications/includes/preorder-notifications.php:167
+msgid "Manage pre-orders:"
+msgstr ""
+
+#. translators: 1: customer name, 2: pickup date and place.
+#: modules/notifications/includes/preorder-notifications.php:185
+#, php-format
+msgid "Thanks, %1$s! We received your pre-order. Pickup: %2$s."
+msgstr ""
+
+#: modules/notifications/includes/preorder-notifications.php:192
+msgid "We will email you when your order is ready."
+msgstr ""
+
+#. translators: %s: pickup date.
+#: modules/notifications/includes/preorder-notifications.php:196
+#, php-format
+msgid "Your pre-order for %s"
+msgstr ""
+
+#. translators: 1: customer name, 2: pickup date and place.
+#: modules/notifications/includes/preorder-notifications.php:215
+#, php-format
+msgid "Hi %1$s, your pre-order is ready. Pickup: %2$s."
+msgstr ""
+
+#: modules/notifications/includes/preorder-notifications.php:223
+msgid "Your pre-order is ready for pickup"
+msgstr ""
+
+#. translators: 1: customer name, 2: pickup date and place.
+#: modules/notifications/includes/preorder-notifications.php:247
+#, php-format
+msgid "%1$s cancelled a pre-order they had paid for. Pickup was: %2$s."
+msgstr ""
+
+#: modules/notifications/includes/preorder-notifications.php:253
+msgid "Nothing has been refunded. They have been told you will be in touch about it."
+msgstr ""
+
+#. translators: %s: amount of money.
+#: modules/notifications/includes/preorder-notifications.php:259
+#, php-format
+msgid "The payment of %s, to refund it in WooCommerce:"
+msgstr ""
+
+#. translators: %s: customer name.
+#: modules/notifications/includes/preorder-notifications.php:264
+#, php-format
+msgid "Paid pre-order cancelled: %s"
+msgstr ""
+
+#. translators: 1: customer name, 2: pickup date and place.
+#: modules/notifications/includes/preorder-notifications.php:280
+#, php-format
+msgid "Hi %1$s, this is about your pre-order. Pickup: %2$s."
+msgstr ""
+
+#. translators: %s: amount of money.
+#: modules/notifications/includes/preorder-notifications.php:287
+#, php-format
+msgid "You can pay %s online here:"
+msgstr ""
+
+#: modules/notifications/includes/preorder-notifications.php:290
+msgid "Payment link for your pre-order"
 msgstr ""
 
 #: modules/pre-order/includes/abilities.php:57
+msgid "Farm Pre-Orders"
+msgstr ""
+
+#: modules/pre-order/includes/abilities.php:58
 msgid "Abilities for creating and managing pay-at-pickup pre-orders."
 msgstr ""
 
-#: modules/pre-order/includes/abilities.php:73
+#: modules/pre-order/includes/abilities.php:74
 msgid "Create Pre-Order"
 msgstr ""
 
-#: modules/pre-order/includes/abilities.php:74
-msgid "Place a pay-at-pickup pre-order for farm products: product lines with quantities, a pickup date within the next month, and contact details. Returns a cancellation token."
+#: modules/pre-order/includes/abilities.php:75
+msgid "Place a pre-order for pickup: product lines with quantities, a pickup date within the next month, and contact details. Returns a cancellation token and what to tell the customer about payment, with a link to pay when a product asks for a deposit or full payment up front."
 msgstr ""
 
-#: modules/pre-order/includes/abilities.php:154
+#: modules/pre-order/includes/abilities.php:169
 msgid "List Pre-Orders"
 msgstr ""
 
-#: modules/pre-order/includes/abilities.php:155
+#: modules/pre-order/includes/abilities.php:170
 msgid "Retrieve pre-orders, optionally filtered by status (pending, confirmed, ready, picked_up, cancelled). Staff only."
 msgstr ""
 
-#: modules/pre-order/includes/abilities.php:200
+#: modules/pre-order/includes/abilities.php:215
 msgid "Get Harvest List"
 msgstr ""
 
-#: modules/pre-order/includes/abilities.php:201
+#: modules/pre-order/includes/abilities.php:216
 msgid "Aggregate active pre-orders (pending, confirmed, ready) into per-pickup-date totals of each product to have ready — the sheet a farmer takes to the field. Staff only."
 msgstr ""
 
-#: modules/pre-order/includes/abilities.php:260
+#: modules/pre-order/includes/abilities.php:279
 msgid "Update Pre-Order Status"
 msgstr ""
 
-#: modules/pre-order/includes/abilities.php:261
+#: modules/pre-order/includes/abilities.php:280
 msgid "Move a pre-order through its lifecycle: pending → confirmed → ready → picked_up, or cancelled. Staff only."
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:23
 #: modules/pre-order/includes/admin-orders.php:24
-#: modules/pre-order/includes/admin-orders.php:180
+#: modules/pre-order/includes/admin-orders.php:25
+#: modules/pre-order/includes/admin-orders.php:285
 #: producerkit.php:115
 msgid "Pre-Orders"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:49
+#: modules/pre-order/includes/admin-orders.php:50
 msgid "Pending"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:50
-#: modules/pre-order/includes/order-response.php:186
+#: modules/pre-order/includes/admin-orders.php:51
+#: modules/pre-order/includes/order-response.php:226
 msgid "Confirmed"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:51
+#: modules/pre-order/includes/admin-orders.php:52
 msgid "Ready for pickup"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:52
+#: modules/pre-order/includes/admin-orders.php:53
 msgid "Picked up"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:67
-#: modules/pre-order/includes/admin-orders.php:182
+#: modules/pre-order/includes/admin-orders.php:68
+#: modules/pre-order/includes/admin-orders.php:287
 msgid "Harvest List"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:69
+#: modules/pre-order/includes/admin-orders.php:70
 msgid "All Pre-Orders"
 msgstr ""
 
 #. translators: %s: today's date.
-#: modules/pre-order/includes/admin-orders.php:79
+#: modules/pre-order/includes/admin-orders.php:80
 #, php-format
 msgid "Active pre-orders (pending, confirmed, ready) as of %s."
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:86
+#: modules/pre-order/includes/admin-orders.php:87
 msgid "Nothing to harvest — no active pre-orders."
 msgstr ""
 
 #. translators: %d: number of orders.
-#: modules/pre-order/includes/admin-orders.php:101
+#: modules/pre-order/includes/admin-orders.php:102
 #, php-format
 msgid "(%d order)"
 msgid_plural "(%d orders)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/pre-order/includes/admin-orders.php:111
+#. translators: %d: number of orders.
+#: modules/pre-order/includes/admin-orders.php:113
+#, php-format
+msgid "Not counting %d order still waiting for payment. Confirm it to include it."
+msgid_plural "Not counting %d orders still waiting for payment. Confirm them to include them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: modules/pre-order/includes/admin-orders.php:128
 msgid "Quantity"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:112
+#: modules/pre-order/includes/admin-orders.php:129
 msgid "Orders"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:211
-#: modules/pre-order/includes/order-response.php:118
+#: modules/pre-order/includes/admin-orders.php:163
+msgid "At pickup"
+msgstr ""
+
+#: modules/pre-order/includes/admin-orders.php:170
+msgid "Not asked for online:"
+msgstr ""
+
+#. translators: %s: comma-separated list of products.
+#: modules/pre-order/includes/admin-orders.php:191
+#, php-format
+msgid "Not included, as they have no set price: %s"
+msgstr ""
+
+#: modules/pre-order/includes/admin-orders.php:208
+msgid "Email payment link"
+msgstr ""
+
+#: modules/pre-order/includes/admin-orders.php:208
+msgid "Get payment link"
+msgstr ""
+
+#. translators: %s: amount of money.
+#: modules/pre-order/includes/admin-orders.php:213
+#, php-format
+msgid "Record that %s was paid in person? Any payment link you have sent will stop working."
+msgstr ""
+
+#: modules/pre-order/includes/admin-orders.php:214
+msgid "Paid in person"
+msgstr ""
+
+#: modules/pre-order/includes/admin-orders.php:227
+#, php-format
+msgid "%s up front:"
+msgstr ""
+
+#: modules/pre-order/includes/admin-orders.php:229
+#, php-format
+msgid "%s balance:"
+msgstr ""
+
+#: modules/pre-order/includes/admin-orders.php:232
+msgid "paid in person"
+msgstr ""
+
+#: modules/pre-order/includes/admin-orders.php:232
+msgid "paid online"
+msgstr ""
+
+#: modules/pre-order/includes/admin-orders.php:233
+msgid "waiting for it to arrive"
+msgstr ""
+
+#: modules/pre-order/includes/admin-orders.php:234
+msgid "cancelled or refunded in WooCommerce"
+msgstr ""
+
+#: modules/pre-order/includes/admin-orders.php:235
+msgid "not paid"
+msgstr ""
+
+#: modules/pre-order/includes/admin-orders.php:316
+#: modules/pre-order/includes/order-response.php:125
 msgid "Pickup"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:212
+#: modules/pre-order/includes/admin-orders.php:317
 msgid "Customer"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:213
+#: modules/pre-order/includes/admin-orders.php:318
 msgid "Items"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:221
+#: modules/pre-order/includes/admin-orders.php:329
 msgid "No pre-orders yet."
 msgstr ""
 
 #. translators: 1: quantity, 2: product title, 3: unit.
-#: modules/pre-order/includes/admin-orders.php:240
+#: modules/pre-order/includes/admin-orders.php:348
 #, php-format
 msgid "%1$d × %2$s %3$s"
 msgstr ""
 
-#: modules/pre-order/includes/order-response.php:65
-msgid "We could not find that order"
+#: modules/pre-order/includes/admin-orders.php:388
+msgid "Could not update the pre-order."
 msgstr ""
 
 #: modules/pre-order/includes/order-response.php:66
+msgid "We could not find that order"
+msgstr ""
+
+#: modules/pre-order/includes/order-response.php:67
 msgid "The link may be incomplete, or the order may already have been collected. Please get in touch and we will check."
 msgstr ""
 
-#: modules/pre-order/includes/order-response.php:74
+#: modules/pre-order/includes/order-response.php:75
 msgid "Please open the link from your confirmation again."
 msgstr ""
 
-#: modules/pre-order/includes/order-response.php:84
+#: modules/pre-order/includes/order-response.php:85
 msgid "We could not cancel that"
 msgstr ""
 
-#: modules/pre-order/includes/order-response.php:90
+#: modules/pre-order/includes/order-response.php:91
 msgid "Your pre-order is cancelled"
 msgstr ""
 
-#: modules/pre-order/includes/order-response.php:91
+#: modules/pre-order/includes/order-response.php:93
 msgid "Thank you for letting us know — nothing will be set aside. You are welcome to order again any time."
 msgstr ""
 
 #. translators: %s: customer name.
-#: modules/pre-order/includes/order-response.php:111
+#: modules/pre-order/includes/order-response.php:118
 #, php-format
 msgid "Hello %s — here is your order."
 msgstr ""
 
-#: modules/pre-order/includes/order-response.php:161
-msgid "Cancel this order"
-msgstr ""
-
-#: modules/pre-order/includes/order-response.php:165
-msgid "Cancelling early means nothing is picked or set aside for you. There is nothing to pay either way."
-msgstr ""
-
-#: modules/pre-order/includes/order-response.php:169
-msgid "This order can no longer be cancelled online. Please get in touch if something has changed."
-msgstr ""
-
-#: modules/pre-order/includes/order-response.php:174
-msgid "Your pre-order"
-msgstr ""
-
-#: modules/pre-order/includes/order-response.php:185
-msgid "Received — we will confirm shortly"
-msgstr ""
-
-#: modules/pre-order/includes/order-response.php:187
-msgid "Ready for collection"
+#. translators: %s: amount of money.
+#: modules/pre-order/includes/order-response.php:154
+#, php-format
+msgid "Pay %s"
 msgstr ""
 
 #: modules/pre-order/includes/order-response.php:188
+msgid "Cancel this order"
+msgstr ""
+
+#: modules/pre-order/includes/order-response.php:195
+msgid "Cancelling does not refund what you have paid. We will be in touch about that."
+msgstr ""
+
+#: modules/pre-order/includes/order-response.php:196
+msgid "Cancelling early means nothing is picked or set aside for you. There is nothing to pay if you do."
+msgstr ""
+
+#: modules/pre-order/includes/order-response.php:202
+msgid "This order can no longer be cancelled online. Please get in touch if something has changed."
+msgstr ""
+
+#: modules/pre-order/includes/order-response.php:207
+#: modules/woocommerce/includes/preorder-payments.php:360
+msgid "Your pre-order"
+msgstr ""
+
+#: modules/pre-order/includes/order-response.php:221
+msgid "Received — waiting for payment"
+msgstr ""
+
+#: modules/pre-order/includes/order-response.php:225
+msgid "Received — we will confirm shortly"
+msgstr ""
+
+#: modules/pre-order/includes/order-response.php:227
+msgid "Ready for collection"
+msgstr ""
+
+#: modules/pre-order/includes/order-response.php:228
 msgid "Collected"
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:148
-#: modules/pre-order/includes/orders-table.php:204
+#: modules/pre-order/includes/orders-table.php:165
+#: modules/pre-order/includes/orders-table.php:221
 msgid "Please choose at least one product."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:151
+#: modules/pre-order/includes/orders-table.php:168
 msgid "Too many product lines in one order."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:164
+#: modules/pre-order/includes/orders-table.php:181
 msgid "One of the selected products is unavailable."
 msgstr ""
 
 #. translators: %s: product name.
-#: modules/pre-order/includes/orders-table.php:173
+#: modules/pre-order/includes/orders-table.php:190
 #, php-format
 msgid "“%s” comes in more than one option, so please choose one in the online shop."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:293
+#: modules/pre-order/includes/orders-table.php:310
 msgid "Please choose a pickup date within the next month."
 msgstr ""
 
 #. translators: %s: comma-separated list of weekday names.
-#: modules/pre-order/includes/orders-table.php:305
+#: modules/pre-order/includes/orders-table.php:322
 #, php-format
 msgid "That day isn't a pickup day. Pickups are available on: %s."
 msgstr ""
 
 #. translators: 1: season start date, 2: season end date.
-#: modules/pre-order/includes/orders-table.php:319
+#: modules/pre-order/includes/orders-table.php:336
 #, php-format
 msgid "That date is outside our season (%1$s – %2$s)."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:327
+#: modules/pre-order/includes/orders-table.php:344
 msgid "We're closed that day — please choose another date."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:369
+#: modules/pre-order/includes/orders-table.php:386
 msgid "Pickup location not found."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:398
+#: modules/pre-order/includes/orders-table.php:406
+msgid "Please add your email address. We need it to send your receipt and payment link."
+msgstr ""
+
+#: modules/pre-order/includes/orders-table.php:423
 msgid "Too many pre-orders from this connection. Please try again later."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:420
+#: modules/pre-order/includes/orders-table.php:445
 msgid "Could not save the pre-order."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:478
-#: modules/pre-order/includes/orders-table.php:506
-#: modules/pre-order/includes/rest-extensions.php:180
+#: modules/pre-order/includes/orders-table.php:515
+#: modules/pre-order/includes/orders-table.php:541
+#: modules/pre-order/includes/rest-extensions.php:182
+#: modules/woocommerce/includes/preorder-payments.php:432
 msgid "Pre-order not found."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:481
+#: modules/pre-order/includes/orders-table.php:518
 msgid "This pre-order can no longer be cancelled online."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:499
+#: modules/pre-order/includes/orders-table.php:536
 msgid "Unknown pre-order status."
 msgstr ""
 
-#: modules/pre-order/includes/rest-extensions.php:170
+#: modules/pre-order/includes/payments.php:165
+msgid "You had already paid for part or all of this order, so we will be in touch about it."
+msgstr ""
+
+#: modules/pre-order/includes/payments.php:174
+msgid "We will be in touch about payment."
+msgstr ""
+
+#. translators: %s: comma-separated list of products.
+#: modules/pre-order/includes/payments.php:182
+#, php-format
+msgid "You pay for %s at pickup, at the price on the day."
+msgstr ""
+
+#: modules/pre-order/includes/payments.php:186
+msgid "Nothing is left to pay."
+msgstr ""
+
+#. translators: %s: amount of money.
+#: modules/pre-order/includes/payments.php:195
+#, php-format
+msgid "Please pay %s online to hold your order."
+msgstr ""
+
+#. translators: %s: amount of money.
+#: modules/pre-order/includes/payments.php:197
+#, php-format
+msgid "We are waiting for your payment of %s to arrive."
+msgstr ""
+
+#. translators: %s: amount of money.
+#: modules/pre-order/includes/payments.php:199
+#, php-format
+msgid "You have paid %s."
+msgstr ""
+
+#. translators: %s: amount of money.
+#: modules/pre-order/includes/payments.php:201
+#, php-format
+msgid "Your payment of %s was cancelled or refunded."
+msgstr ""
+
+#: modules/pre-order/includes/payments.php:210
+#, php-format
+msgid "%s is due at pickup."
+msgstr ""
+
+#: modules/pre-order/includes/payments.php:212
+#, php-format
+msgid "%s is left to pay, online or at pickup."
+msgstr ""
+
+#. translators: %s: amount of money.
+#: modules/pre-order/includes/payments.php:217
+#, php-format
+msgid "You have paid the balance of %s."
+msgstr ""
+
+#: modules/pre-order/includes/payments.php:237
+#, php-format
+msgid "%s each"
+msgstr ""
+
+#: modules/pre-order/includes/rest-extensions.php:171
 msgid "Pre-order received! We'll have it ready for pickup."
 msgstr ""
 
-#: modules/pre-order/includes/rest-extensions.php:191
+#: modules/pre-order/includes/rest-extensions.php:193
 msgid "Pre-order cancelled."
 msgstr ""
 
-#: modules/pre-order/includes/rest-extensions.php:223
+#: modules/pre-order/includes/rest-extensions.php:225
 msgid "Status updated."
 msgstr ""
 
@@ -4147,108 +4450,163 @@ msgstr ""
 msgid "Tomorrow at %s"
 msgstr ""
 
-#: modules/woocommerce/bootstrap.php:55
+#: modules/woocommerce/bootstrap.php:56
 msgid "The WooCommerce module is enabled but WooCommerce is not active, so requests settle directly (cash, Venmo, or an invoice you send). Everything else works as normal."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:71
-#: modules/woocommerce/includes/checkout.php:308
-#: modules/woocommerce/includes/checkout.php:526
+#: modules/woocommerce/includes/checkout.php:75
+#: modules/woocommerce/includes/checkout.php:369
+#: modules/woocommerce/includes/checkout.php:727
 msgid "WooCommerce is not available."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:81
+#: modules/woocommerce/includes/checkout.php:85
 msgid "This commission has no quoted price to charge."
 msgstr ""
 
 #. translators: 1: this trade's word for a commission, 2: customer name.
-#: modules/woocommerce/includes/checkout.php:97
+#: modules/woocommerce/includes/checkout.php:101
 #, php-format
 msgid "%1$s for %2$s"
 msgstr ""
 
 #. translators: 1: this trade's word for a commission, 2: request id.
-#: modules/woocommerce/includes/checkout.php:117
+#: modules/woocommerce/includes/checkout.php:121
 #, php-format
 msgid "%1$s #%2$d — agreed at the quoted price."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:125
+#: modules/woocommerce/includes/checkout.php:129
 msgid "Could not create the product."
 msgstr ""
 
 #. translators: %s: product name.
-#: modules/woocommerce/includes/checkout.php:225
+#: modules/woocommerce/includes/checkout.php:242
 #, php-format
-msgid "“%s” has no numeric price, so this order cannot be paid for online. Give it a price like \"4.00\" and try again."
+msgid "“%s” does not have one clear price, so it could not be paid for online. Give it a price like “4.00”."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:261
+#: modules/woocommerce/includes/checkout.php:276
 msgid "That order has no items to charge for."
 msgstr ""
 
 #. translators: 1: product name, 2: full line amount.
-#: modules/woocommerce/includes/checkout.php:288
+#: modules/woocommerce/includes/checkout.php:304
 #, php-format
 msgid "Deposit — %1$s (of %2$s)"
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:355
+#: modules/woocommerce/includes/checkout.php:413
 msgid "Nothing on this order is payable up front, so no payment is needed."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:370
+#: modules/woocommerce/includes/checkout.php:424
 msgid "Awaiting payment for a ProducerKit request."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:386
+#: modules/woocommerce/includes/checkout.php:440
 msgid "Could not link this order to its ProducerKit request."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:391
+#: modules/woocommerce/includes/checkout.php:445
 msgid "Could not link the order to this request, so it was cancelled rather than left unpayable. Please try again."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:456
+#: modules/woocommerce/includes/checkout.php:557
 msgid "That pre-order does not exist."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:507
-#: modules/woocommerce/includes/checkout.php:587
-msgid "That request does not exist."
-msgstr ""
-
-#: modules/woocommerce/includes/checkout.php:511
-#: modules/woocommerce/includes/checkout.php:591
-msgid "The balance on this has already been paid."
-msgstr ""
-
-#: modules/woocommerce/includes/checkout.php:517
-msgid "A balance payment link already exists for this. Cancel that order first if you need a new one."
-msgstr ""
-
-#: modules/woocommerce/includes/checkout.php:522
+#: modules/woocommerce/includes/checkout.php:712
 msgid "There is no balance outstanding on this."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:535
-msgid "Balance due at pickup"
+#: modules/woocommerce/includes/checkout.php:716
+msgid "The balance on this has already been paid, or is on its way."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:552
+#: modules/woocommerce/includes/checkout.php:743
 msgid "Awaiting the balance on a ProducerKit request."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:560
+#: modules/woocommerce/includes/checkout.php:751
 msgid "Could not link this balance order to its request."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:565
+#: modules/woocommerce/includes/checkout.php:756
 msgid "Could not link the balance order to this request, so it was cancelled rather than left unpayable. Please try again."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:595
+#: modules/woocommerce/includes/checkout.php:784
+msgid "Balance due at pickup"
+msgstr ""
+
+#. translators: 1: product name, 2: full line amount.
+#: modules/woocommerce/includes/checkout.php:793
+#, php-format
+msgid "Balance — %1$s (of %2$s)"
+msgstr ""
+
+#: modules/woocommerce/includes/checkout.php:822
+msgid "There is nothing outstanding on this."
+msgstr ""
+
+#: modules/woocommerce/includes/checkout.php:826
+msgid "That has already been paid."
+msgstr ""
+
+#: modules/woocommerce/includes/checkout.php:834
 msgid "Could not record that payment. Please reload and try again."
+msgstr ""
+
+#: modules/woocommerce/includes/checkout.php:838
+msgid "Paid in person instead."
+msgstr ""
+
+#: modules/woocommerce/includes/preorder-payments.php:195
+msgid "WooCommerce has no online payment method switched on."
+msgstr ""
+
+#: modules/woocommerce/includes/preorder-payments.php:219
+msgid "The pre-order was cancelled."
+msgstr ""
+
+#: modules/woocommerce/includes/preorder-payments.php:245
+msgid "The pre-order was collected."
+msgstr ""
+
+#: modules/woocommerce/includes/preorder-payments.php:366
+#, php-format
+msgid "Pickup: %s"
+msgstr ""
+
+#: modules/woocommerce/includes/preorder-payments.php:368
+#, php-format
+msgid "Pickup: %1$s, %2$s"
+msgstr ""
+
+#: modules/woocommerce/includes/preorder-payments.php:376
+msgid "View or cancel your pre-order"
+msgstr ""
+
+#: modules/woocommerce/includes/preorder-payments.php:436
+msgid "That has changed since this page was loaded. Please reload it."
+msgstr ""
+
+#: modules/woocommerce/includes/preorder-payments.php:442
+msgid "Payment recorded."
+msgstr ""
+
+#: modules/woocommerce/includes/preorder-payments.php:460
+msgid "That payment is already on its way, so there is no link to send."
+msgstr ""
+
+#: modules/woocommerce/includes/preorder-payments.php:473
+#, php-format
+msgid "Payment link sent to %s."
+msgstr ""
+
+#: modules/woocommerce/includes/preorder-payments.php:474
+msgid "No email was sent, so please pass this link on yourself:"
 msgstr ""
 
 #. translators: 1: lowest price, 2: highest price.
@@ -4303,9 +4661,9 @@ msgstr ""
 #: assets/js/editor-event.js:126
 #: assets/js/editor-event.js:609
 #: assets/js/editor-event.js:644
-#: assets/js/editor-product.js:327
-#: assets/js/editor-product.js:357
-#: assets/js/editor-product.js:610
+#: assets/js/editor-product.js:333
+#: assets/js/editor-product.js:363
+#: assets/js/editor-product.js:616
 #: blocks/availability-badge/index.js:58
 #: blocks/availability-badge/index.js:70
 #: blocks/availability-board/index.js:159
@@ -4449,7 +4807,7 @@ msgstr ""
 #: assets/js/editor-location.js:421
 #: assets/js/editor-location.js:493
 #: assets/js/editor-location.js:846
-#: assets/js/editor-product.js:333
+#: assets/js/editor-product.js:339
 msgid "Remove"
 msgstr ""
 
@@ -4750,195 +5108,203 @@ msgstr ""
 msgid "Nothing here yet. Check back soon."
 msgstr ""
 
-#: assets/js/editor-product.js:79
+#: assets/js/editor-product.js:85
 msgid "— Select —"
 msgstr ""
 
-#: assets/js/editor-product.js:80
+#: assets/js/editor-product.js:86
 msgid "bunch"
 msgstr ""
 
-#: assets/js/editor-product.js:81
+#: assets/js/editor-product.js:87
 msgid "bag"
 msgstr ""
 
-#: assets/js/editor-product.js:82
+#: assets/js/editor-product.js:88
 msgid "loaf"
 msgstr ""
 
-#: assets/js/editor-product.js:83
+#: assets/js/editor-product.js:89
 msgid "half dozen"
 msgstr ""
 
-#: assets/js/editor-product.js:84
+#: assets/js/editor-product.js:90
 msgid "dozen"
 msgstr ""
 
-#: assets/js/editor-product.js:85
+#: assets/js/editor-product.js:91
 msgid "pint"
 msgstr ""
 
-#: assets/js/editor-product.js:86
+#: assets/js/editor-product.js:92
 msgid "pint jar"
 msgstr ""
 
-#: assets/js/editor-product.js:87
+#: assets/js/editor-product.js:93
 msgid "quart"
 msgstr ""
 
-#: assets/js/editor-product.js:88
+#: assets/js/editor-product.js:94
 msgid "half pound"
 msgstr ""
 
-#: assets/js/editor-product.js:89
+#: assets/js/editor-product.js:95
 msgid "pound"
 msgstr ""
 
-#: assets/js/editor-product.js:90
+#: assets/js/editor-product.js:96
 msgid "each"
 msgstr ""
 
-#: assets/js/editor-product.js:91
+#: assets/js/editor-product.js:97
 msgid "plant"
 msgstr ""
 
-#: assets/js/editor-product.js:92
+#: assets/js/editor-product.js:98
 msgid "flat"
 msgstr ""
 
-#: assets/js/editor-product.js:93
+#: assets/js/editor-product.js:99
 msgid "other (type below)"
 msgstr ""
 
-#: assets/js/editor-product.js:136
+#: assets/js/editor-product.js:142
 msgid "Product Details"
 msgstr ""
 
-#: assets/js/editor-product.js:150
+#: assets/js/editor-product.js:156
 msgid "Linked to a shop product, so visitors see the shop’s price. This one is used only if the shop has none."
 msgstr ""
 
-#: assets/js/editor-product.js:154
+#: assets/js/editor-product.js:160
 msgid "Display price. Can be \"$5\", \"Donation\", \"$3–5\", etc."
 msgstr ""
 
-#: assets/js/editor-product.js:161
+#: assets/js/editor-product.js:167
 msgid "Unit of Sale"
 msgstr ""
 
-#: assets/js/editor-product.js:172
+#: assets/js/editor-product.js:178
 msgid "How this product is sold."
 msgstr ""
 
-#: assets/js/editor-product.js:177
+#: assets/js/editor-product.js:183
 msgid "Custom Unit"
 msgstr ""
 
-#: assets/js/editor-product.js:182
+#: assets/js/editor-product.js:188
 msgid "e.g. 4 oz bag"
 msgstr ""
 
-#: assets/js/editor-product.js:196
+#: assets/js/editor-product.js:202
 msgid "Heirloom variety, cold-hardy. No-till grown."
 msgstr ""
 
-#: assets/js/editor-product.js:200
+#: assets/js/editor-product.js:206
 msgid "Shown on the product card and single product page."
 msgstr ""
 
-#: assets/js/editor-product.js:296
+#: assets/js/editor-product.js:302
 msgid "Link this product to grain origins or partner farms."
 msgstr ""
 
-#: assets/js/editor-product.js:349
+#: assets/js/editor-product.js:355
 msgid "— Add a source —"
 msgstr ""
 
-#: assets/js/editor-product.js:378
+#: assets/js/editor-product.js:384
 msgid "No sources created yet. Add them under Sources in the sidebar."
 msgstr ""
 
-#: assets/js/editor-product.js:445
+#: assets/js/editor-product.js:451
 msgid "Trade Details"
 msgstr ""
 
-#: assets/js/editor-product.js:631
+#: assets/js/editor-product.js:637
 msgid "Online Shop"
 msgstr ""
 
-#: assets/js/editor-product.js:636
+#: assets/js/editor-product.js:642
 msgid "Sold as"
 msgstr ""
 
-#: assets/js/editor-product.js:647
+#: assets/js/editor-product.js:653
 msgid "Choose a published WooCommerce product to show its price here, with a button to buy it."
 msgstr ""
 
-#: assets/js/editor-product.js:658
+#: assets/js/editor-product.js:664
 msgid "That shop product isn’t published, so visitors don’t see its price or a button."
 msgstr ""
 
-#: assets/js/editor-product.js:674
+#: assets/js/editor-product.js:680
 msgid "Edit sizes, prices and stock"
 msgstr ""
 
-#: assets/js/editor-product.js:675
+#: assets/js/editor-product.js:681
 msgid "Add a WooCommerce product"
 msgstr ""
 
-#: assets/js/editor-product.js:715
+#: assets/js/editor-product.js:721
 msgid "When a customer pre-orders this"
 msgstr ""
 
-#: assets/js/editor-product.js:719
+#: assets/js/editor-product.js:725
 msgid "Reserve only — pay at pickup"
 msgstr ""
 
-#: assets/js/editor-product.js:726
+#: assets/js/editor-product.js:732
 msgid "Take a deposit now"
 msgstr ""
 
-#: assets/js/editor-product.js:730
+#: assets/js/editor-product.js:736
 msgid "Take the full amount now"
 msgstr ""
 
-#: assets/js/editor-product.js:739
+#: assets/js/editor-product.js:745
 msgid "No money changes hands online. This is the default."
 msgstr ""
 
-#: assets/js/editor-product.js:743
-msgid "Raises a pending WooCommerce order and emails the customer a payment link."
+#: assets/js/editor-product.js:749
+msgid "The customer goes on to WooCommerce’s payment page when they order, and gets the link by email. It needs one clear price, like “$40”. With “market price” or “2 for $5” they are not asked to pay, and you arrange it with them."
 msgstr ""
 
-#: assets/js/editor-product.js:754
-msgid "Deposit is"
+#: assets/js/editor-product.js:766
+msgid "Payment settings"
 msgstr ""
 
-#: assets/js/editor-product.js:758
-msgid "A fixed amount per item"
-msgstr ""
-
-#: assets/js/editor-product.js:765
-msgid "A percentage of the line"
+#: assets/js/editor-product.js:771
+msgid "WooCommerce has no online payment method switched on, so nobody will be asked to pay for this yet. Cash on delivery does not count."
 msgstr ""
 
 #: assets/js/editor-product.js:783
+msgid "Deposit is"
+msgstr ""
+
+#: assets/js/editor-product.js:787
+msgid "A fixed amount per item"
+msgstr ""
+
+#: assets/js/editor-product.js:794
+msgid "A percentage of the line"
+msgstr ""
+
+#: assets/js/editor-product.js:812
 msgid "Percent to take now"
 msgstr ""
 
-#: assets/js/editor-product.js:784
+#: assets/js/editor-product.js:813
 msgid "Amount per item"
 msgstr ""
 
-#: assets/js/editor-product.js:797
+#: assets/js/editor-product.js:826
 msgid "A deposit above 100% is charged as the full amount."
 msgstr ""
 
-#: assets/js/editor-product.js:801
+#: assets/js/editor-product.js:830
 msgid "Multiplied by quantity — $50 on two items takes $100. A deposit above the item price is charged as the full amount."
 msgstr ""
 
-#: assets/js/editor-product.js:813
+#: assets/js/editor-product.js:842
 msgid "Pre-Order Payment"
 msgstr ""
 

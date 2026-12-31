@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace ProducerKit\PreOrder\Admin;
 
 use ProducerKit\PreOrder\Orders;
+use ProducerKit\PreOrder\Payments;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -104,6 +105,22 @@ function render_harvest_view(): void {
 					?>
 				</span>
 			</h2>
+			<?php if ( $group['unpaid_count'] ) : ?>
+				<p>
+					<?php
+					printf(
+						/* translators: %d: number of orders. */
+						esc_html( _n( 'Not counting %d order still waiting for payment. Confirm it to include it.', 'Not counting %d orders still waiting for payment. Confirm them to include them.', $group['unpaid_count'], 'producerkit' ) ),
+						(int) $group['unpaid_count'],
+					);
+					?>
+				</p>
+			<?php endif; ?>
+			<?php
+			if ( ! $group['items'] ) {
+				continue;
+			}
+			?>
 			<table class="widefat striped" style="max-width: 40em; margin-bottom: 1.5em;">
 				<thead>
 					<tr>
@@ -134,6 +151,91 @@ function render_harvest_view(): void {
 	}
 	</style>
 	<?php
+}
+
+/**
+ * What an order has paid and still owes, and what staff can do about it.
+ */
+function render_payment( array $order ): void {
+	$state = Payments\state( $order );
+
+	if ( null === $state ) {
+		echo 'cancelled' === $order['status'] ? '—' : esc_html__( 'At pickup', 'producerkit' );
+		return;
+	}
+
+	if ( '' !== $state['problem'] ) {
+		printf(
+			'<span style="color:#b32d2e;">%s</span> %s',
+			esc_html__( 'Not asked for online:', 'producerkit' ),
+			esc_html( $state['problem'] )
+		);
+		return;
+	}
+
+	foreach ( [ 'now', 'later' ] as $which ) {
+		if ( null === $state[ $which ] ) {
+			continue;
+		}
+
+		echo esc_html( part_label( $which, $state[ $which ] ) );
+		if ( '' !== $state[ $which ]['shop_url'] ) {
+			printf( ' <a href="%s">%s</a>', esc_url( $state[ $which ]['shop_url'] ), esc_html__( 'View', 'producerkit' ) );
+		}
+		echo '<br>';
+	}
+
+	if ( $state['unpriced'] ) {
+		printf(
+			/* translators: %s: comma-separated list of products. */
+			esc_html__( 'Not included, as they have no set price: %s', 'producerkit' ),
+			esc_html( implode( ', ', $state['unpriced'] ) )
+		);
+		echo '<br>';
+	}
+
+	$which = Payments\outstanding( $state );
+	if ( '' === $which || 'cancelled' === $order['status'] || ! current_user_can( 'edit_others_posts' ) ) {
+		return;
+	}
+
+	$amount = $state[ $which ]['amount'];
+	?>
+	<span style="display:inline-flex;flex-wrap:wrap;gap:4px;margin-top:4px;">
+		<?php if ( Payments\DUE === $state[ $which ]['status'] ) : ?>
+			<button type="button" class="button button-small pkit-payment-action"
+				data-order-id="<?php echo (int) $order['id']; ?>" data-action="send_link" data-which="<?php echo esc_attr( $which ); ?>">
+				<?php echo $order['email'] ? esc_html__( 'Email payment link', 'producerkit' ) : esc_html__( 'Get payment link', 'producerkit' ); ?>
+			</button>
+		<?php endif; ?>
+		<button type="button" class="button button-small pkit-payment-action"
+			data-order-id="<?php echo (int) $order['id']; ?>" data-action="in_person" data-which="<?php echo esc_attr( $which ); ?>"
+			data-confirm="<?php /* translators: %s: amount of money. */ echo esc_attr( sprintf( __( 'Record that %s was paid in person? Any payment link you have sent will stop working.', 'producerkit' ), $amount ) ); ?>">
+			<?php esc_html_e( 'Paid in person', 'producerkit' ); ?>
+		</button>
+	</span>
+	<p class="pkit-payment-message" role="status" style="margin:4px 0 0;overflow-wrap:anywhere;"></p>
+	<?php
+}
+
+/**
+ * One part of a payment, as staff read it.
+ */
+function part_label( string $which, array $part ): string {
+	$label = 'now' === $which
+		/* translators: %s: amount of money. */
+		? sprintf( __( '%s up front:', 'producerkit' ), $part['amount'] )
+		/* translators: %s: amount of money. */
+		: sprintf( __( '%s balance:', 'producerkit' ), $part['amount'] );
+
+	$status = match ( $part['status'] ) {
+		Payments\PAID     => $part['in_person'] ? __( 'paid in person', 'producerkit' ) : __( 'paid online', 'producerkit' ),
+		Payments\WAITING  => __( 'waiting for it to arrive', 'producerkit' ),
+		Payments\REVERSED => __( 'cancelled or refunded in WooCommerce', 'producerkit' ),
+		default           => __( 'not paid', 'producerkit' ),
+	};
+
+	return $label . ' ' . $status;
 }
 
 function render_page(): void {
@@ -171,6 +273,9 @@ function render_page(): void {
 			]
 		)['total'];
 	}
+
+	// A column nobody could ever fill is left out.
+	$takes_payment = has_filter( 'pkit_preorder_payment' );
 
 	$rest_base = esc_url_raw( rest_url( 'producerkit/v1' ) );
 	$nonce     = wp_create_nonce( 'wp_rest' );
@@ -212,13 +317,16 @@ function render_page(): void {
 					<th><?php esc_html_e( 'Customer', 'producerkit' ); ?></th>
 					<th><?php esc_html_e( 'Items', 'producerkit' ); ?></th>
 					<th><?php esc_html_e( 'Location', 'producerkit' ); ?></th>
+					<?php if ( $takes_payment ) : ?>
+						<th><?php esc_html_e( 'Payment', 'producerkit' ); ?></th>
+					<?php endif; ?>
 					<th><?php esc_html_e( 'Status', 'producerkit' ); ?></th>
 					<th><?php esc_html_e( 'Actions', 'producerkit' ); ?></th>
 				</tr>
 			</thead>
 			<tbody>
 				<?php if ( ! $result['orders'] ) : ?>
-					<tr><td colspan="6"><?php esc_html_e( 'No pre-orders yet.', 'producerkit' ); ?></td></tr>
+					<tr><td colspan="<?php echo $takes_payment ? 7 : 6; ?>"><?php esc_html_e( 'No pre-orders yet.', 'producerkit' ); ?></td></tr>
 				<?php endif; ?>
 				<?php foreach ( $result['orders'] as $order ) : ?>
 					<tr data-pkit-order="<?php echo (int) $order['id']; ?>">
@@ -250,6 +358,9 @@ function render_page(): void {
 							<?php endif; ?>
 						</td>
 						<td><?php echo esc_html( $order['location_name'] ?: '—' ); ?></td>
+						<?php if ( $takes_payment ) : ?>
+							<td class="pkit-preorder-payment"><?php render_payment( $order ); ?></td>
+						<?php endif; ?>
 						<td class="pkit-preorder-status"><?php echo esc_html( status_label( $order['status'] ) ); ?></td>
 						<td>
 							<?php foreach ( next_actions()[ $order['status'] ] ?? [] as $next ) : ?>
@@ -274,6 +385,42 @@ function render_page(): void {
 		var restBase = <?php echo wp_json_encode( $rest_base ); ?>;
 		var nonce    = <?php echo wp_json_encode( $nonce ); ?>;
 
+		var failed   = <?php echo wp_json_encode( __( 'Could not update the pre-order.', 'producerkit' ) ); ?>;
+
+		document.addEventListener( 'click', function ( event ) {
+			var button = event.target.closest( '.pkit-payment-action' );
+			if ( ! button || ( button.dataset.confirm && ! window.confirm( button.dataset.confirm ) ) ) return;
+
+			var message = button.closest( 'td' ).querySelector( '.pkit-payment-message' );
+			button.disabled = true;
+			message.textContent = '';
+
+			fetch( restBase + '/preorders/' + button.dataset.orderId + '/payment', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': nonce },
+				body: JSON.stringify( { action: button.dataset.action, which: button.dataset.which } ),
+			} )
+				.then( function ( r ) { return r.json().then( function ( d ) { return { ok: r.ok, data: d }; } ); } )
+				.then( function ( result ) {
+					if ( result.ok && button.dataset.action === 'in_person' ) {
+						window.location.reload();
+						return;
+					}
+
+					message.textContent = result.data.message || failed;
+					if ( result.ok && ! result.data.emailed ) {
+						var link = document.createElement( 'a' );
+						link.href = link.textContent = result.data.pay_url;
+						message.append( ' ', link );
+					}
+					button.disabled = false;
+				} )
+				.catch( function () {
+					message.textContent = failed;
+					button.disabled = false;
+				} );
+		} );
+
 		document.addEventListener( 'click', function ( event ) {
 			var button = event.target.closest( '.pkit-preorder-action' );
 			if ( ! button ) return;
@@ -292,12 +439,12 @@ function render_page(): void {
 					if ( result.ok ) {
 						window.location.reload();
 					} else {
-						alert( result.data.message || 'Could not update the pre-order.' );
+						alert( result.data.message || failed );
 						button.disabled = false;
 					}
 				} )
 				.catch( function () {
-					alert( 'Could not update the pre-order.' );
+					alert( failed );
 					button.disabled = false;
 				} );
 		} );

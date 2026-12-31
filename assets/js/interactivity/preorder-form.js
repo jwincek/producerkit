@@ -5,7 +5,7 @@
 import { store, getContext } from '@wordpress/interactivity';
 import { NAMESPACE } from '../store.js';
 
-store( NAMESPACE, {
+const { state } = store( NAMESPACE, {
 	state: {
 		/**
 		 * Where the customer can view or cancel this order.
@@ -25,6 +25,26 @@ store( NAMESPACE, {
 				'__TOKEN__',
 				encodeURIComponent( ctx.token )
 			);
+		},
+
+		/**
+		 * Whether anything chosen so far is paid for before pickup.
+		 */
+		get paysUpFront() {
+			const ctx = getContext();
+
+			return ( ctx.paidUpFront || [] ).some(
+				( productId ) => ctx.items[ productId ] > 0
+			);
+		},
+
+		// One of three labels shows on the button. A directive can negate a
+		// value but not combine two, so each label asks its own question.
+		get hidesPlainSubmit() {
+			return getContext().submitting || state.paysUpFront;
+		},
+		get hidesPaySubmit() {
+			return getContext().submitting || ! state.paysUpFront;
 		},
 	},
 
@@ -113,7 +133,14 @@ store( NAMESPACE, {
 					return;
 				}
 				ctx.token = data.order?.token || '';
+				ctx.payNote = data.payment?.note || ctx.payNote;
+				ctx.payUrl = data.payment?.pay_url || '';
 				ctx.submitted = true;
+
+				if ( ctx.payUrl ) {
+					// The panel stays behind for anyone who comes back.
+					window.location.assign( ctx.payUrl );
+				}
 			} catch ( err ) {
 				ctx.error = 'Could not reach the server. Please try again.';
 				ctx.submitting = false;

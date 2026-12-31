@@ -393,6 +393,10 @@ add_action(
 						// in which case its bootstrap returns early and any
 						// payment control would be inert.
 						'hasWooCommerce' => class_exists( '\\WooCommerce' ),
+						// And distinct again from being able to charge: a new
+						// store has no payment method switched on.
+						'takesPayments'  => function_exists( '\\ProducerKit\\WooCommerce\\Checkout\\can_take_payment' )
+							&& \ProducerKit\WooCommerce\Checkout\can_take_payment(),
 						// What this trade calls a quote-then-make job, so the
 						// request form's placeholder does not tell a beekeeper
 						// to "commission a piece".

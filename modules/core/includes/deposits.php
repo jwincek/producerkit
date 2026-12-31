@@ -57,6 +57,17 @@ function for_product( int $product_id ): array {
 }
 
 /**
+ * Whether a policy asks for anything before pickup.
+ *
+ * A deposit of nothing is a reservation, whatever the setting says.
+ */
+function asks_now( array $policy ): bool {
+	$mode = (string) ( $policy['mode'] ?? MODE_NONE );
+
+	return MODE_FULL === $mode || ( MODE_DEPOSIT === $mode && (float) ( $policy['value'] ?? 0 ) > 0 );
+}
+
+/**
  * Split one order line into what is due now and what is due at pickup.
  *
  * The two halves always sum to the line total exactly. The balance is derived
@@ -126,8 +137,8 @@ function split_line( float $line_total, array $policy ): array {
 /**
  * A human sentence describing what a line will collect.
  *
- * Used on the product page and in the pre-order confirmation, so a customer
- * knows before submitting that money is expected and roughly how much.
+ * Shown beside the product on the pre-order form, so a customer knows before
+ * submitting that money is expected and roughly how much.
  */
 function describe( array $policy ): string {
 	$mode = (string) ( $policy['mode'] ?? MODE_NONE );
@@ -136,7 +147,7 @@ function describe( array $policy ): string {
 		return __( 'Paid in full when you order.', 'producerkit' );
 	}
 
-	if ( MODE_DEPOSIT !== $mode || ( (float) ( $policy['value'] ?? 0 ) ) <= 0 ) {
+	if ( ! asks_now( $policy ) ) {
 		return '';
 	}
 

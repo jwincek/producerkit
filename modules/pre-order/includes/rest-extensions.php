@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace ProducerKit\PreOrder\REST;
 
 use ProducerKit\PreOrder\Orders;
+use ProducerKit\PreOrder\Payments;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -169,6 +170,7 @@ function create( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 		[
 			'message' => __( 'Pre-order received! We\'ll have it ready for pickup.', 'producerkit' ),
 			'order'   => $order,
+			'payment' => Payments\for_customer( $order ),
 		],
 		201
 	);
@@ -179,7 +181,7 @@ function show( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 	if ( ! $order ) {
 		return new \WP_Error( 'not_found', __( 'Pre-order not found.', 'producerkit' ), [ 'status' => 404 ] );
 	}
-	return new \WP_REST_Response( $order );
+	return new \WP_REST_Response( $order + [ 'payment' => Payments\for_customer( $order ) ] );
 }
 
 function cancel( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {

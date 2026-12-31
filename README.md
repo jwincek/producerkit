@@ -156,9 +156,11 @@ Core knows nothing about this module: it exposes filters, chiefly `pkit_taxonomy
 
 ### Pre-Orders
 
-Cartless reservations for collection. A visitor picks products and a pickup date; no money moves through the plugin, so payment happens at the counter or through one of the location's payment links.
+Cartless reservations for collection. A visitor picks products and a pickup date, and pays at the counter or through one of the location's payment links.
 
-Pickup dates are validated against data other modules already hold — the location's weekly schedule, its season dates, and its blackout dates — so the form cannot offer a day the stand is shut. The **Harvest List** aggregates active orders per pickup date into per-product totals: what to have ready, and how much.
+This module takes no money itself. It asks what a product costs up front through `pkit_preorder_terms`, and where an order's payment stands through `pkit_preorder_payment`, and the WooCommerce module answers. `PreOrder\Payments` is the only thing that reads those answers, so the form, the customer's page, the emails, the orders screen and the harvest list can't disagree. When nothing answers, every order is paid at pickup.
+
+Pickup dates are validated against data other modules already hold — the location's weekly schedule, its season dates, and its blackout dates — so the form cannot offer a day the stand is shut. The **Harvest List** aggregates active orders per pickup date into per-product totals: what to have ready, and how much. An order that hasn't paid the money that holds it is counted separately until it does, or until staff confirm it by hand.
 
 Shares the request substrate in `Core\Requests` with RSVPs and commissions: salted IP hashing, honeypot, spam-guard delegation, token issue.
 
@@ -182,11 +184,13 @@ The compatibility layer. Everything else works with no store at all — a pre-or
 
 It is the one module that starts off. The owner switches it on from the dashboard's Modules table, whether or not WooCommerce was there first. The starting choice is stored in `pkit_disabled_modules` on the first request, before modules load. A site updating from 2.9.1 or earlier keeps the module on if it has already run there with WooCommerce, which `pkit_wc_settlement_db_version` records.
 
-Both request tables gain four columns (`settlement`, `wc_order_id`, `wc_product_id`, `settled_at`), added only when the module runs, so a site that never installs WooCommerce never grows them. `settlement` defaults to `direct`, so switching the module on never reclassifies an existing request.
+Both request tables gain columns for this, listed in `Settlement\columns()`. They are added only when the module runs, so a site that never installs WooCommerce never grows them. `settlement` defaults to `direct`, so switching the module on never reclassifies an existing request.
 
-- **A commission becomes** a hidden product at the quoted price plus a pending order, and the customer gets a pay link. Hidden, not published — "Dana's walnut bowl, $185" is not something another customer should be able to find and buy.
-- **A pre-order is priced** from the catalogue. Catalogue prices are free text on purpose ("$4/bunch", "market price"), so any line that does not parse to a clean number **refuses the whole checkout and names the product** rather than guessing — "2 for $5" reads as 2.00, and charging that would undercharge silently.
-- **Payment flows one way.** WooCommerce is the authority on whether money arrived; the request follows. A paid commission moves to In Progress through the same transition table everything else uses, so it cannot resurrect a cancelled one. A refund deliberately does *not* cancel the request — that is a human's call.
+- **A commission becomes** a hidden product at the quoted price plus a pending order, whose pay link the maker sends. Hidden, not published — "Dana's walnut bowl, $185" is not something another customer should be able to find and buy.
+- **A pre-order raises an order as it is placed**, when something on it asks for money up front, and the customer is sent straight to WooCommerce's payment page. Paying it confirms the pre-order. The balance can be a second order, raised when staff send a link, or marked as paid in person, which switches that link off.
+- **A pre-order is priced** from the catalogue. Catalogue prices are free text on purpose ("$4/bunch", "market price"), so a line to be charged for that does not parse to a clean number **refuses the whole checkout and names the product** rather than guessing — "2 for $5" reads as 2.00, and charging that would undercharge silently. The pre-order itself still stands, and staff are told why no payment was asked for. A line that is only reserved can have any price at all.
+- **What was agreed is what is owed.** The split is stored with the order, so changing a deposit later changes nothing already placed.
+- **Payment flows one way.** WooCommerce is the authority on whether money arrived; the request follows. All that is written back to an order is that nobody should pay it any more, or that what it paid for has been collected. A paid commission moves to In Progress through the same transition table everything else uses, so it cannot resurrect a cancelled one. A refund deliberately does *not* cancel the request — that is a human's call.
 
 **Selling a product through the shop.** A pre-order is a reservation for pickup, with no sizes and no shipping. For anything that needs those, a product can point at a published WooCommerce product, stored in `_pkit_shop_product_id`. The shop is then the only place its price is kept: `Core\Shop\price_parts()` is what every price on the site is read through, and it puts the shop's price ahead of the typed one. The product's page gains a **Buy online** button, or "Sold out online".
 
@@ -280,7 +284,7 @@ All blocks follow WCAG 2.1 AA:
 
 ## REST API Endpoints
 
-All under `producerkit/v1`. 25 custom endpoints plus standard WP REST for each CPT.
+All under `producerkit/v1`. 26 custom endpoints plus standard WP REST for each CPT.
 
 ### Core
 | Method | Endpoint | Auth | Purpose |

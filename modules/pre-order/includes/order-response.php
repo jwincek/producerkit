@@ -23,6 +23,7 @@ namespace ProducerKit\PreOrder\OrderResponse;
 use ProducerKit\Core\LocalTime;
 use ProducerKit\Core\TokenPage;
 use ProducerKit\PreOrder\Orders;
+use ProducerKit\PreOrder\Payments;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -88,7 +89,10 @@ function maybe_render(): void {
 
 		TokenPage\render_unknown(
 			__( 'Your pre-order is cancelled', 'producerkit' ),
-			__( 'Thank you for letting us know — nothing will be set aside. You are welcome to order again any time.', 'producerkit' )
+			trim(
+				__( 'Thank you for letting us know — nothing will be set aside. You are welcome to order again any time.', 'producerkit' )
+				. ' ' . implode( ' ', Payments\sentences( array_merge( (array) $order, [ 'status' => 'cancelled' ] ) ) )
+			)
 		);
 	}
 
@@ -101,6 +105,9 @@ function maybe_render(): void {
 function render_order( string $token, array $order ): void {
 	$cancellable = in_array( (string) $order['status'], [ 'pending', 'confirmed' ], true );
 	$location    = (int) ( $order['location_id'] ?? 0 ) > 0 ? get_post( (int) $order['location_id'] ) : null;
+	$state       = Payments\state( $order );
+	$sentences   = 'picked_up' === $order['status'] && null === $state ? [] : Payments\sentences( $order );
+	$pay_url     = Payments\pay_url( $state );
 
 	ob_start();
 	?>
@@ -130,8 +137,27 @@ function render_order( string $token, array $order ): void {
 		</dd>
 
 		<dt><?php esc_html_e( 'Status', 'producerkit' ); ?></dt>
-		<dd><?php echo esc_html( status_label( (string) $order['status'] ) ); ?></dd>
+		<dd><?php echo esc_html( status_label( (string) $order['status'], Payments\is_unpaid( $state ) ) ); ?></dd>
+
+		<?php if ( $sentences ) : ?>
+			<dt><?php esc_html_e( 'Payment', 'producerkit' ); ?></dt>
+			<dd><?php echo esc_html( implode( ' ', $sentences ) ); ?></dd>
+		<?php endif; ?>
 	</dl>
+
+	<?php if ( '' !== $pay_url ) : ?>
+		<p style="margin:1.5em 0;">
+			<a class="wp-element-button" href="<?php echo esc_url( $pay_url ); ?>">
+				<?php
+				printf(
+					/* translators: %s: amount of money. */
+					esc_html__( 'Pay %s', 'producerkit' ),
+					esc_html( $state[ Payments\outstanding( $state ) ]['amount'] )
+				);
+				?>
+			</a>
+		</p>
+	<?php endif; ?>
 
 	<?php if ( ! empty( $order['items'] ) ) : ?>
 		<table class="pkit-preorder__items" style="width:100%;border-collapse:collapse;margin:1em 0;">
@@ -146,7 +172,7 @@ function render_order( string $token, array $order ): void {
 						<?php endif; ?>
 					</td>
 					<td style="padding:.4em 0;border-bottom:1px solid rgba(0,0,0,.1);text-align:right;">
-						<?php echo esc_html( (string) $item['price'] ); ?>
+						<?php echo esc_html( Payments\price_label( $item ) ); ?>
 					</td>
 				</tr>
 			<?php endforeach; ?>
@@ -157,12 +183,19 @@ function render_order( string $token, array $order ): void {
 	<?php if ( $cancellable ) : ?>
 		<form method="post" class="pkit-preorder__actions">
 			<?php wp_nonce_field( 'pkit_preorder_' . $token, 'pkit_token_nonce' ); ?>
-			<button type="submit" name="pkit_cancel_preorder" value="1" class="wp-element-button is-style-outline">
+			<?php // Plain, so it is never mistaken for the button that pays. ?>
+			<button type="submit" name="pkit_cancel_preorder" value="1" class="wp-element-button is-style-outline" style="background:none;color:inherit;border:1px solid currentColor;">
 				<?php esc_html_e( 'Cancel this order', 'producerkit' ); ?>
 			</button>
 		</form>
 		<p style="opacity:.75;font-size:.9em;">
-			<?php esc_html_e( 'Cancelling early means nothing is picked or set aside for you. There is nothing to pay either way.', 'producerkit' ); ?>
+			<?php
+			echo esc_html(
+				Payments\has_paid( $state )
+					? __( 'Cancelling does not refund what you have paid. We will be in touch about that.', 'producerkit' )
+					: __( 'Cancelling early means nothing is picked or set aside for you. There is nothing to pay if you do.', 'producerkit' )
+			);
+			?>
 		</p>
 	<?php else : ?>
 		<p style="opacity:.75;">
@@ -179,8 +212,15 @@ function render_order( string $token, array $order ): void {
  *
  * Deliberately not the admin's vocabulary: "picked_up" is a database value and
  * "Collected" is what a person says.
+ *
+ * @param bool $unpaid Whether the order is waiting for the money that holds it,
+ *                     when "we will confirm shortly" would not be true.
  */
-function status_label( string $status ): string {
+function status_label( string $status, bool $unpaid = false ): string {
+	if ( $unpaid && 'pending' === $status ) {
+		return __( 'Received — waiting for payment', 'producerkit' );
+	}
+
 	return match ( $status ) {
 		'pending'   => __( 'Received — we will confirm shortly', 'producerkit' ),
 		'confirmed' => __( 'Confirmed', 'producerkit' ),

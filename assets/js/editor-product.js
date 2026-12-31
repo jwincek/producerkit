@@ -38,6 +38,7 @@
 	const TextareaControl = wp.components.TextareaControl;
 	const SelectControl = wp.components.SelectControl;
 	const Button = wp.components.Button;
+	const Notice = wp.components.Notice;
 	const FormTokenField = wp.components.FormTokenField;
 	const ComboboxControl = wp.components.ComboboxControl;
 	const useDispatch = wp.data.useDispatch;
@@ -60,6 +61,11 @@
 			!! settings.hasWooCommerce &&
 			modules.indexOf( 'woocommerce' ) !== -1
 		);
+	}
+
+	/** Whether WooCommerce has a way to charge a customer online. */
+	function takesPayments() {
+		return !! ( window.pkitSettings || {} ).takesPayments;
 	}
 
 	/**
@@ -741,11 +747,34 @@
 								'producerkit'
 						  )
 						: __(
-								'Raises a pending WooCommerce order and emails the customer a payment link.',
+								'The customer goes on to WooCommerce’s payment page when they order, and gets the link by email. It needs one clear price, like “$40”. With “market price” or “2 for $5” they are not asked to pay, and you arrange it with them.',
 								'producerkit'
 						  ),
 			} ),
 		];
+
+		if ( mode !== 'none' && ! takesPayments() ) {
+			children.push(
+				el(
+					Notice,
+					{
+						key: 'no-gateway',
+						status: 'warning',
+						isDismissible: false,
+						actions: [
+							{
+								label: __( 'Payment settings', 'producerkit' ),
+								url: 'admin.php?page=wc-settings&tab=checkout',
+							},
+						],
+					},
+					__(
+						'WooCommerce has no online payment method switched on, so nobody will be asked to pay for this yet. Cash on delivery does not count.',
+						'producerkit'
+					)
+				)
+			);
+		}
 
 		if ( mode === 'deposit' ) {
 			children.push(

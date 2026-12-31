@@ -48,6 +48,8 @@ function to_plain_text( string $html ): string {
 	$text = $html;
 	// Convert links to "text (url)" format.
 	$text = preg_replace( '/<a[^>]+href="([^"]*)"[^>]*>([^<]*)<\/a>/', '$2 ($1)', $text );
+	// Cells in a row would otherwise run together: "Walnut Bowl$40.00".
+	$text = preg_replace( '/<\/td>\s*<td[^>]*>/', ' — ', $text );
 	// Convert block-level closers to line breaks.
 	$text = preg_replace( '/<\/p>/', "\n\n", $text );
 	$text = preg_replace( '/<\/tr>/', "\n", $text );
@@ -56,6 +58,9 @@ function to_plain_text( string $html ): string {
 	// Strip remaining tags and decode entities.
 	$text = wp_strip_all_tags( $text );
 	$text = html_entity_decode( $text, ENT_QUOTES, 'UTF-8' );
+	// A link shown as its own address only needs saying once. After decoding,
+	// because an ampersand is escaped differently in the two places.
+	$text = preg_replace( '~(https?://\S+) \(\1\)~', '$1', $text );
 	// Collapse excessive whitespace.
 	$text = preg_replace( '/\n{3,}/', "\n\n", $text );
 	return trim( $text );

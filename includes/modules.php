@@ -182,13 +182,39 @@ function usage( string $slug ): array {
 			}
 
 			$lines[] = __( 'Accepted quotes and pre-orders stop being sent to WooCommerce for payment. You would arrange payment directly instead.', 'producerkit' );
-			$lines   = array_merge( $lines, shop_link_usage() );
+			$lines   = array_merge( $lines, open_payment_usage(), shop_link_usage() );
 			break;
 	}
 
 	return [
 		'lines'      => $lines,
 		'holds_data' => $holds,
+	];
+}
+
+/**
+ * Pre-orders that have paid, or been asked to, and are still to be collected.
+ *
+ * Switching the module off hides that from everybody, so say so first.
+ *
+ * @return string[]
+ */
+function open_payment_usage(): array {
+	$count = function_exists( '\\ProducerKit\\WooCommerce\\Settlement\\open_payments' )
+		? \ProducerKit\WooCommerce\Settlement\open_payments()
+		: 0;
+
+	return $count < 1 ? [] : [
+		sprintf(
+			/* translators: %d: number of pre-orders. */
+			_n(
+				'%d pre-order still to be collected has paid online, or been asked to. Until you switch this back on, it will say that payment is at pickup.',
+				'%d pre-orders still to be collected have paid online, or been asked to. Until you switch this back on, they will say that payment is at pickup.',
+				$count,
+				'producerkit'
+			),
+			$count
+		),
 	];
 }
 

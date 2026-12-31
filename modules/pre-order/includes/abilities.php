@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace ProducerKit\PreOrder\Abilities;
 
 use ProducerKit\PreOrder\Orders;
+use ProducerKit\PreOrder\Payments;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -71,7 +72,7 @@ add_action(
 			'producerkit/create-preorder',
 			[
 				'label'               => __( 'Create Pre-Order', 'producerkit' ),
-				'description'         => __( 'Place a pay-at-pickup pre-order for farm products: product lines with quantities, a pickup date within the next month, and contact details. Returns a cancellation token.', 'producerkit' ),
+				'description'         => __( 'Place a pre-order for pickup: product lines with quantities, a pickup date within the next month, and contact details. Returns a cancellation token and what to tell the customer about payment, with a link to pay when a product asks for a deposit or full payment up front.', 'producerkit' ),
 				'category'            => 'producerkit-preorders',
 				'execute_callback'    => function ( array $input ): array {
 					$result = Orders\create_order( $input );
@@ -84,6 +85,7 @@ add_action(
 					return [
 						'success' => true,
 						'order'   => $result,
+						'payment' => Payments\for_customer( $result ),
 					];
 				},
 				'input_schema'        => [
@@ -119,7 +121,7 @@ add_action(
 						],
 						'email'       => [
 							'type'        => 'string',
-							'description' => 'Optional email for confirmation.',
+							'description' => 'Email for confirmation. Required when a product is paid for up front.',
 						],
 						'phone'       => [
 							'type'        => 'string',
@@ -138,6 +140,19 @@ add_action(
 						'success' => [ 'type' => 'boolean' ],
 						'message' => [ 'type' => 'string' ],
 						'order'   => ORDER_SCHEMA,
+						'payment' => [
+							'type'       => 'object',
+							'properties' => [
+								'note'    => [
+									'type'        => 'string',
+									'description' => 'What to tell the customer about paying.',
+								],
+								'pay_url' => [
+									'type'        => 'string',
+									'description' => 'Where to pay now, or empty when nothing is due online.',
+								],
+							],
+						],
 					],
 				],
 				'permission_callback' => '__return_true',
@@ -230,6 +245,10 @@ add_action(
 							'location_id'   => [ 'type' => 'integer' ],
 							'location_name' => [ 'type' => 'string' ],
 							'order_count'   => [ 'type' => 'integer' ],
+							'unpaid_count'  => [
+								'type'        => 'integer',
+								'description' => 'Orders still waiting for payment, not included in the totals.',
+							],
 							'items'         => [
 								'type'  => 'array',
 								'items' => [
