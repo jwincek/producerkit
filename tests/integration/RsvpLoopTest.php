@@ -42,6 +42,23 @@ final class RsvpLoopTest extends WP_UnitTestCase {
 		);
 	}
 
+	/* ── The button ───────────────────────────────────────────── */
+
+	/** Its text was filled in by the page's script, which only knew the usual words. */
+	public function test_the_button_says_what_the_owner_wrote(): void {
+		$event = $this->an_event();
+		$block = '<!-- wp:producerkit/event-card {"eventId":' . $event . '} /-->';
+		$words = static function () use ( $block ): string {
+			preg_match( '#<button[^>]*pkit-event-card__rsvp-btn.*?</button>#s', do_blocks( $block ), $button );
+			return trim( (string) preg_replace( '#<span[^>]*\shidden.*?</span>|<[^>]+>|\s+#s', ' ', $button[0] ?? '' ) );
+		};
+
+		$this->assertSame( 'I&#039;m coming!', $words() );
+
+		update_post_meta( $event, '_pkit_rsvp_label', 'Save me a seat' );
+		$this->assertSame( 'Save me a seat', $words() );
+	}
+
 	/* ── The guest gets a way back ────────────────────────────── */
 
 	public function test_a_guest_who_leaves_an_email_gets_a_confirmation_with_a_cancel_link(): void {

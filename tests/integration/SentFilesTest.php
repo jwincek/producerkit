@@ -27,8 +27,7 @@ final class SentFilesTest extends WP_UnitTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
-		SpamGuardHandoffTest::$asked  = [];
-		SpamGuardHandoffTest::$answer = null;
+		SpamGuardStandIn::reset();
 
 		$this->uploads = get_temp_dir() . 'pkit-' . wp_generate_password( 12, false );
 		wp_mkdir_p( $this->uploads );
@@ -37,7 +36,7 @@ final class SentFilesTest extends WP_UnitTestCase {
 	}
 
 	public function tear_down(): void {
-		SpamGuardHandoffTest::$answer = null;
+		SpamGuardStandIn::reset();
 		WP_Filesystem();
 		$GLOBALS['wp_filesystem']->rmdir( $this->uploads, true );
 		parent::tear_down();
@@ -237,7 +236,7 @@ final class SentFilesTest extends WP_UnitTestCase {
 		$this->assertSame( $code, $result->get_error_code() );
 		$this->assertSame( $before, Store\list_commissions()['total'] );
 		$this->assertSame( [], $this->kept() );
-		$this->assertSame( [], SpamGuardHandoffTest::$asked, 'Or the next try would be a repeat.' );
+		$this->assertSame( [], SpamGuardStandIn::$asked, 'Or the next try would be a repeat.' );
 	}
 
 	public static function unwanted(): array {
@@ -302,12 +301,12 @@ final class SentFilesTest extends WP_UnitTestCase {
 	}
 
 	public function test_spam_leaves_nothing_behind(): void {
-		SpamGuardHandoffTest::$answer = new WP_Error( 'honeypot_failed', 'Submission rejected.' );
+		SpamGuardStandIn::$answer = new WP_Error( 'honeypot_failed', 'Submission rejected.' );
 
 		$this->assertWPError( $this->submit( [ 'links' => 'example.com' ], [ 'cheap-pills.gif' => self::GIF ] ) );
 		$this->assertSame( [], $this->kept() );
 
-		$content = SpamGuardHandoffTest::$asked[0][0]['content'];
+		$content = SpamGuardStandIn::$asked[0][0]['content'];
 		$this->assertSame( "A logo for a bakery.\nhttps://example.com\ncheap-pills.gif", $content, 'Links and names are words too.' );
 	}
 

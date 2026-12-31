@@ -188,7 +188,8 @@ function render_event_card( array $event, bool $show_image, bool $show_rsvp, boo
 
 					<div data-wp-bind--hidden="context.rsvpSubmitted">
 						<?php if ( ! $rsvp['closed'] && ! $rsvp['is_full'] ) : ?>
-							<div class="pkit-event-card__rsvp-form" role="group" aria-label="<?php esc_attr_e( 'RSVP form', 'producerkit' ); ?>">
+							<?php /* translators: %s: event title. */ ?>
+							<form class="pkit-event-card__rsvp-form" data-wp-on--submit="actions.submitRsvp" aria-label="<?php echo esc_attr( sprintf( __( 'RSVP for %s', 'producerkit' ), $event['title'] ) ); ?>">
 								<div class="pkit-event-card__rsvp-field">
 									<label for="<?php echo esc_attr( $uid ); ?>-name" class="screen-reader-text">
 										<?php esc_html_e( 'Your name', 'producerkit' ); ?>
@@ -229,24 +230,19 @@ function render_event_card( array $event, bool $show_image, bool $show_rsvp, boo
 										name="website"
 										autocomplete="off"
 										tabindex="-1"
-										data-wp-on--input="actions.updateHoneypot"
 									>
 								</div>
+								<?php \ProducerKit\Core\Requests\print_spam_guard_fields(); ?>
 
 								<button
-									type="button"
+									type="submit"
 									class="pkit-event-card__rsvp-btn wp-element-button"
-									data-wp-on--click="actions.submitRsvp"
 									data-wp-bind--disabled="context.submitting"
-									data-wp-text="state.rsvpButtonText"
 								>
-								<?php
-								echo esc_html(
-									get_post_meta( $id, '_pkit_rsvp_label', true ) ?: __( "I'm coming!", 'producerkit' )
-								);
-								?>
+									<span data-wp-bind--hidden="context.submitting"><?php echo esc_html( get_post_meta( $id, '_pkit_rsvp_label', true ) ?: __( "I'm coming!", 'producerkit' ) ); ?></span>
+									<span data-wp-bind--hidden="!context.submitting" hidden><?php esc_html_e( 'Sending…', 'producerkit' ); ?></span>
 								</button>
-							</div>
+							</form>
 							<p class="pkit-event-card__rsvp-error"
 								role="alert"
 								data-wp-text="context.rsvpError"

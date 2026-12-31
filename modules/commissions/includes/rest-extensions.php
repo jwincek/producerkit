@@ -27,6 +27,7 @@ namespace ProducerKit\Commissions\REST;
 use ProducerKit\Commissions\Files;
 use ProducerKit\Commissions\Payments;
 use ProducerKit\Commissions\Store;
+use ProducerKit\Core\Requests;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -165,12 +166,7 @@ function create_args(): array {
 		'files_key'    => [ 'type' => 'string' ],
 		// Honeypot. Named for what a bot expects to see, not what it does.
 		'website'      => [ 'type' => 'string' ],
-	] + array_fill_keys(
-		// Onsite Spam Guard's hidden fields, under the names it publishes. Its
-		// trap box usually comes under another one, which it finds for itself.
-		\ProducerKit\Core\Requests\spam_guard_fields(),
-		[ 'type' => 'string' ]
-	);
+	] + Requests\spam_guard_args();
 }
 
 /**
@@ -208,14 +204,7 @@ function create( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 		'files'        => $request->get_file_params()['files'] ?? null,
 		'files_key'    => (string) $request->get_param( 'files_key' ),
 		'honeypot'     => (string) $request->get_param( 'website' ),
-	];
-
-	foreach ( \ProducerKit\Core\Requests\spam_guard_fields() as $field ) {
-		$value = $request->get_param( $field );
-		if ( null !== $value ) {
-			$data[ $field ] = (string) $value;
-		}
-	}
+	] + Requests\sent_spam_guard_fields( $request );
 
 	$result = Store\create( $data );
 

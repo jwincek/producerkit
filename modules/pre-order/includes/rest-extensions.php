@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace ProducerKit\PreOrder\REST;
 
+use ProducerKit\Core\Requests;
 use ProducerKit\PreOrder\Orders;
 use ProducerKit\PreOrder\Payments;
 
@@ -64,7 +65,7 @@ function register_routes(): void {
 						'type'    => 'string',
 						'default' => '',
 					], // honeypot
-				],
+				] + Requests\spam_guard_args(),
 			],
 			[
 				'methods'             => \WP_REST_Server::READABLE,
@@ -158,11 +159,12 @@ function create( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 			'phone'       => (string) $request->get_param( 'phone' ),
 			'note'        => (string) $request->get_param( 'note' ),
 			'honeypot'    => (string) $request->get_param( 'website' ),
-		]
+		] + Requests\sent_spam_guard_fields( $request )
 	);
 
 	if ( is_wp_error( $order ) ) {
-		$order->add_data( [ 'status' => 400 ] );
+		// The spam plugin brings a status of its own.
+		$order->add_data( [ 'status' => (int) ( $order->get_error_data()['status'] ?? 400 ) ] );
 		return $order;
 	}
 

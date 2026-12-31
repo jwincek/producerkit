@@ -168,6 +168,16 @@
 	opacity: 0.75;
 }
 
+/* Fields for bots to fill in. Out of sight, and not display: none, which some
+   of them know to skip. */
+.pkit-unseen {
+	position: absolute !important;
+	left: -9999px !important;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
+
 /* A browser gives buttons a font of its own. */
 :where(.pkit-avail-board, .pkit-event-list, .pkit-event-card) button {
 	font-family: inherit;

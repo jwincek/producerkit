@@ -116,6 +116,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   could not read. Its check on mouse and keyboard activity, if you had switched
   it on, was always sent blank too. Both work now.
 
+- **Pre-orders and RSVPs have the same protection.** Onsite Spam Guard was never
+  asked about pre-orders, and its trap was missing from both forms. Bookings and
+  orders sent by AI agents, which nobody has to sign in to make, went round it
+  completely. All of them are checked now.
+
+- **Booking a second event straight after the first works.** With Onsite Spam
+  Guard installed, it was refused as the same message sent twice. So was booking
+  again after cancelling.
+
+- An event's own **RSVP button** wording is shown. The button always said "I'm
+  coming!", whatever you had typed.
+
 - **A request that was sent back can be sent again at once.** Anything wrong with
   it is found before Onsite Spam Guard sees it. That plugin turns away the same
   message twice in a minute, so somebody who fixed a wrong date was told they

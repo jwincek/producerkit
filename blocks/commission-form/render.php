@@ -226,18 +226,7 @@ $wrapper = get_block_wrapper_attributes( [ 'class' => 'pkit-commission-form' ] )
 			<input type="text" id="<?php echo esc_attr( $uid ); ?>-website" name="website" tabindex="-1" autocomplete="off">
 		</p>
 
-		<?php
-		/*
-		 * Onsite Spam Guard adds its own signed token and timing fields when
-		 * it is installed. Absent, the honeypot and the server-side rate
-		 * limiter still apply.
-		 */
-		if ( function_exists( 'simple_spam_shield_field_markup' ) ) {
-			// Returns markup rather than echoing, and is the plugin's own
-			// trusted output.
-			echo simple_spam_shield_field_markup(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		}
-		?>
+		<?php \ProducerKit\Core\Requests\print_spam_guard_fields(); ?>
 
 		<p class="pkit-commission-form__actions">
 			<button type="submit" class="pkit-commission-form__submit wp-element-button">

@@ -13,12 +13,6 @@ use ProducerKit\Commissions\Store;
 
 final class SpamGuardHandoffTest extends WP_UnitTestCase {
 
-	/** @var array<int, array{0: array<string, mixed>, 1: string}> What the stand-in was asked, and about which form. */
-	public static array $asked = [];
-
-	/** What it answers, or null for yes. */
-	public static ?WP_Error $answer = null;
-
 	public static function set_up_before_class(): void {
 		parent::set_up_before_class();
 		require_once __DIR__ . '/onsite-spam-guard-stand-in.php';
@@ -26,16 +20,14 @@ final class SpamGuardHandoffTest extends WP_UnitTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
-		self::$asked  = [];
-		self::$answer = null;
+		SpamGuardStandIn::reset();
 
 		global $wpdb;
 		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '%pkit_commission_rate%'" );
 	}
 
 	public function tear_down(): void {
-		self::$asked  = [];
-		self::$answer = null;
+		SpamGuardStandIn::reset();
 		parent::tear_down();
 	}
 
@@ -66,10 +58,10 @@ final class SpamGuardHandoffTest extends WP_UnitTestCase {
 	public function test_it_is_shown_what_the_customer_wrote(): void {
 		$this->assertSame( 201, $this->send()->get_status() );
 
-		$this->assertCount( 1, self::$asked );
-		[ $fields, $context ] = self::$asked[0];
+		$this->assertCount( 1, SpamGuardStandIn::$asked );
+		[ $fields, $context ] = SpamGuardStandIn::$asked[0];
 
-		$this->assertSame( 'commission', $context );
+		$this->assertSame( 'pkit_commission', $context );
 		$this->assertSame( 'A logo for a bakery.', $fields['content'] );
 		$this->assertSame( 'Dana Rivers', $fields['author'] );
 		$this->assertSame( 'dana@example.com', $fields['email'] );
@@ -88,7 +80,7 @@ final class SpamGuardHandoffTest extends WP_UnitTestCase {
 			]
 		);
 
-		$fields = self::$asked[0][0];
+		$fields = SpamGuardStandIn::$asked[0][0];
 
 		$this->assertArrayNotHasKey( 'simple_spam_shield_website_url', $fields, 'A blank here says the box was empty.' );
 		$this->assertSame( '1798749669.abc', $fields['simple_spam_shield_form_loaded'] );
@@ -98,12 +90,12 @@ final class SpamGuardHandoffTest extends WP_UnitTestCase {
 	public function test_a_trap_sent_under_its_published_name_is_passed_on(): void {
 		$this->send( [ 'simple_spam_shield_website_url' => 'http://spam.example' ] );
 
-		$this->assertSame( 'http://spam.example', self::$asked[0][0]['simple_spam_shield_website_url'] );
+		$this->assertSame( 'http://spam.example', SpamGuardStandIn::$asked[0][0]['simple_spam_shield_website_url'] );
 	}
 
 	public function test_what_it_refuses_is_not_kept(): void {
-		$before       = $this->total();
-		self::$answer = new WP_Error( 'honeypot_failed', 'Submission rejected.', [ 'status' => 403 ] );
+		$before                   = $this->total();
+		SpamGuardStandIn::$answer = new WP_Error( 'honeypot_failed', 'Submission rejected.', [ 'status' => 403 ] );
 
 		$response = $this->send();
 
@@ -120,7 +112,7 @@ final class SpamGuardHandoffTest extends WP_UnitTestCase {
 	 */
 	public function test_it_is_not_asked_about_a_request_that_is_going_back( array $mistake ): void {
 		$this->assertSame( 400, $this->send( $mistake )->get_status() );
-		$this->assertSame( [], self::$asked );
+		$this->assertSame( [], SpamGuardStandIn::$asked );
 
 		$this->assertSame( 201, $this->send()->get_status(), 'Put right, it goes through.' );
 	}
@@ -138,10 +130,10 @@ final class SpamGuardHandoffTest extends WP_UnitTestCase {
 	public function test_it_is_not_asked_once_a_connection_has_sent_too_many(): void {
 		add_filter( 'pkit_commission_rate_limit', fn () => 1 );
 		$this->send();
-		self::$asked = [];
+		SpamGuardStandIn::$asked = [];
 
 		$this->assertSame( 429, $this->send()->get_status() );
-		$this->assertSame( [], self::$asked );
+		$this->assertSame( [], SpamGuardStandIn::$asked );
 	}
 
 	/**
@@ -152,8 +144,8 @@ final class SpamGuardHandoffTest extends WP_UnitTestCase {
 		$contexts = apply_filters( 'simple_spam_shield_contexts', [ 'comment' => [ 'label' => 'Comments' ] ] );
 
 		$this->assertArrayHasKey( 'comment', $contexts, 'Nobody else is pushed out.' );
-		$this->assertSame( 'ProducerKit request form', $contexts['commission']['label'] );
-		$this->assertSame( 10, $contexts['commission']['defaults']['simple_spam_shield_link_limit_max'] );
+		$this->assertSame( 'ProducerKit request form', $contexts['pkit_commission']['label'] );
+		$this->assertSame( 10, $contexts['pkit_commission']['defaults']['simple_spam_shield_link_limit_max'] );
 	}
 
 	/**

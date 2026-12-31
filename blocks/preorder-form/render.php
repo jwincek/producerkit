@@ -64,7 +64,6 @@ $context = [
 	'allowedLabel'     => $days_label,
 	'blackouts'        => $constraints['blackouts'],
 	'note'             => '',
-	'_hp'              => '',
 	'submitting'       => false,
 	'submitted'        => false,
 	'error'            => '',
@@ -179,9 +178,9 @@ $wrapper_attrs = get_block_wrapper_attributes(
 			</p>
 			<p class="pkit-preorder-form__hp" aria-hidden="true">
 				<label for="<?php echo esc_attr( $form_id ); ?>-website"><?php esc_html_e( 'Website', 'producerkit' ); ?></label>
-				<input type="text" id="<?php echo esc_attr( $form_id ); ?>-website" tabindex="-1" autocomplete="off"
-						data-field="_hp" data-wp-on--input="actions.updateField">
+				<input type="text" id="<?php echo esc_attr( $form_id ); ?>-website" name="website" tabindex="-1" autocomplete="off">
 			</p>
+			<?php \ProducerKit\Core\Requests\print_spam_guard_fields(); ?>
 		</div>
 
 		<p class="pkit-preorder-form__error" role="alert" data-wp-bind--hidden="!context.error" data-wp-text="context.error" hidden></p>

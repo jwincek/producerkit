@@ -2,8 +2,8 @@
  * Pre-Order Form — Interactivity API view module.
  */
 
-import { store, getContext } from '@wordpress/interactivity';
-import { NAMESPACE } from '../store.js';
+import { store, getContext, withSyncEvent } from '@wordpress/interactivity';
+import { NAMESPACE, formPost } from '../store.js';
 
 const { state } = store( NAMESPACE, {
 	state: {
@@ -65,16 +65,14 @@ const { state } = store( NAMESPACE, {
 		updateField( event ) {
 			getContext()[ event.target.dataset.field ] = event.target.value;
 		},
-		*submit( event ) {
+		submit: withSyncEvent( function* ( event ) {
 			event.preventDefault();
 			const ctx = getContext();
+			const form = event.target;
 
-			const items = Object.keys( ctx.items ).map( ( productId ) => ( {
-				product_id: parseInt( productId, 10 ),
-				qty: ctx.items[ productId ],
-			} ) );
+			const chosen = Object.entries( ctx.items );
 
-			if ( ! items.length ) {
+			if ( ! chosen.length ) {
 				ctx.error = 'Please choose at least one product.';
 				return;
 			}
@@ -110,20 +108,23 @@ const { state } = store( NAMESPACE, {
 			ctx.submitting = true;
 			ctx.error = '';
 			try {
-				const response = yield fetch( `${ ctx.restBase }/preorders`, {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify( {
-						name: ctx.name.trim(),
-						email: ctx.email,
-						phone: ctx.phone,
-						pickup_date: ctx.pickupDate,
-						note: ctx.note,
-						location_id: ctx.locationId,
-						items,
-						website: ctx._hp || '',
-					} ),
+				const fields = {
+					name: ctx.name.trim(),
+					email: ctx.email,
+					phone: ctx.phone,
+					pickup_date: ctx.pickupDate,
+					note: ctx.note,
+					location_id: ctx.locationId,
+				};
+				chosen.forEach( ( [ productId, qty ], line ) => {
+					fields[ `items[${ line }][product_id]` ] = productId;
+					fields[ `items[${ line }][qty]` ] = qty;
 				} );
+
+				const response = yield fetch(
+					`${ ctx.restBase }/preorders`,
+					yield formPost( form, fields )
+				);
 				const data = yield response.json();
 				if ( ! response.ok ) {
 					ctx.error =
@@ -145,6 +146,6 @@ const { state } = store( NAMESPACE, {
 				ctx.error = 'Could not reach the server. Please try again.';
 				ctx.submitting = false;
 			}
-		},
+		} ),
 	},
 } );

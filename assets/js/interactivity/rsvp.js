@@ -9,17 +9,11 @@
  * overwrote the other's actions for both.
  */
 
-import { store, getContext } from '@wordpress/interactivity';
-import { NAMESPACE, request, json } from '../store.js';
+import { store, getContext, withSyncEvent } from '@wordpress/interactivity';
+import { NAMESPACE, request, formPost } from '../store.js';
 
 const { state } = store( NAMESPACE, {
 	state: {
-		/** Button label, which doubles as the in-flight indicator. */
-		get rsvpButtonText() {
-			const ctx = getContext();
-			return ctx.submitting ? 'Sending…' : "I'm coming!";
-		},
-
 		get rsvpSummaryText() {
 			const ctx = getContext();
 			let text = `${ ctx.headcount } people coming`;
@@ -43,16 +37,10 @@ const { state } = store( NAMESPACE, {
 			);
 		},
 
-		/**
-		 * Honeypot: bots fill this, people never see it.
-		 * @param event
-		 */
-		updateHoneypot( event ) {
-			getContext()._hp = event.target.value;
-		},
-
-		*submitRsvp() {
+		submitRsvp: withSyncEvent( function* ( event ) {
+			event.preventDefault();
 			const ctx = getContext();
+			const form = event.target;
 
 			if ( ! ctx.rsvpName.trim() ) {
 				ctx.rsvpError = 'Please enter your name.';
@@ -64,12 +52,11 @@ const { state } = store( NAMESPACE, {
 
 			const { ok, data } = yield request(
 				`/events/${ ctx.eventId }/rsvp`,
-				json( {
+				yield formPost( form, {
 					name: ctx.rsvpName.trim(),
 					email: ctx.rsvpEmail,
 					party_size: ctx.rsvpSize,
 					note: ctx.rsvpNote,
-					website: ctx._hp || '',
 				} )
 			);
 
@@ -87,7 +74,7 @@ const { state } = store( NAMESPACE, {
 			ctx.spotsLeft = data.summary?.spots_left ?? ctx.spotsLeft;
 			ctx.isFull = data.summary?.is_full ?? false;
 			ctx.submitting = false;
-		},
+		} ),
 
 		*cancelRsvp() {
 			const ctx = getContext();
