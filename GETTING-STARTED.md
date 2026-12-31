@@ -60,7 +60,7 @@ Everything downstream follows from it. Where a farm records a **Farm / Origin Na
 same three questions, in each trade's own words. The optional product fields
 only exist for trades that asked for them, so a farm never sees them at all
 and a potter gets **Clay Body**, **Glaze** and **Firing Method**. Even the word for a made-to-order request changes: a potter takes
-a **Commission**, a beekeeper answers an **Enquiry**, a grower takes a
+a **Commission**, a beekeeper answers an **Inquiry**, a grower takes a
 **Special Orders**.
 
 You can change it later and nothing is lost — switching a profile off leaves
@@ -198,7 +198,7 @@ For a **Product Card**, **Availability Badge** or **Event Card**, pick the item 
 ### Taking orders
 
 - **Pre-Order Form**: Visitors reserve products for a pickup date. See *Payments, QR Codes, and Pre-Orders* above.
-- **Request Form**: For things you make to order — a commission, an enquiry about bulk honey, a special order. Visitors describe what they want, you quote a price and a date, and they accept or decline from a link in their email. Needs the Commissions module. The form and its emails use your trade's own word for the job, so nobody is asked to "commission a piece" of honey.
+- **Request Form**: For things you make to order — a commission, an inquiry about bulk honey, a special order. Visitors describe what they want, you quote a price and a date, and they accept or decline from a link in their email. Needs the Commissions module. The form and its emails use your trade's own word for the job, so nobody is asked to "commission a piece" of honey.
 
 ---
 
@@ -230,12 +230,12 @@ The event will now appear in the Event List block and can be featured with an Ev
 
 ---
 
-## Step 7: Set Up a farmers market
+## Step 7: Set Up a Farmers Market
 
-If you're selling at a farmers market (starting May 2, 2026), create a second location:
+If you're also selling at a farmers market, create a second location:
 
 1. **ProducerKit → Locations → Add New**
-2. Title: `a farmers market`
+2. Title: the market's name, e.g. `Saturday Market`
 3. Location Type: **Farmers Market**
 4. Fill in the market's address and hours.
 5. Set the season dates for the market season.

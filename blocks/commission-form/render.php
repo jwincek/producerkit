@@ -126,7 +126,7 @@ $wrapper = get_block_wrapper_attributes( [ 'class' => 'pkit-commission-form' ] )
 		<p class="pkit-commission-form__field">
 			<label for="<?php echo esc_attr( $uid ); ?>-description"><?php esc_html_e( 'What would you like made?', 'producerkit' ); ?> <span aria-hidden="true">*</span></label>
 			<textarea id="<?php echo esc_attr( $uid ); ?>-description" name="description" rows="5" required
-				placeholder="<?php esc_attr_e( 'Size, colours, how it will be used, anything it has to match…', 'producerkit' ); ?>"></textarea>
+				placeholder="<?php esc_attr_e( 'Size, colors, how it will be used, anything it has to match…', 'producerkit' ); ?>"></textarea>
 		</p>
 
 		<?php if ( $budget ) : ?>

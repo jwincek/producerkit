@@ -3,7 +3,7 @@
  * What this trade calls a quote-then-make job.
  *
  * "Commission" is right for a potter and wrong for a beekeeper, who answers
- * an enquiry about bulk honey. These tests hold two lines: that the wording
+ * an inquiry about bulk honey. These tests hold two lines: that the wording
  * follows the active profile, and that nothing but the wording moved — the
  * type string, the table, the routes, the hooks and the ability names are
  * identifiers other people build against.
@@ -31,11 +31,11 @@ final class RequestVocabularyTest extends WP_UnitTestCase {
 		$this->assertSame( 'Commissions', Vocabulary\plural() );
 	}
 
-	public function test_a_beekeeper_answers_enquiries(): void {
+	public function test_a_beekeeper_answers_inquiries(): void {
 		$this->use_profile( 'beekeeping' );
 
-		$this->assertSame( 'Enquiry', Vocabulary\singular() );
-		$this->assertSame( 'Enquiries', Vocabulary\plural() );
+		$this->assertSame( 'Inquiry', Vocabulary\singular() );
+		$this->assertSame( 'Inquiries', Vocabulary\plural() );
 		$this->assertSame( 'Ask about bulk orders', Vocabulary\action() );
 	}
 
@@ -65,7 +65,7 @@ final class RequestVocabularyTest extends WP_UnitTestCase {
 	public function test_the_labelling_profile_decides_on_a_multi_profile_site(): void {
 		// The same rule every other name on the site already follows.
 		$this->use_profile( 'beekeeping', 'pottery' );
-		$this->assertSame( 'Enquiries', Vocabulary\plural() );
+		$this->assertSame( 'Inquiries', Vocabulary\plural() );
 
 		$this->use_profile( 'pottery', 'beekeeping' );
 		$this->assertSame( 'Commissions', Vocabulary\plural() );

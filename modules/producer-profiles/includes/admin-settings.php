@@ -156,7 +156,7 @@ function render_page(): void {
 			<?php if ( $can_site ) : ?>
 				<h2><?php esc_html_e( 'What this site makes', 'producerkit' ); ?></h2>
 				<p class="description" style="max-width:44em">
-					<?php esc_html_e( 'Tick every trade practised here. This decides which product fields exist and which vocabulary is suggested. Ticking more only ever adds — existing terms and products are never removed.', 'producerkit' ); ?>
+					<?php esc_html_e( 'Tick every trade practiced here. This decides which product fields exist and which vocabulary is suggested. Ticking more only ever adds — existing terms and products are never removed.', 'producerkit' ); ?>
 				</p>
 
 				<table class="form-table" role="presentation">
@@ -225,7 +225,7 @@ function render_page(): void {
 									<?php esc_html_e( 'Delete everything when the plugin is deleted', 'producerkit' ); ?>
 								</label>
 								<p class="description" style="max-width:44em">
-									<?php esc_html_e( 'Off by default, because deleting a plugin to troubleshoot something should not destroy a catalogue. Version numbers, scheduled jobs and rate-limit records are always cleaned up either way; this decides the rest — products, sources, locations, events, and the RSVPs, pre-orders and commissions that go with them.', 'producerkit' ); ?>
+									<?php esc_html_e( 'Off by default, because deleting a plugin to troubleshoot something should not destroy a catalog. Version numbers, scheduled jobs and rate-limit records are always cleaned up either way; this decides the rest — products, sources, locations, events, and the RSVPs, pre-orders and commissions that go with them.', 'producerkit' ); ?>
 								</p>
 								<p class="description" style="max-width:44em">
 									<strong><?php esc_html_e( 'There is no undo.', 'producerkit' ); ?></strong>
@@ -239,7 +239,7 @@ function render_page(): void {
 
 			<h2><?php esc_html_e( 'What you call things', 'producerkit' ); ?></h2>
 			<p class="description" style="max-width:44em">
-				<?php esc_html_e( 'When a site practises more than one trade the fields are shared, but the words need not be. Pick the trade you work in and the admin uses its vocabulary for you — everyone else keeps theirs.', 'producerkit' ); ?>
+				<?php esc_html_e( 'When a site practices more than one trade the fields are shared, but the words need not be. Pick the trade you work in and the admin uses its vocabulary for you — everyone else keeps theirs.', 'producerkit' ); ?>
 			</p>
 
 			<table class="form-table" role="presentation">
@@ -260,7 +260,7 @@ function render_page(): void {
 							</select>
 							<?php if ( count( $active ) < 2 ) : ?>
 								<p class="description">
-									<?php esc_html_e( 'Only matters once the site practises more than one trade.', 'producerkit' ); ?>
+									<?php esc_html_e( 'Only matters once the site practices more than one trade.', 'producerkit' ); ?>
 								</p>
 							<?php endif; ?>
 						</td>

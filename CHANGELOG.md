@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.10.0] - 2026-12-31
+
+### Security
+
+- Unpublished things stay unpublished. Anybody counting through IDs could read
+  a draft event in full and the availability of a product that isn't out yet.
+  An event also gave away the name and address of its location when that
+  location was a draft, private or password-protected; it now shows no location
+  until you publish it.
+
 ### Added
 
 - A **Visual Arts Studio** producer profile, for one person working across
@@ -139,6 +149,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Payment options** on the Location Info and Stand Status Banner has its real
   name. The setting said Venmo, and always covered every kind of payment link.
+  If you had switched it off, switch it off again after updating.
+
+- Wording is in American spelling throughout: Jewelry's own description said
+  "jewellery", and a painter was given the term Watercolour. Terms already on
+  your site keep their spelling, and a new one may be added beside them. A
+  beekeeper's Enquiry is now an Inquiry.
+
+- If you had changed which statuses an Availability Board starts with, choose
+  them again after updating. They are saved in a new way.
 
 - The Event List's filter buttons are the types in that list. They were every
   type you had ever used, so some of them emptied the page.
@@ -278,6 +297,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   heads". A farm keeps the original content, and two of its events have their
   own titles back.
 
+- The sample farm stand can be opened again. Its season was written as May to
+  December 2026, so it has been shut since. The visual artist's sample
+  exhibition is on now and runs for weeks.
+
 - Removing sample data also removes the terms the samples created, unless you
   have used, renamed or nested something under them.
 
@@ -290,12 +313,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   customer in New York as January 14, and doors opening at 6:30 PM were listed
   as 1:30 PM. The same went for the event time on a guest's RSVP page and in
   their confirmation email.
-
-- Unpublished things stay unpublished. Anybody counting through IDs could read
-  a draft event in full and the availability of a product that isn't out yet.
-  An event also gave away the name and address of its location when that
-  location was a draft, private or password-protected; it now shows no location
-  until you publish it.
 
 - The first RSVP from each connection came back with the wrong ID, one
   belonging to an unrelated row in the options table. It now has its own. An
@@ -1432,7 +1449,8 @@ before updating any site that ran 1.1.0 or earlier.
 - **Modular architecture** — every feature module except the core data layer
   can be switched off through the `pkit_active_modules` filter.
 
-[Unreleased]: https://github.com/jwincek/producerkit/compare/v2.9.1...HEAD
+[Unreleased]: https://github.com/jwincek/producerkit/compare/v2.10.0...HEAD
+[2.10.0]: https://github.com/jwincek/producerkit/compare/v2.9.1...v2.10.0
 [2.9.1]: https://github.com/jwincek/producerkit/compare/v2.9.0...v2.9.1
 [2.9.0]: https://github.com/jwincek/producerkit/compare/v2.8.0...v2.9.0
 [2.8.0]: https://github.com/jwincek/producerkit/compare/v2.7.0...v2.8.0

@@ -238,7 +238,7 @@ add_action(
 			return;
 		}
 
-		$body = paragraph( __( 'Thank you for your enquiry. Here is a quote for the piece you described.', 'producerkit' ) );
+		$body = paragraph( __( 'Thank you for your inquiry. Here is a quote for the piece you described.', 'producerkit' ) );
 
 		$body .= quote_summary( $commission );
 		if ( ! empty( $commission['maker_note'] ) ) {

@@ -15,7 +15,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 return [
-	'source_hash' => '2c56c1090b356a545ad70e62a2556117596432b4eb4819299b5bfe0e406eb272',
+	'source_hash' => '970d05f7fa9a0bafc64b00da4101b8fa2a15ef7d6ec4dbb91125b06a826004f0',
 	'html'        => <<<'PKITGUIDE'
 <h1>Getting Started with ProducerKit</h1>
 <p>Welcome! This guide walks you through setting up your website's tools — your {{place_lower}} status, availability board, events, and more. You don't need to know how to code. Everything here happens through the WordPress admin.</p>
@@ -56,7 +56,7 @@ Comics, Musician, or General.</li>
 same three questions, in each trade's own words. The optional product fields
 only exist for trades that asked for them, so a farm never sees them at all
 and a potter gets <strong>Clay Body</strong>, <strong>Glaze</strong> and <strong>Firing Method</strong>. Even the word for a made-to-order request changes: a potter takes
-a <strong>Commission</strong>, a beekeeper answers an <strong>Enquiry</strong>, a grower takes a
+a <strong>Commission</strong>, a beekeeper answers an <strong>Inquiry</strong>, a grower takes a
 <strong>{{requests}}</strong>.</p>
 <p>You can change it later and nothing is lost — switching a profile off leaves
 its terms in the database — but picking it now saves renaming things around
@@ -198,7 +198,7 @@ Milling Notes and the other reading Baking Notes.</p>
 <h3>Taking orders</h3>
 <ul>
 <li><strong>Pre-Order Form</strong>: Visitors reserve products for a pickup date. See <em>Payments, QR Codes, and Pre-Orders</em> above.</li>
-<li><strong>Request Form</strong>: For things you make to order — a commission, an enquiry about bulk honey, a special order. Visitors describe what they want, you quote a price and a date, and they accept or decline from a link in their email. Needs the Commissions module. The form and its emails use your trade's own word for the job, so nobody is asked to &quot;commission a piece&quot; of honey.</li>
+<li><strong>Request Form</strong>: For things you make to order — a commission, an inquiry about bulk honey, a special order. Visitors describe what they want, you quote a price and a date, and they accept or decline from a link in their email. Needs the Commissions module. The form and its emails use your trade's own word for the job, so nobody is asked to &quot;commission a piece&quot; of honey.</li>
 </ul>
 <hr>
 <h2>Step 6: Create Your First Event</h2>
@@ -235,11 +235,11 @@ Milling Notes and the other reading Baking Notes.</p>
 <p>The event will now appear in the Event List block and can be featured with an Event Card block.</p>
 <p><strong>Tip</strong>: The Events list table shows the event date, location, and RSVP count at a glance. Events sort by date automatically, so the next upcoming event is always at the top.</p>
 <hr>
-<h2>Step 7: Set Up a farmers market</h2>
-<p>If you're selling at a farmers market (starting May 2, 2026), create a second location:</p>
+<h2>Step 7: Set Up a Farmers Market</h2>
+<p>If you're also selling at a farmers market, create a second location:</p>
 <ol>
 <li><strong>ProducerKit → Locations → Add New</strong></li>
-<li>Title: <code>a farmers market</code></li>
+<li>Title: the market's name, e.g. <code>Saturday Market</code></li>
 <li>Location Type: <strong>Farmers Market</strong></li>
 <li>Fill in the market's address and hours.</li>
 <li>Set the season dates for the market season.</li>

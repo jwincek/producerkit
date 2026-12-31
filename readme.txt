@@ -3,7 +3,7 @@ Contributors: jeromewincek
 Tags: availability, pre-orders, farmers market, artisan, events
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 2.9.1
+Stable tag: 2.10.0
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -40,7 +40,7 @@ ProducerKit gives small farms, makers, beekeepers and market gardeners a complet
 
 = Producer profiles =
 
-* **Seventeen trades** — farm, bakery, beekeeping, musician, author, comics, painting, visual arts, screen printing, taxidermy, and seven crafts. Each re-labels the plugin for the trade you actually practise: a potter's Material is a Clay Body, a beekeeper's is a Floral Source, a printer's is a Substrate. Individual fields follow too — a musician's source is a Label with a Studio and Mastering Notes — and so does the word for a made-to-order request, which is a Commission to a potter and an Enquiry to a beekeeper.
+* **Seventeen trades** — farm, bakery, beekeeping, musician, author, comics, painting, visual arts, screen printing, taxidermy, and seven crafts. Each re-labels the plugin for the trade you actually practice: a potter's Material is a Clay Body, a beekeeper's is a Floral Source, a printer's is a Substrate. Individual fields follow too — a musician's source is a Label with a Studio and Mastering Notes — and so does the word for a made-to-order request, which is a Commission to a potter and an Inquiry to a beekeeper.
 * **Optional fields switch on per trade** — Material, Finish and Component exist only for profiles that ask for them, so a farm never sees them, and they render on the product card and single product page under your own labels.
 * **More than one trade on a site** — a farm that also bakes, or two people sharing an install. Which fields exist and which vocabulary is seeded combine; the wording resolves per person, so each of you reads the same field in your own trade's words.
 
@@ -48,7 +48,7 @@ ProducerKit gives small farms, makers, beekeepers and market gardeners a complet
 
 * **Ask, quote, agree** — a customer describes what they want, you quote a price and a date, and they accept or decline from a link in their email. The confirmation page shows the terms before anything is agreed.
 * **Deposits on quotes** — ask for the full price when a quote is accepted, or for part of it, or for nothing until the piece is finished. WooCommerce can collect both payments for you.
-* **Called what your trade calls it.** A potter takes commissions; a beekeeper asked about bulk honey, queens or wax answers an enquiry, and a grower takes a special order. The form, the emails, the confirmation page and the admin menu all follow your producer profile, so nobody's customer is asked to "commission a piece" of honey.
+* **Called what your trade calls it.** A potter takes commissions; a beekeeper asked about bulk honey, queens or wax answers an inquiry, and a grower takes a special order. The form, the emails, the confirmation page and the admin menu all follow your producer profile, so nobody's customer is asked to "commission a piece" of honey.
 * **A request form block** whose type and material options come from your producer profile.
 * **An admin queue** with an enforced status flow, quotes that can be revised or reissued, and five emails.
 
@@ -130,16 +130,34 @@ They are generated in the visitor's browser by a bundled open-source library (qr
 
 == Screenshots ==
 
-1. The availability board: what you have this week, grouped by type and filterable by status, with your own notes on each.
-2. Choosing your trade. Your choice names the fields and adds the ones that trade needs — a beekeeper gets Floral Source and Container, a potter gets Clay Body and Glaze.
-3. Updating availability: a status and a note for everything you sell, on one screen, once a week.
-4. Pre-order payment, set per product: reserve only, take a deposit, or take the full price when they order.
-5. The stand status banner — open or closed, with your message, address and payment link.
-6. Recurring events: pick a pattern, see the dates before you publish. Each one becomes a real event people can book.
-7. A shop that carries your goods, showing what is on their shelf right now.
-8. Events and series together, with the recurrence rule at a glance.
+1. The availability board: what you have this week, grouped by type, with your own notes. Visitors can filter it.
+2. Choosing your trade. Your choice names the fields and adds the ones that trade needs — a beekeeper gets Floral Source and Container, a visual artist gets Medium and Edition.
+3. A portfolio page for a visual artist: everything they make, in a grid of photos. Work that isn't for sale simply has no price.
+4. Updating availability: a status and a note for everything you sell, on one screen, once a week.
+5. Pre-order payment, set per product: reserve only, take a deposit, or take the full price when they order.
+6. The stand status banner — open or closed, with your message, address and payment link — above the week's hours.
+7. Recurring events: pick a pattern, see the dates before you publish. Each one becomes a real event people can book.
+8. A shop that carries your goods, showing what is on their shelf right now.
 
 == Changelog ==
+
+= 2.10.0 =
+* Security: draft events, the availability of unpublished products, and the address of an unpublished location could be read by anyone. They can't any more.
+* Added: a Visual Arts Studio profile, for photography, prints, illustration and graphic design.
+* Added: Product Grid, a portfolio or catalog page with everything you make in a grid of photos.
+* Added: choose which pages ProducerKit creates for you, from a checklist on the dashboard.
+* Added: link a product to a WooCommerce product, to show the shop's price and a Buy online button.
+* Added: exhibitions and other events that run for days stay listed until they close, with both dates.
+* Added: quotes can ask for a deposit, with the rest due when the piece is finished.
+* Added: blocks show the product, event or location whose page they're on, and location blocks find your main location by themselves. Event lists and availability boards can be limited to one type.
+* Changed: every block takes its colors from your theme, so dark themes work.
+* Changed: WooCommerce Settlement starts switched off on a new site.
+* Fixed: events saved in the editor had a public page that said "Page not found".
+* Fixed: deposits and payment in full on pre-orders are really collected, and a customer who accepts a quote is sent the payment link. Both need WooCommerce.
+* Fixed: dates and times were hours or a day out on sites outside UTC.
+* Fixed: the Event List's filter buttons hid nothing.
+* Fixed: a new site no longer starts with a farm's terms and samples, and terms you delete stay deleted.
+* [Everything that changed](https://github.com/jwincek/producerkit/blob/main/CHANGELOG.md)
 
 = 2.9.1 =
 * Security: the sources behind an unpublished product are no longer visible through the public product-sources route.
@@ -254,6 +272,9 @@ They are generated in the visitor's browser by a bundled open-source library (qr
 * REST API and Abilities API coverage for all core operations.
 
 == Upgrade Notice ==
+
+= 2.10.0 =
+Recommended: closes a leak of unpublished events and addresses, and gives events their pages back. If you had hidden payment options, or changed which statuses an Availability Board starts with, set that again after updating. Blocks now use your theme's colors.
 
 = 2.9.1 =
 Recommended. Fixes two security issues. The sources behind a draft or private product could be read through the public API, and the product CSV export could carry a spreadsheet formula that would run when an administrator opened the file.

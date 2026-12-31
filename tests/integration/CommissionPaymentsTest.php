@@ -786,8 +786,8 @@ final class CommissionPaymentsTest extends WP_UnitTestCase {
 		add_filter(
 			'pkit_commission_names',
 			static fn (): array => [
-				'singular' => 'Enquiry',
-				'plural'   => 'Enquiries',
+				'singular' => 'Inquiry',
+				'plural'   => 'Inquiries',
 			]
 		);
 		$c = $this->accepted(
@@ -798,14 +798,14 @@ final class CommissionPaymentsTest extends WP_UnitTestCase {
 			]
 		);
 
-		$first = $this->mail_to( get_option( 'admin_email' ), 'New enquiry from Dana Rivers' );
+		$first = $this->mail_to( get_option( 'admin_email' ), 'New inquiry from Dana Rivers' );
 		$this->assertStringContainsString( 'Bulk Honey', $first );
 		$this->assertStringContainsString( '$100 – $200', $first );
 		$this->assertStringContainsString( 'March 5, 2027', $first );
 		$this->assertStringNotContainsString( 'bulk-honey', $first );
 
 		$all = implode( array_column( $this->mail, 'message' ) ) . implode( array_column( $this->mail, 'subject' ) );
-		$this->assertStringContainsString( 'your enquiry is confirmed', $all );
+		$this->assertStringContainsString( 'your inquiry is confirmed', $all );
 		$this->assertStringNotContainsStringIgnoringCase( 'your commission', $all );
 		$this->assertStringContainsString( 'February 3, 2027', QuoteResponse\standing_html( $c ) );
 	}

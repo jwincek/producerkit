@@ -343,7 +343,7 @@ function register_event_meta(): void {
 		],
 		'_pkit_recurrence_rule'      => [
 			'type'        => 'string',
-			'description' => 'iCal RRULE string for recurring events. A subset of RFC 5545; anything the plugin cannot honour is refused rather than stored.',
+			'description' => 'iCal RRULE string for recurring events. A subset of RFC 5545; anything the plugin cannot honor is refused rather than stored.',
 			'default'     => '',
 			'sanitize'    => __NAMESPACE__ . '\\sanitize_recurrence_rule',
 		],
