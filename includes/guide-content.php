@@ -15,7 +15,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 return [
-	'source_hash' => '0eb0dbf2c77dd884bdfc1b558b5432929f0c0a7b4b23f4e7f3f1f0a87d9c8489',
+	'source_hash' => '81e5cdbcbb4fd5b017ab8f24a3e6dcc0c26017ef22e889de9f9709429555332f',
 	'html'        => <<<'PKITGUIDE'
 <h1>Getting Started with ProducerKit</h1>
 <p>Welcome! This guide walks you through setting up your website's tools — your {{place_lower}} status, availability board, events, and more. You don't need to know how to code. Everything here happens through the WordPress admin.</p>
@@ -211,10 +211,17 @@ Milling Notes and the other reading Baking Notes.</p>
 <hr>
 <h2>Step 6: Create Your First Event</h2>
 <ol>
-<li>Go to <strong>Calendar → Add New</strong>. (Events live under Calendar — The Events Calendar owns that menu.)</li>
-<li><strong>Title</strong>: e.g., <code>Pizza Night — June 6</code></li>
-<li>Write a description in the editor.</li>
-<li>In the sidebar, you'll see an <strong>Event Details</strong> panel:
+<li>
+<p>Go to <strong>Calendar → Add New</strong>. (Events live under Calendar — The Events Calendar owns that menu.)</p>
+</li>
+<li>
+<p><strong>Title</strong>: e.g., <code>Pizza Night — June 6</code></p>
+</li>
+<li>
+<p>Write a description in the editor.</p>
+</li>
+<li>
+<p>In the sidebar, you'll see an <strong>Event Details</strong> panel:</p>
 <ul>
 <li><strong>Start</strong>: Pick a date and time using the date and time pickers.</li>
 <li><strong>End</strong>: Pick the end date and time. Defaults to the same day. For an exhibition or anything else that runs for days, choose its closing day; the card then shows both dates, such as <code>January 9 – February 6</code>.</li>
@@ -222,23 +229,30 @@ Milling Notes and the other reading Baking Notes.</p>
 <li><strong>Donation / Payment Link</strong>: Your Venmo link for the event.</li>
 </ul>
 </li>
-<li>Expand the <strong>RSVP Settings</strong> panel to enable RSVPs:
+<li>
+<p>Expand the <strong>RSVP Settings</strong> panel to enable RSVPs:</p>
 <ul>
 <li><strong>Enable RSVPs</strong>: Toggle on.</li>
 <li><strong>RSVP Cap</strong>: Drag the slider to set a max (e.g., 30). Leave at 0 for unlimited.</li>
 <li><strong>Button Label</strong>: Custom text (e.g., <code>Count me in!</code>).</li>
 <li><strong>Manually Close RSVPs</strong>: Toggle on to stop taking RSVPs regardless of cap.</li>
 </ul>
+<p>Guests give a name and how many are coming. An email address is optional: those who leave one get a confirmation, with a link to cancel if their plans change.</p>
 </li>
-<li>Expand the <strong>Event Info</strong> panel:
+<li>
+<p>Expand the <strong>Event Info</strong> panel:</p>
 <ul>
 <li><strong>Cost / Donation Note</strong>: e.g., <code>Donation-based — suggested $10/person</code></li>
 <li><strong>What to Bring</strong>: e.g., <code>A side dish or dessert to share</code></li>
 <li><strong>Event Cancelled</strong>: Toggle on if you need to cancel. A cancelled badge will appear.</li>
 </ul>
 </li>
-<li>Assign an <strong>Event Type</strong> in the right sidebar (Pizza Night, Potluck, etc.).</li>
-<li><strong>Publish</strong>.</li>
+<li>
+<p>Assign an <strong>Event Type</strong> in the right sidebar (Pizza Night, Potluck, etc.).</p>
+</li>
+<li>
+<p><strong>Publish</strong>.</p>
+</li>
 </ol>
 <p>The event will now appear in the Event List block and can be featured with an Event Card block.</p>
 <p><strong>Tip</strong>: The Events list table shows the event date, location, and RSVP count at a glance. Events sort by date automatically, so the next upcoming event is always at the top.</p>

@@ -43,6 +43,16 @@ $detail_terms = \ProducerKit\Core\Taxonomies\detail_terms( $product_id );
 $availability_rows = [];
 if ( $show_availability ) {
 	$availability_rows = \ProducerKit\Core\Shop\status_rows( $product_id );
+
+	// One row for each place that has it. The card does not name the places, so
+	// two that say the same thing would read as a stutter.
+	$availability_rows = array_values(
+		array_reduce(
+			$availability_rows,
+			static fn ( array $said, object $row ): array => $said + [ $row->status . '|' . $row->quantity_note => $row ],
+			[]
+		)
+	);
 }
 
 $sources = [];

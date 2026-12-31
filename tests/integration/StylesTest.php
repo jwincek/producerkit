@@ -160,7 +160,8 @@ final class StylesTest extends WP_UnitTestCase {
 		);
 
 		try {
-			\ProducerKit\Core\TokenPage\render( 'A page', '<p>Something</p>' );
+			\ProducerKit\Core\TokenPage\print_page( 'A page', '<p>Something</p>' );
+			$this->fail( 'The page never asked for its header.' );
 		} catch ( RuntimeException $e ) {
 			$this->assertSame( 'header', $e->getMessage() );
 		}
@@ -168,6 +169,9 @@ final class StylesTest extends WP_UnitTestCase {
 		// Asked for before the header is printed, which is the last chance.
 		$this->assertTrue( wp_style_is( 'pkit-single' ) );
 		wp_dequeue_style( 'pkit-single' );
+
+		// A page cache that keeps it goes on showing a quote as unanswered.
+		$this->assertTrue( defined( 'DONOTCACHEPAGE' ) && DONOTCACHEPAGE );
 	}
 
 	/* ── Choosing ──────────────────────────────────────── */

@@ -12,21 +12,14 @@
 import { store, getContext, withSyncEvent } from '@wordpress/interactivity';
 import { NAMESPACE, request, formPost } from '../store.js';
 
-const { state } = store( NAMESPACE, {
-	state: {
-		get rsvpSummaryText() {
-			const ctx = getContext();
-			let text = `${ ctx.headcount } people coming`;
-			if ( ctx.spotsLeft !== null ) {
-				text += ` · ${ ctx.spotsLeft } spots left`;
-			}
-			return text;
-		},
-	},
-
+store( NAMESPACE, {
 	actions: {
 		updateRsvpName( event ) {
 			getContext().rsvpName = event.target.value;
+		},
+
+		updateRsvpEmail( event ) {
+			getContext().rsvpEmail = event.target.value;
 		},
 
 		updateRsvpSize( event ) {
@@ -42,11 +35,6 @@ const { state } = store( NAMESPACE, {
 			const ctx = getContext();
 			const form = event.target;
 
-			if ( ! ctx.rsvpName.trim() ) {
-				ctx.rsvpError = 'Please enter your name.';
-				return;
-			}
-
 			ctx.submitting = true;
 			ctx.rsvpError = '';
 
@@ -54,9 +42,8 @@ const { state } = store( NAMESPACE, {
 				`/events/${ ctx.eventId }/rsvp`,
 				yield formPost( form, {
 					name: ctx.rsvpName.trim(),
-					email: ctx.rsvpEmail,
+					email: ctx.rsvpEmail.trim(),
 					party_size: ctx.rsvpSize,
-					note: ctx.rsvpNote,
 				} )
 			);
 
@@ -69,10 +56,7 @@ const { state } = store( NAMESPACE, {
 			ctx.rsvpSubmitted = true;
 			ctx.rsvpMessage = data.message || "You're on the list!";
 			ctx.rsvpToken = data.rsvp?.token || '';
-			ctx.headcount =
-				data.summary?.headcount ?? ctx.headcount + ctx.rsvpSize;
-			ctx.spotsLeft = data.summary?.spots_left ?? ctx.spotsLeft;
-			ctx.isFull = data.summary?.is_full ?? false;
+			ctx.rsvpSummary = data.summary?.text ?? ctx.rsvpSummary;
 			ctx.submitting = false;
 		} ),
 
@@ -82,7 +66,7 @@ const { state } = store( NAMESPACE, {
 				return;
 			}
 
-			const { ok } = yield request( `/rsvp/${ ctx.rsvpToken }`, {
+			const { ok, data } = yield request( `/rsvp/${ ctx.rsvpToken }`, {
 				method: 'DELETE',
 			} );
 
@@ -90,20 +74,12 @@ const { state } = store( NAMESPACE, {
 				return;
 			}
 
-			// Restore the seats this party was holding before clearing it.
-			ctx.headcount = Math.max( 0, ctx.headcount - ctx.rsvpSize );
-			if ( ctx.spotsLeft !== null ) {
-				ctx.spotsLeft = ctx.spotsLeft + ctx.rsvpSize;
-			}
-
+			ctx.rsvpSummary = data.summary?.text ?? ctx.rsvpSummary;
 			ctx.rsvpSubmitted = false;
 			ctx.rsvpMessage = '';
 			ctx.rsvpToken = '';
 			ctx.rsvpName = '';
 			ctx.rsvpSize = 1;
-			ctx.isFull = false;
 		},
 	},
 } );
-
-export { state };

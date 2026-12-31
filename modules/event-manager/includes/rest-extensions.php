@@ -265,6 +265,7 @@ function submit_rsvp( \WP_REST_Request $request ): \WP_REST_Response {
 	}
 
 	$summary = RSVP\get_event_rsvp_summary( $request->get_param( 'id' ) );
+	$emailed = RSVP\confirms_by_email() && \ProducerKit\Notifications\Email\rsvp_was_confirmed( (int) $result['id'] );
 
 	return new \WP_REST_Response(
 		[
@@ -275,7 +276,10 @@ function submit_rsvp( \WP_REST_Request $request ): \WP_REST_Response {
 				'token'      => $result['token'],
 			],
 			'summary' => $summary,
-			'message' => __( 'You\'re on the list! See you there.', 'producerkit' ),
+			'message' => $emailed
+				/* translators: %s: the guest's email address. */
+				? sprintf( __( 'You\'re on the list! We\'ve sent the details to %s.', 'producerkit' ), $result['email'] )
+				: __( 'You\'re on the list! See you there.', 'producerkit' ),
 		],
 		201
 	);
@@ -286,7 +290,8 @@ function submit_rsvp( \WP_REST_Request $request ): \WP_REST_Response {
  * ─────────────────────────────────────────────── */
 
 function cancel_rsvp( \WP_REST_Request $request ): \WP_REST_Response {
-	$token   = $request->get_param( 'token' );
+	$token   = (string) $request->get_param( 'token' );
+	$rsvp    = RSVP\find_by_token( $token );
 	$deleted = RSVP\cancel_rsvp( $token );
 
 	if ( ! $deleted ) {
@@ -300,6 +305,7 @@ function cancel_rsvp( \WP_REST_Request $request ): \WP_REST_Response {
 		[
 			'deleted' => true,
 			'message' => __( 'Your RSVP has been cancelled.', 'producerkit' ),
+			'summary' => RSVP\get_event_rsvp_summary( (int) ( $rsvp['event_id'] ?? 0 ) ),
 		],
 		200
 	);

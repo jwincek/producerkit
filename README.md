@@ -207,7 +207,7 @@ Kept as its own table rather than folded into pre-orders, because at submission 
 - **Guests, not accounts.** Accept and decline authenticate with the quote token alone, over POST rather than GET, so a link preview or mail-client prefetch cannot accept on the customer's behalf.
 
 - **Spam.** Onsite Spam Guard is asked as described under Pre-Orders. It sees links and file names along with the description.
-- **Files are a stranger's.** `Commissions\Files` takes them only with a request, only from a form that prints its key (the block's `showFiles`), and only as pictures or PDFs by content. They get random names in `uploads/producerkit-requests`, which has an `.htaccess` denying everything; on a server that ignores it, such as nginx, the names are what protects them, so add a rule for that folder. Staff open them through `admin-post.php`, and `to_public()` never says where they are. `pkit_request_file_limits` sets the count, size, total storage and days kept, and `pkit_request_file_types` the kinds.
+- **Files are a stranger's.** `Commissions\Files` takes them only with a request, only from a form that prints its key (the block's `showFiles`), and only as pictures or PDFs by content. They get random names in `uploads/producerkit-requests`, which has an `.htaccess` denying everything, with a rewrite rule for OpenLiteSpeed, which reads nothing else in one; on a server that ignores it, such as nginx, the names are what protects them, so add a rule for that folder. Staff open them through `admin-post.php`, and `to_public()` never says where they are. `pkit_request_file_limits` sets the count, size, total storage and days kept, and `pkit_request_file_types` the kinds.
 - **Terms in words.** `scope`, `revisions` and `usage_rights` say what the price covers. A null `revisions` means nothing was said; 0 means none are included.
 - **Terms in money.** A quote can ask for part of its price up front. The form takes a percentage or an amount, and `quoted_deposit` stores what it came to, because that is what the customer agrees to. Null means the whole price, and 0 means nothing until the piece is finished.
 
@@ -279,13 +279,14 @@ Live product availability display grouped by product type. REST endpoint aggrega
 ### Event Manager
 
 Farm events with RSVP support. Five-layer RSVP security: honeypot, IP rate limiting (salted SHA-256), duplicate detection, party size cap, atomic cap enforcement via `SELECT FOR UPDATE`.
-- **Event List** — Interactivity API, inline RSVP form with client-side validation
+- **Event List** — Interactivity API, inline RSVP form. Name, party size and an optional email address, which is what the confirmation and the cancel link need
 - **Event Card** — Single event embed with RSVP, cancellation badge
 
 ### Notifications
 
 Email notifications to the site admin for key farm events. All notifications are filterable and can be individually suppressed. Listeners for:
 - **RSVP added** — guest name, party size, headcount vs cap, "FULL" alert
+- **RSVP confirmed** — to the guest, if they left an address: when, where, and a link to cancel
 - **RSVP cancelled** — who dropped, updated headcount
 - **Stand status toggled** — styled OPEN/CLOSED confirmation with timestamp
 - **Availability expired** — daily summary of purged rows

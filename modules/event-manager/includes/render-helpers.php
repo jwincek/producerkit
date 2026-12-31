@@ -17,6 +17,8 @@ declare(strict_types=1);
 
 namespace ProducerKit\EventManager\Render;
 
+use ProducerKit\EventManager\RSVP;
+
 defined( 'ABSPATH' ) || exit;
 
 function render_event_card( array $event, bool $show_image, bool $show_rsvp, bool $show_location ): string {
@@ -44,8 +46,9 @@ function render_event_card( array $event, bool $show_image, bool $show_rsvp, boo
 	}
 	$article_aria_label = implode( ' — ', $aria_parts );
 
-	// Unique ID prefix for form label associations.
-	$uid = 'pkit-rsvp-' . $id;
+	// Unique ID prefix for form label associations. The same event can be on a
+	// page twice, in a list and in a card of its own.
+	$uid = wp_unique_id( 'pkit-rsvp-' . $id . '-' );
 
 	// Interactivity API context for filtering + RSVP.
 	$rsvp_context = wp_json_encode(
@@ -55,15 +58,12 @@ function render_event_card( array $event, bool $show_image, bool $show_rsvp, boo
 			'rsvpName'      => '',
 			'rsvpEmail'     => '',
 			'rsvpSize'      => 1,
-			'rsvpNote'      => '',
 			'rsvpSubmitted' => false,
 			'rsvpMessage'   => '',
 			'rsvpToken'     => '',
 			'rsvpError'     => '',
 			'submitting'    => false,
-			'headcount'     => $rsvp ? (int) $rsvp['headcount'] : 0,
-			'spotsLeft'     => $rsvp ? $rsvp['spots_left'] : null,
-			'isFull'        => $rsvp ? (bool) $rsvp['is_full'] : false,
+			'rsvpSummary'   => $rsvp ? $rsvp['text'] : '',
 		]
 	);
 
@@ -165,25 +165,7 @@ function render_event_card( array $event, bool $show_image, bool $show_rsvp, boo
 			<?php if ( $show_rsvp && $rsvp && $rsvp['enabled'] && ! $cancelled ) : ?>
 				<div class="pkit-event-card__rsvp" aria-live="polite">
 					<div class="pkit-event-card__rsvp-summary">
-						<span data-wp-text="state.rsvpSummaryText">
-							<?php
-							printf(
-								/* translators: %d: number of people who have RSVPed. */
-								esc_html__( '%d people coming', 'producerkit' ),
-								(int) $rsvp['headcount'],
-							);
-							if ( $rsvp['spots_left'] !== null ) {
-								printf(
-									' · %s',
-									sprintf(
-									/* translators: %d: number of RSVP spots remaining. */
-										esc_html__( '%d spots left', 'producerkit' ),
-										(int) $rsvp['spots_left'],
-									)
-								);
-							}
-							?>
-						</span>
+						<span data-wp-text="context.rsvpSummary"><?php echo esc_html( $rsvp['text'] ); ?></span>
 					</div>
 
 					<div data-wp-bind--hidden="context.rsvpSubmitted">
@@ -191,14 +173,11 @@ function render_event_card( array $event, bool $show_image, bool $show_rsvp, boo
 							<?php /* translators: %s: event title. */ ?>
 							<form class="pkit-event-card__rsvp-form" data-wp-on--submit="actions.submitRsvp" aria-label="<?php echo esc_attr( sprintf( __( 'RSVP for %s', 'producerkit' ), $event['title'] ) ); ?>">
 								<div class="pkit-event-card__rsvp-field">
-									<label for="<?php echo esc_attr( $uid ); ?>-name" class="screen-reader-text">
-										<?php esc_html_e( 'Your name', 'producerkit' ); ?>
-									</label>
+									<label for="<?php echo esc_attr( $uid ); ?>-name"><?php esc_html_e( 'Your name', 'producerkit' ); ?></label>
 									<input
 										type="text"
 										id="<?php echo esc_attr( $uid ); ?>-name"
 										class="pkit-event-card__rsvp-input"
-										placeholder="<?php esc_attr_e( 'Your name', 'producerkit' ); ?>"
 										autocomplete="name"
 										data-wp-on--input="actions.updateRsvpName"
 										data-wp-bind--value="context.rsvpName"
@@ -206,15 +185,27 @@ function render_event_card( array $event, bool $show_image, bool $show_rsvp, boo
 									>
 								</div>
 								<div class="pkit-event-card__rsvp-field">
-									<label for="<?php echo esc_attr( $uid ); ?>-size" class="screen-reader-text">
-										<?php esc_html_e( 'Party size', 'producerkit' ); ?>
-									</label>
+									<label for="<?php echo esc_attr( $uid ); ?>-email"><?php esc_html_e( 'Email (optional)', 'producerkit' ); ?></label>
+									<input
+										type="email"
+										id="<?php echo esc_attr( $uid ); ?>-email"
+										class="pkit-event-card__rsvp-input"
+										autocomplete="email"
+										<?php if ( $rsvp['confirms'] ) : ?>
+											aria-describedby="<?php echo esc_attr( $uid ); ?>-why"
+										<?php endif; ?>
+										data-wp-on--input="actions.updateRsvpEmail"
+										data-wp-bind--value="context.rsvpEmail"
+									>
+								</div>
+								<div class="pkit-event-card__rsvp-field pkit-event-card__rsvp-field--size">
+									<label for="<?php echo esc_attr( $uid ); ?>-size"><?php esc_html_e( 'How many', 'producerkit' ); ?></label>
 									<input
 										type="number"
 										id="<?php echo esc_attr( $uid ); ?>-size"
 										class="pkit-event-card__rsvp-size"
 										min="1"
-										max="10"
+										max="<?php echo (int) RSVP\MAX_PARTY_SIZE; ?>"
 										autocomplete="off"
 										data-wp-on--input="actions.updateRsvpSize"
 										data-wp-bind--value="context.rsvpSize"
@@ -239,9 +230,14 @@ function render_event_card( array $event, bool $show_image, bool $show_rsvp, boo
 									class="pkit-event-card__rsvp-btn wp-element-button"
 									data-wp-bind--disabled="context.submitting"
 								>
-									<span data-wp-bind--hidden="context.submitting"><?php echo esc_html( get_post_meta( $id, '_pkit_rsvp_label', true ) ?: __( "I'm coming!", 'producerkit' ) ); ?></span>
+									<span data-wp-bind--hidden="context.submitting"><?php echo esc_html( $rsvp['button'] ); ?></span>
 									<span data-wp-bind--hidden="!context.submitting" hidden><?php esc_html_e( 'Sending…', 'producerkit' ); ?></span>
 								</button>
+								<?php if ( $rsvp['confirms'] ) : ?>
+									<p class="pkit-event-card__rsvp-why" id="<?php echo esc_attr( $uid ); ?>-why">
+										<?php esc_html_e( 'Leave your email for a confirmation and a link to cancel.', 'producerkit' ); ?>
+									</p>
+								<?php endif; ?>
 							</form>
 							<p class="pkit-event-card__rsvp-error"
 								role="alert"

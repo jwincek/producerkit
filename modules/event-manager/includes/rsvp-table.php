@@ -177,6 +177,13 @@ function add_rsvp( array $data ): array|\WP_Error {
 		return new \WP_Error( 'name_required', __( 'Please provide your name.', 'producerkit' ) );
 	}
 
+	// Leaving it out is fine. One with a mistake in it is worth saying, or they
+	// wait for a confirmation that has nowhere to go.
+	$email = trim( (string) ( $data['email'] ?? '' ) );
+	if ( '' !== $email && ! is_email( $email ) ) {
+		return new \WP_Error( 'invalid_email', __( 'That email address doesn\'t look right. Please check it, or leave it out.', 'producerkit' ) );
+	}
+
 	// ── Server-side party size cap ──
 	$party_size = max( 1, min( MAX_PARTY_SIZE, (int) ( $data['party_size'] ?? 1 ) ) );
 
@@ -260,7 +267,7 @@ function add_rsvp( array $data ): array|\WP_Error {
 	$row = [
 		'event_id'   => $event_id,
 		'name'       => $name,
-		'email'      => sanitize_email( $data['email'] ?? '' ),
+		'email'      => sanitize_email( $email ),
 		'party_size' => $party_size,
 		'note'       => sanitize_text_field( $data['note'] ?? '' ),
 		'ip_hash'    => $ip_hashed,
@@ -478,6 +485,52 @@ function get_event_rsvps( int $event_id ): array {
 }
 
 /**
+ * How many are coming, in words: "1 person coming · 39 spots left".
+ *
+ * Everywhere that says it reads this, because English is the easy case: the
+ * page's script used to put its own sentence together, always in the plural.
+ *
+ * @param int|null $spots_left Null when there is no limit.
+ */
+function headcount_text( int $headcount, ?int $spots_left ): string {
+	$text = sprintf(
+		/* translators: %s: number of people coming to an event. */
+		_n( '%s person coming', '%s people coming', $headcount, 'producerkit' ),
+		number_format_i18n( $headcount )
+	);
+
+	if ( null !== $spots_left ) {
+		$text .= ' · ' . spots_text( $spots_left );
+	}
+
+	return $text;
+}
+
+/** "1 spot left". */
+function spots_text( int $spots_left ): string {
+	return sprintf(
+		/* translators: %s: number of places left at an event. */
+		_n( '%s spot left', '%s spots left', $spots_left, 'producerkit' ),
+		number_format_i18n( $spots_left )
+	);
+}
+
+/**
+ * What the button on an event's form says: the owner's words, or the usual ones.
+ */
+function button_text( int $event_id ): string {
+	return (string) get_post_meta( $event_id, '_pkit_rsvp_label', true ) ?: __( "I'm coming!", 'producerkit' );
+}
+
+/**
+ * Whether a guest who leaves an address is sent a confirmation. Not when the
+ * owner has switched the Notifications module off.
+ */
+function confirms_by_email(): bool {
+	return function_exists( 'ProducerKit\\Notifications\\Email\\confirm_rsvp' );
+}
+
+/**
  * Get RSVP summary for an event (public-safe).
  */
 function get_event_rsvp_summary( int $event_id ): array {
@@ -487,6 +540,7 @@ function get_event_rsvp_summary( int $event_id ): array {
 	$enabled    = (bool) get_post_meta( $event_id, '_pkit_rsvp_enabled', true );
 	$closed     = (bool) get_post_meta( $event_id, '_pkit_rsvp_closed', true )
 		|| \ProducerKit\Core\EventTimes\is_over( $event_id );
+	$spots_left = $cap > 0 ? max( 0, $cap - $headcount ) : null;
 
 	return [
 		'enabled'    => $enabled,
@@ -494,7 +548,10 @@ function get_event_rsvp_summary( int $event_id ): array {
 		'headcount'  => $headcount,
 		'rsvp_count' => $rsvp_count,
 		'cap'        => $cap,
-		'spots_left' => $cap > 0 ? max( 0, $cap - $headcount ) : null,
+		'spots_left' => $spots_left,
 		'is_full'    => $cap > 0 && $headcount >= $cap,
+		'text'       => headcount_text( $headcount, $spots_left ),
+		'button'     => button_text( $event_id ),
+		'confirms'   => confirms_by_email(),
 	];
 }

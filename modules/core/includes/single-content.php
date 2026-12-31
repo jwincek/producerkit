@@ -593,16 +593,7 @@ function render_event_details( \WP_Post $post ): string {
 			<div class="pkit-single-details__row">
 				<span class="pkit-single-details__label"><?php esc_html_e( 'RSVPs', 'producerkit' ); ?></span>
 				<span class="pkit-single-details__value">
-					<?php
-					/* translators: %d: number of people who have RSVPed. */
-					printf( esc_html__( '%d people coming', 'producerkit' ), (int) $rsvp_summary['headcount'] );
-					?>
-					<?php if ( $rsvp_summary['cap'] > 0 ) : ?>
-						<?php
-						/* translators: %d: total number of RSVP spots. */
-						printf( esc_html__( '(%d spots total)', 'producerkit' ), (int) $rsvp_summary['cap'] );
-						?>
-					<?php endif; ?>
+					<?php echo esc_html( $rsvp_summary['text'] ); ?>
 					<?php if ( $rsvp_summary['is_full'] ) : ?>
 						— <strong><?php esc_html_e( 'Full', 'producerkit' ); ?></strong>
 					<?php endif; ?>
