@@ -29,6 +29,8 @@ inside the **ProducerKit** menu.
 
 The customer goes on to the payment page as they order, and gets the link by email too. Paying confirms the order. Until then it says "not paid" under **ProducerKit → Pre-Orders** and stays off the harvest list, unless you confirm it yourself. The balance is yours to collect either way: press **Email payment link**, or take it at the table and press **Paid in person**. If somebody cancels after paying, you get an email. Nothing is refunded for you; do that in WooCommerce.
 
+**Quotes**: with **WooCommerce Settlement** switched on, somebody who accepts a quote goes on to pay the full price, and gets the link by email too. Paying moves the request to **In progress**. Its **Payment** line, on the same screen where you send quotes, has the same two buttons. If the customer said yes on the phone, press **Accepted** yourself, then **Email payment link**. Without WooCommerce, the customer is told you will be in touch about payment.
+
 **Selling online**: pre-orders are for pickup. To sell something you ship, or that comes in sizes, set it up as a WooCommerce product first, with its sizes, prices, stock and shipping. With **WooCommerce Settlement** switched on, edit the product in ProducerKit, open the **Online Shop** panel and choose the WooCommerce product under **Sold as**. Its page then shows the shop's price and a **Buy online** button, and "Sold out online" once it's gone. Change the price in WooCommerce and it changes everywhere. A product with sizes is left off the pre-order form, because the form has no way to ask which one.
 
 **Harvest list**: on the Pre-Orders screen, click **Harvest List** for per-pickup-date totals of everything to have ready — print it and take it to the field.

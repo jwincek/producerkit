@@ -18,10 +18,12 @@ namespace ProducerKit\WooCommerce\PreorderPayments;
 
 use ProducerKit\Core\Deposits;
 use ProducerKit\Core\LocalTime;
+use ProducerKit\Core\PaymentParts;
 use ProducerKit\PreOrder\OrderResponse;
 use ProducerKit\PreOrder\Orders;
 use ProducerKit\PreOrder\Payments;
 use ProducerKit\WooCommerce\Checkout;
+use ProducerKit\WooCommerce\PaymentView;
 use ProducerKit\WooCommerce\Settlement;
 
 defined( 'ABSPATH' ) || exit;
@@ -43,12 +45,9 @@ function listen(): void {
 	add_action( 'pkit_preorder_status_changed', __NAMESPACE__ . '\\on_status_changed', 10, 3 );
 	add_action( 'pkit_request_settled', __NAMESPACE__ . '\\on_settled', 10, 2 );
 
-	add_filter( 'woocommerce_available_payment_gateways', __NAMESPACE__ . '\\only_real_payments' );
 	add_action( 'woocommerce_thankyou', __NAMESPACE__ . '\\show_pickup', 5 );
 	add_filter( 'woocommerce_payment_complete_order_status', __NAMESPACE__ . '\\status_when_paid', 10, 2 );
 	add_filter( 'woocommerce_email_enabled_customer_completed_order', __NAMESPACE__ . '\\nothing_is_on_its_way', 10, 2 );
-	add_filter( 'woocommerce_email_enabled_cancelled_order', __NAMESPACE__ . '\\not_if_withdrawn', 10, 2 );
-	add_filter( 'woocommerce_email_enabled_customer_cancelled_order', __NAMESPACE__ . '\\not_if_withdrawn', 10, 2 );
 	add_action( 'rest_api_init', __NAMESPACE__ . '\\register_route' );
 }
 
@@ -104,14 +103,14 @@ function state( mixed $state, array $order ): mixed {
 		return $state;
 	}
 
-	$now   = show( $standing['now'] );
-	$later = show( $standing['later'] );
+	$now   = PaymentView\show( $standing['now'] );
+	$later = PaymentView\show( $standing['later'] );
 
 	// Nobody owes anything on a cancelled order. What was already paid still
 	// matters, because somebody has to decide about giving it back.
 	if ( 'cancelled' === ( $order['status'] ?? '' ) ) {
-		$now   = $now && Payments\DUE !== $now['status'] ? $now : null;
-		$later = $later && Payments\DUE !== $later['status'] ? $later : null;
+		$now   = $now && PaymentParts\DUE !== $now['status'] ? $now : null;
+		$later = $later && PaymentParts\DUE !== $later['status'] ? $later : null;
 
 		if ( ! $now && ! $later ) {
 			return $state;
@@ -126,47 +125,6 @@ function state( mixed $state, array $order ): mixed {
 		'problem'  => $standing['problem'],
 		'unpriced' => is_wp_error( $priced ) ? [] : $priced['unpriced'],
 	];
-}
-
-/**
- * One half of a payment, in the pre-order module's words.
- */
-function show( ?array $half ): ?array {
-	if ( null === $half ) {
-		return null;
-	}
-
-	$order = $half['order'];
-
-	return [
-		'status'    => match ( $half['status'] ) {
-			Checkout\WAITING  => Payments\WAITING,
-			Checkout\PAID     => Payments\PAID,
-			Checkout\REVERSED => Payments\REVERSED,
-			default           => Payments\DUE,
-		},
-		// Once there is an order, its total is what is really charged, tax
-		// included. Before that, say when tax will be added to the figure.
-		'amount'    => $order ? order_total( $order ) : trim( Deposits\money( $half['amount'] ) . ' ' . tax_note() ),
-		'pay_url'   => $order && $order->needs_payment() ? (string) $order->get_checkout_payment_url() : '',
-		'in_person' => $half['in_person'],
-		'shop_url'  => $order ? (string) $order->get_edit_order_url() : '',
-	];
-}
-
-function order_total( \WC_Order $order ): string {
-	return html_entity_decode(
-		wp_strip_all_tags( (string) wc_price( (float) $order->get_total(), [ 'currency' => $order->get_currency() ] ) ),
-		ENT_QUOTES,
-		'UTF-8'
-	);
-}
-
-/** "(ex. tax)" where the shop adds tax to the prices it shows, or ''. */
-function tax_note(): string {
-	return wc_tax_enabled() && 'incl' !== get_option( 'woocommerce_tax_display_shop' )
-		? (string) WC()->countries->ex_tax_or_vat()
-		: '';
 }
 
 /* ───────────────────────────────────────────────
@@ -215,7 +173,7 @@ function withdraw_unpaid( array $order ): void {
 	foreach ( [ 'now', 'later' ] as $which ) {
 		$half = $standing[ $which ] ?? null;
 
-		if ( $half && $half['order'] && in_array( $half['status'], [ Checkout\DUE, Checkout\WAITING ], true ) ) {
+		if ( $half && $half['order'] && PaymentParts\is_owed( $half ) ) {
 			Checkout\withdraw( $half['order'], __( 'The pre-order was cancelled.', 'producerkit' ) );
 		}
 	}
@@ -279,29 +237,6 @@ function preorder_for( int $order_id ): ?array {
 }
 
 /**
- * Leave cash on delivery off the page where a pre-order is paid for.
- *
- * WooCommerce counts an order placed with it as paid, so somebody choosing it
- * for their deposit would have the order confirmed for nothing.
- *
- * WooCommerce's API for paying an order counts as that page too, so this holds
- * there as well.
- *
- * @param mixed $gateways
- */
-function only_real_payments( mixed $gateways ): mixed {
-	if ( ! is_array( $gateways ) || ! isset( $gateways['cod'] ) || ! is_wc_endpoint_url( 'order-pay' ) ) {
-		return $gateways;
-	}
-
-	if ( preorder_for( absint( get_query_var( 'order-pay' ) ) ) ) {
-		unset( $gateways['cod'] );
-	}
-
-	return $gateways;
-}
-
-/**
  * A paid pre-order is being worked on until somebody collects it.
  *
  * Left alone, WooCommerce sees lines with no product behind them, decides
@@ -329,18 +264,6 @@ function status_when_paid( mixed $status, int $order_id ): mixed {
  */
 function nothing_is_on_its_way( mixed $enabled, mixed $order ): mixed {
 	return $order instanceof \WC_Order && preorder_for( (int) $order->get_id() ) ? false : $enabled;
-}
-
-/**
- * Leave out WooCommerce's "cancelled" emails for an order the plugin withdrew.
- *
- * One cancelled by hand in WooCommerce still sends them.
- *
- * @param mixed $enabled
- * @param mixed $order   The order, or nothing when WooCommerce is listing its emails.
- */
-function not_if_withdrawn( mixed $enabled, mixed $order ): mixed {
-	return $order instanceof \WC_Order && 'yes' === $order->get_meta( Checkout\WITHDRAWN_META ) ? false : $enabled;
 }
 
 /**
@@ -433,13 +356,13 @@ function act( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 	}
 
 	if ( Payments\outstanding( Payments\state( $order ) ) !== $which ) {
-		return new \WP_Error( 'nothing_due', __( 'That has changed since this page was loaded. Please reload it.', 'producerkit' ), [ 'status' => 409 ] );
+		return PaymentView\out_of_date();
 	}
 
 	if ( 'in_person' === $request->get_param( 'action' ) ) {
 		$result = Checkout\take_in_person( TYPE, $order['id'], $which );
 
-		return is_wp_error( $result ) ? conflict( $result ) : new \WP_REST_Response( [ 'message' => __( 'Payment recorded.', 'producerkit' ) ] );
+		return is_wp_error( $result ) ? PaymentView\conflict( $result ) : new \WP_REST_Response( [ 'message' => __( 'Payment recorded.', 'producerkit' ) ] );
 	}
 
 	return send_link( $order, $which );
@@ -450,33 +373,19 @@ function send_link( array $order, string $which ): \WP_REST_Response|\WP_Error {
 		$raised = Checkout\balance_checkout( TYPE, $order['id'], $order );
 
 		if ( is_wp_error( $raised ) ) {
-			return conflict( $raised );
+			return PaymentView\conflict( $raised );
 		}
 	}
 
 	$part = Payments\state( $order )[ $which ] ?? null;
 
 	if ( ! $part || '' === $part['pay_url'] ) {
-		return new \WP_Error( 'not_payable', __( 'That payment is already on its way, so there is no link to send.', 'producerkit' ), [ 'status' => 409 ] );
+		return PaymentView\not_payable();
 	}
 
 	$emailed = '' !== $order['email']
 		&& function_exists( '\\ProducerKit\\Notifications\\PreOrder\\send_payment_link' )
 		&& \ProducerKit\Notifications\PreOrder\send_payment_link( $order, $part );
 
-	return new \WP_REST_Response(
-		[
-			'emailed' => $emailed,
-			'pay_url' => $part['pay_url'],
-			'message' => $emailed
-				/* translators: %s: email address. */
-				? sprintf( __( 'Payment link sent to %s.', 'producerkit' ), $order['email'] )
-				: __( 'No email was sent, so please pass this link on yourself:', 'producerkit' ),
-		]
-	);
-}
-
-function conflict( \WP_Error $error ): \WP_Error {
-	$error->add_data( [ 'status' => 409 ] );
-	return $error;
+	return PaymentView\link_sent( $emailed, $order['email'], $part['pay_url'] );
 }

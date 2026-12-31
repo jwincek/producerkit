@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace ProducerKit\PreOrder\Admin;
 
+use ProducerKit\Core\PaymentParts;
 use ProducerKit\PreOrder\Orders;
 use ProducerKit\PreOrder\Payments;
 
@@ -179,9 +180,7 @@ function render_payment( array $order ): void {
 		}
 
 		echo esc_html( part_label( $which, $state[ $which ] ) );
-		if ( '' !== $state[ $which ]['shop_url'] ) {
-			printf( ' <a href="%s">%s</a>', esc_url( $state[ $which ]['shop_url'] ), esc_html__( 'View', 'producerkit' ) );
-		}
+		PaymentParts\render_shop_link( $state[ $which ] );
 		echo '<br>';
 	}
 
@@ -199,23 +198,9 @@ function render_payment( array $order ): void {
 		return;
 	}
 
-	$amount = $state[ $which ]['amount'];
-	?>
-	<span style="display:inline-flex;flex-wrap:wrap;gap:4px;margin-top:4px;">
-		<?php if ( Payments\DUE === $state[ $which ]['status'] ) : ?>
-			<button type="button" class="button button-small pkit-payment-action"
-				data-order-id="<?php echo (int) $order['id']; ?>" data-action="send_link" data-which="<?php echo esc_attr( $which ); ?>">
-				<?php echo $order['email'] ? esc_html__( 'Email payment link', 'producerkit' ) : esc_html__( 'Get payment link', 'producerkit' ); ?>
-			</button>
-		<?php endif; ?>
-		<button type="button" class="button button-small pkit-payment-action"
-			data-order-id="<?php echo (int) $order['id']; ?>" data-action="in_person" data-which="<?php echo esc_attr( $which ); ?>"
-			data-confirm="<?php /* translators: %s: amount of money. */ echo esc_attr( sprintf( __( 'Record that %s was paid in person? Any payment link you have sent will stop working.', 'producerkit' ), $amount ) ); ?>">
-			<?php esc_html_e( 'Paid in person', 'producerkit' ); ?>
-		</button>
-	</span>
-	<p class="pkit-payment-message" role="status" style="margin:4px 0 0;overflow-wrap:anywhere;"></p>
-	<?php
+	// Which half this was drawn for. Without it a second click on "paid in
+	// person" would settle the balance as well.
+	PaymentParts\render_actions( $state[ $which ], "preorders/{$order['id']}/payment", (string) $order['email'], [ 'which' => $which ] );
 }
 
 /**
@@ -228,14 +213,7 @@ function part_label( string $which, array $part ): string {
 		/* translators: %s: amount of money. */
 		: sprintf( __( '%s balance:', 'producerkit' ), $part['amount'] );
 
-	$status = match ( $part['status'] ) {
-		Payments\PAID     => $part['in_person'] ? __( 'paid in person', 'producerkit' ) : __( 'paid online', 'producerkit' ),
-		Payments\WAITING  => __( 'waiting for it to arrive', 'producerkit' ),
-		Payments\REVERSED => __( 'cancelled or refunded in WooCommerce', 'producerkit' ),
-		default           => __( 'not paid', 'producerkit' ),
-	};
-
-	return $label . ' ' . $status;
+	return $label . ' ' . PaymentParts\staff_label( $part );
 }
 
 function render_page(): void {
@@ -388,40 +366,6 @@ function render_page(): void {
 		var failed   = <?php echo wp_json_encode( __( 'Could not update the pre-order.', 'producerkit' ) ); ?>;
 
 		document.addEventListener( 'click', function ( event ) {
-			var button = event.target.closest( '.pkit-payment-action' );
-			if ( ! button || ( button.dataset.confirm && ! window.confirm( button.dataset.confirm ) ) ) return;
-
-			var message = button.closest( 'td' ).querySelector( '.pkit-payment-message' );
-			button.disabled = true;
-			message.textContent = '';
-
-			fetch( restBase + '/preorders/' + button.dataset.orderId + '/payment', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': nonce },
-				body: JSON.stringify( { action: button.dataset.action, which: button.dataset.which } ),
-			} )
-				.then( function ( r ) { return r.json().then( function ( d ) { return { ok: r.ok, data: d }; } ); } )
-				.then( function ( result ) {
-					if ( result.ok && button.dataset.action === 'in_person' ) {
-						window.location.reload();
-						return;
-					}
-
-					message.textContent = result.data.message || failed;
-					if ( result.ok && ! result.data.emailed ) {
-						var link = document.createElement( 'a' );
-						link.href = link.textContent = result.data.pay_url;
-						message.append( ' ', link );
-					}
-					button.disabled = false;
-				} )
-				.catch( function () {
-					message.textContent = failed;
-					button.disabled = false;
-				} );
-		} );
-
-		document.addEventListener( 'click', function ( event ) {
 			var button = event.target.closest( '.pkit-preorder-action' );
 			if ( ! button ) return;
 
@@ -451,4 +395,5 @@ function render_page(): void {
 	} )();
 	</script>
 	<?php
+	PaymentParts\print_script();
 }

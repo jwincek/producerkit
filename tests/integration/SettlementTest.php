@@ -79,7 +79,16 @@ final class SettlementTest extends WP_UnitTestCase {
 	}
 
 	public function test_generating_a_product_refuses_without_woocommerce(): void {
-		$result = Checkout\product_for_commission( 1 );
+		$c = \ProducerKit\Commissions\Store\create(
+			[
+				'name'        => 'Dana Rivers',
+				'email'       => 'dana@example.com',
+				'description' => 'A bowl.',
+			]
+		);
+		\ProducerKit\Commissions\Store\send_quote( $c['id'], 100.0 );
+
+		$result = Checkout\product_for_commission( $c['id'] );
 
 		$this->assertWPError( $result );
 		$this->assertSame( 'no_woocommerce', $result->get_error_code() );

@@ -67,6 +67,20 @@ function to_plain_text( string $html ): string {
 }
 
 /**
+ * One paragraph of an email, from plain text.
+ */
+function paragraph( string $text ): string {
+	return '<p>' . esc_html( $text ) . '</p>';
+}
+
+/**
+ * A sentence, then a link on a line of its own.
+ */
+function paragraph_with_link( string $text, string $url ): string {
+	return '<p>' . esc_html( $text ) . '<br><a href="' . esc_url( $url ) . '" style="color:#065f46;">' . esc_html( $url ) . '</a></p>';
+}
+
+/**
  * Send an HTML email with a plain-text fallback.
  *
  * @param string   $subject

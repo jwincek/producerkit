@@ -80,6 +80,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A customer who accepts a quote is asked to pay.** With WooCommerce
+  Settlement switched on, accepting raised a WooCommerce order, but its payment
+  link appeared only on your Commissions screen, and vanished after a week. The
+  customer was told you would be in touch. Now the quote says beforehand what
+  accepting will cost, accepting goes on to the payment page, and the customer
+  gets the link by email. Paying still moves the request to In progress.
+
+  The Commissions screen shows whether each one is paid. **Email payment link**
+  sends the link again, for as long as it's owed, and **Paid in person** records
+  the money and switches the link off. If the link couldn't be made, or was
+  cancelled in WooCommerce, the same button makes another. Cancelling a request
+  switches its link off too, and refunds nothing.
+
+- An answer you record yourself, for somebody who said yes on the phone, raises
+  the payment as well. The customer isn't emailed until you press the button.
+
+- The link in a quote email keeps working once the quote has an answer, and
+  shows where things stand. It used to say it was no longer valid, even to
+  somebody who had only pressed Back or clicked Accept twice.
+
+- Two clicks on Accept can no longer raise two orders.
+
+- The commission emails can be translated, use your trade's own word, write
+  dates and prices the way your site does, and give the type, material and
+  budget in words. A budget used to arrive as "100-200".
+
 - **Deposits and payment up front on pre-orders are really collected.** A
   product could be set to take either, and nobody was ever asked to pay: no
   WooCommerce order was raised, and the confirmation said "Payment is at

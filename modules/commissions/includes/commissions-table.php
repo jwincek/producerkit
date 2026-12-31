@@ -12,10 +12,11 @@
  *
  * Two tokens, deliberately:
  *   token        the customer's own long-lived reference to their request
- *   quote_token  short-lived, issued with a quote, spends on accept/decline
+ *   quote_token  issued with a quote, answers it once and within 30 days
  *
  * Splitting them means an expired quote link does not also destroy the
- * customer's ability to look at their own commission.
+ * customer's ability to look at their own commission. Once the quote has been
+ * answered, its link shows where the commission stands, and nothing more.
  */
 
 declare(strict_types=1);
@@ -371,10 +372,10 @@ function find_by_token( string $token ): ?array {
 }
 
 /**
- * Look a commission up by an unexpired quote token.
+ * Look a commission up by a quote token that can still be answered.
  *
- * Returns null for an expired one so the caller cannot accidentally treat a
- * stale accept link as valid.
+ * Returns null for one that has expired, or whose quote already has an answer,
+ * so the caller cannot accidentally treat a stale accept link as valid.
  */
 function find_by_quote_token( string $token ): ?array {
 	global $wpdb;
@@ -387,7 +388,7 @@ function find_by_quote_token( string $token ): ?array {
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is a $wpdb->prefix identifier, not user input; identifiers cannot be parameterized.
 	$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE quote_token = %s", $token ), ARRAY_A );
 
-	if ( ! $row ) {
+	if ( ! $row || 'quoted' !== $row['status'] ) {
 		return null;
 	}
 
@@ -397,6 +398,26 @@ function find_by_quote_token( string $token ): ?array {
 	}
 
 	return $row;
+}
+
+/**
+ * Look a commission up by either link its customer may have.
+ *
+ * For showing it, never for answering a quote: this does not care whether the
+ * quote has expired, or already has an answer.
+ */
+function find_for_customer( string $token ): ?array {
+	global $wpdb;
+
+	if ( '' === $token ) {
+		return null;
+	}
+
+	$table = table_name();
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is a $wpdb->prefix identifier, not user input; identifiers cannot be parameterized.
+	$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE token = %s OR quote_token = %s", $token, $token ), ARRAY_A );
+
+	return $row ?: null;
 }
 
 /**
@@ -550,9 +571,12 @@ function send_quote( int $id, float $price, string $estimated_date = '', string 
 /**
  * Move a commission to a new status, enforcing the transition table.
  *
+ * @param bool $by_customer Whether the customer did this themselves, just now.
+ *                          They expect to hear back; one whose answer was
+ *                          given over the phone and typed in later does not.
  * @return array|\WP_Error The updated commission.
  */
-function set_status( int $id, string $status ): array|\WP_Error {
+function set_status( int $id, string $status, bool $by_customer = false ): array|\WP_Error {
 	global $wpdb;
 
 	if ( ! in_array( $status, valid_statuses(), true ) ) {
@@ -589,22 +613,30 @@ function set_status( int $id, string $status ): array|\WP_Error {
 		);
 	}
 
-	$fields  = [ 'status' => $status ];
-	$formats = [ '%s' ];
-
-	// An accept or decline spends the quote token; leaving it live would let
-	// the link be replayed.
-	if ( in_array( $status, [ 'accepted', 'declined', 'cancelled' ], true ) ) {
-		$fields['quote_token']   = '';
-		$fields['quote_expires'] = null;
-		$formats[]               = '%s';
-		$formats[]               = '%s';
-	}
-
-	$updated = $wpdb->update( table_name(), $fields, [ 'id' => $id ], $formats, [ '%d' ] );
+	// The quote token stays, but find_by_quote_token() only answers for a
+	// commission that is still quoted, so the link cannot be replayed. Wiping
+	// it told a customer who had just accepted, and pressed Back or clicked
+	// twice, that their link was no longer valid.
+	//
+	// Naming the old status too means only one of two clicks that arrive
+	// together makes the change. Both would otherwise raise an order to pay.
+	$updated = $wpdb->update(
+		table_name(),
+		[ 'status' => $status ],
+		[
+			'id'     => $id,
+			'status' => $from,
+		],
+		[ '%s' ],
+		[ '%d', '%s' ]
+	);
 
 	if ( false === $updated ) {
 		return new \WP_Error( 'db_error', __( 'Could not update the commission.', 'producerkit' ) );
+	}
+
+	if ( 0 === $updated ) {
+		return set_status( $id, $status, $by_customer );
 	}
 
 	$fresh = to_public( (array) get( $id ) );
@@ -627,9 +659,10 @@ function set_status( int $id, string $status ): array|\WP_Error {
 	 * behind one hook name is how the quote email came to build a URL with an
 	 * empty token in it.
 	 *
-	 * @param array $commission Public-safe commission data.
+	 * @param array $commission  Public-safe commission data.
+	 * @param bool  $by_customer Whether the customer did this themselves.
 	 */
-	do_action( 'pkit_commission_' . $status, $fresh );
+	do_action( 'pkit_commission_' . $status, $fresh, $by_customer );
 
 	return $fresh;
 }

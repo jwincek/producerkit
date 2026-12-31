@@ -13,8 +13,12 @@ declare(strict_types=1);
 
 namespace ProducerKit\Commissions\Admin;
 
+use ProducerKit\Commissions\Payments;
+use ProducerKit\Commissions\QuoteResponse;
 use ProducerKit\Commissions\Store;
 use ProducerKit\Commissions\Vocabulary;
+use ProducerKit\Core\LocalTime;
+use ProducerKit\Core\PaymentParts;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -156,7 +160,7 @@ function render_page(): void {
 					<tr>
 						<th scope="col"><?php esc_html_e( 'Request', 'producerkit' ); ?></th>
 						<th scope="col" style="width:9em"><?php esc_html_e( 'Status', 'producerkit' ); ?></th>
-						<th scope="col" style="width:11em"><?php esc_html_e( 'Quote', 'producerkit' ); ?></th>
+						<th scope="col" style="width:15em"><?php esc_html_e( 'Quote', 'producerkit' ); ?></th>
 						<th scope="col" style="width:22em"><?php esc_html_e( 'Actions', 'producerkit' ); ?></th>
 					</tr>
 				</thead>
@@ -203,7 +207,7 @@ function render_page(): void {
 									printf(
 										/* translators: %s: date the customer needs the piece by. */
 										esc_html__( 'Needed by %s', 'producerkit' ),
-										esc_html( (string) $c['deadline'] )
+										esc_html( LocalTime\format( (string) $c['deadline'], (string) get_option( 'date_format' ) ) )
 									);
 									?>
 								</p>
@@ -215,30 +219,12 @@ function render_page(): void {
 							</span>
 						</td>
 						<td>
-							<?php
-							$pay_url   = get_transient( 'pkit_pay_url_' . $id );
-							$pay_error = get_transient( 'pkit_settlement_error_' . $id );
-							?>
-							<?php if ( $pay_error ) : ?>
-								<p style="margin:0 0 .4em;color:#d63638;font-size:12px;">
-									<?php
-									printf(
-										/* translators: %s: reason the order could not be raised. */
-										esc_html__( 'Payment link failed: %s', 'producerkit' ),
-										esc_html( (string) $pay_error )
-									);
-									?>
-								</p>
-							<?php elseif ( $pay_url ) : ?>
-								<p style="margin:0 0 .4em;font-size:12px;">
-									<a href="<?php echo esc_url( (string) $pay_url ); ?>"><?php esc_html_e( 'Payment link', 'producerkit' ); ?></a>
-								</p>
-							<?php endif; ?>
 							<?php if ( null !== ( $c['quoted_price'] ?? null ) ) : ?>
 								<strong><?php echo esc_html( $money . number_format( (float) $c['quoted_price'], 2 ) ); ?></strong>
 								<?php if ( ! empty( $c['estimated_date'] ) ) : ?>
-									<br><span style="color:#646970;font-size:12px;"><?php echo esc_html( (string) $c['estimated_date'] ); ?></span>
+									<br><span style="color:#646970;font-size:12px;"><?php echo esc_html( QuoteResponse\estimated_date( $c ) ); ?></span>
 								<?php endif; ?>
+								<?php render_payment( $c ); ?>
 							<?php else : ?>
 								<span style="color:#646970;">—</span>
 							<?php endif; ?>
@@ -313,6 +299,45 @@ function render_page(): void {
 	</div>
 	<?php
 	render_script();
+	PaymentParts\print_script();
+}
+
+/**
+ * What has been paid, and what the maker can do about it.
+ */
+function render_payment( array $commission ): void {
+	$state = Payments\state( $commission );
+
+	// A quote says what accepting it would cost, which nobody owes yet.
+	if ( null === $state || 'quoted' === $commission['status'] ) {
+		return;
+	}
+	?>
+	<div style="margin-top:.4em;font-size:12px;">
+		<?php
+		echo esc_html(
+			sprintf(
+				/* translators: 1: amount of money, 2: how it stands, such as "not paid" or "paid online". */
+				__( 'Payment of %1$s: %2$s', 'producerkit' ),
+				$state['amount'],
+				PaymentParts\staff_label( $state )
+			)
+		);
+		PaymentParts\render_shop_link( $state );
+
+		if ( '' !== $state['problem'] && PaymentParts\is_owed( $state ) ) {
+			printf(
+				'<br><span style="color:#b32d2e;">%s</span> %s',
+				esc_html__( 'Not asked for online:', 'producerkit' ),
+				esc_html( $state['problem'] )
+			);
+		}
+
+		echo '<br>';
+		PaymentParts\render_actions( $state, "commissions/{$commission['id']}/payment", (string) $commission['email'] );
+		?>
+	</div>
+	<?php
 }
 
 /**
