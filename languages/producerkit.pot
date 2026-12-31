@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-31T17:36:31+00:00\n"
+"POT-Creation-Date: 2026-12-31T18:23:11+00:00\n"
 "Project-Id-Version: ProducerKit 2.10.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -1088,7 +1088,7 @@ msgid "Sells your products and takes payment through WooCommerce, which is not a
 msgstr ""
 
 #: includes/modules.php:255
-msgid "Sells your products through WooCommerce, and takes payment for accepted quotes and for pre-orders of anything you mark for a deposit or full payment up front."
+msgid "Sells your products through WooCommerce, adds up what paid orders need made, and takes payment for accepted quotes and for pre-orders of anything you mark for a deposit or full payment up front."
 msgstr ""
 
 #. translators: %d: number of products linked to a WooCommerce product.
@@ -1418,6 +1418,7 @@ msgstr ""
 #: modules/commissions/includes/admin-commissions.php:165
 #: modules/event-manager/includes/admin-rsvps.php:141
 #: modules/pre-order/includes/admin-orders.php:289
+#: modules/woocommerce/includes/admin-make-list.php:244
 msgid "Actions"
 msgstr ""
 
@@ -2043,7 +2044,7 @@ msgstr ""
 #: modules/producer-profiles/profiles/metalwork.php:28
 #: modules/producer-profiles/profiles/painting.php:32
 #: modules/producer-profiles/profiles/pottery.php:29
-#: modules/producer-profiles/profiles/screen-printing.php:32
+#: modules/producer-profiles/profiles/screen-printing.php:41
 #: modules/producer-profiles/profiles/taxidermy.php:39
 #: modules/producer-profiles/profiles/woodworking.php:28
 msgid "Shown on the product page. Free-form."
@@ -2340,7 +2341,7 @@ msgstr ""
 #: modules/producer-profiles/profiles/jewelry.php:21
 #: modules/producer-profiles/profiles/leather.php:21
 #: modules/producer-profiles/profiles/pottery.php:22
-#: modules/producer-profiles/profiles/visual-arts.php:43
+#: modules/producer-profiles/profiles/visual-arts.php:52
 #: modules/producer-profiles/profiles/woodworking.php:21
 msgid "Made by"
 msgstr ""
@@ -3364,6 +3365,7 @@ msgstr ""
 
 #: modules/pre-order/includes/admin-orders.php:69
 #: modules/pre-order/includes/admin-orders.php:252
+#: modules/woocommerce/includes/admin-make-list.php:219
 msgid "Harvest List"
 msgstr ""
 
@@ -3398,10 +3400,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: modules/pre-order/includes/admin-orders.php:129
+#: modules/woocommerce/includes/admin-make-list.php:242
+#: modules/woocommerce/includes/admin-make-list.php:263
 msgid "Quantity"
 msgstr ""
 
 #: modules/pre-order/includes/admin-orders.php:130
+#: modules/woocommerce/includes/admin-make-list.php:243
 msgid "Orders"
 msgstr ""
 
@@ -3822,17 +3827,17 @@ msgid "Written by"
 msgstr ""
 
 #: modules/producer-profiles/profiles/author.php:34
-#: modules/producer-profiles/profiles/comics.php:46
+#: modules/producer-profiles/profiles/comics.php:55
 msgid "Pen name or imprint"
 msgstr ""
 
 #: modules/producer-profiles/profiles/author.php:37
-#: modules/producer-profiles/profiles/comics.php:49
+#: modules/producer-profiles/profiles/comics.php:58
 msgid "Book Notes"
 msgstr ""
 
 #: modules/producer-profiles/profiles/author.php:37
-#: modules/producer-profiles/profiles/comics.php:49
+#: modules/producer-profiles/profiles/comics.php:58
 msgid "Shown on the book page. Free-form."
 msgstr ""
 
@@ -4070,27 +4075,69 @@ msgid "Request a commission or a sketch"
 msgstr ""
 
 #: modules/producer-profiles/profiles/comics.php:45
+#: modules/producer-profiles/profiles/screen-printing.php:25
+#: modules/producer-profiles/profiles/visual-arts.php:43
+msgid "Print List"
+msgstr ""
+
+#: modules/producer-profiles/profiles/comics.php:46
+#: modules/producer-profiles/profiles/screen-printing.php:26
+#: modules/producer-profiles/profiles/visual-arts.php:44
+msgid "To print"
+msgstr ""
+
+#: modules/producer-profiles/profiles/comics.php:47
+#: modules/producer-profiles/profiles/screen-printing.php:27
+#: modules/producer-profiles/profiles/visual-arts.php:45
+msgid "Mark as printed"
+msgstr ""
+
+#: modules/producer-profiles/profiles/comics.php:48
+#: modules/producer-profiles/profiles/screen-printing.php:28
+#: modules/producer-profiles/profiles/visual-arts.php:46
+msgid "Printed"
+msgstr ""
+
+#: modules/producer-profiles/profiles/comics.php:49
+#: modules/producer-profiles/profiles/screen-printing.php:29
+#: modules/producer-profiles/profiles/visual-arts.php:47
+msgid "Printed, not sent yet"
+msgstr ""
+
+#: modules/producer-profiles/profiles/comics.php:50
+#: modules/producer-profiles/profiles/screen-printing.php:30
+#: modules/producer-profiles/profiles/visual-arts.php:48
+msgid "Print again"
+msgstr ""
+
+#: modules/producer-profiles/profiles/comics.php:51
+#: modules/producer-profiles/profiles/screen-printing.php:31
+#: modules/producer-profiles/profiles/visual-arts.php:49
+msgid "Nothing to print right now."
+msgstr ""
+
+#: modules/producer-profiles/profiles/comics.php:54
 msgid "Drawn by"
 msgstr ""
 
-#: modules/producer-profiles/profiles/comics.php:50
+#: modules/producer-profiles/profiles/comics.php:59
 msgid "Also tabling"
 msgstr ""
 
-#: modules/producer-profiles/profiles/comics.php:50
+#: modules/producer-profiles/profiles/comics.php:59
 msgid "Who else is sharing the table."
 msgstr ""
 
-#: modules/producer-profiles/profiles/comics.php:55
+#: modules/producer-profiles/profiles/comics.php:64
 #: modules/producer-profiles/profiles/fiber-arts.php:33
 #: modules/producer-profiles/profiles/painting.php:38
 #: modules/producer-profiles/profiles/pottery.php:35
 #: modules/producer-profiles/profiles/taxidermy.php:44
-#: modules/producer-profiles/profiles/visual-arts.php:56
+#: modules/producer-profiles/profiles/visual-arts.php:65
 msgid "The Studio"
 msgstr ""
 
-#: modules/producer-profiles/profiles/comics.php:56
+#: modules/producer-profiles/profiles/comics.php:65
 msgid "Where the pages are drawn and the books are put together."
 msgstr ""
 
@@ -4151,7 +4198,7 @@ msgstr ""
 #: modules/producer-profiles/profiles/painting.php:29
 #: modules/producer-profiles/profiles/pottery.php:23
 #: modules/producer-profiles/profiles/taxidermy.php:34
-#: modules/producer-profiles/profiles/visual-arts.php:44
+#: modules/producer-profiles/profiles/visual-arts.php:53
 msgid "Studio name"
 msgstr ""
 
@@ -4168,8 +4215,8 @@ msgstr ""
 #: modules/producer-profiles/profiles/metalwork.php:26
 #: modules/producer-profiles/profiles/musician.php:49
 #: modules/producer-profiles/profiles/pottery.php:27
-#: modules/producer-profiles/profiles/screen-printing.php:30
-#: modules/producer-profiles/profiles/visual-arts.php:48
+#: modules/producer-profiles/profiles/screen-printing.php:39
+#: modules/producer-profiles/profiles/visual-arts.php:57
 #: modules/producer-profiles/profiles/woodworking.php:26
 msgid "Background"
 msgstr ""
@@ -4531,17 +4578,17 @@ msgstr ""
 
 #: modules/producer-profiles/profiles/painting.php:33
 #: modules/producer-profiles/profiles/pottery.php:30
-#: modules/producer-profiles/profiles/visual-arts.php:51
+#: modules/producer-profiles/profiles/visual-arts.php:60
 msgid "Also showing"
 msgstr ""
 
 #: modules/producer-profiles/profiles/painting.php:33
-#: modules/producer-profiles/profiles/visual-arts.php:51
+#: modules/producer-profiles/profiles/visual-arts.php:60
 msgid "Another artist exhibiting alongside you."
 msgstr ""
 
 #: modules/producer-profiles/profiles/painting.php:39
-#: modules/producer-profiles/profiles/visual-arts.php:57
+#: modules/producer-profiles/profiles/visual-arts.php:66
 msgid "Where the work is made, and where you can see it in person."
 msgstr ""
 
@@ -4629,41 +4676,41 @@ msgstr ""
 msgid "Colors"
 msgstr ""
 
-#: modules/producer-profiles/profiles/screen-printing.php:25
+#: modules/producer-profiles/profiles/screen-printing.php:34
 msgid "Printed by"
 msgstr ""
 
-#: modules/producer-profiles/profiles/screen-printing.php:26
+#: modules/producer-profiles/profiles/screen-printing.php:35
 msgid "Print shop name"
 msgstr ""
 
-#: modules/producer-profiles/profiles/screen-printing.php:29
+#: modules/producer-profiles/profiles/screen-printing.php:38
 msgid "Blank Supplier"
 msgstr ""
 
-#: modules/producer-profiles/profiles/screen-printing.php:29
+#: modules/producer-profiles/profiles/screen-printing.php:38
 msgid "Who supplied the blanks. Falls back to the post title on the front end if left empty."
 msgstr ""
 
-#: modules/producer-profiles/profiles/screen-printing.php:30
+#: modules/producer-profiles/profiles/screen-printing.php:39
 msgid "The story behind this blank or supplier."
 msgstr ""
 
-#: modules/producer-profiles/profiles/screen-printing.php:31
-#: modules/producer-profiles/profiles/screen-printing.php:32
-#: modules/producer-profiles/profiles/visual-arts.php:49
+#: modules/producer-profiles/profiles/screen-printing.php:40
+#: modules/producer-profiles/profiles/screen-printing.php:41
+#: modules/producer-profiles/profiles/visual-arts.php:58
 msgid "Printing Notes"
 msgstr ""
 
-#: modules/producer-profiles/profiles/screen-printing.php:31
+#: modules/producer-profiles/profiles/screen-printing.php:40
 msgid "Inks, mesh, cure — how it was printed."
 msgstr ""
 
-#: modules/producer-profiles/profiles/screen-printing.php:37
+#: modules/producer-profiles/profiles/screen-printing.php:46
 msgid "The Print Shop"
 msgstr ""
 
-#: modules/producer-profiles/profiles/screen-printing.php:38
+#: modules/producer-profiles/profiles/screen-printing.php:47
 msgid "Where the screens are burned and the work is printed."
 msgstr ""
 
@@ -4748,27 +4795,27 @@ msgstr ""
 msgid "Start a project"
 msgstr ""
 
-#: modules/producer-profiles/profiles/visual-arts.php:47
+#: modules/producer-profiles/profiles/visual-arts.php:56
 msgid "Printer or Supplier"
 msgstr ""
 
-#: modules/producer-profiles/profiles/visual-arts.php:47
+#: modules/producer-profiles/profiles/visual-arts.php:56
 msgid "Who printed it, or who made the paper. Falls back to the post title on the front end if left empty."
 msgstr ""
 
-#: modules/producer-profiles/profiles/visual-arts.php:48
+#: modules/producer-profiles/profiles/visual-arts.php:57
 msgid "Why you work with them."
 msgstr ""
 
-#: modules/producer-profiles/profiles/visual-arts.php:49
+#: modules/producer-profiles/profiles/visual-arts.php:58
 msgid "Paper, inks, process — how the print is made."
 msgstr ""
 
-#: modules/producer-profiles/profiles/visual-arts.php:50
+#: modules/producer-profiles/profiles/visual-arts.php:59
 msgid "About This Work"
 msgstr ""
 
-#: modules/producer-profiles/profiles/visual-arts.php:50
+#: modules/producer-profiles/profiles/visual-arts.php:59
 msgid "Shown on the work’s page. Free-form."
 msgstr ""
 
@@ -4870,8 +4917,106 @@ msgstr ""
 msgid "Tomorrow at %s"
 msgstr ""
 
-#: modules/woocommerce/bootstrap.php:58
+#: modules/woocommerce/bootstrap.php:60
 msgid "The WooCommerce module is enabled but WooCommerce is not active, so requests settle directly (cash, Venmo, or an invoice you send). Everything else works as normal."
+msgstr ""
+
+#: modules/woocommerce/includes/admin-make-list.php:42
+msgid "You are not allowed to change this list."
+msgstr ""
+
+#: modules/woocommerce/includes/admin-make-list.php:74
+msgid "That product no longer exists."
+msgstr ""
+
+#: modules/woocommerce/includes/admin-make-list.php:80
+#, php-format
+msgid "%s is left off this list from now on. You can put it back at the bottom of the page."
+msgstr ""
+
+#: modules/woocommerce/includes/admin-make-list.php:82
+#, php-format
+msgid "%s is back on this list."
+msgstr ""
+
+#: modules/woocommerce/includes/admin-make-list.php:88
+msgid "Nothing was saved."
+msgstr ""
+
+#. translators: 1: "Printed" or "To print", 2: how many, 3: what.
+#: modules/woocommerce/includes/admin-make-list.php:106
+#, php-format
+msgid "%1$s: %2$d × %3$s"
+msgstr ""
+
+#: modules/woocommerce/includes/admin-make-list.php:126
+msgid "Print this page"
+msgstr ""
+
+#: modules/woocommerce/includes/admin-make-list.php:133
+msgid "Everything in your paid WooCommerce orders, added up. An order leaves this page when you mark it Completed in WooCommerce."
+msgstr ""
+
+#. translators: 1: number of orders read, 2: number of orders not read.
+#: modules/woocommerce/includes/admin-make-list.php:142
+#, php-format
+msgid "This counts your %1$s oldest open orders. %2$s newer ones are not included."
+msgstr ""
+
+#: modules/woocommerce/includes/admin-make-list.php:166
+msgid "Ready to send:"
+msgstr ""
+
+#: modules/woocommerce/includes/admin-make-list.php:217
+msgid "Pre-orders for pickup are on a list of their own:"
+msgstr ""
+
+#: modules/woocommerce/includes/admin-make-list.php:240
+msgid "Picture"
+msgstr ""
+
+#: modules/woocommerce/includes/admin-make-list.php:241
+msgid "Item"
+msgstr ""
+
+#: modules/woocommerce/includes/admin-make-list.php:259
+msgid "Leave off this list"
+msgstr ""
+
+#. translators: %s: a date.
+#: modules/woocommerce/includes/admin-make-list.php:271
+#, php-format
+msgid "Waiting since %s"
+msgstr ""
+
+#. translators: %s: order number.
+#: modules/woocommerce/includes/admin-make-list.php:297
+#, php-format
+msgid "#%s"
+msgstr ""
+
+#: modules/woocommerce/includes/admin-make-list.php:322
+msgid "How many"
+msgstr ""
+
+#. translators: %s: number of items.
+#: modules/woocommerce/includes/admin-make-list.php:351
+#, php-format
+msgid "Not counting %s item in an order that is on hold until it’s paid:"
+msgid_plural "Not counting %s items in orders that are on hold until they’re paid:"
+msgstr[0] ""
+msgstr[1] ""
+
+#: modules/woocommerce/includes/admin-make-list.php:368
+msgid "Left off this list"
+msgstr ""
+
+#: modules/woocommerce/includes/admin-make-list.php:369
+msgid "Orders for these are still in WooCommerce. They are not counted here."
+msgstr ""
+
+#: modules/woocommerce/includes/admin-make-list.php:374
+msgid "Put back"
 msgstr ""
 
 #: modules/woocommerce/includes/checkout.php:47
@@ -5003,6 +5148,62 @@ msgstr ""
 #: modules/woocommerce/includes/commission-payments.php:256
 #: modules/woocommerce/includes/preorder-payments.php:331
 msgid "Payment recorded."
+msgstr ""
+
+#: modules/woocommerce/includes/make-list.php:56
+msgid "Make List"
+msgstr ""
+
+#: modules/woocommerce/includes/make-list.php:57
+msgid "To make"
+msgstr ""
+
+#: modules/woocommerce/includes/make-list.php:58
+msgid "Mark as made"
+msgstr ""
+
+#: modules/woocommerce/includes/make-list.php:59
+msgid "Made"
+msgstr ""
+
+#: modules/woocommerce/includes/make-list.php:60
+msgid "Made, not sent yet"
+msgstr ""
+
+#: modules/woocommerce/includes/make-list.php:61
+msgid "Make again"
+msgstr ""
+
+#: modules/woocommerce/includes/make-list.php:62
+msgid "Nothing to make right now."
+msgstr ""
+
+#. translators: 1: name of an option, such as Size. 2: what was chosen, such as 11×14.
+#: modules/woocommerce/includes/make-list.php:241
+#, php-format
+msgid "%1$s: %2$s"
+msgstr ""
+
+#: modules/woocommerce/includes/make-list.php:394
+msgid "Those orders have changed since you opened this page. Nothing was saved. Check the list below and try again."
+msgstr ""
+
+#. translators: %d: the most that can be entered.
+#: modules/woocommerce/includes/make-list.php:402
+#, php-format
+msgid "Enter a number from 1 to %d. Nothing was saved."
+msgstr ""
+
+#. translators: 1: product name, 2: the options chosen, separated by commas.
+#: modules/woocommerce/includes/make-list.php:443
+#, php-format
+msgid "%1$s (%2$s)"
+msgstr ""
+
+#. translators: 1: "Made" or "Printed", 2: how many are, 3: how many were ordered.
+#: modules/woocommerce/includes/make-list.php:517
+#, php-format
+msgid "%1$s: %2$d of %3$d"
 msgstr ""
 
 #: modules/woocommerce/includes/payment-view.php:98

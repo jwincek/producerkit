@@ -252,7 +252,7 @@ function offer( string $slug ): string {
 		return __( 'Sells your products and takes payment through WooCommerce, which is not active on this site.', 'producerkit' );
 	}
 
-	return __( 'Sells your products through WooCommerce, and takes payment for accepted quotes and for pre-orders of anything you mark for a deposit or full payment up front.', 'producerkit' );
+	return __( 'Sells your products through WooCommerce, adds up what paid orders need made, and takes payment for accepted quotes and for pre-orders of anything you mark for a deposit or full payment up front.', 'producerkit' );
 }
 
 /**

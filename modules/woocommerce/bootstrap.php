@@ -37,6 +37,8 @@ require_once __DIR__ . '/includes/payment-view.php';
 require_once __DIR__ . '/includes/shop-link.php';
 require_once __DIR__ . '/includes/preorder-payments.php';
 require_once __DIR__ . '/includes/commission-payments.php';
+require_once __DIR__ . '/includes/make-list.php';
+require_once __DIR__ . '/includes/admin-make-list.php';
 
 /**
  * Explain the module's inertness, but only to someone who could act on it,

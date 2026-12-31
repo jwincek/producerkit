@@ -37,6 +37,8 @@ With **WooCommerce Settlement** switched on, somebody who accepts goes on to pay
 
 **Selling online**: pre-orders are for pickup. To sell something you ship, or that comes in sizes, set it up as a WooCommerce product first, with its sizes, prices, stock and shipping. With **WooCommerce Settlement** switched on, edit the product in ProducerKit, open the **Online Shop** panel and choose the WooCommerce product under **Sold as**. Its page then shows the shop's price and a **Buy online** button, and "Sold out online" once it's gone. Change the price in WooCommerce and it changes everywhere. A product with sizes is left off the pre-order form, because the form has no way to ask which one.
 
+**Making what you've sold online**: **ProducerKit → Make List** adds up your paid WooCommerce orders by product and size, so you can make a whole batch at once. If you print for a living it's called the **Print List**. Enter how many you've done and press **Mark as made**; the oldest orders are filled first. They stay in a second table until you mark the order **Completed** in WooCommerce, which is also what takes it off the page. If one is spoiled, press **Make again**. For something you never make to order, such as an original, press **Leave off this list**.
+
 **Harvest list**: on the Pre-Orders screen, click **Harvest List** for per-pickup-date totals of everything to have ready — print it and take it to the field.
 
 **Fresh Sheet**: under **ProducerKit → Fresh Sheet**, print a one-pager of today's availability with prices, your hours, payment options, and a payment QR code — the morning sign for your farm stand.

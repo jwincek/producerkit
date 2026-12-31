@@ -184,13 +184,29 @@ function filter_producer_names( array $words, int $user_id ): array {
 }
 
 function filter_commission_names( array $words ): array {
+	return profile_words( $words, 'request_names' );
+}
+
+/** What the trade calls making things for shop orders: a potter makes, a printmaker prints. */
+function filter_make_list_names( array $words ): array {
+	return profile_words( $words, 'make_names' );
+}
+
+/**
+ * Swap in the active profile's words, slot by slot.
+ *
+ * @param array<string, string> $words
+ * @param string                $key   Where the profile keeps them.
+ * @return array<string, string>
+ */
+function profile_words( array $words, string $key ): array {
 	$profile = Profiles\labelling_profile();
 
-	if ( null === $profile || ! isset( $profile['request_names'] ) ) {
+	if ( null === $profile || ! isset( $profile[ $key ] ) ) {
 		return $words;
 	}
 
-	foreach ( (array) $profile['request_names'] as $slot => $value ) {
+	foreach ( (array) $profile[ $key ] as $slot => $value ) {
 		// An unknown slot is ignored rather than added: a typo in a profile
 		// should not invent a word nothing reads.
 		if ( array_key_exists( $slot, $words ) && '' !== (string) $value ) {

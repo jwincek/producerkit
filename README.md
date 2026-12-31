@@ -84,7 +84,9 @@ producerkit/
 │   │       ├── payment-view.php       # An order's payment, ready to show
 │   │       ├── preorder-payments.php  # Answers for a pre-order
 │   │       ├── commission-payments.php # Answers for a commission
-│   │       └── shop-link.php          # A product sold as a WooCommerce product
+│   │       ├── shop-link.php          # A product sold as a WooCommerce product
+│   │       ├── make-list.php          # What paid shop orders still need made
+│   │       └── admin-make-list.php    # The Make List / Print List screen
 │   ├── stand-status/
 │   │   ├── bootstrap.php
 │   │   └── includes/
@@ -213,6 +215,14 @@ Both request tables gain columns for this, listed in `Settlement\columns()`. The
 - **A status set by hand wins.** Selling out online shows as "Sold out" only when the product has no current status of its own.
 - **Something with sizes can't be pre-ordered**, because a pre-order has nowhere to record which one.
 - **Core doesn't know about WooCommerce.** It asks through the `pkit_shop_listing` filter, so another shop can answer. `Core\Shop\NOTHING` lists the parts of an answer.
+
+**Making what the shop has sold.** The Make List adds up every order that is Processing by product and options, for whoever is making them in batches. It covers all of the shop's physical products, linked to the catalog or not, because leaving one out would mean somebody's order never got made.
+
+- **The count is kept on the order line**, in `_pkit_made`. A refund, an edit or a cancellation changes what is wanted without anything here having to hear about it.
+- **Options are read from the order, not the product**, so a size deleted since is still made, and two different inscriptions are two rows.
+- **A button carries the lines and the total it was drawn with.** If they no longer match, nothing is saved. That is what stops a second click counting twice, and an order that arrived meanwhile isn't touched.
+- **Orders this plugin raised are skipped** by their `_pkit_request`. Those are on the Harvest List and the Commissions screen.
+- **The words are the trade's**, through `pkit_make_list_names` and a profile's `make_names`. The page's address is `producerkit-make-list` for everybody.
 
 Loading is gated on the `WooCommerce` class rather than `is_plugin_active()`, which needs an admin include, reads an option that lies on multisite, and would still be true during the request in which WooCommerce is being deactivated.
 

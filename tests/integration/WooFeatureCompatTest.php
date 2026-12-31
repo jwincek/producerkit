@@ -106,9 +106,10 @@ final class WooFeatureCompatTest extends WP_UnitTestCase {
 		// registers a gateway, or adds checkout fields. If that ever changes,
 		// the declaration becomes a false claim and this test says so.
 		//
-		// Adding to this list means having checked both claims again. Each of
-		// these acts only on an order this plugin raised, which is paid for
-		// from a link and never goes through a cart or a checkout.
+		// Adding to this list means having checked both claims again. Nearly all
+		// of these act only on an order this plugin raised, which is paid for
+		// from a link and never goes through a cart or a checkout. The two about
+		// order_itemmeta draw on the order's own screen in the admin.
 		$hooks = [];
 		foreach ( glob( \ProducerKit\PLUGIN_DIR . '/modules/*/includes/*.php' ) as $file ) {
 			preg_match_all(
@@ -124,10 +125,12 @@ final class WooFeatureCompatTest extends WP_UnitTestCase {
 
 		$this->assertSame(
 			[
+				'woocommerce_after_order_itemmeta',
 				'woocommerce_available_payment_gateways',
 				'woocommerce_email_enabled_cancelled_order',
 				'woocommerce_email_enabled_customer_cancelled_order',
 				'woocommerce_email_enabled_customer_completed_order',
+				'woocommerce_hidden_order_itemmeta',
 				'woocommerce_order_status_cancelled',
 				'woocommerce_order_status_completed',
 				'woocommerce_order_status_processing',
