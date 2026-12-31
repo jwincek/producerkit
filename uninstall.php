@@ -72,6 +72,7 @@ function pkit_uninstall(): void {
 
 	wp_clear_scheduled_hook( 'pkit_availability_cleanup' );
 	wp_clear_scheduled_hook( 'pkit_series_extend' );
+	wp_clear_scheduled_hook( 'pkit_request_files_cleanup' );
 
 	// Transients are per-visitor and short-lived; the LIKE covers the per-IP rate
 	// limit keys and the per-request payment links, which are generated names.
@@ -99,6 +100,15 @@ function pkit_uninstall(): void {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Dropping this plugin's own tables at uninstall is the entire point; a table name is an identifier and cannot be a placeholder.
 		$wpdb->query( "DROP TABLE IF EXISTS {$table}" );
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	}
+
+	// What customers sent with their requests. The folder is this plugin's own,
+	// and holds nothing but those and the two files that keep it private.
+	$folder = untrailingslashit( wp_upload_dir( null, false )['basedir'] ) . '/producerkit-requests';
+	if ( is_dir( $folder ) ) {
+		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
+		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+		( new WP_Filesystem_Direct( null ) )->rmdir( $folder, true );
 	}
 
 	// Posts, with their meta and term relationships. wp_delete_post() rather than

@@ -12,6 +12,7 @@
  *   GET    /commissions                          list, optionally by status
  *   POST   /commissions/{id}/quote               send a quote
  *   POST   /commissions/{id}/status              move the status on
+ *   DELETE /commissions/{id}/files               delete what they sent with it
  *
  * The public accept/decline routes authenticate with the quote token alone —
  * the guest has no account, and the token is the capability. They are POST
@@ -23,6 +24,7 @@ declare(strict_types=1);
 
 namespace ProducerKit\Commissions\REST;
 
+use ProducerKit\Commissions\Files;
 use ProducerKit\Commissions\Payments;
 use ProducerKit\Commissions\Store;
 
@@ -103,6 +105,16 @@ function register_routes(): void {
 			'permission_callback' => fn () => current_user_can( Store\manage_cap() ),
 		]
 	);
+
+	register_rest_route(
+		NAMESPACE_V1,
+		'/commissions/(?P<id>\d+)/files',
+		[
+			'methods'             => \WP_REST_Server::DELETABLE,
+			'callback'            => __NAMESPACE__ . '\\delete_files',
+			'permission_callback' => fn () => current_user_can( Store\manage_cap() ),
+		]
+	);
 }
 
 /**
@@ -127,6 +139,11 @@ function create_args(): array {
 		'material'     => [ 'type' => 'string' ],
 		'budget_range' => [ 'type' => 'string' ],
 		'deadline'     => [ 'type' => 'string' ],
+		// One to a line.
+		'links'        => [ 'type' => 'string' ],
+		// Printed by a form that takes files. The files themselves come as files
+		// do, in a box named files[].
+		'files_key'    => [ 'type' => 'string' ],
 		// Honeypot. Named for what a bot expects to see, not what it does.
 		'website'      => [ 'type' => 'string' ],
 	] + array_fill_keys(
@@ -168,6 +185,9 @@ function create( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 		'material'     => (string) $request->get_param( 'material' ),
 		'budget_range' => (string) $request->get_param( 'budget_range' ),
 		'deadline'     => (string) $request->get_param( 'deadline' ),
+		'links'        => (string) $request->get_param( 'links' ),
+		'files'        => $request->get_file_params()['files'] ?? null,
+		'files_key'    => (string) $request->get_param( 'files_key' ),
 		'honeypot'     => (string) $request->get_param( 'website' ),
 	];
 
@@ -282,4 +302,16 @@ function status( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 	}
 
 	return new \WP_REST_Response( $result );
+}
+
+function delete_files( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
+	$commission = Store\get( (int) $request->get_param( 'id' ) );
+
+	if ( null === $commission ) {
+		return new \WP_Error( 'not_found', __( 'Commission not found.', 'producerkit' ), [ 'status' => 404 ] );
+	}
+
+	Files\discard_for( $commission );
+
+	return new \WP_REST_Response( Store\to_public( (array) Store\get( (int) $commission['id'] ) ) );
 }

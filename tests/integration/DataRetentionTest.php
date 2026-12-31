@@ -391,6 +391,30 @@ final class DataRetentionTest extends WP_UnitTestCase {
 		$this->assertSame( '', get_post_meta( $page, '_pkit_generated_page', true ), 'The marker should not outlive the plugin that set it.' );
 	}
 
+	/**
+	 * What strangers sent in is customers' data, and goes with the rest of it.
+	 */
+	public function test_files_sent_with_requests_go_only_with_the_requests(): void {
+		$uploads = get_temp_dir() . 'pkit-' . wp_generate_password( 12, false );
+		add_filter( 'upload_dir', fn ( array $dirs ): array => array_merge( $dirs, [ 'basedir' => $uploads ] ), 1 );
+		\ProducerKit\Commissions\Files\prepare_folder();
+		file_put_contents( $uploads . '/producerkit-requests/abc', 'x' );
+		file_put_contents( $uploads . '/somebody-elses.jpg', 'x' );
+
+		update_option( 'pkit_delete_data_on_uninstall', 0 );
+		$this->run_uninstall();
+		$this->assertFileExists( $uploads . '/producerkit-requests/abc' );
+		$this->assertFalse( wp_next_scheduled( 'pkit_request_files_cleanup' ) );
+
+		update_option( 'pkit_delete_data_on_uninstall', 1 );
+		$this->run_uninstall();
+		$this->assertDirectoryDoesNotExist( $uploads . '/producerkit-requests' );
+		$this->assertFileExists( $uploads . '/somebody-elses.jpg' );
+
+		unlink( $uploads . '/somebody-elses.jpg' );
+		rmdir( $uploads );
+	}
+
 	private function an_event(): int {
 		$event = self::factory()->post->create(
 			[

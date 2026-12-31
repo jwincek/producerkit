@@ -73,6 +73,7 @@ producerkit/
 │   │   ├── bootstrap.php
 │   │   └── includes/
 │   │       ├── commissions-table.php  # Table, status machine, lifecycle
+│   │       ├── request-files.php      # What customers send: checks, storage, cleanup
 │   │       ├── payments.php           # What is owed, asked through a filter
 │   │       ├── quote-response.php     # The page a customer's links open
 │   │       ├── rest-extensions.php    # Public submit + tokenized decisions
@@ -196,8 +197,8 @@ Kept as its own table rather than folded into pre-orders, because at submission 
 - **Two tokens.** A long-lived one lets the customer see their own request; a quote token answers its quote once, within 30 days, so the emailed link cannot be replayed. After that the same link shows where the commission stands, which is what somebody who pressed Back or clicked twice needs to see.
 - **Guests, not accounts.** Accept and decline authenticate with the quote token alone, over POST rather than GET, so a link preview or mail-client prefetch cannot accept on the customer's behalf.
 
-- **Spam, last.** With [Onsite Spam Guard](https://github.com/jwincek/onsite-spam-guard) installed, the form carries its hidden fields and `create()` asks it about each request. The form is sent form-encoded because the plugin's trap box has a different name on every site and is only looked for in `$_POST`. It is asked after everything else has been checked, since it refuses to see the same message twice in a minute.
-
+- **Spam, last.** With [Onsite Spam Guard](https://github.com/jwincek/onsite-spam-guard) installed, the form carries its hidden fields and `create()` asks it about each request, links and file names included. The form is sent form-encoded because the plugin's trap box has a different name on every site and is only looked for in `$_POST`. It is asked after everything else has been checked, since it refuses to see the same message twice in a minute.
+- **Files are a stranger's.** `Commissions\Files` takes them only with a request, only from a form that prints its key (the block's `showFiles`), and only as pictures or PDFs by content. They get random names in `uploads/producerkit-requests`, which has an `.htaccess` denying everything; on a server that ignores it, such as nginx, the names are what protects them, so add a rule for that folder. Staff open them through `admin-post.php`, and `to_public()` never says where they are. `pkit_request_file_limits` sets the count, size, total storage and days kept, and `pkit_request_file_types` the kinds.
 - **Terms in money.** A quote can ask for part of its price up front. The form takes a percentage or an amount, and `quoted_deposit` stores what it came to, because that is what the customer agrees to. Null means the whole price, and 0 means nothing until the piece is finished.
 
 Managed under **ProducerKit → Commissions**: the request queue with a status filter, an inline quote form, and one-click moves along the machine. The **Commission Request Form** block puts the public form on any page — its type and material dropdowns come from your producer profile, so a woodworker's customers pick a Wood Species and a beekeeper's pick a Floral Source with no configuration.
@@ -356,7 +357,7 @@ All blocks follow WCAG 2.1 AA:
 
 ## REST API Endpoints
 
-All under `producerkit/v1`. 28 custom endpoints plus standard WP REST for each CPT.
+All under `producerkit/v1`. 29 custom endpoints plus standard WP REST for each CPT.
 
 ### Core
 | Method | Endpoint | Auth | Purpose |
@@ -376,13 +377,14 @@ All under `producerkit/v1`. 28 custom endpoints plus standard WP REST for each C
 ### Commissions
 | Method | Endpoint | Auth | Purpose |
 |--------|----------|------|---------|
-| POST | `/commissions` | Public | Submit a request |
+| POST | `/commissions` | Public | Submit a request, with optional `links` (one to a line) and `files[]` |
 | GET | `/commissions` | Editor+ | List, optionally by status |
 | GET | `/commissions/token/{token}` | Token | The customer's own view |
 | POST | `/commissions/quote/{token}/accept` | Token | Accept a quote |
 | POST | `/commissions/quote/{token}/decline` | Token | Decline a quote |
 | POST | `/commissions/{id}/quote` | Editor+ | Send a quote, with an optional `deposit` and `deposit_kind` (`percent` or `fixed`) |
 | POST | `/commissions/{id}/status` | Editor+ | Move the status on |
+| DELETE | `/commissions/{id}/files` | Editor+ | Delete the files sent with it |
 | POST | `/commissions/{id}/payment` | Editor+ | Email the payment link, or record payment in person (WooCommerce module) |
 
 The token routes are POST rather than GET so a link preview or a mail client prefetching the URL cannot accept a quote on the customer's behalf.

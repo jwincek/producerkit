@@ -23,13 +23,14 @@ declare(strict_types=1);
 
 namespace ProducerKit\Commissions\Store;
 
+use ProducerKit\Commissions\Files;
 use ProducerKit\Core\Deposits;
 use ProducerKit\Core\Requests;
 
 defined( 'ABSPATH' ) || exit;
 
 /** Schema version; bumped to trigger the self-heal below. */
-const DB_VERSION = '1.1.0';
+const DB_VERSION = '1.2.0';
 
 /** Max commission requests from one IP per hour. */
 const RATE_LIMIT_PER_IP = 3;
@@ -61,6 +62,9 @@ const USUAL_DEPOSIT_OPTION = 'pkit_commission_deposit_percent';
 /** Longest accepted free-text description. */
 const MAX_DESCRIPTION = 5000;
 
+/** Most links one request can bring. */
+const MAX_LINKS = 5;
+
 /** What this form is called when Onsite Spam Guard is asked about it. */
 const SPAM_CONTEXT = 'commission';
 
@@ -69,8 +73,8 @@ const SPAM_CONTEXT = 'commission';
  * plugin's settings page, and a limit on links that suits it.
  *
  * Its usual limit is three, which is right for a comment. Somebody asking for
- * a logo may well send five things they like. Whatever the owner has set there
- * still wins.
+ * a logo may well send five things they like, in the box this form has for
+ * them, and mention another. Whatever the owner has set there still wins.
  */
 add_filter(
 	'simple_spam_shield_contexts',
@@ -123,6 +127,8 @@ function schema_sql( string $table ): string {
         product_type   VARCHAR(100)    NOT NULL DEFAULT '',
         material       VARCHAR(100)    NOT NULL DEFAULT '',
         budget_range   VARCHAR(40)     NOT NULL DEFAULT '',
+        links          TEXT            DEFAULT NULL,
+        files          TEXT            DEFAULT NULL,
         deadline       DATE            DEFAULT NULL,
         status         VARCHAR(20)     NOT NULL DEFAULT 'new',
         quoted_price   DECIMAL(10,2)   DEFAULT NULL,
@@ -242,8 +248,11 @@ function budget_ranges(): array {
  *     material?:     string,
  *     budget_range?: string,
  *     deadline?:     string,
+ *     links?:        string,
+ *     files?:        mixed,
+ *     files_key?:    string,
  *     honeypot?:     string,
- * } $data
+ * } $data Links are one to a line; files are as PHP gives them.
  * @return array|\WP_Error Public-safe commission on success.
  */
 function create( array $data ): array|\WP_Error {
@@ -284,6 +293,18 @@ function create( array $data ): array|\WP_Error {
 		return new \WP_Error( 'invalid_deadline', __( 'That deadline is not a valid date.', 'producerkit' ) );
 	}
 
+	$links = parse_links( (string) ( $data['links'] ?? '' ) );
+	if ( is_wp_error( $links ) ) {
+		return $links;
+	}
+
+	// Looked over here and kept further down, so that nothing is put on the
+	// server for a request that goes no further.
+	$uploads = Files\check( $data['files'] ?? null, (string) ( $data['files_key'] ?? '' ) );
+	if ( is_wp_error( $uploads ) ) {
+		return $uploads;
+	}
+
 	$budget = sanitize_key( $data['budget_range'] ?? '' );
 	if ( '' !== $budget && ! isset( budget_ranges()[ $budget ] ) ) {
 		$budget = '';
@@ -309,9 +330,14 @@ function create( array $data ): array|\WP_Error {
 	// plugin remembers what it has passed and refuses to see it again for a
 	// minute, so somebody who fixed a wrong date and pressed Send again would
 	// be told they were repeating themselves.
-	$spam = Requests\check_spam( spam_fields( $data ), SPAM_CONTEXT );
+	$spam = Requests\check_spam( spam_fields( $data, $links, array_column( $uploads, 'name' ) ), SPAM_CONTEXT );
 	if ( is_wp_error( $spam ) ) {
 		return $spam;
+	}
+
+	$files = Files\store( $uploads );
+	if ( is_wp_error( $files ) ) {
+		return $files;
 	}
 
 	$row = [
@@ -326,6 +352,8 @@ function create( array $data ): array|\WP_Error {
 		'product_type' => known_term_slug( $data['product_type'] ?? '', 'pkit_product_type' ),
 		'material'     => known_term_slug( $data['material'] ?? '', 'pkit_material' ),
 		'budget_range' => $budget,
+		'links'        => $links ? wp_json_encode( $links ) : null,
+		'files'        => $files ? wp_json_encode( $files ) : null,
 		'deadline'     => '' !== $deadline ? $deadline : null,
 		'status'       => 'new',
 		'maker_note'   => '',
@@ -335,7 +363,7 @@ function create( array $data ): array|\WP_Error {
 	$inserted = $wpdb->insert(
 		table_name(),
 		$row,
-		[ '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' ]
+		array_fill( 0, count( $row ), '%s' )
 	);
 
 	// Capture before set_transient(): that writes to wp_options and would
@@ -343,6 +371,7 @@ function create( array $data ): array|\WP_Error {
 	$id = (int) $wpdb->insert_id;
 
 	if ( ! $inserted || ! $id ) {
+		Files\discard( $files );
 		return new \WP_Error( 'db_error', __( 'Could not save the request.', 'producerkit' ) );
 	}
 
@@ -361,15 +390,76 @@ function create( array $data ): array|\WP_Error {
 }
 
 /**
+ * The links in what somebody typed into the box for them.
+ *
+ * Most people leave the https:// off, some put two on a line, and a map's
+ * address has commas in it.
+ *
+ * @return string[]|\WP_Error
+ */
+function parse_links( string $typed ): array|\WP_Error {
+	$links = [];
+
+	$words = [];
+
+	foreach ( preg_split( '/\R/u', $typed ) ?: [] as $line ) {
+		foreach ( preg_split( '/\s+/u', $line, -1, PREG_SPLIT_NO_EMPTY ) ?: [] as $word ) {
+			$words[] = [ rtrim( $word, ',;.' ), trim( $line ) ];
+		}
+	}
+
+	foreach ( $words as [ $word, $line ] ) {
+		if ( '' === $word ) {
+			continue;
+		}
+
+		$link = preg_match( '#^[a-z][a-z0-9+.-]*:#i', $word ) && ! preg_match( '/^[^:]+:\d+(\/|$)/', $word ) ? $word : 'https://' . $word;
+		$link = sanitize_url( $link, [ 'http', 'https' ] );
+		$host = (string) wp_parse_url( $link, PHP_URL_HOST );
+
+		// https://your-bank.com@example.com goes to example.com.
+		$disguised = null !== wp_parse_url( $link, PHP_URL_USER );
+
+		if ( $disguised || ! str_contains( trim( $host, '.' ), '.' ) || mb_strlen( $link ) > 2000 ) {
+			return new \WP_Error(
+				'invalid_link',
+				sprintf(
+					/* translators: %s: what the customer typed. */
+					__( '“%s” does not look like a link. Put one web address on each line.', 'producerkit' ),
+					wp_html_excerpt( $line, 60, '…' )
+				)
+			);
+		}
+
+		$links[] = $link;
+	}
+
+	$links = array_values( array_unique( $links ) );
+
+	if ( count( $links ) > MAX_LINKS ) {
+		/* translators: %d: number of links. */
+		return new \WP_Error( 'too_many_links', sprintf( _n( 'You can add %d link.', 'You can add up to %d links.', MAX_LINKS, 'producerkit' ), MAX_LINKS ) );
+	}
+
+	return $links;
+}
+
+/**
  * What to show Onsite Spam Guard: everything the customer wrote, and whatever
  * of its own came back under a name it publishes.
  *
- * @param array<string, mixed> $data As create() takes it.
+ * Links and the names of files go in with the message, so that its limit on
+ * links and its list of words cover them too. It has no way to look inside a
+ * file. Files\check() is all that does.
+ *
+ * @param array<string, mixed> $data  As create() takes it.
+ * @param string[]             $links
+ * @param string[]             $names The names of the files.
  * @return array<string, string>
  */
-function spam_fields( array $data ): array {
+function spam_fields( array $data, array $links = [], array $names = [] ): array {
 	$fields = [
-		'content' => trim( (string) ( $data['description'] ?? '' ) ),
+		'content' => implode( "\n", array_filter( [ trim( (string) ( $data['description'] ?? '' ) ), ...$links, ...$names ] ) ),
 		'author'  => (string) ( $data['name'] ?? '' ),
 		'email'   => (string) ( $data['email'] ?? '' ),
 	];
@@ -833,6 +923,8 @@ function to_public( array $row, bool $with_quote_token = false ): array {
 		'product_type',
 		'material',
 		'budget_range',
+		'links',
+		'files',
 		'deadline',
 		'status',
 		'quoted_price',
@@ -853,6 +945,12 @@ function to_public( array $row, bool $with_quote_token = false ): array {
 
 	$row['id']         = (int) ( $row['id'] ?? 0 );
 	$row['product_id'] = (int) ( $row['product_id'] ?? 0 );
+	$row['links']      = json_decode( (string) ( $row['links'] ?? '' ), true ) ?: [];
+	// What they are, and not where: this can reach the customer.
+	$row['files'] = array_map(
+		static fn ( array $file ): array => array_intersect_key( $file, array_flip( [ 'name', 'type', 'size' ] ) ),
+		Files\of_row( $row )
+	);
 
 	foreach ( [ 'quoted_price', 'quoted_deposit' ] as $money ) {
 		if ( isset( $row[ $money ] ) ) {

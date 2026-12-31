@@ -41,6 +41,12 @@
 			if ( attributes.showDeadline ) {
 				fields.push( __( 'Needed by', 'producerkit' ) );
 			}
+			if ( attributes.showLinks ) {
+				fields.push( __( 'Links', 'producerkit' ) );
+			}
+			if ( attributes.showFiles ) {
+				fields.push( __( 'Files', 'producerkit' ) );
+			}
 
 			return el(
 				Fragment,
@@ -67,6 +73,28 @@
 							checked: !! attributes.showDeadline,
 							onChange( value ) {
 								setAttributes( { showDeadline: value } );
+							},
+						} ),
+						el( ToggleControl, {
+							label: __( 'Ask for links', 'producerkit' ),
+							help: __(
+								'Their website, something they like, or a shared folder.',
+								'producerkit'
+							),
+							checked: !! attributes.showLinks,
+							onChange( value ) {
+								setAttributes( { showLinks: value } );
+							},
+						} ),
+						el( ToggleControl, {
+							label: __( 'Let them send files', 'producerkit' ),
+							help: __(
+								'Pictures and PDFs, which only people who can see requests can open. They are deleted 90 days after the request is finished or goes quiet.',
+								'producerkit'
+							),
+							checked: !! attributes.showFiles,
+							onChange( value ) {
+								setAttributes( { showFiles: value } );
 							},
 						} )
 					)

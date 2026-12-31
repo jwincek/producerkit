@@ -206,6 +206,8 @@ function render_details( array $commission ): void {
 		__( 'Payment', 'producerkit' )            => Payments\sentence( $commission ),
 		__( 'Estimated ready', 'producerkit' )    => estimated_date( $commission ),
 		__( 'What you asked for', 'producerkit' ) => (string) $commission['description'],
+		__( 'Links you sent', 'producerkit' )     => implode( "\n", (array) ( $commission['links'] ?? [] ) ),
+		__( 'Files you sent', 'producerkit' )     => file_names( $commission ),
 	];
 	?>
 	<dl class="pkit-quote__terms">
@@ -215,6 +217,13 @@ function render_details( array $commission ): void {
 		<?php endforeach; ?>
 	</dl>
 	<?php
+}
+
+/**
+ * What the files that came with it are called, one to a line, or ''.
+ */
+function file_names( array $commission ): string {
+	return implode( "\n", array_column( (array) ( $commission['files'] ?? [] ), 'name' ) );
 }
 
 /**

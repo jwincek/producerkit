@@ -78,11 +78,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `--pkit-label-case`, `--pkit-label-spacing`, `--pkit-label-weight` and
   `--pkit-note-style`.
 
+- **Links and files with a request.** Somebody who wants a logo has one already,
+  and somebody who wants a poster has a photo. The Request Form now has a box
+  for links, and can take files: switch on **Let them send files** in the
+  block's settings. The starter page for a visual arts studio or a screen
+  printer has it on.
+
+  A request can bring up to five files of 10 MB each, or less if your server
+  says so: JPG, PNG, GIF, WEBP and PDF. They are checked by what is in them, not
+  by their names. They stay out of the Media Library, in a private folder, and
+  open from your requests screen for people who can see requests. They are
+  deleted 90 days after the request is finished or goes quiet, or when you press
+  **Delete files**. The words and links stay.
+
+  For developers, `pkit_request_file_limits` changes the numbers and
+  `pkit_request_file_types` the kinds.
+
 ### Changed
 
 - The pages customers open from an email, for a quote, a pre-order or a booking,
   set out their details in two columns with lines between, like a product's page.
   They used to be a plain indented list.
+
+- Your requests screen shows the whole of what somebody asked for. It used to
+  stop after forty words.
 
 ### Fixed
 

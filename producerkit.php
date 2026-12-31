@@ -559,6 +559,10 @@ function deactivate(): void {
 	if ( function_exists( '\\ProducerKit\\EventManager\\Series\\unschedule_extend' ) ) {
 		\ProducerKit\EventManager\Series\unschedule_extend();
 	}
+
+	if ( function_exists( '\\ProducerKit\\Commissions\\Files\\unschedule_cleanup' ) ) {
+		\ProducerKit\Commissions\Files\unschedule_cleanup();
+	}
 	flush_rewrite_rules();
 }
 register_deactivation_hook( __FILE__, __NAMESPACE__ . '\\deactivate' );

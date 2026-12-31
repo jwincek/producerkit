@@ -212,7 +212,7 @@ For a **Product Card**, **Availability Badge** or **Event Card**, pick the item 
 ### Taking orders
 
 - **Pre-Order Form**: Visitors reserve products for a pickup date. See *Payments, QR Codes, and Pre-Orders* above.
-- **Request Form**: For things you make to order — a commission, an inquiry about bulk honey, a special order. Visitors describe what they want, you quote a price and a date, and they accept or decline from a link in their email. Needs the Commissions module. The form and its emails use your trade's own word for the job, so nobody is asked to "commission a piece" of honey.
+- **Request Form**: For things you make to order — a commission, an inquiry about bulk honey, a special order. Visitors describe what they want, you quote a price and a date, and they accept or decline from a link in their email. They can add links, and photos or PDFs if you switch on **Let them send files** in the block's settings. Needs the Commissions module. The form and its emails use your trade's own word for the job, so nobody is asked to "commission a piece" of honey.
 
 ---
 
@@ -331,7 +331,7 @@ Sample content is labeled with amber "Sample" badges on the front end and a noti
 - **Events sort by date.** Upcoming events appear in chronological order. An event moves to the "Past" section once it ends, and stops taking RSVPs. If you give no end, that is midnight on the day it starts.
 - **The sidebar panels save with the post.** All the Location, Product, and Event fields in the sidebar save when you click Update or Publish — no separate save button needed.
 - **Admin columns save you time.** The list tables for Products, Events, and Locations show key info at a glance. Use the column headers to sort.
-- **You'll get email notifications.** When someone RSVPs or your farm stand status is toggled, you'll get an email. These can be turned off if they get noisy — just ask Jerome.
+- **You'll get email notifications.** When someone RSVPs or your farm stand status is toggled, you'll get an email. To stop them, switch off **Notifications** in the Modules table on the ProducerKit dashboard. That stops the emails to your customers too, such as quotes and booking confirmations.
 - **Export before you import.** If you're doing a bulk product update, export your current products first to get the CSV format, make changes in a spreadsheet, then re-import.
 
 ---

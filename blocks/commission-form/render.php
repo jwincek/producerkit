@@ -19,6 +19,8 @@
 
 declare(strict_types=1);
 
+use ProducerKit\Commissions\Files;
+
 defined( 'ABSPATH' ) || exit;
 
 if ( ! \ProducerKit\is_module_active( 'commissions' ) ) {
@@ -34,6 +36,7 @@ $heading = (string) ( $attributes['heading'] ?? '' );
 $intro   = (string) ( $attributes['intro'] ?? '' );
 $budget  = ! empty( $attributes['showBudget'] );
 $dead    = ! empty( $attributes['showDeadline'] );
+$links   = ! empty( $attributes['showLinks'] );
 $uid     = wp_unique_id( 'pkit-commission-' );
 
 /**
@@ -65,12 +68,35 @@ $material_label = $materials && taxonomy_exists( 'pkit_material' )
 	? get_taxonomy( 'pkit_material' )->labels->singular_name
 	: '';
 
+$limits = Files\limits();
+// Not on a server that has uploads switched off, whatever the block says.
+$files = ! empty( $attributes['showFiles'] ) && $limits['bytes'] > 0;
+$body  = Files\body_limit();
+
 // What the script says, worded here so that it can be translated.
 $messages = [
 	'sending' => __( 'Sending…', 'producerkit' ),
 	'thanks'  => __( 'Thank you — your request is in. We will be in touch with a quote.', 'producerkit' ),
 	'failed'  => __( 'Something went wrong. Please try again.', 'producerkit' ),
 	'offline' => __( 'Could not reach the site. Please check your connection and try again.', 'producerkit' ),
+	'tooMuch' => __( 'That is too much to send at once. Please send fewer files, or a link to them.', 'producerkit' ),
+];
+
+if ( $files ) {
+	// The server's own wording, so that a file is refused in the same words
+	// whichever of the two notices. %s is for the file's name.
+	$messages += [
+		'tooMany'   => Files\too_many( $limits['count'] ),
+		'tooBig'    => Files\too_big( '%s', $limits['bytes'] ),
+		'wrongType' => Files\wrong_type( '%s' ),
+	];
+}
+
+$file_rules = [
+	'count' => $limits['count'],
+	'bytes' => $limits['bytes'],
+	// With room left for the words. 0 is no limit.
+	'total' => $body > 0 ? max( 1, $body - 100 * KB_IN_BYTES ) : 0,
 ];
 
 $wrapper = get_block_wrapper_attributes( [ 'class' => 'pkit-commission-form' ] );
@@ -137,6 +163,37 @@ $wrapper = get_block_wrapper_attributes( [ 'class' => 'pkit-commission-form' ] )
 			<textarea id="<?php echo esc_attr( $uid ); ?>-description" name="description" rows="5" required
 				placeholder="<?php esc_attr_e( 'Size, colors, how it will be used, anything it has to match…', 'producerkit' ); ?>"></textarea>
 		</p>
+
+		<?php if ( $links ) : ?>
+			<p class="pkit-commission-form__field">
+				<label for="<?php echo esc_attr( $uid ); ?>-links"><?php esc_html_e( 'Links (optional)', 'producerkit' ); ?></label>
+				<textarea id="<?php echo esc_attr( $uid ); ?>-links" name="links" rows="3" inputmode="url" autocapitalize="none" spellcheck="false"
+					aria-describedby="<?php echo esc_attr( $uid ); ?>-links-hint"></textarea>
+				<span class="pkit-commission-form__hint" id="<?php echo esc_attr( $uid ); ?>-links-hint"><?php esc_html_e( 'Your website, something you like, or a shared folder. Put each one on its own line.', 'producerkit' ); ?></span>
+			</p>
+		<?php endif; ?>
+
+		<?php if ( $files ) : ?>
+			<p class="pkit-commission-form__field">
+				<label for="<?php echo esc_attr( $uid ); ?>-files"><?php esc_html_e( 'Files (optional)', 'producerkit' ); ?></label>
+				<input type="file" id="<?php echo esc_attr( $uid ); ?>-files" name="files[]" multiple
+					accept="<?php echo esc_attr( Files\accept() ); ?>"
+					data-rules="<?php echo esc_attr( (string) wp_json_encode( $file_rules ) ); ?>"
+					aria-describedby="<?php echo esc_attr( $uid ); ?>-files-hint">
+				<span class="pkit-commission-form__hint" id="<?php echo esc_attr( $uid ); ?>-files-hint">
+					<?php
+					printf(
+						/* translators: 1: kinds of file, e.g. "JPG, PNG, PDF", 2: number of files, 3: a size, e.g. "10 MB". */
+						esc_html__( '%1$s. Up to %2$d files of %3$s each. Only we can see them.', 'producerkit' ),
+						esc_html( Files\kinds() ),
+						(int) $limits['count'],
+						esc_html( (string) size_format( $limits['bytes'] ) )
+					);
+					?>
+				</span>
+				<input type="hidden" name="files_key" value="<?php echo esc_attr( Files\form_key() ); ?>">
+			</p>
+		<?php endif; ?>
 
 		<?php if ( $budget ) : ?>
 			<p class="pkit-commission-form__field">

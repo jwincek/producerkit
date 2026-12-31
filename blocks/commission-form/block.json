@@ -24,6 +24,14 @@
         "showBudget": {
             "type": "boolean",
             "default": true
+        },
+        "showLinks": {
+            "type": "boolean",
+            "default": true
+        },
+        "showFiles": {
+            "type": "boolean",
+            "default": false
         }
     },
     "supports": {

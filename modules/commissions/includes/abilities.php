@@ -39,6 +39,22 @@ const COMMISSION_SCHEMA = [
 		'product_type'   => [ 'type' => 'string' ],
 		'material'       => [ 'type' => 'string' ],
 		'budget_range'   => [ 'type' => 'string' ],
+		'links'          => [
+			'type'  => 'array',
+			'items' => [ 'type' => 'string' ],
+		],
+		// What was sent, not where it is. Opening one takes a person.
+		'files'          => [
+			'type'  => 'array',
+			'items' => [
+				'type'       => 'object',
+				'properties' => [
+					'name' => [ 'type' => 'string' ],
+					'type' => [ 'type' => 'string' ],
+					'size' => [ 'type' => 'integer' ],
+				],
+			],
+		],
 		'deadline'       => [ 'type' => [ 'string', 'null' ] ],
 		'status'         => [ 'type' => 'string' ],
 		'quoted_price'   => [ 'type' => [ 'number', 'null' ] ],

@@ -15,6 +15,8 @@ defined( 'ABSPATH' ) || exit;
 return [
 	'label'          => __( 'Screen Printing', 'producerkit' ),
 	'description'    => __( 'Printed shirts, totes and posters, priced by substrate, ink and color count.', 'producerkit' ),
+	// The job starts from the customer's own artwork.
+	'takes_files'     => true,
 	'taxonomies'     => [ 'pkit_material', 'pkit_finish', 'pkit_component' ],
 	'names'          => [
 		'pkit_material'  => [ __( 'Substrate', 'producerkit' ), __( 'Substrates', 'producerkit' ) ],

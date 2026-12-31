@@ -2,8 +2,10 @@
 /**
  * Stands in for Onsite Spam Guard, which the test site does not have.
  *
- * Only loaded by the tests that need it, since a site without the plugin is
- * tested too. It says yes to everything, until a test tells it otherwise.
+ * Only loaded by the tests that need it, and those come after RequestsTest in
+ * the alphabet, because that one tests a site without the plugin and a function
+ * cannot be taken away again. It says yes to everything, until a test tells it
+ * otherwise.
  *
  * @see simple_spam_shield_check() in onsite-spam-guard/includes/api.php
  */

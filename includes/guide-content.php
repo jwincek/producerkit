@@ -15,7 +15,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 return [
-	'source_hash' => '9fc8eb4d3e8087dd9ac2af0bbf61c652d05f60eaedc21606e35b0400a10e4786',
+	'source_hash' => '78091224472f212f10cb34eecd8e3695a8945fd7acd1d5adb025da7df3f1ee6b',
 	'html'        => <<<'PKITGUIDE'
 <h1>Getting Started with ProducerKit</h1>
 <p>Welcome! This guide walks you through setting up your website's tools — your {{place_lower}} status, availability board, events, and more. You don't need to know how to code. Everything here happens through the WordPress admin.</p>
@@ -205,7 +205,7 @@ Milling Notes and the other reading Baking Notes.</p>
 <h3>Taking orders</h3>
 <ul>
 <li><strong>Pre-Order Form</strong>: Visitors reserve products for a pickup date. See <em>Payments, QR Codes, and Pre-Orders</em> above.</li>
-<li><strong>Request Form</strong>: For things you make to order — a commission, an inquiry about bulk honey, a special order. Visitors describe what they want, you quote a price and a date, and they accept or decline from a link in their email. Needs the Commissions module. The form and its emails use your trade's own word for the job, so nobody is asked to &quot;commission a piece&quot; of honey.</li>
+<li><strong>Request Form</strong>: For things you make to order — a commission, an inquiry about bulk honey, a special order. Visitors describe what they want, you quote a price and a date, and they accept or decline from a link in their email. They can add links, and photos or PDFs if you switch on <strong>Let them send files</strong> in the block's settings. Needs the Commissions module. The form and its emails use your trade's own word for the job, so nobody is asked to &quot;commission a piece&quot; of honey.</li>
 </ul>
 <hr>
 <h2>Step 6: Create Your First Event</h2>
@@ -360,7 +360,7 @@ from your own delivery notes.</p>
 <li><strong>Events sort by date.</strong> Upcoming events appear in chronological order. An event moves to the &quot;Past&quot; section once it ends, and stops taking RSVPs. If you give no end, that is midnight on the day it starts.</li>
 <li><strong>The sidebar panels save with the post.</strong> All the Location, Product, and Event fields in the sidebar save when you click Update or Publish — no separate save button needed.</li>
 <li><strong>Admin columns save you time.</strong> The list tables for Products, Events, and Locations show key info at a glance. Use the column headers to sort.</li>
-<li><strong>You'll get email notifications.</strong> When someone RSVPs or your {{place_lower}} status is toggled, you'll get an email. These can be turned off if they get noisy — just ask Jerome.</li>
+<li><strong>You'll get email notifications.</strong> When someone RSVPs or your {{place_lower}} status is toggled, you'll get an email. To stop them, switch off <strong>Notifications</strong> in the Modules table on the ProducerKit dashboard. That stops the emails to your customers too, such as quotes and booking confirmations.</li>
 <li><strong>Export before you import.</strong> If you're doing a bulk product update, export your current products first to get the CSV format, make changes in a spreadsheet, then re-import.</li>
 </ul>
 <hr>

@@ -41,6 +41,44 @@
 			say( text, 'error' );
 		}
 
+		const box = form.querySelector( 'input[type="file"]' );
+
+		/**
+		 * What is wrong with the chosen files, or ''.
+		 *
+		 * The server checks again. This is so that nobody waits for a big file
+		 * to go all the way there to be told that it is one.
+		 */
+		function problemWithFiles() {
+			if ( ! box ) {
+				return '';
+			}
+
+			const rules = JSON.parse( box.getAttribute( 'data-rules' ) );
+			const files = Array.from( box.files );
+
+			if ( files.length > rules.count ) {
+				return words.tooMany;
+			}
+
+			const endings = box.accept.split( ',' );
+			let total = 0;
+
+			for ( const file of files ) {
+				const name = file.name.toLowerCase();
+
+				if ( ! endings.some( ( ending ) => name.endsWith( ending ) ) ) {
+					return words.wrongType.replace( '%s', () => file.name );
+				}
+				if ( file.size > rules.bytes ) {
+					return words.tooBig.replace( '%s', () => file.name );
+				}
+				total += file.size;
+			}
+
+			return rules.total && total > rules.total ? words.tooMuch : '';
+		}
+
 		function send() {
 			fetch( endpoint, { method: 'POST', body: new FormData( form ) } )
 				.then( function ( response ) {
@@ -52,7 +90,13 @@
 						} )
 						.then( function ( data ) {
 							if ( ! response.ok ) {
-								refuse( data.message || words.failed );
+								refuse(
+									// Turned away by the web server, before
+									// WordPress was asked.
+									413 === response.status
+										? words.tooMuch
+										: data.message || words.failed
+								);
 								return;
 							}
 
@@ -70,12 +114,27 @@
 				} );
 		}
 
+		if ( box ) {
+			box.addEventListener( 'change', function () {
+				say( problemWithFiles(), 'error' );
+				// Below the button, which on a phone is out of sight.
+				message.scrollIntoView( { block: 'nearest' } );
+			} );
+		}
+
 		form.addEventListener( 'submit', function ( event ) {
 			event.preventDefault();
 
 			// Let the browser surface its own validation first.
 			if ( ! form.checkValidity() ) {
 				form.reportValidity();
+				return;
+			}
+
+			const problem = problemWithFiles();
+			if ( problem ) {
+				say( problem, 'error' );
+				box.focus();
 				return;
 			}
 
