@@ -44,6 +44,7 @@ producerkit/
 │   │       ├── taxonomies.php         # product_type, season, event_type (auto-seeded)
 │   │       ├── meta-fields.php        # All post meta (show_in_rest)
 │   │       ├── availability-table.php # Custom DB table + CRUD + expiration cron
+│   │       ├── payment-parts.php      # One payment, worded for customer and staff
 │   │       ├── shop.php               # The price and status to show, shop first
 │   │       ├── product-fields.php     # Price and status as a block bindings source
 │   │       ├── rest-api.php           # REST routes under producerkit/v1
@@ -63,6 +64,8 @@ producerkit/
 │   │   ├── bootstrap.php
 │   │   └── includes/
 │   │       ├── commissions-table.php  # Table, status machine, lifecycle
+│   │       ├── payments.php           # What is owed, asked through a filter
+│   │       ├── quote-response.php     # The page a customer's links open
 │   │       ├── rest-extensions.php    # Public submit + tokenized decisions
 │   │       └── admin-commissions.php  # Request queue + quote form
 │   ├── woocommerce/                   # Optional settlement layer
@@ -71,6 +74,9 @@ producerkit/
 │   │       ├── settlement.php         # Settlement columns on both tables
 │   │       ├── checkout.php           # Product + pending order + pay URL
 │   │       ├── order-sync.php         # Order paid -> request settled
+│   │       ├── payment-view.php       # An order's payment, ready to show
+│   │       ├── preorder-payments.php  # Answers for a pre-order
+│   │       ├── commission-payments.php # Answers for a commission
 │   │       └── shop-link.php          # A product sold as a WooCommerce product
 │   ├── stand-status/
 │   │   ├── bootstrap.php
@@ -171,12 +177,12 @@ Made-to-order requests, for makers who take custom work. A customer describes so
 Kept as its own table rather than folded into pre-orders, because at submission a commission has no pickup date and no product — the point is that the maker will make one — while `pkit_preorders` requires both.
 
 - **Enforced transitions.** `new → quoted → accepted → in_progress → complete`, with `declined` and `cancelled` as terminal branches. Illegal moves are refused, so a stale admin tab cannot revive a decision the customer already made.
-- **Two tokens.** A long-lived one lets the customer see their own request; a short-lived quote token (30 days) spends itself on accept or decline, so the emailed link cannot be replayed.
+- **Two tokens.** A long-lived one lets the customer see their own request; a quote token answers its quote once, within 30 days, so the emailed link cannot be replayed. After that the same link shows where the commission stands, which is what somebody who pressed Back or clicked twice needs to see.
 - **Guests, not accounts.** Accept and decline authenticate with the quote token alone, over POST rather than GET, so a link preview or mail-client prefetch cannot accept on the customer's behalf.
 
 Managed under **ProducerKit → Commissions**: the request queue with a status filter, an inline quote form, and one-click moves along the machine. The **Commission Request Form** block puts the public form on any page — its type and material dropdowns come from your producer profile, so a woodworker's customers pick a Wood Species and a beekeeper's pick a Floral Source with no configuration.
 
-No WooCommerce required. Without it, an accepted commission is one the maker arranges payment for directly.
+No WooCommerce required. This module takes no money itself. It asks where a payment stands through `pkit_commission_payment`, and the WooCommerce module answers; `Commissions\Payments` is the only thing that reads the answer. Without one, an accepted commission is one the maker arranges payment for directly.
 
 ### WooCommerce (optional)
 
@@ -186,7 +192,7 @@ It is the one module that starts off. The owner switches it on from the dashboar
 
 Both request tables gain columns for this, listed in `Settlement\columns()`. They are added only when the module runs, so a site that never installs WooCommerce never grows them. `settlement` defaults to `direct`, so switching the module on never reclassifies an existing request.
 
-- **A commission becomes** a hidden product at the quoted price plus a pending order, whose pay link the maker sends. Hidden, not published — "Dana's walnut bowl, $185" is not something another customer should be able to find and buy.
+- **A commission becomes** a hidden product at the quoted price plus a pending order, raised as the quote is accepted. The customer goes on to pay it, and is emailed the link. The link is read from the order each time, never stored, and staff can send it again or mark the commission as paid in person. Hidden, not published — "Dana's walnut bowl, $185" is not something another customer should be able to find and buy.
 - **A pre-order raises an order as it is placed**, when something on it asks for money up front, and the customer is sent straight to WooCommerce's payment page. Paying it confirms the pre-order. The balance can be a second order, raised when staff send a link, or marked as paid in person, which switches that link off.
 - **A pre-order is priced** from the catalogue. Catalogue prices are free text on purpose ("$4/bunch", "market price"), so a line to be charged for that does not parse to a clean number **refuses the whole checkout and names the product** rather than guessing — "2 for $5" reads as 2.00, and charging that would undercharge silently. The pre-order itself still stands, and staff are told why no payment was asked for. A line that is only reserved can have any price at all.
 - **What was agreed is what is owed.** The split is stored with the order, so changing a deposit later changes nothing already placed.
@@ -284,7 +290,7 @@ All blocks follow WCAG 2.1 AA:
 
 ## REST API Endpoints
 
-All under `producerkit/v1`. 26 custom endpoints plus standard WP REST for each CPT.
+All under `producerkit/v1`. 27 custom endpoints plus standard WP REST for each CPT.
 
 ### Core
 | Method | Endpoint | Auth | Purpose |
@@ -306,6 +312,7 @@ All under `producerkit/v1`. 26 custom endpoints plus standard WP REST for each C
 | POST | `/commissions/quote/{token}/decline` | Token | Decline a quote |
 | POST | `/commissions/{id}/quote` | Editor+ | Send a quote |
 | POST | `/commissions/{id}/status` | Editor+ | Move the status on |
+| POST | `/commissions/{id}/payment` | Editor+ | Email the payment link, or record payment in person (WooCommerce module) |
 
 The token routes are POST rather than GET so a link preview or a mail client prefetching the URL cannot accept a quote on the customer's behalf.
 

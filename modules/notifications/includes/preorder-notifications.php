@@ -15,10 +15,11 @@ declare(strict_types=1);
 namespace ProducerKit\Notifications\PreOrder;
 
 use ProducerKit\Core\LocalTime;
+use ProducerKit\Core\PaymentParts;
 use ProducerKit\PreOrder\OrderResponse;
 use ProducerKit\PreOrder\Payments;
 
-use function ProducerKit\Notifications\Email\send;
+use function ProducerKit\Notifications\Email\{ paragraph, paragraph_with_link, send };
 
 defined( 'ABSPATH' ) || exit;
 
@@ -61,17 +62,6 @@ function pickup( array $order ): string {
 		pickup_date( $order ),
 		(string) $order['location_name']
 	);
-}
-
-function paragraph( string $text ): string {
-	return '<p>' . esc_html( $text ) . '</p>';
-}
-
-/**
- * A sentence, then a link on a line of its own.
- */
-function paragraph_with_link( string $text, string $url ): string {
-	return '<p>' . esc_html( $text ) . '<br><a href="' . esc_url( $url ) . '" style="color:#065f46;">' . esc_html( $url ) . '</a></p>';
 }
 
 /**
@@ -254,7 +244,7 @@ add_action(
 
 		foreach ( [ 'now', 'later' ] as $which ) {
 			$part = $state[ $which ];
-			if ( Payments\PAID === ( $part['status'] ?? '' ) && '' !== $part['shop_url'] ) {
+			if ( PaymentParts\PAID === ( $part['status'] ?? '' ) && '' !== $part['shop_url'] ) {
 				/* translators: %s: amount of money. */
 				$body .= paragraph_with_link( sprintf( __( 'The payment of %s, to refund it in WooCommerce:', 'producerkit' ), $part['amount'] ), $part['shop_url'] );
 			}

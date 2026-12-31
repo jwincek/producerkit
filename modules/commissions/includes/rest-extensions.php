@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace ProducerKit\Commissions\REST;
 
+use ProducerKit\Commissions\Payments;
 use ProducerKit\Commissions\Store;
 
 defined( 'ABSPATH' ) || exit;
@@ -207,7 +208,7 @@ function show_by_token( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error
 		return new \WP_Error( 'not_found', __( 'Commission not found.', 'producerkit' ), [ 'status' => 404 ] );
 	}
 
-	return new \WP_REST_Response( Store\to_public( $commission ) );
+	return new \WP_REST_Response( with_payment( Store\to_public( $commission ) ) );
 }
 
 /**
@@ -227,14 +228,21 @@ function decide( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 	}
 
 	$decision = 'accept' === $request->get_param( 'decision' ) ? 'accepted' : 'declined';
-	$result   = Store\set_status( (int) $commission['id'], $decision );
+	$result   = Store\set_status( (int) $commission['id'], $decision, true );
 
 	if ( is_wp_error( $result ) ) {
 		$result->add_data( [ 'status' => error_status( $result ) ] );
 		return $result;
 	}
 
-	return new \WP_REST_Response( $result );
+	return new \WP_REST_Response( with_payment( $result ) );
+}
+
+/**
+ * Add what the customer needs to know about paying.
+ */
+function with_payment( array $commission ): array {
+	return $commission + [ 'payment' => Payments\for_customer( $commission ) ];
 }
 
 function quote( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {

@@ -16,32 +16,11 @@ declare(strict_types=1);
 
 namespace ProducerKit\PreOrder\Payments;
 
+use ProducerKit\Core\PaymentParts;
+
+use const ProducerKit\Core\PaymentParts\{ DUE, PAID };
+
 defined( 'ABSPATH' ) || exit;
-
-/** Not paid. */
-const DUE = 'due';
-
-/** On its way but not here, such as a check or a bank transfer. */
-const WAITING = 'waiting';
-
-const PAID = 'paid';
-
-/** Paid once, then refunded or cancelled in the shop. */
-const REVERSED = 'reversed';
-
-/**
- * What each part says, and what it means when nobody does.
- *
- * `amount` is text, ready to show. `pay_url` is only set while paying is
- * possible, and `shop_url` is where staff see the payment itself.
- */
-const PART = [
-	'status'    => DUE,
-	'amount'    => '',
-	'pay_url'   => '',
-	'in_person' => false,
-	'shop_url'  => '',
-];
 
 /**
  * What a product asks for when it is pre-ordered, in words, or ''.
@@ -91,7 +70,7 @@ function state( array $order ): ?array {
 	/**
 	 * Filters where a pre-order's payment stands.
 	 *
-	 * @param array|null $state Null when nothing is collected online. See PART for the parts.
+	 * @param array|null $state Null when nothing is collected online. See PaymentParts\PART for the parts.
 	 * @param array      $order Public-safe order data, including id and status.
 	 */
 	$state = apply_filters( 'pkit_preorder_payment', null, $order );
@@ -101,18 +80,11 @@ function state( array $order ): ?array {
 	}
 
 	return [
-		'now'      => part( $state['now'] ?? null ),
-		'later'    => part( $state['later'] ?? null ),
+		'now'      => PaymentParts\part( $state['now'] ?? null ),
+		'later'    => PaymentParts\part( $state['later'] ?? null ),
 		'problem'  => (string) ( $state['problem'] ?? '' ),
 		'unpriced' => array_map( 'strval', (array) ( $state['unpriced'] ?? [] ) ),
 	];
-}
-
-/**
- * @return array{status: string, amount: string, pay_url: string, in_person: bool, shop_url: string}|null
- */
-function part( mixed $part ): ?array {
-	return is_array( $part ) ? array_merge( PART, array_intersect_key( $part, PART ) ) : null;
 }
 
 /**
@@ -120,7 +92,7 @@ function part( mixed $part ): ?array {
  */
 function outstanding( ?array $state ): string {
 	foreach ( [ 'now', 'later' ] as $which ) {
-		if ( in_array( $state[ $which ]['status'] ?? '', [ DUE, WAITING ], true ) ) {
+		if ( PaymentParts\is_owed( $state[ $which ] ?? null ) ) {
 			return $which;
 		}
 	}
@@ -190,17 +162,10 @@ function sentences( array $order ): array {
 }
 
 function now_sentence( ?array $part ): string {
-	return match ( $part['status'] ?? '' ) {
+	return DUE === ( $part['status'] ?? '' )
 		/* translators: %s: amount of money. */
-		DUE      => sprintf( __( 'Please pay %s online to hold your order.', 'producerkit' ), $part['amount'] ),
-		/* translators: %s: amount of money. */
-		WAITING  => sprintf( __( 'We are waiting for your payment of %s to arrive.', 'producerkit' ), $part['amount'] ),
-		/* translators: %s: amount of money. */
-		PAID     => sprintf( __( 'You have paid %s.', 'producerkit' ), $part['amount'] ),
-		/* translators: %s: amount of money. */
-		REVERSED => sprintf( __( 'Your payment of %s was cancelled or refunded.', 'producerkit' ), $part['amount'] ),
-		default  => '',
-	};
+		? sprintf( __( 'Please pay %s online to hold your order.', 'producerkit' ), $part['amount'] )
+		: PaymentParts\sentence( $part );
 }
 
 function later_sentence( ?array $part ): string {
@@ -217,7 +182,7 @@ function later_sentence( ?array $part ): string {
 		return sprintf( __( 'You have paid the balance of %s.', 'producerkit' ), $part['amount'] );
 	}
 
-	return now_sentence( $part );
+	return PaymentParts\sentence( $part );
 }
 
 /**

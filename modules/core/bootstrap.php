@@ -26,6 +26,7 @@ require_once __DIR__ . '/includes/producers.php';
 require_once __DIR__ . '/includes/requests.php';
 require_once __DIR__ . '/includes/token-page.php';
 require_once __DIR__ . '/includes/payments.php';
+require_once __DIR__ . '/includes/payment-parts.php';
 require_once __DIR__ . '/includes/product-images.php';
 require_once __DIR__ . '/includes/availability-table.php';
 require_once __DIR__ . '/includes/shop.php';

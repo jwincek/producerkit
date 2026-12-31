@@ -17,6 +17,7 @@ declare(strict_types=1);
 use ProducerKit\PreOrder\Orders;
 use ProducerKit\PreOrder\Payments;
 use ProducerKit\WooCommerce\Checkout;
+use ProducerKit\WooCommerce\OrderSync;
 use ProducerKit\WooCommerce\PreorderPayments;
 use ProducerKit\WooCommerce\Settlement;
 use ProducerKit\WooCommerce\ShopLink;
@@ -30,7 +31,7 @@ final class PreorderPaymentsTest extends WP_UnitTestCase {
 		parent::set_up_before_class();
 
 		require_once __DIR__ . '/woocommerce-stand-in.php';
-		foreach ( [ 'settlement', 'checkout', 'order-sync', 'shop-link', 'preorder-payments' ] as $file ) {
+		foreach ( [ 'settlement', 'checkout', 'order-sync', 'payment-view', 'shop-link', 'preorder-payments' ] as $file ) {
 			require_once dirname( __DIR__, 2 ) . "/modules/woocommerce/includes/{$file}.php";
 		}
 
@@ -44,12 +45,9 @@ final class PreorderPaymentsTest extends WP_UnitTestCase {
 
 		// Hooks are put back after every test to how they were before any ran,
 		// which was before the module's files were loaded.
+		OrderSync\listen();
 		PreorderPayments\listen();
 		add_filter( 'pkit_shop_listing', 'ProducerKit\\WooCommerce\\ShopLink\\listing', 10, 2 );
-		add_action( 'woocommerce_order_status_processing', 'ProducerKit\\WooCommerce\\OrderSync\\on_paid' );
-		add_action( 'woocommerce_order_status_completed', 'ProducerKit\\WooCommerce\\OrderSync\\on_paid' );
-		add_action( 'woocommerce_order_status_cancelled', 'ProducerKit\\WooCommerce\\OrderSync\\on_cancelled' );
-		add_action( 'woocommerce_order_status_refunded', 'ProducerKit\\WooCommerce\\OrderSync\\on_cancelled' );
 
 		add_filter( 'pkit_preorder_rate_limit', static fn (): int => 100 );
 
@@ -550,13 +548,14 @@ final class PreorderPaymentsTest extends WP_UnitTestCase {
 		$this->sign_in( 'editor' );
 		$cell = $this->payment_cell( $order );
 		$this->assertStringContainsString( '$50.00 up front: not paid', $cell );
-		$this->assertSame( 2, substr_count( $cell, 'data-which="now"' ) );
+		$this->assertSame( 2, substr_count( $cell, 'pkit-payment-action"' ) );
+		$this->assertStringContainsString( '{"which":"now"}', html_entity_decode( $cell ) );
 
 		$this->only_shop_order()->update_status( 'on-hold' );
 		$this->assertStringNotContainsString( 'send_link', $this->payment_cell( $order ), 'There is no link for money already on its way.' );
 
 		$this->pay();
-		$this->assertStringContainsString( 'data-which="later"', $this->payment_cell( $order ) );
+		$this->assertStringContainsString( '{"which":"later"}', html_entity_decode( $this->payment_cell( $order ) ) );
 	}
 
 	/* ── Emails ───────────────────────────────────────────────── */
@@ -602,7 +601,7 @@ final class PreorderPaymentsTest extends WP_UnitTestCase {
 	public function test_a_plain_text_email_reads_as_sentences(): void {
 		$text = \ProducerKit\Notifications\Email\to_plain_text(
 			\ProducerKit\Notifications\PreOrder\items_html( $this->order( [ [ $this->bowl(), 1 ] ] ) )
-			. \ProducerKit\Notifications\PreOrder\paragraph_with_link( 'Pay here:', 'https://shop.example/?a=1&b=2' )
+			. \ProducerKit\Notifications\Email\paragraph_with_link( 'Pay here:', 'https://shop.example/?a=1&b=2' )
 		);
 
 		$this->assertStringContainsString( '1 × Walnut Bowl — $40', $text );
@@ -697,13 +696,13 @@ final class PreorderPaymentsTest extends WP_UnitTestCase {
 			'bacs' => 'bank',
 		];
 
-		$this->assertSame( $gateways, PreorderPayments\only_real_payments( $gateways ), 'The checkout itself is not ours to change.' );
+		$this->assertSame( $gateways, OrderSync\only_real_payments( $gateways ), 'The checkout itself is not ours to change.' );
 
 		set_query_var( 'order-pay', '1' );
-		$this->assertSame( $gateways, PreorderPayments\only_real_payments( $gateways ), 'Nor is somebody else’s order.' );
+		$this->assertSame( $gateways, OrderSync\only_real_payments( $gateways ), 'Nor is somebody else’s order.' );
 
 		set_query_var( 'order-pay', (string) $this->only_shop_order()->get_id() );
-		$this->assertSame( [ 'bacs' => 'bank' ], PreorderPayments\only_real_payments( $gateways ) );
+		$this->assertSame( [ 'bacs' => 'bank' ], OrderSync\only_real_payments( $gateways ) );
 	}
 
 	public function test_the_receipt_says_when_and_where_to_come(): void {
@@ -731,7 +730,7 @@ final class PreorderPaymentsTest extends WP_UnitTestCase {
 		$done = $this->order( [ [ $this->bowl(), 1 ] ] );
 		Orders\update_status( $done['id'], 'picked_up' );
 
-		$this->assertSame( 1, Settlement\open_payments() );
+		$this->assertSame( 1, Settlement\open_payments( 'preorder' ) );
 		$this->assertStringContainsString( '1 pre-order', implode( ProducerKit\Modules\open_payment_usage() ) );
 	}
 

@@ -18,6 +18,8 @@ use ProducerKit\Commissions\Store as Commissions;
 use ProducerKit\Core\Deposits;
 use ProducerKit\WooCommerce\Settlement;
 
+use const ProducerKit\Core\PaymentParts\{ DUE, PAID, REVERSED, WAITING };
+
 defined( 'ABSPATH' ) || exit;
 
 /** Meta linking a generated product or order back to the request it came from. */
@@ -29,52 +31,12 @@ const BALANCE_META = '_pkit_balance_lines';
 /** Meta on an order this plugin cancelled itself, because nobody should pay it. */
 const WITHDRAWN_META = '_pkit_withdrawn';
 
-// The confirmation page fires this when a customer accepts. Without a listener
-// checkout_for_commission() had no caller at all outside the tests, so an
-// accepted commission never produced a pay link and nothing ever wrote
-// product_id — which is why the reuse guard's wrong meta key went unnoticed.
-add_action( 'pkit_quote_accepted_onsite', __NAMESPACE__ . '\\on_quote_accepted' );
-
-/**
- * Raise an order for a freshly accepted commission and remember its pay link.
- *
- * Failure is deliberately soft: the commission is already accepted and that
- * must stand whatever WooCommerce does. The maker sees the problem in the
- * admin and can still arrange payment directly, which is how a maker without
- * WooCommerce works anyway.
- *
- * @param array $commission Public-safe commission data.
- */
-function on_quote_accepted( array $commission ): void {
-	$id = (int) ( $commission['id'] ?? 0 );
-	if ( $id < 1 || ! function_exists( 'wc_create_order' ) ) {
-		return;
-	}
-
-	$checkout = checkout_for_commission( $id );
-
-	if ( is_wp_error( $checkout ) ) {
-		// Surfaced on the commissions screen rather than swallowed: the
-		// customer has agreed and is waiting for a way to pay, so the maker
-		// needs to know the order was not raised.
-		set_transient( 'pkit_settlement_error_' . $id, $checkout->get_error_message(), WEEK_IN_SECONDS );
-		return;
-	}
-
-	delete_transient( 'pkit_settlement_error_' . $id );
-	set_transient( 'pkit_pay_url_' . $id, $checkout['pay_url'], WEEK_IN_SECONDS );
-}
-
 /**
  * Create the hidden product a commission is paid through.
  *
  * @return int|\WP_Error Product id.
  */
 function product_for_commission( int $commission_id ): int|\WP_Error {
-	if ( ! class_exists( '\WC_Product_Simple' ) ) {
-		return new \WP_Error( 'no_woocommerce', __( 'WooCommerce is not available.', 'producerkit' ) );
-	}
-
 	$commission = Commissions\get( $commission_id );
 	if ( null === $commission ) {
 		return new \WP_Error( 'not_found', __( 'Commission not found.', 'producerkit' ) );
@@ -94,15 +56,12 @@ function product_for_commission( int $commission_id ): int|\WP_Error {
 		return $existing;
 	}
 
+	if ( ! class_exists( '\WC_Product_Simple' ) ) {
+		return new \WP_Error( 'no_woocommerce', __( 'WooCommerce is not available.', 'producerkit' ) );
+	}
+
 	$product = new \WC_Product_Simple();
-	$product->set_name(
-		sprintf(
-			/* translators: 1: this trade's word for a commission, 2: customer name. */
-			__( '%1$s for %2$s', 'producerkit' ),
-			\ProducerKit\Commissions\Vocabulary\singular(),
-			(string) $commission['name']
-		)
-	);
+	$product->set_name( commission_title( $commission ) );
 	$product->set_regular_price( number_format( (float) $price, 2, '.', '' ) );
 	// Hidden from the catalogue AND unreachable directly. catalog_visibility
 	// alone leaves the post published, so /?p=<id> served the customer's name
@@ -133,6 +92,18 @@ function product_for_commission( int $commission_id ): int|\WP_Error {
 	Commissions\attach_product( $commission_id, $product_id );
 
 	return $product_id;
+}
+
+/**
+ * What a commission is called in the shop, such as "Commission for Dana Rivers".
+ */
+function commission_title( array $commission ): string {
+	return sprintf(
+		/* translators: 1: this trade's word for a commission, 2: customer name. */
+		__( '%1$s for %2$s', 'producerkit' ),
+		\ProducerKit\Commissions\Vocabulary\singular(),
+		(string) $commission['name']
+	);
 }
 
 /**
@@ -395,9 +366,10 @@ function create_order( string $type, int $id, array $args ): array|\WP_Error {
 		$product = isset( $line['wc_product_id'] ) ? wc_get_product( (int) $line['wc_product_id'] ) : null;
 
 		// add_product() prices the line from the product, which is right only
-		// when the whole thing is being charged. A deposit has to state its
-		// own total, so it takes the explicit path below.
-		if ( $product && abs( $due_now - $full ) < 0.005 ) {
+		// when the whole thing is being charged at the shop's own price. A
+		// deposit, or a price agreed with the customer, has to state its own
+		// total, so it takes the explicit path below.
+		if ( $product && empty( $line['agreed'] ) && abs( $due_now - $full ) < 0.005 ) {
 			$order->add_product( $product, $qty );
 			continue;
 		}
@@ -495,8 +467,9 @@ function checkout_for_commission( int $commission_id ): array|\WP_Error {
 				[
 					'wc_product_id' => $product_id,
 					'qty'           => 1,
-					'title'         => (string) $commission['name'],
+					'title'         => commission_title( $commission ),
 					'price'         => (float) $commission['quoted_price'],
+					'agreed'        => true,
 				],
 			],
 		]
@@ -615,17 +588,6 @@ function checkout_for_preorder( array $order ): array|null|\WP_Error {
  * Where a request stands
  * ─────────────────────────────────────────────── */
 
-/** Nothing has been paid. */
-const DUE = 'due';
-
-/** WooCommerce is waiting for it to arrive, such as a check or a transfer. */
-const WAITING = 'waiting';
-
-const PAID = 'paid';
-
-/** Paid, and then cancelled or refunded in WooCommerce. */
-const REVERSED = 'reversed';
-
 /**
  * Both halves of a request's payment, worked out from its row and its orders.
  *
@@ -633,7 +595,9 @@ const REVERSED = 'reversed';
  * the WooCommerce order if there is one, and whether it was paid in person.
  *
  * An unpaid order that somebody cancelled or deleted in WooCommerce leaves
- * nothing to pay online, but the money is still owed. It moves to `later`.
+ * nothing to pay online, but the money is still owed. For a pre-order it moves
+ * to `later`, to be settled at pickup. A commission has no pickup, and stays
+ * where it is until there is a new link.
  *
  * @return array{now: ?array, later: ?array, problem: string}|null Null when nothing was ever asked for.
  */
@@ -647,7 +611,7 @@ function standing( string $type, int $id ): ?array {
 	$now   = half( $row['deposit_due'], $row['order_id'], $row['settled_at'], Settlement\DIRECT === $row['settlement'] );
 	$owing = $row['balance_due'];
 
-	if ( $now && DUE === $now['status'] && ! $now['order'] ) {
+	if ( 'preorder' === $type && $now && DUE === $now['status'] && ! $now['order'] ) {
 		$owing = round( $owing + $now['amount'], 2 );
 		$now   = null;
 	}

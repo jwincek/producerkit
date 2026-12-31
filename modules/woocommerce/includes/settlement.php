@@ -296,21 +296,24 @@ function record_problem( string $type, int $id, string $problem ): bool {
 }
 
 /**
- * How many open pre-orders have a payment part-way through.
+ * How many unfinished requests have paid online, or been asked to.
  *
  * Asked before the module is switched off, since that is what stops anybody
  * being told about them.
+ *
+ * @param string $type 'preorder' or 'commission'.
  */
-function open_payments(): int {
+function open_payments( string $type ): int {
 	global $wpdb;
 
-	$table = table_for( 'preorder' );
+	$table = table_for( $type );
 	if ( null === $table || ! has_column( $table, 'payment_problem' ) ) {
 		return 0;
 	}
 
+	// The two kinds share no status, so one list does for both.
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is an internal identifier.
-	return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE deposit_due > 0 AND status IN ('pending', 'confirmed', 'ready')" );
+	return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE deposit_due > 0 AND status IN ('pending', 'confirmed', 'ready', 'accepted', 'in_progress')" );
 }
 
 /**

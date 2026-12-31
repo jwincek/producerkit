@@ -193,29 +193,48 @@ function usage( string $slug ): array {
 }
 
 /**
- * Pre-orders that have paid, or been asked to, and are still to be collected.
+ * Unfinished requests that have paid online, or been asked to.
  *
  * Switching the module off hides that from everybody, so say so first.
  *
  * @return string[]
  */
 function open_payment_usage(): array {
-	$count = function_exists( '\\ProducerKit\\WooCommerce\\Settlement\\open_payments' )
-		? \ProducerKit\WooCommerce\Settlement\open_payments()
-		: 0;
+	if ( ! function_exists( '\\ProducerKit\\WooCommerce\\Settlement\\open_payments' ) ) {
+		return [];
+	}
 
-	return $count < 1 ? [] : [
-		sprintf(
+	$lines = [];
+
+	$preorders = \ProducerKit\WooCommerce\Settlement\open_payments( 'preorder' );
+	if ( $preorders > 0 ) {
+		$lines[] = sprintf(
 			/* translators: %d: number of pre-orders. */
 			_n(
 				'%d pre-order still to be collected has paid online, or been asked to. Until you switch this back on, it will say that payment is at pickup.',
 				'%d pre-orders still to be collected have paid online, or been asked to. Until you switch this back on, they will say that payment is at pickup.',
-				$count,
+				$preorders,
 				'producerkit'
 			),
-			$count
-		),
-	];
+			$preorders
+		);
+	}
+
+	$commissions = \ProducerKit\WooCommerce\Settlement\open_payments( 'commission' );
+	if ( $commissions > 0 ) {
+		$lines[] = sprintf(
+			/* translators: %d: number of made-to-order requests. */
+			_n(
+				'%d accepted quote still being worked on has been paid online, or asked to be. Until you switch this back on, its payment is not shown.',
+				'%d accepted quotes still being worked on have been paid online, or asked to be. Until you switch this back on, their payments are not shown.',
+				$commissions,
+				'producerkit'
+			),
+			$commissions
+		);
+	}
+
+	return $lines;
 }
 
 /**
