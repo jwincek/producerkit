@@ -109,7 +109,8 @@ final class WooFeatureCompatTest extends WP_UnitTestCase {
 		// Adding to this list means having checked both claims again. Nearly all
 		// of these act only on an order this plugin raised, which is paid for
 		// from a link and never goes through a cart or a checkout. The two about
-		// order_itemmeta draw on the order's own screen in the admin.
+		// order_itemmeta draw on the order's own screen in the admin, and
+		// duplicate_product is a button there.
 		$hooks = [];
 		foreach ( glob( \ProducerKit\PLUGIN_DIR . '/modules/*/includes/*.php' ) as $file ) {
 			preg_match_all(
@@ -127,6 +128,7 @@ final class WooFeatureCompatTest extends WP_UnitTestCase {
 			[
 				'woocommerce_after_order_itemmeta',
 				'woocommerce_available_payment_gateways',
+				'woocommerce_duplicate_product_exclude_meta',
 				'woocommerce_email_enabled_cancelled_order',
 				'woocommerce_email_enabled_customer_cancelled_order',
 				'woocommerce_email_enabled_customer_completed_order',

@@ -434,6 +434,11 @@ add_action(
 						// store has no payment method switched on.
 						'takesPayments'  => function_exists( '\\ProducerKit\\WooCommerce\\Checkout\\can_take_payment' )
 							&& \ProducerKit\WooCommerce\Checkout\can_take_payment(),
+						// Whether the Online Shop panel may offer to create the
+						// product, and what it would copy.
+						'newShopProduct' => function_exists( '\\ProducerKit\\WooCommerce\\CreateProduct\\for_editor' )
+							? \ProducerKit\WooCommerce\CreateProduct\for_editor()
+							: null,
 						// What this trade calls a quote-then-make job, so the
 						// request form's placeholder does not tell a beekeeper
 						// to "commission a piece".

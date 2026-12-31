@@ -39,6 +39,7 @@ const HELD = 'on-hold';
 function listen(): void {
 	add_filter( 'woocommerce_hidden_order_itemmeta', __NAMESPACE__ . '\\hide_raw_count' );
 	add_action( 'woocommerce_after_order_itemmeta', __NAMESPACE__ . '\\show_on_order', 10, 2 );
+	add_filter( 'woocommerce_duplicate_product_exclude_meta', __NAMESPACE__ . '\\not_on_a_copy' );
 }
 
 listen();
@@ -463,6 +464,14 @@ function leave_off( int $product_id, bool $off ): bool {
 	}
 
 	return true;
+}
+
+/**
+ * WooCommerce's Duplicate copies every note on a product, this one included,
+ * and nobody would think to look for the copy among the things left off.
+ */
+function not_on_a_copy( mixed $keys ): array {
+	return array_merge( (array) $keys, [ OFF_META ] );
 }
 
 /**

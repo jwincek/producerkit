@@ -85,6 +85,7 @@ producerkit/
 │   │       ├── preorder-payments.php  # Answers for a pre-order
 │   │       ├── commission-payments.php # Answers for a commission
 │   │       ├── shop-link.php          # A product sold as a WooCommerce product
+│   │       ├── create-product.php     # Drafting that WooCommerce product
 │   │       ├── make-list.php          # What paid shop orders still need made
 │   │       └── admin-make-list.php    # The Make List / Print List screen
 │   ├── stand-status/
@@ -216,6 +217,12 @@ Both request tables gain columns for this, listed in `Settlement\columns()`. The
 - **Something with sizes can't be pre-ordered**, because a pre-order has nowhere to record which one.
 - **Core doesn't know about WooCommerce.** It asks through the `pkit_shop_listing` filter, so another shop can answer. `Core\Shop\NOTHING` lists the parts of an answer.
 
+**Creating the shop product.** `POST producerkit/v1/products/{id}/shop-product` drafts one from the catalog entry and links the two. It is what the **Create shop product** button calls, and it takes the right to add products in WooCommerce as well as to edit the entry.
+
+- **There is no list of usual sizes.** That would be a second place for prices to live. `copy_from` names a shop product to take them from, and the editor suggests the newest one linked from an entry of the same type.
+- **What is copied is a list of what may be**, `CreateProduct\COPIED`, not everything with the wrong parts cleared. Another print's picture, download or stock count would reach a customer looking perfectly normal. Where stock is counted, the count starts at 0.
+- **Simple and variable products only.** A subscription or a bundle has parts this knows nothing about.
+
 **Making what the shop has sold.** The Make List adds up every order that is Processing by product and options, for whoever is making them in batches. It covers all of the shop's physical products, linked to the catalog or not, because leaving one out would mean somebody's order never got made.
 
 - **The count is kept on the order line**, in `_pkit_made`. A refund, an edit or a cancellation changes what is wanted without anything here having to hear about it.
@@ -324,7 +331,7 @@ All blocks follow WCAG 2.1 AA:
 
 ## REST API Endpoints
 
-All under `producerkit/v1`. 27 custom endpoints plus standard WP REST for each CPT.
+All under `producerkit/v1`. 28 custom endpoints plus standard WP REST for each CPT.
 
 ### Core
 | Method | Endpoint | Auth | Purpose |
@@ -335,6 +342,11 @@ All under `producerkit/v1`. 27 custom endpoints plus standard WP REST for each C
 | GET | `/products/{id}/sources` | Public | Sources linked to a product |
 | GET | `/events/{id}/details` | Public | Event + location + products |
 | PATCH | `/locations/{id}/toggle` | Editor+ | Toggle open/closed |
+
+### WooCommerce (optional)
+| Method | Endpoint | Auth | Purpose |
+|--------|----------|------|---------|
+| POST | `/products/{id}/shop-product` | Can edit the product and add WooCommerce products | Draft its shop product, with an optional `copy_from` |
 
 ### Commissions
 | Method | Endpoint | Auth | Purpose |

@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-31T18:23:11+00:00\n"
+"POT-Creation-Date: 2026-12-31T19:03:11+00:00\n"
 "Project-Id-Version: ProducerKit 2.10.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -573,7 +573,7 @@ msgstr ""
 #: includes/admin-dashboard.php:80
 #: modules/core/includes/post-types.php:204
 #: modules/core/includes/post-types.php:213
-#: assets/js/editor-product.js:291
+#: assets/js/editor-product.js:292
 msgid "Sources"
 msgstr ""
 
@@ -1763,7 +1763,7 @@ msgstr ""
 #: modules/core/includes/product-fields.php:47
 #: modules/core/includes/single-content.php:103
 #: modules/notifications/includes/commission-notifications.php:107
-#: assets/js/editor-product.js:148
+#: assets/js/editor-product.js:149
 msgid "Price"
 msgstr ""
 
@@ -2031,7 +2031,7 @@ msgid "What was done to it in between — grind, cure, age, finish."
 msgstr ""
 
 #: modules/core/includes/meta-labels.php:61
-#: assets/js/editor-product.js:196
+#: assets/js/editor-product.js:197
 msgid "Growing / Baking Notes"
 msgstr ""
 
@@ -4917,7 +4917,7 @@ msgstr ""
 msgid "Tomorrow at %s"
 msgstr ""
 
-#: modules/woocommerce/bootstrap.php:60
+#: modules/woocommerce/bootstrap.php:61
 msgid "The WooCommerce module is enabled but WooCommerce is not active, so requests settle directly (cash, Venmo, or an invoice you send). Everything else works as normal."
 msgstr ""
 
@@ -5150,58 +5150,98 @@ msgstr ""
 msgid "Payment recorded."
 msgstr ""
 
-#: modules/woocommerce/includes/make-list.php:56
-msgid "Make List"
+#: modules/woocommerce/includes/create-product.php:58
+msgid "The shop product to copy sizes and prices from. 0 for none."
+msgstr ""
+
+#: modules/woocommerce/includes/create-product.php:95
+msgid "Save this first, then create its shop product."
+msgstr ""
+
+#: modules/woocommerce/includes/create-product.php:99
+msgid "Give this a name first. The shop product is named after it."
+msgstr ""
+
+#: modules/woocommerce/includes/create-product.php:103
+msgid "This already has a shop product. Reload the page to see it."
+msgstr ""
+
+#: modules/woocommerce/includes/create-product.php:109
+msgid "Sizes and prices can’t be copied from that shop product. Choose a simple product, or one with sizes."
+msgstr ""
+
+#: modules/woocommerce/includes/create-product.php:130
+msgid "WooCommerce could not save the product. Try again."
+msgstr ""
+
+#: modules/woocommerce/includes/create-product.php:143
+msgid "Draft created. Check it in WooCommerce, then publish it to put it on sale."
+msgstr ""
+
+#: modules/woocommerce/includes/create-product.php:238
+msgid "It has no price yet."
+msgstr ""
+
+#: modules/woocommerce/includes/create-product.php:250
+msgid "Stock counts are not copied, so it’s sold out until you enter how many there are."
+msgstr ""
+
+#: modules/woocommerce/includes/create-product.php:254
+msgid "Files to download are not copied, so add this one’s own."
 msgstr ""
 
 #: modules/woocommerce/includes/make-list.php:57
-msgid "To make"
+msgid "Make List"
 msgstr ""
 
 #: modules/woocommerce/includes/make-list.php:58
-msgid "Mark as made"
+msgid "To make"
 msgstr ""
 
 #: modules/woocommerce/includes/make-list.php:59
-msgid "Made"
+msgid "Mark as made"
 msgstr ""
 
 #: modules/woocommerce/includes/make-list.php:60
-msgid "Made, not sent yet"
+msgid "Made"
 msgstr ""
 
 #: modules/woocommerce/includes/make-list.php:61
-msgid "Make again"
+msgid "Made, not sent yet"
 msgstr ""
 
 #: modules/woocommerce/includes/make-list.php:62
+msgid "Make again"
+msgstr ""
+
+#: modules/woocommerce/includes/make-list.php:63
 msgid "Nothing to make right now."
 msgstr ""
 
 #. translators: 1: name of an option, such as Size. 2: what was chosen, such as 11×14.
-#: modules/woocommerce/includes/make-list.php:241
+#: modules/woocommerce/includes/make-list.php:242
 #, php-format
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: modules/woocommerce/includes/make-list.php:394
+#: modules/woocommerce/includes/make-list.php:395
 msgid "Those orders have changed since you opened this page. Nothing was saved. Check the list below and try again."
 msgstr ""
 
 #. translators: %d: the most that can be entered.
-#: modules/woocommerce/includes/make-list.php:402
+#: modules/woocommerce/includes/make-list.php:403
 #, php-format
 msgid "Enter a number from 1 to %d. Nothing was saved."
 msgstr ""
 
 #. translators: 1: product name, 2: the options chosen, separated by commas.
-#: modules/woocommerce/includes/make-list.php:443
+#: modules/woocommerce/includes/make-list.php:444
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr ""
 
 #. translators: 1: "Made" or "Printed", 2: how many are, 3: how many were ordered.
-#: modules/woocommerce/includes/make-list.php:517
+#: modules/woocommerce/includes/make-list.php:526
 #, php-format
 msgid "%1$s: %2$d of %3$d"
 msgstr ""
@@ -5364,9 +5404,9 @@ msgstr ""
 #: assets/js/editor-event.js:126
 #: assets/js/editor-event.js:609
 #: assets/js/editor-event.js:644
-#: assets/js/editor-product.js:333
-#: assets/js/editor-product.js:363
-#: assets/js/editor-product.js:616
+#: assets/js/editor-product.js:334
+#: assets/js/editor-product.js:364
+#: assets/js/editor-product.js:585
 #: blocks/preorder-form/index.js:60
 msgid "(untitled)"
 msgstr ""
@@ -5515,7 +5555,7 @@ msgstr ""
 #: assets/js/editor-location.js:421
 #: assets/js/editor-location.js:493
 #: assets/js/editor-location.js:846
-#: assets/js/editor-product.js:339
+#: assets/js/editor-product.js:340
 msgid "Remove"
 msgstr ""
 
@@ -5800,203 +5840,223 @@ msgstr ""
 msgid "Everything in your catalog, with a photo, title, price and availability for each. Unlike the Availability Board, it includes items that have no current status."
 msgstr ""
 
-#: assets/js/editor-product.js:85
+#: assets/js/editor-product.js:86
 msgid "— Select —"
 msgstr ""
 
-#: assets/js/editor-product.js:86
+#: assets/js/editor-product.js:87
 msgid "bunch"
 msgstr ""
 
-#: assets/js/editor-product.js:87
+#: assets/js/editor-product.js:88
 msgid "bag"
 msgstr ""
 
-#: assets/js/editor-product.js:88
+#: assets/js/editor-product.js:89
 msgid "loaf"
 msgstr ""
 
-#: assets/js/editor-product.js:89
+#: assets/js/editor-product.js:90
 msgid "half dozen"
 msgstr ""
 
-#: assets/js/editor-product.js:90
+#: assets/js/editor-product.js:91
 msgid "dozen"
 msgstr ""
 
-#: assets/js/editor-product.js:91
+#: assets/js/editor-product.js:92
 msgid "pint"
 msgstr ""
 
-#: assets/js/editor-product.js:92
+#: assets/js/editor-product.js:93
 msgid "pint jar"
 msgstr ""
 
-#: assets/js/editor-product.js:93
+#: assets/js/editor-product.js:94
 msgid "quart"
 msgstr ""
 
-#: assets/js/editor-product.js:94
+#: assets/js/editor-product.js:95
 msgid "half pound"
 msgstr ""
 
-#: assets/js/editor-product.js:95
+#: assets/js/editor-product.js:96
 msgid "pound"
 msgstr ""
 
-#: assets/js/editor-product.js:96
+#: assets/js/editor-product.js:97
 msgid "each"
 msgstr ""
 
-#: assets/js/editor-product.js:97
+#: assets/js/editor-product.js:98
 msgid "plant"
 msgstr ""
 
-#: assets/js/editor-product.js:98
+#: assets/js/editor-product.js:99
 msgid "flat"
 msgstr ""
 
-#: assets/js/editor-product.js:99
+#: assets/js/editor-product.js:100
 msgid "other (type below)"
 msgstr ""
 
-#: assets/js/editor-product.js:142
+#: assets/js/editor-product.js:143
 msgid "Product Details"
 msgstr ""
 
-#: assets/js/editor-product.js:156
+#: assets/js/editor-product.js:157
 msgid "Linked to a shop product, so visitors see the shop’s price. This one is used only if the shop has none."
 msgstr ""
 
-#: assets/js/editor-product.js:160
+#: assets/js/editor-product.js:161
 msgid "Display price. Can be \"$5\", \"Donation\", \"$3–5\", etc."
 msgstr ""
 
-#: assets/js/editor-product.js:167
+#: assets/js/editor-product.js:168
 msgid "Unit of Sale"
 msgstr ""
 
-#: assets/js/editor-product.js:178
+#: assets/js/editor-product.js:179
 msgid "How this product is sold."
 msgstr ""
 
-#: assets/js/editor-product.js:183
+#: assets/js/editor-product.js:184
 msgid "Custom Unit"
 msgstr ""
 
-#: assets/js/editor-product.js:188
+#: assets/js/editor-product.js:189
 msgid "e.g. 4 oz bag"
 msgstr ""
 
-#: assets/js/editor-product.js:202
+#: assets/js/editor-product.js:203
 msgid "Heirloom variety, cold-hardy. No-till grown."
 msgstr ""
 
-#: assets/js/editor-product.js:206
+#: assets/js/editor-product.js:207
 msgid "Shown on the product card and single product page."
 msgstr ""
 
-#: assets/js/editor-product.js:302
+#: assets/js/editor-product.js:303
 msgid "Link this product to grain origins or partner farms."
 msgstr ""
 
-#: assets/js/editor-product.js:355
+#: assets/js/editor-product.js:356
 msgid "— Add a source —"
 msgstr ""
 
-#: assets/js/editor-product.js:384
+#: assets/js/editor-product.js:385
 msgid "No sources created yet. Add them under Sources in the sidebar."
 msgstr ""
 
-#: assets/js/editor-product.js:451
+#: assets/js/editor-product.js:452
 msgid "Trade Details"
 msgstr ""
 
-#: assets/js/editor-product.js:637
+#: assets/js/editor-product.js:661
+msgid "Something went wrong. Try again."
+msgstr ""
+
+#: assets/js/editor-product.js:676
+msgid "Not in the shop yet? Create it from this name, picture and text."
+msgstr ""
+
+#: assets/js/editor-product.js:682
+msgid "Copy sizes and prices from"
+msgstr ""
+
+#: assets/js/editor-product.js:687
+msgid "A shop product you have already set up. Leave it empty to start with one price."
+msgstr ""
+
+#: assets/js/editor-product.js:716
+msgid "Create shop product"
+msgstr ""
+
+#: assets/js/editor-product.js:723
+msgid "Save your changes first, so the shop gets the latest name and picture."
+msgstr ""
+
+#: assets/js/editor-product.js:799
 msgid "Online Shop"
 msgstr ""
 
-#: assets/js/editor-product.js:642
+#: assets/js/editor-product.js:804
 msgid "Sold as"
 msgstr ""
 
-#: assets/js/editor-product.js:653
+#: assets/js/editor-product.js:819
 msgid "Choose a published WooCommerce product to show its price here, with a button to buy it."
 msgstr ""
 
-#: assets/js/editor-product.js:664
+#: assets/js/editor-product.js:841
 msgid "That shop product isn’t published, so visitors don’t see its price or a button."
 msgstr ""
 
-#: assets/js/editor-product.js:680
+#: assets/js/editor-product.js:856
 msgid "Edit sizes, prices and stock"
 msgstr ""
 
-#: assets/js/editor-product.js:681
-msgid "Add a WooCommerce product"
-msgstr ""
-
-#: assets/js/editor-product.js:721
+#: assets/js/editor-product.js:900
 msgid "When a customer pre-orders this"
 msgstr ""
 
-#: assets/js/editor-product.js:725
+#: assets/js/editor-product.js:904
 msgid "Reserve only — pay at pickup"
 msgstr ""
 
-#: assets/js/editor-product.js:732
+#: assets/js/editor-product.js:911
 msgid "Take a deposit now"
 msgstr ""
 
-#: assets/js/editor-product.js:736
+#: assets/js/editor-product.js:915
 msgid "Take the full amount now"
 msgstr ""
 
-#: assets/js/editor-product.js:745
+#: assets/js/editor-product.js:924
 msgid "No money changes hands online. This is the default."
 msgstr ""
 
-#: assets/js/editor-product.js:749
+#: assets/js/editor-product.js:928
 msgid "The customer goes on to WooCommerce’s payment page when they order, and gets the link by email. It needs one clear price, like “$40”. With “market price” or “2 for $5” they are not asked to pay, and you arrange it with them."
 msgstr ""
 
-#: assets/js/editor-product.js:766
+#: assets/js/editor-product.js:945
 msgid "Payment settings"
 msgstr ""
 
-#: assets/js/editor-product.js:771
+#: assets/js/editor-product.js:950
 msgid "WooCommerce has no online payment method switched on, so nobody will be asked to pay for this yet. Cash on delivery does not count."
 msgstr ""
 
-#: assets/js/editor-product.js:783
+#: assets/js/editor-product.js:962
 msgid "Deposit is"
 msgstr ""
 
-#: assets/js/editor-product.js:787
+#: assets/js/editor-product.js:966
 msgid "A fixed amount per item"
 msgstr ""
 
-#: assets/js/editor-product.js:794
+#: assets/js/editor-product.js:973
 msgid "A percentage of the line"
 msgstr ""
 
-#: assets/js/editor-product.js:812
+#: assets/js/editor-product.js:991
 msgid "Percent to take now"
 msgstr ""
 
-#: assets/js/editor-product.js:813
+#: assets/js/editor-product.js:992
 msgid "Amount per item"
 msgstr ""
 
-#: assets/js/editor-product.js:826
+#: assets/js/editor-product.js:1005
 msgid "A deposit above 100% is charged as the full amount."
 msgstr ""
 
-#: assets/js/editor-product.js:830
+#: assets/js/editor-product.js:1009
 msgid "Multiplied by quantity — $50 on two items takes $100. A deposit above the item price is charged as the full amount."
 msgstr ""
 
-#: assets/js/editor-product.js:842
+#: assets/js/editor-product.js:1021
 msgid "Pre-Order Payment"
 msgstr ""
 

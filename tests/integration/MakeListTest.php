@@ -185,7 +185,7 @@ final class MakeListTest extends WP_UnitTestCase {
 		$work    = self::factory()->post->create( [ 'post_type' => 'pkit_product' ] );
 		update_post_meta( $work, ShopLink\META, $this->heron );
 		update_post_meta( $work, '_thumbnail_id', $picture );
-		$this->order( [ [ $this->heron, 1 ], [ $this->product( 'Owl', [ 'image' => 77 ] ), 1 ] ] );
+		$this->order( [ [ $this->heron, 1 ], [ $this->product( 'Owl', [ 'image_id' => 77 ] ), 1 ] ] );
 
 		$this->assertSame( [ $picture, 77 ], array_column( MakeList\read()['to_do'], 'image' ) );
 	}
@@ -301,6 +301,13 @@ final class MakeListTest extends WP_UnitTestCase {
 		);
 		$this->assertSame( [ 'Heron' => 1 ], $this->counts() );
 		$this->assertSame( '', get_post_meta( $this->heron, MakeList\OFF_META, true ) );
+	}
+
+	/** Its copy is another product, and nobody would know it was missing. */
+	public function test_a_duplicate_of_one_left_off_is_not_left_off(): void {
+		MakeList\listen();
+
+		$this->assertContains( MakeList\OFF_META, apply_filters( 'woocommerce_duplicate_product_exclude_meta', [], [] ) );
 	}
 
 	public function test_only_a_shop_product_can_be_left_off(): void {

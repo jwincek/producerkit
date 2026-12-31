@@ -43,6 +43,7 @@
 	const ComboboxControl = wp.components.ComboboxControl;
 	const useDispatch = wp.data.useDispatch;
 	const useEffect = wp.element.useEffect;
+	const useRef = wp.element.useRef;
 	const useDebounce = wp.compose.useDebounce;
 	const decodeEntities = wp.htmlEntities.decodeEntities;
 
@@ -538,21 +539,16 @@
 	// refused list looks exactly like an empty one.
 	const SHOP_QUERY = { context: 'view', _fields: 'id,title,status' };
 
-	function ProductShopPanel() {
-		const postType = useSelect( function ( select ) {
-			return select( 'core/editor' ).getCurrentPostType();
-		}, [] );
-
-		const _meta = useEntityProp( 'postType', 'pkit_product', 'meta' );
-		const meta = _meta[ 0 ] || {};
-		const setMeta = _meta[ 1 ];
-
+	/**
+	 * Shop products as options, narrowed as somebody types.
+	 *
+	 * @param {boolean} active Whether to ask at all.
+	 * @return {Object} The options, and what to call as the search changes.
+	 */
+	function useShopOptions( active ) {
 		const _search = useState( '' );
 		const search = _search[ 0 ];
 		const setSearch = useDebounce( _search[ 1 ], 250 );
-
-		const active = postType === 'pkit_product' && hasStore();
-		const linkedId = meta._pkit_shop_product_id || 0;
 
 		const found = useSelect(
 			function ( select ) {
@@ -576,6 +572,188 @@
 				);
 			},
 			[ active, search ]
+		);
+
+		return { options: ( found || [] ).map( toShopOption ), setSearch };
+	}
+
+	function toShopOption( product ) {
+		return {
+			value: String( product.id ),
+			label:
+				decodeEntities( product.title?.rendered || '' ) ||
+				__( '(untitled)', 'producerkit' ),
+		};
+	}
+
+	/**
+	 * The options, with the chosen one among them.
+	 *
+	 * It may not be one of the twenty found, and a value with no option of its
+	 * own shows as an empty box.
+	 *
+	 * @param {Array}       options
+	 * @param {Object|null} chosen
+	 */
+	function withChosen( options, chosen ) {
+		const isListed =
+			! chosen ||
+			options.some( function ( option ) {
+				return option.value === chosen.value;
+			} );
+
+		return isListed ? options : [ chosen ].concat( options );
+	}
+
+	/**
+	 * Draft the shop product from what is already here.
+	 *
+	 * @param {Object}   props
+	 * @param {Function} props.onCreated Called with what to tell the owner.
+	 */
+	function CreateShopProduct( props ) {
+		const suggested = ( window.pkitSettings.newShopProduct || {} ).from;
+		const first = suggested
+			? { value: String( suggested.id ), label: suggested.name }
+			: null;
+
+		const shop = useShopOptions( true );
+		const _from = useState( first ? first.value : null );
+		const from = _from[ 0 ];
+		const _busy = useState( false );
+		const _problem = useState( '' );
+		const saveEntityRecord = useDispatch( 'core' ).saveEntityRecord;
+
+		const post = useSelect( function ( select ) {
+			const editor = select( 'core/editor' );
+
+			return {
+				id: editor.getCurrentPostId(),
+				// The server reads what was last saved.
+				isSaved:
+					! editor.isEditedPostNew() && ! editor.isEditedPostDirty(),
+			};
+		}, [] );
+
+		function create() {
+			_busy[ 1 ]( true );
+			_problem[ 1 ]( '' );
+
+			wp.apiFetch( {
+				path: '/producerkit/v1/products/' + post.id + '/shop-product',
+				method: 'POST',
+				data: { copy_from: parseInt( from, 10 ) || 0 },
+			} )
+				.then( function ( made ) {
+					// Linked on the server already. This is how the editor finds
+					// out, without being left with a change to save.
+					return saveEntityRecord( 'postType', 'pkit_product', {
+						id: post.id,
+						meta: { _pkit_shop_product_id: made.id },
+					} ).then( function () {
+						props.onCreated( made.message );
+					} );
+				} )
+				.catch( function ( error ) {
+					_busy[ 1 ]( false );
+					_problem[ 1 ](
+						( error && error.message ) ||
+							__(
+								'Something went wrong. Try again.',
+								'producerkit'
+							)
+					);
+				} );
+		}
+
+		return el(
+			'div',
+			{ className: 'pkit-shop-create' },
+			el( 'hr' ),
+			el(
+				'p',
+				null,
+				__(
+					'Not in the shop yet? Create it from this name, picture and text.',
+					'producerkit'
+				)
+			),
+			el( ComboboxControl, {
+				label: __( 'Copy sizes and prices from', 'producerkit' ),
+				value: from,
+				options: withChosen( shop.options, first ),
+				onFilterValueChange: shop.setSearch,
+				onChange: _from[ 1 ],
+				help: __(
+					'A shop product you have already set up. Leave it empty to start with one price.',
+					'producerkit'
+				),
+				__next40pxDefaultSize: true,
+				__nextHasNoMarginBottom: true,
+			} ),
+			_problem[ 0 ]
+				? el(
+						'div',
+						{ style: { marginTop: '12px' } },
+						el(
+							Notice,
+							{ status: 'error', isDismissible: false },
+							_problem[ 0 ]
+						)
+				  )
+				: null,
+			el(
+				Button,
+				{
+					variant: 'secondary',
+					style: { marginTop: '12px' },
+					onClick: create,
+					isBusy: _busy[ 0 ],
+					disabled: _busy[ 0 ] || ! post.isSaved,
+					accessibleWhenDisabled: true,
+					__next40pxDefaultSize: true,
+				},
+				__( 'Create shop product', 'producerkit' )
+			),
+			post.isSaved
+				? null
+				: el(
+						'p',
+						{ className: 'pkit-shop-create__save-first' },
+						__(
+							'Save your changes first, so the shop gets the latest name and picture.',
+							'producerkit'
+						)
+				  )
+		);
+	}
+
+	function ProductShopPanel() {
+		const postType = useSelect( function ( select ) {
+			return select( 'core/editor' ).getCurrentPostType();
+		}, [] );
+
+		const _meta = useEntityProp( 'postType', 'pkit_product', 'meta' );
+		const meta = _meta[ 0 ] || {};
+		const setMeta = _meta[ 1 ];
+
+		const active = postType === 'pkit_product' && hasStore();
+		const linkedId = meta._pkit_shop_product_id || 0;
+		const shop = useShopOptions( active );
+
+		// What was said when the product was created here, for as long as it
+		// is the one that is linked.
+		const _created = useState( '' );
+		const editLink = useRef();
+
+		useEffect(
+			function () {
+				// The button that was pressed is gone.
+				if ( _created[ 0 ] && editLink.current ) {
+					editLink.current.focus();
+				}
+			},
+			[ _created[ 0 ] ]
 		);
 
 		const linked = useSelect(
@@ -608,27 +786,11 @@
 			return null;
 		}
 
-		function toOption( product ) {
-			return {
-				value: String( product.id ),
-				label:
-					decodeEntities( product.title?.rendered || '' ) ||
-					__( '(untitled)', 'producerkit' ),
-			};
-		}
-
-		const options = ( found || [] ).map( toOption );
-		const isListed = options.some( function ( option ) {
-			return option.value === String( linkedId );
-		} );
-
-		// The linked product may not be among the twenty found, and a value
-		// with no option of its own shows as an empty box.
-		if ( linked && ! isListed ) {
-			options.unshift( toOption( linked ) );
-		}
-
 		const isLive = linked && linked.status === 'publish';
+		// Deleted, or in the trash, where it can't be edited either.
+		const isGone =
+			linkedId && looked && ( ! linked || linked.status === 'trash' );
+		const mayCreate = ( window.pkitSettings.newShopProduct || {} ).allowed;
 
 		return el(
 			PluginDocumentSettingPanel,
@@ -641,9 +803,13 @@
 			el( ComboboxControl, {
 				label: __( 'Sold as', 'producerkit' ),
 				value: linkedId ? String( linkedId ) : null,
-				options,
-				onFilterValueChange: setSearch,
+				options: withChosen(
+					shop.options,
+					linked ? toShopOption( linked ) : null
+				),
+				onFilterValueChange: shop.setSearch,
 				onChange( value ) {
+					_created[ 1 ]( '' );
 					setMeta(
 						Object.assign( {}, meta, {
 							_pkit_shop_product_id: parseInt( value, 10 ) || 0,
@@ -657,7 +823,18 @@
 				__next40pxDefaultSize: true,
 				__nextHasNoMarginBottom: true,
 			} ),
-			linkedId && looked && ! isLive
+			linkedId && _created[ 0 ]
+				? el(
+						'div',
+						{ style: { margin: '12px 0' } },
+						el(
+							Notice,
+							{ status: 'success', isDismissible: false },
+							_created[ 0 ]
+						)
+				  )
+				: null,
+			linkedId && looked && ! isLive && ! _created[ 0 ]
 				? el(
 						'p',
 						{ className: 'pkit-shop-link__problem' },
@@ -667,19 +844,21 @@
 						)
 				  )
 				: null,
-			el(
-				Button,
-				{
-					variant: 'link',
-					href: linkedId
-						? 'post.php?post=' + linkedId + '&action=edit'
-						: 'post-new.php?post_type=product',
-					target: '_blank',
-				},
-				linkedId
-					? __( 'Edit sizes, prices and stock', 'producerkit' )
-					: __( 'Add a WooCommerce product', 'producerkit' )
-			)
+			linkedId && ! isGone
+				? el(
+						Button,
+						{
+							variant: 'link',
+							ref: editLink,
+							href: 'post.php?post=' + linkedId + '&action=edit',
+							target: '_blank',
+						},
+						__( 'Edit sizes, prices and stock', 'producerkit' )
+				  )
+				: null,
+			mayCreate && ( ! linkedId || isGone )
+				? el( CreateShopProduct, { onCreated: _created[ 1 ] } )
+				: null
 		);
 	}
 

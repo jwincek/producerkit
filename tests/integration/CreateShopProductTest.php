@@ -1,0 +1,380 @@
+<?php
+/**
+ * Creating the shop product a catalog entry is sold as.
+ *
+ * The danger is in what comes along with the sizes and prices. A picture, a
+ * file or a stock count from another print would sell the wrong thing, and
+ * look perfectly normal doing it.
+ *
+ * The shop is a stand-in. The same rules were checked against the real
+ * WooCommerce.
+ */
+
+declare(strict_types=1);
+
+use ProducerKit\Core\Shop;
+use ProducerKit\WooCommerce\Checkout;
+use ProducerKit\WooCommerce\CreateProduct;
+use ProducerKit\WooCommerce\ShopLink;
+
+final class CreateShopProductTest extends WP_UnitTestCase {
+
+	public static function set_up_before_class(): void {
+		parent::set_up_before_class();
+
+		require_once __DIR__ . '/woocommerce-stand-in.php';
+		foreach ( [ 'settlement', 'checkout', 'shop-link', 'create-product' ] as $file ) {
+			require_once dirname( __DIR__, 2 ) . "/modules/woocommerce/includes/{$file}.php";
+		}
+	}
+
+	public function set_up(): void {
+		parent::set_up();
+
+		// As WooCommerce registers it, so that "edit this one" means the same.
+		register_post_type(
+			'product',
+			[
+				'capability_type' => 'product',
+				'map_meta_cap'    => true,
+			]
+		);
+		add_action( 'rest_api_init', 'ProducerKit\\WooCommerce\\CreateProduct\\register_route' );
+		add_filter( 'pkit_shop_listing', 'ProducerKit\\WooCommerce\\ShopLink\\listing', 10, 2 );
+		$GLOBALS['wp_rest_server'] = null;
+	}
+
+	public function tear_down(): void {
+		unregister_post_type( 'product' );
+		$GLOBALS['wp_rest_server'] = null;
+		parent::tear_down();
+	}
+
+	/** @param array<string, mixed> $post */
+	private function work( string $title = 'Barn Owl', string $price = '', array $post = [], string $type = '' ): int {
+		$id = (int) self::factory()->post->create(
+			$post + [
+				'post_type'    => 'pkit_product',
+				'post_title'   => $title,
+				'post_excerpt' => '',
+				'post_content' => '',
+			]
+		);
+		update_post_meta( $id, '_pkit_price', $price );
+
+		if ( $type ) {
+			wp_set_object_terms( $id, [ $type ], 'pkit_product_type' );
+		}
+
+		return $id;
+	}
+
+	/** @param array<string, mixed> $settings */
+	private function shop( array $settings = [], string $type = 'simple' ): int {
+		$product = wc_get_product_object( $type );
+
+		foreach ( $settings + [
+			'name'          => 'Heron',
+			'regular_price' => '18',
+		] as $prop => $value ) {
+			$product->{"set_{$prop}"}( $value );
+		}
+
+		return $product->save();
+	}
+
+	/** Heron, in two sizes: the larger one an edition with twelve left. */
+	private function heron(): int {
+		$id = $this->shop(
+			[
+				'regular_price'      => '',
+				'image_id'           => 501,
+				'sku'                => 'HERON',
+				'shipping_class_id'  => 9,
+				'category_ids'       => [ 4 ],
+				'default_attributes' => [ 'size' => '8×10' ],
+				'attributes'         => [
+					'size'   => new WC_Product_Attribute( 'Size', [ '8×10', '11×14' ], true ),
+					'medium' => new WC_Product_Attribute( 'Medium', [ 'Linocut' ], false ),
+				],
+			],
+			'variable'
+		);
+
+		foreach ( [
+			[
+				'attributes'    => [ 'size' => '8×10' ],
+				'regular_price' => '45',
+				'status'        => 'private',
+			],
+			[
+				'attributes'     => [ 'size' => '11×14' ],
+				'regular_price'  => '65',
+				'sale_price'     => '50',
+				'weight'         => '0.4',
+				'image_id'       => 502,
+				'sku'            => 'HERON-L',
+				'manage_stock'   => true,
+				'stock_quantity' => 12,
+			],
+		] as $size ) {
+			$this->shop( [ 'parent_id' => $id ] + $size, 'variation' );
+		}
+
+		return $id;
+	}
+
+	/* ── What is made ─────────────────────────────────────────── */
+
+	public function test_it_is_a_draft_with_this_works_name_picture_and_words(): void {
+		$work = $this->work( 'Owl & "Moon"', '$65', [ 'post_excerpt' => 'A barn owl.' ] );
+		update_post_meta( $work, '_thumbnail_id', 77 );
+
+		$made    = CreateProduct\create( $work );
+		$product = wc_get_product( $made['id'] );
+
+		$this->assertSame( get_post( $work )->post_title, get_post( $made['id'] )->post_title );
+		$this->assertStringContainsString( '"Moon"', get_post( $made['id'] )->post_title );
+		$this->assertSame( 'draft', $product->get_status() );
+		$this->assertSame( 77, $product->get_image_id() );
+		$this->assertSame( 'A barn owl.', $product->get_short_description() );
+		$this->assertSame( '65.00', $product->get_regular_price() );
+		$this->assertSame( $made['id'], (int) get_post_meta( $work, ShopLink\META, true ) );
+		$this->assertStringContainsString( 'then publish it', $made['message'] );
+	}
+
+	public function test_visitors_see_nothing_of_it_until_it_is_published(): void {
+		$work = $this->work( price: '$65' );
+		$made = CreateProduct\create( $work, $this->shop() );
+
+		$this->assertNull( Shop\listing( $work ) );
+
+		wp_publish_post( $made['id'] );
+		$this->assertNotNull( Shop\listing( $work ) );
+	}
+
+	/** "Market price" is not a number, and guessing one would sell at it. */
+	public function test_a_price_that_is_not_one_number_is_left_for_the_maker(): void {
+		$made = CreateProduct\create( $this->work( price: 'from $40 to $90' ) );
+
+		$this->assertSame( '', wc_get_product( $made['id'] )->get_regular_price() );
+		$this->assertStringContainsString( 'no price yet', $made['message'] );
+	}
+
+	public function test_only_the_words_on_the_page_are_used(): void {
+		$content = '<!-- wp:group --><div class="wp-block-group"><!-- wp:paragraph --><p>Cut by hand.</p><!-- /wp:paragraph --><!-- wp:producerkit/product-card /--></div><!-- /wp:group -->'
+			. '<!-- wp:list --><ul><!-- wp:list-item --><li>Signed</li><!-- /wp:list-item --></ul><!-- /wp:list -->'
+			. '<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"producerkit/product","args":{"key":"price"}}}}} --><p>Placeholder</p><!-- /wp:paragraph -->';
+
+		$this->assertSame(
+			"<p>Cut by hand.</p>\n\n<ul><li>Signed</li></ul>",
+			CreateProduct\text( get_post( $this->work( post: [ 'post_content' => $content ] ) ) )
+		);
+		$this->assertSame(
+			'<p>Typed in the old editor.</p>',
+			CreateProduct\text( get_post( $this->work( post: [ 'post_content' => '<p>Typed in the old editor.</p>[gallery]' ] ) ) )
+		);
+	}
+
+	/* ── What is copied, and what must not be ─────────────────── */
+
+	public function test_sizes_and_prices_are_copied(): void {
+		$heron   = $this->heron();
+		$product = wc_get_product( CreateProduct\create( $this->work(), $heron )['id'] );
+		$sizes   = array_map( 'wc_get_product', $product->get_children() );
+
+		$this->assertSame( 'variable', $product->get_type() );
+		$this->assertSame( [ [ 'size' => '8×10' ], [ 'size' => '11×14' ] ], array_map( static fn ( $size ) => $size->get_attributes(), $sizes ) );
+		$this->assertSame( [ '45', '65' ], array_map( static fn ( $size ) => $size->get_regular_price(), $sizes ) );
+		$this->assertSame( [ 'private', 'publish' ], array_map( static fn ( $size ) => $size->get_status(), $sizes ), 'A size that is switched off stays off.' );
+		$this->assertSame( '0.4', $sizes[1]->get_weight() );
+		$this->assertSame( 9, $product->get_shipping_class_id() );
+		$this->assertSame( [ 4 ], $product->get_category_ids() );
+		$this->assertSame( [ 'size' => '8×10' ], $product->get_default_attributes() );
+		$this->assertCount( 2, wc_get_product( $heron )->get_children(), 'The one copied from keeps its own.' );
+	}
+
+	public function test_nothing_about_the_other_print_comes_along(): void {
+		$product = wc_get_product( CreateProduct\create( $this->work(), $this->heron() )['id'] );
+		$large   = wc_get_product( $product->get_children()[1] );
+
+		$this->assertSame( 0, $product->get_image_id() );
+		$this->assertSame( '', $product->get_sku() . $large->get_sku() );
+		$this->assertSame( '', $large->get_image_id(), 'A picture of the other print in that size.' );
+		$this->assertSame( '', $large->get_sale_price(), 'A sale on that one is not a sale on this.' );
+		$this->assertSame( [ 'size' ], array_keys( $product->get_attributes() ), 'The medium is about the other one.' );
+	}
+
+	/** Twelve left of another edition would oversell, or undersell, this one. */
+	public function test_a_stock_count_is_not_copied(): void {
+		$made  = CreateProduct\create( $this->work(), $this->heron() );
+		$large = wc_get_product( wc_get_product( $made['id'] )->get_children()[1] );
+
+		$this->assertTrue( $large->get_manage_stock() );
+		$this->assertSame( 0, $large->get_stock_quantity() );
+		$this->assertStringContainsString( 'Stock counts are not copied', $made['message'] );
+	}
+
+	/** Or the buyer of one would be sent the other. */
+	public function test_a_download_is_not_copied(): void {
+		$made = CreateProduct\create(
+			$this->work(),
+			$this->shop(
+				[
+					'downloadable' => true,
+					'downloads'    => [ 'heron.pdf' ],
+				]
+			)
+		);
+
+		$product = wc_get_product( $made['id'] );
+		$this->assertFalse( $product->get_downloadable() );
+		$this->assertSame( '', $product->get_downloads() );
+		$this->assertStringContainsString( 'Files to download are not copied', $made['message'] );
+	}
+
+	public function test_a_plain_copy_has_nothing_to_warn_about(): void {
+		$this->assertSame(
+			'Draft created. Check it in WooCommerce, then publish it to put it on sale.',
+			CreateProduct\create( $this->work(), $this->shop() )['message']
+		);
+	}
+
+	/* ── When it shouldn't happen ─────────────────────────────── */
+
+	public function test_an_entry_gets_only_one(): void {
+		$work = $this->work();
+		$made = CreateProduct\create( $work );
+
+		$this->assertSame( 'pkit_already_linked', CreateProduct\create( $work )->get_error_code() );
+
+		// Thrown away, so there is nothing to protect.
+		wp_trash_post( $made['id'] );
+		$this->assertIsArray( CreateProduct\create( $work ) );
+	}
+
+	public function test_only_a_product_with_a_price_of_its_own_can_be_copied(): void {
+		$quote = $this->shop();
+		update_post_meta( $quote, Checkout\REQUEST_META, 'commission:4' );
+		$binned = $this->shop();
+		wp_trash_post( $binned );
+		$work = $this->work();
+
+		// Somebody who may edit all of them, so that isn't what stops it.
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
+		foreach ( [ 'edit_products', 'edit_others_products', 'edit_published_products' ] as $cap ) {
+			wp_get_current_user()->add_cap( $cap );
+		}
+		$this->assertTrue( current_user_can( 'edit_post', $binned ) );
+
+		foreach ( [
+			'another kind'       => $this->shop( [], 'subscription' ),
+			"a customer's quote" => $quote,
+			'in the trash'       => $binned,
+			'not in the shop'    => $this->work( 'Fern' ),
+			'nothing at all'     => 999999,
+		] as $what => $from ) {
+			$made = CreateProduct\create( $work, $from );
+			$this->assertWPError( $made, $what );
+			$this->assertSame( 'pkit_cannot_copy', $made->get_error_code(), $what );
+		}
+
+		$this->assertSame( 0, (int) get_post_meta( $work, ShopLink\META, true ) );
+	}
+
+	/** A copy would tell whoever made it what the other one will cost. */
+	public function test_an_unpublished_product_is_copied_only_by_somebody_who_can_edit_it(): void {
+		$draft = $this->shop( [ 'status' => 'draft' ] );
+
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'author' ] ) );
+		wp_get_current_user()->add_cap( 'edit_products' );
+		$this->assertSame( 'pkit_cannot_copy', CreateProduct\create( $this->work(), $draft )->get_error_code() );
+
+		foreach ( [ 'edit_others_products', 'edit_others_posts' ] as $cap ) {
+			wp_get_current_user()->add_cap( $cap );
+		}
+		$this->assertIsArray( CreateProduct\create( $this->work(), $draft ) );
+	}
+
+	public function test_something_unsaved_or_unnamed_is_refused(): void {
+		$this->assertSame( 'pkit_no_product', CreateProduct\create( $this->work( post: [ 'post_status' => 'auto-draft' ] ) )->get_error_code() );
+		$this->assertSame( 'pkit_no_product', CreateProduct\create( (int) self::factory()->post->create() )->get_error_code() );
+		$this->assertSame(
+			'pkit_no_name',
+			CreateProduct\create(
+				$this->work(
+					' ',
+					post: [
+						'post_status'  => 'draft',
+						'post_content' => 'Words',
+					]
+				)
+			)->get_error_code()
+		);
+	}
+
+	private function ask( int $work, array $caps ): int {
+		$user = self::factory()->user->create_and_get( [ 'role' => 'author' ] );
+		array_map( [ $user, 'add_cap' ], $caps );
+		wp_set_current_user( $user->ID );
+
+		return rest_do_request( new WP_REST_Request( 'POST', "/producerkit/v1/products/{$work}/shop-product" ) )->get_status();
+	}
+
+	public function test_it_takes_both_the_shop_and_the_entry_to_be_theirs(): void {
+		$work = $this->work();
+
+		$this->assertSame( 403, $this->ask( $work, [ 'edit_others_posts', 'edit_published_posts' ] ), 'Not the shop.' );
+		$this->assertSame( 403, $this->ask( $work, [ 'edit_products' ] ), 'Not the entry.' );
+		$this->assertSame( 0, (int) get_post_meta( $work, ShopLink\META, true ) );
+
+		$this->assertSame( 201, $this->ask( $work, [ 'edit_products', 'edit_others_posts', 'edit_published_posts' ] ) );
+		$this->assertGreaterThan( 0, (int) get_post_meta( $work, ShopLink\META, true ) );
+	}
+
+	/* ── Which one to copy ────────────────────────────────────── */
+
+	public function test_it_suggests_the_newest_of_the_same_type(): void {
+		$print = $this->shop( [ 'name' => 'Old print' ] );
+		$newer = $this->shop( [ 'name' => 'New print' ] );
+		$cards = $this->shop( [ 'name' => 'Cards' ] );
+
+		foreach ( [
+			[ $print, 'Art Print' ],
+			[ $newer, 'Art Print' ],
+			[ $cards, 'Card Set' ],
+		] as [ $shop, $type ] ) {
+			update_post_meta( $this->work( type: $type ), ShopLink\META, $shop );
+		}
+
+		$this->assertSame( $newer, CreateProduct\suggested( $this->work( type: 'Art Print' ) )->get_id() );
+		$this->assertSame( $cards, CreateProduct\suggested( $this->work( type: 'Zine' ) )->get_id(), 'Nothing of that type, so the newest there is.' );
+
+		// Gone since, so the one before it.
+		wp_trash_post( $newer );
+		$this->assertSame( $print, CreateProduct\suggested( $this->work( type: 'Art Print' ) )->get_id() );
+	}
+
+	public function test_the_first_one_has_nothing_to_copy(): void {
+		$this->assertNull( CreateProduct\suggested( $this->work() ) );
+	}
+
+	public function test_the_panel_offers_it_only_to_somebody_who_can_use_it(): void {
+		update_post_meta( $this->work(), ShopLink\META, $this->shop() );
+		$GLOBALS['post'] = get_post( $this->work() );
+
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
+		$this->assertSame(
+			[
+				'allowed' => false,
+				'from'    => null,
+			],
+			CreateProduct\for_editor()
+		);
+
+		wp_get_current_user()->add_cap( 'edit_products' );
+		$offer = CreateProduct\for_editor();
+		$this->assertTrue( $offer['allowed'] );
+		$this->assertSame( 'Heron', $offer['from']['name'] );
+	}
+}
