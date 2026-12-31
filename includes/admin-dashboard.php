@@ -429,6 +429,9 @@ function render_dashboard(): void {
 		<!-- ── Pages ── -->
 		<?php \ProducerKit\DefaultPages\render_section(); ?>
 
+		<!-- ── Style ── -->
+		<?php \ProducerKit\Styles\render_section(); ?>
+
 		<!-- ── Sample Data ── -->
 		<?php
 		if ( function_exists( 'ProducerKit\\SampleData\\get_dashboard_html' ) ) {
@@ -680,6 +683,33 @@ function get_dashboard_css(): string {
     .pkit-dashboard__section h2 {
         font-size: 1.1rem;
         margin-bottom: 0.75rem;
+    }
+
+    /* Style */
+    .pkit-dashboard__styles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1.5rem;
+        max-width: 880px;
+        margin-top: 1rem;
+    }
+    .pkit-style-preview {
+        margin-top: 0.75rem;
+        padding: 1rem;
+        background: #fff;
+        border: 1px solid #dcdcde;
+        color: #1d2327;
+        font-size: 15px;
+        line-height: 1.5;
+    }
+    .pkit-style-preview p {
+        font-size: inherit;
+    }
+    .pkit-style-preview .pkit-product-card {
+        margin-bottom: 0.75rem;
+    }
+    .pkit-style-preview .pkit-event-card {
+        margin-bottom: 0;
     }
 
     /* Stand card */

@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace ProducerKit\WooCommerce\MakeList;
 
 use ProducerKit\WooCommerce\Checkout;
+use ProducerKit\WooCommerce\Editions;
 use ProducerKit\WooCommerce\ShopLink;
 
 defined( 'ABSPATH' ) || exit;
@@ -140,7 +141,8 @@ function find_orders( string $status ): array {
  * @param \WC_Order[] $orders
  * @return array<int, array{
  *     item: \WC_Order_Item_Product, key: string, product_id: int, title: string, options: string[], image: int,
- *     wanted: int, made: int, left: int, number: string, url: string, date: ?\WC_DateTime
+ *     wanted: int, made: int, left: int, number: string, url: string, date: ?\WC_DateTime,
+ *     edition: int, numbers: int[]
  * }>
  */
 function lines( array $orders ): array {
@@ -159,6 +161,14 @@ function lines( array $orders ): array {
 				$lines[] = $line;
 			}
 		}
+	}
+
+	$held = Editions\held_by( array_map( static fn ( array $line ): int => $line['item']->get_id(), $lines ) );
+
+	foreach ( $lines as &$line ) {
+		$own             = $held[ $line['item']->get_id() ] ?? [];
+		$line['edition'] = $own['product_id'] ?? 0;
+		$line['numbers'] = $own['numbers'] ?? [];
 	}
 
 	return $lines;
@@ -225,6 +235,15 @@ function line( \WC_Order $order, \WC_Order_Item_Product $item ): ?array {
  * @return string[]
  */
 function options( \WC_Order_Item_Product $item ): array {
+	return array_map(
+		/* translators: 1: name of an option, such as Size. 2: what was chosen, such as 11×14. */
+		static fn ( array $choice ): string => sprintf( __( '%1$s: %2$s', 'producerkit' ), ...$choice ),
+		choices( $item )
+	);
+}
+
+/** @return array<int, array{0: string, 1: string}> The same, as names and values. */
+function choices( \WC_Order_Item_Product $item ): array {
 	// WooCommerce's own note on a line that was out of stock. Counted as an
 	// option, it would split one print into two rows.
 	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WordPress.WP.I18n.TextDomainMismatch -- WooCommerce's own hook and word, read as it writes them.
@@ -237,12 +256,7 @@ function options( \WC_Order_Item_Product $item ): array {
 			continue;
 		}
 
-		$options[] = sprintf(
-			/* translators: 1: name of an option, such as Size. 2: what was chosen, such as 11×14. */
-			__( '%1$s: %2$s', 'producerkit' ),
-			ShopLink\plain( (string) $meta->display_key ),
-			ShopLink\plain( (string) $meta->display_value )
-		);
+		$options[] = [ ShopLink\plain( (string) $meta->display_key ), ShopLink\plain( (string) $meta->display_value ) ];
 	}
 
 	return $options;
@@ -253,7 +267,7 @@ function options( \WC_Order_Item_Product $item ): array {
  *
  * @param array<int, array> $lines
  * @param string            $count Which count to add up: 'left' or 'made'.
- * @return array<int, array{title: string, options: string[], image: int, product_id: int, count: int, items: int[], orders: array<int, array{number: string, url: string, count: int}>, since: ?\WC_DateTime}>
+ * @return array<int, array{title: string, options: string[], image: int, product_id: int, count: int, items: int[], orders: array<int, array{number: string, url: string, count: int}>, since: ?\WC_DateTime, edition: int, numbers: int[]}>
  */
 function rows( array $lines, string $count ): array {
 	$rows = [];
@@ -272,12 +286,19 @@ function rows( array $lines, string $count ): array {
 			'items'      => [],
 			'orders'     => [],
 			'since'      => $line['date'],
+			'edition'    => $line['edition'],
+			'numbers'    => [],
 		];
 
 		$row = &$rows[ $line['key'] ];
 
 		$row['count']  += $line[ $count ];
 		$row['items'][] = $line['item']->get_id();
+		$row['edition'] = $row['edition'] ?: $line['edition'];
+
+		// The lowest are made first, so those are the ones that are done.
+		$numbers        = 'made' === $count ? array_slice( $line['numbers'], 0, $line['made'] ) : array_slice( $line['numbers'], $line['made'] );
+		$row['numbers'] = array_merge( $row['numbers'], $numbers );
 
 		// The oldest order isn't always the first one paid for.
 		if ( $line['date'] && $line['date'] < $row['since'] ) {
@@ -309,30 +330,9 @@ function rows( array $lines, string $count ): array {
  * product that has none of its own.
  */
 function work_image( int $shop_product_id ): int {
-	if ( $shop_product_id < 1 ) {
-		return 0;
-	}
+	$work = ShopLink\work_for( $shop_product_id, true );
 
-	$works = get_posts(
-		[
-			'post_type'   => 'pkit_product',
-			'post_status' => 'any',
-			'numberposts' => 1,
-			'fields'      => 'ids',
-			'meta_query'  => [
-				[
-					'key'   => ShopLink\META,
-					'value' => (string) $shop_product_id,
-				],
-				[
-					'key'     => '_thumbnail_id',
-					'compare' => 'EXISTS',
-				],
-			],
-		]
-	);
-
-	return $works ? (int) get_post_thumbnail_id( $works[0] ) : 0;
+	return $work ? (int) get_post_thumbnail_id( $work ) : 0;
 }
 
 /**

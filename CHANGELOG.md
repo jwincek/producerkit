@@ -9,6 +9,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Limited editions, numbered for you.** WooCommerce can count fifty prints
+  down to none, but it can't say that this order's is No. 12 of 50. Say how many
+  there are, under **Inventory** or on one size under **Variations**, and each
+  one sold gets the next number. The buyer sees it on their order and in their
+  email, and you see it on the order and the Make List. The product's page says
+  how many there are.
+
+  Each size can be an edition of its own, or one edition can cover every size.
+  Numbers sold in person, given away or kept back go under **Numbers already
+  gone**, and the shop passes over them. If a buyer asks for a particular number,
+  change it on their order.
+
+  Cancel an order, or restock a refund, and its number goes to the next buyer.
+  Refund without restocking and the number stays used, because the print is
+  still out there. The size of an edition can't change once one has sold.
+
+- **Certificates of authenticity** for numbered prints, one page each, from the
+  order or the Make List. They state the picture, your name, the number, the
+  medium, the size and paper, and any other editions of the same picture, with
+  lines for your signature, the year it was made and the date.
+
 - **Create a product's shop product with one button.** Somebody with forty
   prints in the same three sizes had to type the sizes and prices into
   WooCommerce forty times. In the **Online Shop** panel, press **Create shop
@@ -22,6 +43,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   It is always a draft, so nothing is on sale until you have looked at it.
   Stock counts, sale prices, SKUs, pictures of each size and files to download
   are not copied, because they are about the other product.
+
+  To do many at once, tick them in your catalog list and choose **Create shop
+  products** under **Bulk actions**. Each is copied from the newest shop product
+  of its own type, so prints are copied from a print and cards from a set of
+  cards. A new **Online shop** column shows which ones are in the shop already.
 
 - **A list of what paid shop orders need made.** WooCommerce shows one order at
   a time, so finding out how many 11×14s on cotton rag to print meant opening
@@ -39,6 +65,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   out, and orders on hold for payment are mentioned but not counted. Something
   you never make to order, such as an original, can be left off for good. Needs
   WooCommerce Settlement switched on.
+
+- **A style for the whole site.** Under **Style** on the ProducerKit dashboard,
+  choose between the standard look and **Professional**: square corners, thin
+  lines and closer spacing. A small preview shows each. It covers every block,
+  the pages for products, events, sources and locations, and the ones customers
+  open to answer a quote or look up an order. Colors and fonts are still your
+  theme's, and whatever you set on a single block still wins.
+
+  For themes, `assets/css/shared.css` has new settings for spacing, heading
+  lines, small labels and asides: `--pkit-space`, `--pkit-rule`,
+  `--pkit-label-case`, `--pkit-label-spacing`, `--pkit-label-weight` and
+  `--pkit-note-style`.
+
+### Changed
+
+- The pages customers open from an email, for a quote, a pre-order or a booking,
+  set out their details in two columns with lines between, like a product's page.
+  They used to be a plain indented list.
+
+### Fixed
+
+- The Stand Hours Schedule has the line around it that it was meant to have.
+  Its rounded corners were cutting it off.
 
 ## [2.10.0] - 2026-12-31
 

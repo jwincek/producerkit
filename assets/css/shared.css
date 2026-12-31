@@ -36,6 +36,21 @@
 	--pkit-radius-badge: 0.25rem;
 	--pkit-radius-pill: 999px;
 
+	/* Space inside cards and between them. One number for all of it: 1 is as
+	   drawn, and less is tighter. Anything to press keeps its own size, so it
+	   never gets too small for a thumb. */
+	--pkit-space: 1;
+
+	/* The line under a heading, and above the details on a page. */
+	--pkit-rule: 2px;
+
+	/* Small labels, such as "Medium", and asides, such as "Only a few left".
+	   Unset, each keeps what it was drawn with. Set, they all change. */
+	--pkit-label-case: initial;
+	--pkit-label-spacing: initial;
+	--pkit-label-weight: initial;
+	--pkit-note-style: initial;
+
 	/* Status badges. They carry meaning, so these are fixed, and each is a
 	   text color on its own background: readable wherever it lands. */
 	--pkit-good-background: #d1fae5;
@@ -74,9 +89,9 @@
 .pkit-availability-badge {
 	display: inline-block;
 	font-size: 0.7rem;
-	font-weight: 600;
-	text-transform: uppercase;
-	letter-spacing: 0.04em;
+	font-weight: var(--pkit-label-weight, 600);
+	text-transform: var(--pkit-label-case, uppercase);
+	letter-spacing: var(--pkit-label-spacing, 0.04em);
 	padding: 0.2rem 0.5rem;
 	border-radius: var(--pkit-radius-badge);
 	white-space: nowrap;
@@ -112,9 +127,9 @@
 .pkit-location-info__status {
 	display: inline-block;
 	font-size: 0.7rem;
-	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.05em;
+	font-weight: var(--pkit-label-weight, 700);
+	text-transform: var(--pkit-label-case, uppercase);
+	letter-spacing: var(--pkit-label-spacing, 0.05em);
 	padding: 0.2rem 0.6rem;
 	border-radius: var(--pkit-radius-pill);
 }

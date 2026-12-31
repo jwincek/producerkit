@@ -122,6 +122,22 @@ function render_product_details( \WP_Post $post ): string {
 			<p class="pkit-single-details__buy"><?php esc_html_e( 'Sold out online', 'producerkit' ); ?></p>
 		<?php endif; ?>
 
+		<?php
+		/**
+		 * Filters what else to say about a product, as rows of a name and a value.
+		 *
+		 * @param array<string, string> $facts      Plain text, by name.
+		 * @param int                   $product_id Product post ID.
+		 */
+		$facts = (array) apply_filters( 'pkit_product_facts', [], $id );
+		?>
+		<?php foreach ( $facts as $fact_label => $fact ) : ?>
+			<div class="pkit-single-details__row">
+				<span class="pkit-single-details__label"><?php echo esc_html( (string) $fact_label ); ?></span>
+				<span class="pkit-single-details__value"><?php echo esc_html( (string) $fact ); ?></span>
+			</div>
+		<?php endforeach; ?>
+
 		<?php if ( $types && ! is_wp_error( $types ) ) : ?>
 			<div class="pkit-single-details__row">
 				<span class="pkit-single-details__label"><?php esc_html_e( 'Type', 'producerkit' ); ?></span>

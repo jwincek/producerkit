@@ -6,7 +6,7 @@
     box-sizing: border-box;
     border: 1px solid var(--pkit-line);
     border-radius: var(--pkit-radius);
-    padding: 1.25rem;
+    padding: calc(1.25rem * var(--pkit-space));
 }
 
 .pkit-location-info__loading {
@@ -31,14 +31,15 @@
 .pkit-location-info__type {
     display: inline-block;
     font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    text-transform: var(--pkit-label-case, uppercase);
+    letter-spacing: var(--pkit-label-spacing, 0.05em);
     margin-top: 0.25rem;
+    font-weight: var(--pkit-label-weight, inherit);
 }
 
 .pkit-location-info__address,
 .pkit-location-info__hours {
-    margin: 0.5rem 0 0;
+    margin: calc(0.5rem * var(--pkit-space)) 0 0;
     font-size: 0.9rem;
 }
 
@@ -91,14 +92,16 @@ a.pkit-location-info__venmo {
 
 /* ── Payment options ── */
 .pkit-location-info__payments {
-    margin-top: 0.75rem;
+    margin-top: calc(0.75rem * var(--pkit-space));
 }
 
 .pkit-location-info__payments-label {
     display: block;
     font-size: 0.8125rem;
-    font-weight: 600;
+    font-weight: var(--pkit-label-weight, 600);
     margin-bottom: 0.25rem;
+    text-transform: var(--pkit-label-case, inherit);
+    letter-spacing: var(--pkit-label-spacing, inherit);
 }
 
 .pkit-location-info__payments-list {

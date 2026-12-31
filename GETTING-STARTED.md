@@ -39,6 +39,12 @@ With **WooCommerce Settlement** switched on, somebody who accepts goes on to pay
 
 After the first one, you needn't set each product up by hand. In the same panel, under **Copy sizes and prices from**, choose a WooCommerce product that already has the right ones, and press **Create shop product**. You get a draft with this product's name, picture and text. Check it, enter how many you have if you count stock, and publish it in WooCommerce to put it on sale.
 
+To do many at once, open your catalog list, tick the ones you want, and choose **Create shop products** under **Bulk actions**. Each is copied from your newest shop product of the same type. Set up one of each type by hand first, such as one print and one set of cards. Then, in WooCommerce, you can tick the drafts and publish them together with **Bulk actions → Edit**.
+
+**Limited editions**: if only so many will ever be made, WooCommerce can sell them and ProducerKit numbers them. Edit the WooCommerce product. If each size is an edition of its own, open that size under **Variations**; if one edition covers every size, or there is only one, open **Inventory**. Put how many there will be under **Limited edition of**. Each one sold gets the next number, which you and the buyer both see on the order.
+
+If you have sold some already, or are keeping a few, list them under **Numbers already gone**, such as 1-7, 12. To give a buyer a particular number, open their order, press **Change the number** and then **Update**. **Print certificate**, on the order, makes a page to sign and send along. Decide the size before the first one sells, because it can't change after that.
+
 A product with sizes is left off the pre-order form, because the form has no way to ask which one.
 
 **Making what you've sold online**: **ProducerKit → Make List** adds up your paid WooCommerce orders by product and size, so you can make a whole batch at once. If you print for a living it's called the **Print List**. Enter how many you've done and press **Mark as made**; the oldest orders are filled first. They stay in a second table until you mark the order **Completed** in WooCommerce, which is also what takes it off the page. If one is spoiled, press **Make again**. For something you never make to order, such as an original, press **Leave off this list**.
@@ -159,6 +165,8 @@ The quickest way is to let the plugin make the pages:
 5. Check your menu. Some themes add new pages to it by themselves. If yours doesn't, click **Edit your menu** under the list.
 
 Pages you already have are never changed, and a page you delete stays deleted unless you tick it again. **Home (starter)** doesn't replace your front page. To use it as one, publish it, then choose it under **Settings → Reading**.
+
+**Pick a style**: also on the **ProducerKit** screen, **Style** sets how everything the plugin adds is drawn, across the whole site. **Standard** is softly rounded. **Professional** has square corners, thin lines and closer spacing. Click one, then **Save style**. Your theme still decides the colors and fonts, and you can still change a single block in its own settings.
 
 You can also build a page yourself. Go to any page in the editor (or create a new one) and add blocks from the **ProducerKit** category:
 

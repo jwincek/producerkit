@@ -96,6 +96,8 @@ function render( string $title, string $body ): void {
 		1
 	);
 
+	wp_enqueue_style( 'pkit-single' );
+
 	get_header();
 	?>
 	<main class="pkit-token-page wp-block-group is-layout-constrained" style="max-width:38rem;margin:4rem auto;padding:0 1rem;">

@@ -1,0 +1,21 @@
+/**
+ * Professional: square, ruled and close-set.
+ *
+ * Only settings from shared.css belong here, never a rule for one block. That
+ * is what makes it reach every block, the product and event pages, and the
+ * pages a customer's link opens, and what lets the controls on a block win.
+ */
+
+:root {
+	--pkit-radius: 0;
+	--pkit-radius-small: 0;
+	--pkit-radius-badge: 0;
+	--pkit-radius-pill: 0;
+	--pkit-hover-shadow: none;
+	--pkit-space: 0.8;
+	--pkit-rule: 1px;
+	--pkit-label-case: uppercase;
+	--pkit-label-spacing: 0.08em;
+	--pkit-label-weight: 500;
+	--pkit-note-style: normal;
+}

@@ -28,11 +28,13 @@ producerkit/
 ├── includes/
 │   ├── admin-dashboard.php            # Admin dashboard with module status
 │   ├── default-pages.php              # The page checklist on the dashboard
+│   ├── styles.php                     # The site's style, chosen on the dashboard
 │   ├── sample-data.php                # Load/remove sample data toggle
 │   └── sample-data-markers.php        # Front-end "Sample" badges, admin notices
 ├── assets/css/
-│   ├── shared.css                     # Every color, corner and line the blocks use
-│   └── single.css                     # Details on product, source, location, event pages
+│   ├── shared.css                     # Every color, corner, line and space the blocks use
+│   ├── single.css                     # Details on product, source, location, event pages
+│   └── styles/                        # One file per style: settings from shared.css, no rules
 ├── assets/js/
 │   ├── store.js                       # Shared Interactivity store (one namespace)
 │   └── interactivity/                 # Feature modules; blocks import these
@@ -85,7 +87,11 @@ producerkit/
 │   │       ├── preorder-payments.php  # Answers for a pre-order
 │   │       ├── commission-payments.php # Answers for a commission
 │   │       ├── shop-link.php          # A product sold as a WooCommerce product
+│   │       ├── editions.php           # Which numbered print went to which order
+│   │       ├── admin-editions.php     # Edition fields on products, sizes and orders
+│   │       ├── certificates.php       # A certificate to print for each number
 │   │       ├── create-product.php     # Drafting that WooCommerce product
+│   │       ├── bulk-create.php        # The same for many, from the catalog list
 │   │       ├── make-list.php          # What paid shop orders still need made
 │   │       └── admin-make-list.php    # The Make List / Print List screen
 │   ├── stand-status/
@@ -220,8 +226,19 @@ Both request tables gain columns for this, listed in `Settlement\columns()`. The
 **Creating the shop product.** `POST producerkit/v1/products/{id}/shop-product` drafts one from the catalog entry and links the two. It is what the **Create shop product** button calls, and it takes the right to add products in WooCommerce as well as to edit the entry.
 
 - **There is no list of usual sizes.** That would be a second place for prices to live. `copy_from` names a shop product to take them from, and the editor suggests the newest one linked from an entry of the same type.
-- **What is copied is a list of what may be**, `CreateProduct\COPIED`, not everything with the wrong parts cleared. Another print's picture, download or stock count would reach a customer looking perfectly normal. Where stock is counted, the count starts at 0.
+- **What is copied is a list of what may be**, `CreateProduct\COPIED`, not everything with the wrong parts cleared. Another print's picture, download or stock count would reach a customer looking perfectly normal. Where stock is counted, the count starts at 0, except for a limited edition, which starts with all of it.
 - **Simple and variable products only.** A subscription or a bundle has parts this knows nothing about.
+- **Many at once** is a bulk action on the catalog list. What each is copied from is settled before any are made, or the second would be copied from the first draft. It stops after 15 seconds and says how many are left, because many hosts end a page at 30. An entry with no price and nothing to copy is left out rather than drafted empty.
+
+**Numbering a limited edition.** `_pkit_edition_size` on a WooCommerce product or variation says how many there will be. `{prefix}pkit_edition_numbers` has one row for each number that is gone, and which order line has it.
+
+- **An order holds as many numbers as it holds stock.** WooCommerce keeps that count on each line, in `_reduced_stock`, and `Editions\settle()` makes the numbers match it. Payments, cancellations, restocked refunds and edits are all the same case.
+- **The edition belongs to whatever the stock is counted on**: a size with its own count, or the whole product.
+- **The table's key stops a number being given out twice.** Two people can pay in the same second and both read No. 12 as free. The second insert is refused, and that order gets No. 13.
+- **`order_id` 0 is a number that went some other way.** The maker lists those, and the stock count is set from what is left.
+- **Deleting an order keeps its numbers.** The prints were sent. Removing a line from an order frees them.
+- **The size is locked by the first sale**, because it is written on that print, and in some US states it is a promise the seller can be held to.
+- **Core doesn't know about editions.** A product's page asks for extra rows through the `pkit_product_facts` filter.
 
 **Making what the shop has sold.** The Make List adds up every order that is Processing by product and options, for whoever is making them in batches. It covers all of the shop's physical products, linked to the catalog or not, because leaving one out would mean somebody's order never got made.
 
@@ -305,6 +322,12 @@ The editor preview reads the same values from `pkit_display`, a REST field on `p
 `includes/default-pages.php` lists the pages a site could have and creates the ones ticked, as drafts. A page it created carries its key in `_pkit_generated_page`, so it is still recognized after its title, its address or the site's trade changes. `pkit_offered_pages` holds the keys already offered: a page starts ticked only the first time it is possible. A page waiting for something, such as a location or a module, is listed with the reason.
 
 A profile that sets `'from_a_stand' => true` gets a starter home page about today: the stand banner and the availability board. Every other profile gets the section above.
+
+### Styles
+
+`includes/styles.php` lists the styles an owner can choose from and keeps the choice in `pkit_style`. A style is a file in `assets/css/styles/` holding one `:root` rule that changes `--pkit-*` settings from `shared.css`. It is printed straight after that file, so it reaches every block, the detail pages, the customer pages and the editor.
+
+To add one, add the file and an entry in `all()`. The dashboard draws its preview from the same file. A style can't set a color, because those come from the theme, and it can't hold rules for one block, because the next block would be missed. If a style needs something no setting covers, add the setting to `shared.css` and use it in every block it applies to. A setting left as `initial` there means each rule keeps its own value, written as the fallback: `var(--pkit-label-case, uppercase)`.
 
 ### Interactivity API Patterns (WP 6.9)
 

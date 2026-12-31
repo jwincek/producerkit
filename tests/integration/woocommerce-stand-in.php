@@ -23,6 +23,9 @@ if ( class_exists( 'WC_Product' ) ) {
 
 class WC_Product {
 
+	/** @var array<string, ?string> Meta waiting for a save. Null is one to delete. */
+	private array $unsaved = [];
+
 	/** @param array<string, mixed> $data */
 	public function __construct( protected int $id, protected array $data ) {}
 
@@ -59,7 +62,30 @@ class WC_Product {
 		$this->id = (int) wp_insert_post( wp_slash( $this->id ? [ 'ID' => $this->id ] + $post : $post ) );
 		update_post_meta( $this->id, '_stand_in', wp_slash( $this->data ) );
 
+		foreach ( $this->unsaved as $key => $value ) {
+			null === $value ? delete_post_meta( $this->id, $key ) : update_post_meta( $this->id, $key, $value );
+		}
+
 		return $this->id;
+	}
+
+	public function update_meta_data( string $key, string $value ): void {
+		$this->unsaved[ $key ] = $value;
+	}
+
+	public function delete_meta_data( string $key ): void {
+		$this->unsaved[ $key ] = null;
+	}
+
+	/** Its own count, or for a size without one, the whole product's. */
+	public function get_stock_managed_by_id(): int {
+		$parent = empty( $this->data['manage_stock'] ) && $this->is_type( 'variation' ) ? wc_get_product( $this->data['parent_id'] ) : false;
+
+		return $parent && $parent->get_manage_stock() ? $parent->get_id() : $this->id;
+	}
+
+	public function managing_stock(): bool {
+		return ! empty( $this->data['manage_stock'] ) || $this->get_stock_managed_by_id() !== $this->id;
 	}
 
 	public function get_type(): string {
@@ -181,6 +207,16 @@ function wc_get_product( int $id ): WC_Product|false {
 	return 'variable' === ( $data['type'] ?? '' ) ? new WC_Product_Variable( $id, $data ) : new WC_Product( $id, $data );
 }
 
+function wc_update_product_stock( WC_Product $product, int $quantity ): void {
+	$product->set_stock_quantity( $quantity );
+	$product->save();
+}
+
+/** Only the way the plugin asks for it: the choices on one line, without their names. */
+function wc_get_formatted_variation( WC_Product $variation, bool $flat, bool $include_names ): string {
+	return implode( ', ', $variation->get_attributes() );
+}
+
 function wc_price( float $price ): string {
 	return '<span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol">&#36;</span>' . number_format( $price, 2 ) . '</bdi></span>';
 }
@@ -219,8 +255,11 @@ class WC_Order_Item_Product {
 	];
 
 	public function set_product( WC_Product $product ): void {
-		$this->data['product_id'] = $product->get_id();
-		$this->data['tax_class']  = $product->get_tax_class();
+		$is_size = $product->is_type( 'variation' );
+
+		$this->data['product_id']   = $is_size ? $product->get_parent_id() : $product->get_id();
+		$this->data['variation_id'] = $is_size ? $product->get_id() : 0;
+		$this->data['tax_class']    = $product->get_tax_class();
 	}
 
 	public function set_name( string $name ): void {
@@ -262,7 +301,7 @@ class WC_Order_Item_Product {
 	}
 
 	public function get_product(): WC_Product|false {
-		return wc_get_product( $this->get_product_id() );
+		return wc_get_product( $this->get_variation_id() ?: $this->get_product_id() );
 	}
 
 	public function get_meta( string $key ): string {
@@ -404,6 +443,10 @@ class WC_Order {
 		return 'CAD';
 	}
 
+	public function add_order_note( string $note ): void {
+		$this->notes[] = $note;
+	}
+
 	public function set_status( string $status, string $note = '' ): void {
 		$this->status  = $status;
 		$this->notes[] = $note;
@@ -451,6 +494,46 @@ class WC_Order {
 	public function delete( bool $force = false ): void {
 		unset( self::$all[ $this->id ] );
 	}
+}
+
+class WC_Order_Factory {
+
+	public static function get_order_item( int $item_id ): WC_Order_Item_Product|false {
+		foreach ( WC_Order::$all as $order ) {
+			foreach ( $order->items as $item ) {
+				if ( $item->id === $item_id ) {
+					return $item;
+				}
+			}
+		}
+
+		return false;
+	}
+}
+
+/* ── The shop's own screens ───────────────────────────────── */
+
+class WC_Admin_Meta_Boxes {
+
+	/** @var string[] */
+	public static array $errors = [];
+
+	public static function add_error( string $text ): void {
+		self::$errors[] = $text;
+	}
+}
+
+/** @param array<string, mixed> $field */
+function woocommerce_wp_text_input( array $field ): void {
+	printf(
+		'<label for="%1$s">%2$s</label><input id="%1$s" name="%3$s" value="%4$s"%5$s><span>%6$s</span>',
+		esc_attr( $field['id'] ),
+		esc_html( $field['label'] ),
+		esc_attr( $field['name'] ),
+		esc_attr( $field['value'] ),
+		isset( $field['custom_attributes']['readonly'] ) ? ' readonly' : '',
+		esc_html( $field['description'] )
+	);
 }
 
 /** @param array<string, mixed> $args */

@@ -5,7 +5,7 @@
 .pkit-preorder-form__products {
     border: 1px solid var(--pkit-line);
     border-radius: var(--pkit-radius);
-    padding: 1rem;
+    padding: calc(1rem * var(--pkit-space));
     margin: 0 0 1rem;
 }
 

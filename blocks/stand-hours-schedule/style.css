@@ -21,7 +21,7 @@
 
 .pkit-stand-schedule__empty {
     font-size: 0.9rem;
-    font-style: italic;
+    font-style: var(--pkit-note-style, italic);
     margin: 0;
 }
 
@@ -30,7 +30,10 @@
 .pkit-stand-schedule__table {
     width: 100%;
     border-collapse: collapse;
-    border: 1px solid var(--pkit-line);
+
+    /* Not a border: a collapsed table's own is clipped away by rounded corners. */
+    outline: 1px solid var(--pkit-line);
+    outline-offset: -1px;
     border-radius: var(--pkit-radius);
     overflow: hidden;
 }
@@ -46,7 +49,7 @@
 
 .pkit-stand-schedule__day-label,
 .pkit-stand-schedule__day-hours {
-    padding: 0.6rem 1rem;
+    padding: calc(0.6rem * var(--pkit-space)) 1rem;
     font-size: 0.9rem;
     font-weight: 400;
     text-align: left;
@@ -65,7 +68,7 @@
 }
 
 .pkit-stand-schedule__day--closed .pkit-stand-schedule__day-hours {
-    font-style: italic;
+    font-style: var(--pkit-note-style, italic);
 }
 
 .pkit-stand-schedule__day--today .pkit-stand-schedule__day-label {
@@ -74,9 +77,9 @@
 
 .pkit-stand-schedule__today-badge {
     font-size: 0.65rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-weight: var(--pkit-label-weight, 700);
+    text-transform: var(--pkit-label-case, uppercase);
+    letter-spacing: var(--pkit-label-spacing, 0.05em);
     padding: 0.1rem 0.4rem;
     border-radius: var(--pkit-radius-pill);
     background: var(--pkit-good-text);
@@ -98,7 +101,7 @@
 
 @media (forced-colors: active) {
 
-    .pkit-stand-schedule__table { border-color: CanvasText; }
+    .pkit-stand-schedule__table { outline-color: CanvasText; }
 
     .pkit-stand-schedule__day { border-bottom-color: CanvasText; }
 

@@ -13,6 +13,7 @@
 declare(strict_types=1);
 
 use ProducerKit\Core\Shop;
+use ProducerKit\WooCommerce\BulkCreate;
 use ProducerKit\WooCommerce\Checkout;
 use ProducerKit\WooCommerce\CreateProduct;
 use ProducerKit\WooCommerce\ShopLink;
@@ -23,9 +24,10 @@ final class CreateShopProductTest extends WP_UnitTestCase {
 		parent::set_up_before_class();
 
 		require_once __DIR__ . '/woocommerce-stand-in.php';
-		foreach ( [ 'settlement', 'checkout', 'shop-link', 'create-product' ] as $file ) {
+		foreach ( [ 'settlement', 'checkout', 'shop-link', 'editions', 'create-product', 'bulk-create' ] as $file ) {
 			require_once dirname( __DIR__, 2 ) . "/modules/woocommerce/includes/{$file}.php";
 		}
+		ProducerKit\WooCommerce\Editions\create_table();
 	}
 
 	public function set_up(): void {
@@ -37,6 +39,7 @@ final class CreateShopProductTest extends WP_UnitTestCase {
 			[
 				'capability_type' => 'product',
 				'map_meta_cap'    => true,
+				'show_ui'         => true,
 			]
 		);
 		add_action( 'rest_api_init', 'ProducerKit\\WooCommerce\\CreateProduct\\register_route' );
@@ -48,6 +51,16 @@ final class CreateShopProductTest extends WP_UnitTestCase {
 		unregister_post_type( 'product' );
 		$GLOBALS['wp_rest_server'] = null;
 		parent::tear_down();
+	}
+
+	/** Somebody who can edit the whole catalog, and maybe the shop as well. */
+	private function log_in( bool $can_sell = true ): void {
+		$user = self::factory()->user->create_and_get( [ 'role' => 'editor' ] );
+
+		if ( $can_sell ) {
+			$user->add_cap( 'edit_products' );
+		}
+		wp_set_current_user( $user->ID );
 	}
 
 	/** @param array<string, mixed> $post */
@@ -376,5 +389,145 @@ final class CreateShopProductTest extends WP_UnitTestCase {
 		$offer = CreateProduct\for_editor();
 		$this->assertTrue( $offer['allowed'] );
 		$this->assertSame( 'Heron', $offer['from']['name'] );
+	}
+
+	/* ── Many at once ─────────────────────────────────────────── */
+
+	public function test_each_is_copied_from_the_newest_of_its_own_type(): void {
+		$this->log_in();
+		$heron = $this->heron();
+		$cards = $this->shop( [ 'name' => 'Cards' ] );
+		update_post_meta( $this->work( type: 'Art Print' ), ShopLink\META, $heron );
+		update_post_meta( $this->work( type: 'Card Set' ), ShopLink\META, $cards );
+
+		$works  = [ $this->work( type: 'Art Print' ), $this->work( type: 'Card Set' ), $this->work( type: 'Art Print' ) ];
+		$result = BulkCreate\make( $works, 60 );
+		$made   = array_map( static fn ( int $work ): WC_Product => wc_get_product( (int) get_post_meta( $work, ShopLink\META, true ) ), $works );
+
+		$this->assertSame( 3, $result['made'] );
+		$this->assertSame( [ 'variable', 'simple', 'variable' ], array_map( static fn ( WC_Product $product ): string => $product->get_type(), $made ) );
+		$this->assertSame( [ 'draft', 'draft', 'draft' ], array_map( static fn ( WC_Product $product ): string => $product->get_status(), $made ) );
+		// Not from the draft made a moment before, which would be the newest.
+		$this->assertSame( "{$heron},{$cards}", $result['from'] );
+	}
+
+	public function test_those_that_cannot_be_made_are_counted_by_reason(): void {
+		$this->log_in();
+		$linked = $this->work();
+		update_post_meta( $linked, ShopLink\META, $this->shop() );
+		wp_trash_post( (int) get_post_meta( $linked, ShopLink\META, true ) );
+		$done = $this->work();
+		update_post_meta( $done, ShopLink\META, $grouped = $this->shop( [], 'grouped' ) );
+
+		$result = BulkCreate\make( [ $done, $this->work( ' ', '$5', [ 'post_excerpt' => 'No name' ] ), $this->work( 'No price' ), $this->work( 'Priced', '$40' ), $linked ], 60 );
+
+		$this->assertSame(
+			[
+				'made'    => 1,
+				'linked'  => 1,
+				'unnamed' => 1,
+				'bare'    => 2,
+				'from'    => '',
+			],
+			$result,
+			'A shop product in the trash is as good as none, and a grouped one has nothing to copy.'
+		);
+		$this->assertSame( $grouped, (int) get_post_meta( $done, ShopLink\META, true ) );
+	}
+
+	public function test_it_stops_before_the_host_does(): void {
+		$this->log_in();
+		$works = [ $this->work( 'One', '$5' ), $this->work( 'Two', '$5' ) ];
+
+		$this->assertSame( 2, BulkCreate\make( $works, -1 )['later'] );
+		$this->assertSame( 2, BulkCreate\make( $works, 60 )['made'], 'Asking again does the rest.' );
+	}
+
+	public function test_only_entries_they_can_edit(): void {
+		$this->log_in();
+		$theirs = $this->work( 'Theirs', '$5', [ 'post_author' => self::factory()->user->create() ] );
+		wp_get_current_user()->add_cap( 'edit_others_posts', false );
+
+		$this->assertSame( [ 'from' => '' ], BulkCreate\make( [ $theirs ], 60 ) );
+	}
+
+	public function test_the_list_offers_it_only_where_it_can_be_used(): void {
+		$this->log_in( false );
+		$this->assertSame( [ 'edit' => 'Edit' ], BulkCreate\offer( [ 'edit' => 'Edit' ] ) );
+		$this->assertSame( 'list.php', BulkCreate\handle( 'list.php', BulkCreate\ACTION, [ $this->work( 'One', '$5' ) ] ) );
+
+		$this->log_in();
+		$this->assertArrayHasKey( BulkCreate\ACTION, BulkCreate\offer( [] ) );
+		$this->assertSame( 'list.php', BulkCreate\handle( 'list.php', 'trash', [ $this->work( 'One', '$5' ) ] ) );
+		$this->assertStringContainsString( 'pkit_shop_made%5Bmade%5D=1', BulkCreate\handle( 'list.php', BulkCreate\ACTION, [ (string) $this->work( 'One', '$5' ) ] ) );
+
+		$_GET['post_status'] = 'trash';
+		$this->assertSame( [], BulkCreate\offer( [] ) );
+		unset( $_GET['post_status'] );
+	}
+
+	public function test_the_notice_says_what_came_of_it(): void {
+		$lines = implode(
+			"\n",
+			BulkCreate\say(
+				[
+					'made'  => 12,
+					'later' => 3,
+				],
+				[ wc_get_product( $this->heron() ), wc_get_product( $this->shop( [ 'name' => 'Cards' ] ) ) ]
+			)
+		);
+
+		$this->assertStringContainsString( '12 shop products drafted. Sizes and prices were copied from Heron and Cards.', $lines );
+		$this->assertStringContainsString( 'those copied from Heron are sold out until', $lines );
+		$this->assertStringNotContainsString( 'copied from Cards are', $lines );
+		$this->assertStringContainsString( 'time for 3 more', $lines );
+		$this->assertSame( [], BulkCreate\say( [], [] ) );
+	}
+
+	/** It is read from the page's address, which anybody can write. */
+	public function test_the_notice_shows_nothing_it_was_not_sure_of(): void {
+		$secret = $this->shop(
+			[
+				'name'   => 'Secret',
+				'status' => 'private',
+			]
+		);
+		$this->log_in();
+		set_current_screen( 'edit-pkit_product' );
+		$_GET[ BulkCreate\RESULT ] = [
+			'made' => '<b>2',
+			'from' => "{$secret},999",
+			'x'    => [ 'y' ],
+		];
+		$this->assertSame( '', get_echo( 'ProducerKit\WooCommerce\BulkCreate\render_result' ) );
+
+		$_GET[ BulkCreate\RESULT ]['made'] = '2';
+		$html                              = get_echo( 'ProducerKit\WooCommerce\BulkCreate\render_result' );
+		$this->assertStringContainsString( '2 shop products drafted.', $html );
+		$this->assertStringNotContainsString( 'Secret', $html );
+
+		$_GET[ BulkCreate\RESULT ] = 'text';
+		$this->assertSame( '', get_echo( 'ProducerKit\WooCommerce\BulkCreate\render_result' ) );
+		unset( $_GET[ BulkCreate\RESULT ] );
+		set_current_screen( 'front' );
+	}
+
+	public function test_the_list_shows_which_are_in_the_shop(): void {
+		$this->log_in();
+		wp_get_current_user()->add_cap( 'edit_published_products' );
+		$cell = static fn ( int $work ): string => get_echo( 'ProducerKit\WooCommerce\BulkCreate\render_column', [ BulkCreate\COLUMN, $work ] );
+		$sold = $this->work();
+		update_post_meta( $sold, ShopLink\META, $this->shop() );
+		$draft = $this->work( 'Draft', '$5' );
+		CreateProduct\create( $draft );
+
+		$this->assertStringContainsString( '>In the shop</a>', $cell( $sold ) );
+		$this->assertStringContainsString( '>Draft</a>', $cell( $draft ) );
+		$this->assertStringContainsString( 'Not in the shop', $cell( $this->work() ) );
+
+		$this->log_in( false );
+		$this->assertSame( 'In the shop', $cell( $sold ), 'No link to a screen they can’t open.' );
+		$this->assertSame( [ 'title', 'pkit_availability', 'pkit_shop', 'author' ], array_keys( BulkCreate\add_column( array_flip( [ 'title', 'pkit_availability', 'author' ] ) ) ) );
 	}
 }
