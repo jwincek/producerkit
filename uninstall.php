@@ -145,6 +145,18 @@ function pkit_uninstall(): void {
 	// now, likely edited — but the marker saying ProducerKit made them goes.
 	delete_post_meta_by_key( '_pkit_generated_page' );
 
+	// The shop's products and orders are WooCommerce's, and stay. What this
+	// plugin noted on them goes. WooCommerce may be gone already, or its table
+	// left behind without it, so the table is asked for by name.
+	delete_post_meta_by_key( '_pkit_off_make_list' );
+
+	$item_meta = $wpdb->prefix . 'woocommerce_order_itemmeta';
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Once, at uninstall. No API reaches this table when WooCommerce is not loaded.
+	if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $item_meta ) ) ) === $item_meta ) {
+		$wpdb->delete( $item_meta, [ 'meta_key' => '_pkit_made' ] );
+	}
+	// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+
 	// Per-person settings.
 	delete_metadata( 'user', 0, 'pkit_producer_profile', '', true );
 	delete_metadata( 'user', 0, 'pkit_producer_name', '', true );

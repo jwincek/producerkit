@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **A list of what paid shop orders need made.** WooCommerce shows one order at
+  a time, so finding out how many 11×14s on cotton rag to print meant opening
+  each one. **ProducerKit → Make List** adds them up by product, size and
+  whatever else the customer chose. It is the **Print List** if you are a visual
+  arts studio, a comics maker or a screen printer.
+
+  Mark a batch as made, or part of one, and the oldest orders are filled first.
+  Marked things move to a second table until you complete the order in
+  WooCommerce, with the orders that are ready to send listed above it. If one is
+  spoiled, put it back on the list from there. The order's own screen says how
+  much of each line is made.
+
+  Refunds, downloads, and orders raised for a pre-order or a commission are left
+  out, and orders on hold for payment are mentioned but not counted. Something
+  you never make to order, such as an original, can be left off for good. Needs
+  WooCommerce Settlement switched on.
+
 ## [2.10.0] - 2026-12-31
 
 ### Security

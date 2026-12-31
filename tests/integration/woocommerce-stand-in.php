@@ -7,7 +7,7 @@
  * ones return, including the ones that are easy to get wrong: a variable
  * product with nothing to offer gives false for a price, a grouped or
  * external product is never "purchasable", and only a pending or failed order
- * can be paid for.
+ * can be paid for. A refund is counted in negative numbers.
  *
  * Neither the WooCommerce class nor WC_Product_Simple is defined, because
  * those are what the plugin looks for to decide whether there is a shop.
@@ -62,6 +62,18 @@ class WC_Product {
 		return $this->id;
 	}
 
+	public function get_name(): string {
+		return (string) get_post( $this->id )->post_title;
+	}
+
+	public function get_image_id(): string {
+		return (string) ( $this->data['image'] ?? '' );
+	}
+
+	public function needs_shipping(): bool {
+		return empty( $this->data['virtual'] );
+	}
+
 	public function has_enough_stock( int $qty ): bool {
 		return ! isset( $this->data['stock'] ) || $this->data['stock'] >= $qty;
 	}
@@ -112,8 +124,19 @@ function get_woocommerce_currency(): string {
 
 /* ── Orders ───────────────────────────────────────────────── */
 
+class WC_DateTime extends DateTime {}
+
+function wc_format_datetime( WC_DateTime $date ): string {
+	return $date->format( 'F j, Y' );
+}
+
 /** A line, remembering what it was told and nothing more. */
 class WC_Order_Item_Product {
+
+	public int $id = 0;
+
+	/** @var array<string, string> */
+	public array $meta = [];
 
 	/** @var array<string, mixed> */
 	public array $data = [
@@ -146,6 +169,61 @@ class WC_Order_Item_Product {
 	public function set_total( string $amount ): void {
 		$this->data['total'] = (float) $amount;
 	}
+
+	public function get_id(): int {
+		return $this->id;
+	}
+
+	public function get_name(): string {
+		return (string) $this->data['name'];
+	}
+
+	public function get_quantity(): int {
+		return (int) $this->data['quantity'];
+	}
+
+	public function get_product_id(): int {
+		return (int) $this->data['product_id'];
+	}
+
+	public function get_variation_id(): int {
+		return (int) ( $this->data['variation_id'] ?? 0 );
+	}
+
+	public function get_product(): WC_Product|false {
+		return wc_get_product( $this->get_product_id() );
+	}
+
+	public function get_meta( string $key ): string {
+		return $this->meta[ $key ] ?? '';
+	}
+
+	public function update_meta_data( string $key, string $value ): void {
+		$this->meta[ $key ] = $value;
+	}
+
+	public function delete_meta_data( string $key ): void {
+		unset( $this->meta[ $key ] );
+	}
+
+	/** @return object[] Values come wrapped in a paragraph, as the real ones do. */
+	public function get_formatted_meta_data( string $hide_prefix = '_', bool $include_all = false ): array {
+		$shown = array_filter( $this->meta, static fn ( string $key ): bool => ! str_starts_with( $key, $hide_prefix ), ARRAY_FILTER_USE_KEY );
+
+		return array_map(
+			static fn ( string $key, string $value ): object => (object) [
+				'key'           => $key,
+				'display_key'   => $key,
+				'display_value' => "<p>{$value}</p>\n",
+			],
+			array_keys( $shown ),
+			$shown
+		);
+	}
+
+	public function save(): int {
+		return $this->id;
+	}
 }
 
 class WC_Order {
@@ -167,15 +245,44 @@ class WC_Order {
 	/** @var string[] */
 	public array $notes = [];
 
+	/** @var array<int, int> How many of a line have been refunded, by its ID. */
+	public array $refunded = [];
+
+	public ?WC_DateTime $paid = null;
+
 	private float $total = 0.0;
 
 	public function __construct( private int $id ) {}
+
+	/** @return WC_Order_Item_Product[] */
+	public function get_items(): array {
+		return $this->items;
+	}
+
+	public function get_order_number(): string {
+		return (string) $this->id;
+	}
+
+	public function get_date_paid(): ?WC_DateTime {
+		return $this->paid;
+	}
+
+	public function get_date_created(): WC_DateTime {
+		return new WC_DateTime( '2026-01-01' );
+	}
+
+	public function get_qty_refunded_for_item( int $item_id ): int {
+		return - ( $this->refunded[ $item_id ] ?? 0 );
+	}
 
 	public function get_id(): int {
 		return $this->id;
 	}
 
 	public function add_item( WC_Order_Item_Product $item ): void {
+		static $next = 700;
+
+		$item->id      = ++$next;
 		$this->items[] = $item;
 	}
 
@@ -287,6 +394,20 @@ function wc_create_order( array $args = [] ): WC_Order {
 
 function wc_get_order( int $id ): WC_Order|false {
 	return WC_Order::$all[ $id ] ?? false;
+}
+
+/**
+ * Orders with a status, in the order they were made.
+ *
+ * @param array<string, mixed> $args
+ */
+function wc_get_orders( array $args ): object {
+	$found = array_values( array_filter( WC_Order::$all, static fn ( WC_Order $order ): bool => $order->has_status( $args['status'] ) ) );
+
+	return (object) [
+		'orders' => array_slice( $found, 0, $args['limit'] ),
+		'total'  => count( $found ),
+	];
 }
 
 /* ── The shop's settings, read from options a test can set ── */

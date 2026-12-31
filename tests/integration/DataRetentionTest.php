@@ -243,6 +243,52 @@ final class DataRetentionTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * What was noted on the shop's own products and orders goes too, and the
+	 * products and orders stay.
+	 */
+	public function test_uninstall_on_request_clears_its_notes_from_the_shop(): void {
+		global $wpdb;
+
+		$table = $wpdb->prefix . 'woocommerce_order_itemmeta';
+		$wpdb->query( $wpdb->prepare( 'CREATE TABLE %i ( meta_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, order_item_id BIGINT UNSIGNED, meta_key VARCHAR(255), meta_value LONGTEXT )', $table ) );
+		foreach ( [
+			'_pkit_made' => '2',
+			'_qty'       => '3',
+		] as $key => $value ) {
+			$wpdb->insert(
+				$table,
+				[
+					'order_item_id' => 1,
+					'meta_key'      => $key,
+					'meta_value'    => $value,
+				]
+			);
+		}
+
+		// Made temporary by the test suite, and SHOW TABLES leaves those out.
+		add_filter(
+			'query',
+			static fn ( string $query ): string => str_starts_with( $query, 'SHOW TABLES LIKE' ) && str_contains( $query, 'order' ) && str_contains( $query, 'itemmeta' )
+				? "SELECT '{$table}'"
+				: $query
+		);
+
+		$shop_product = self::factory()->post->create( [ 'post_type' => 'post' ] );
+		update_post_meta( $shop_product, '_pkit_off_make_list', '1' );
+
+		$this->run_uninstall();
+		$this->assertSame( '1', get_post_meta( $shop_product, '_pkit_off_make_list', true ), 'Kept unless deletion was asked for.' );
+		$this->assertCount( 2, $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i', $table ) ) );
+
+		update_option( 'pkit_delete_data_on_uninstall', 1 );
+		$this->run_uninstall();
+
+		$this->assertSame( '', get_post_meta( $shop_product, '_pkit_off_make_list', true ) );
+		$this->assertInstanceOf( WP_Post::class, get_post( $shop_product ) );
+		$this->assertSame( [ '_qty' ], $wpdb->get_col( $wpdb->prepare( 'SELECT meta_key FROM %i', $table ) ) );
+	}
+
+	/**
 	 * Asking for content to go on uninstall has to reach the terms: the site's
 	 * own, and the vocabulary a producer profile seeded.
 	 */

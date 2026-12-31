@@ -39,6 +39,15 @@ return [
 		'menu'     => __( 'Projects', 'producerkit' ),
 		'action'   => __( 'Start a project', 'producerkit' ),
 	],
+	'make_names'      => [
+		'menu'    => __( 'Print List', 'producerkit' ),
+		'to_do'   => __( 'To print', 'producerkit' ),
+		'mark'    => __( 'Mark as printed', 'producerkit' ),
+		'made'    => __( 'Printed', 'producerkit' ),
+		'waiting' => __( 'Printed, not sent yet', 'producerkit' ),
+		'again'   => __( 'Print again', 'producerkit' ),
+		'nothing' => __( 'Nothing to print right now.', 'producerkit' ),
+	],
 	'producer_names'  => [
 		'byline'     => __( 'Made by', 'producerkit' ),
 		'name_label' => __( 'Studio name', 'producerkit' ),

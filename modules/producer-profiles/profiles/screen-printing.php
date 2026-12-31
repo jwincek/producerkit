@@ -21,6 +21,15 @@ return [
 		'pkit_finish'    => [ __( 'Ink', 'producerkit' ), __( 'Inks', 'producerkit' ) ],
 		'pkit_component' => [ __( 'Colors', 'producerkit' ), __( 'Colors', 'producerkit' ) ],
 	],
+	'make_names'     => [
+		'menu'    => __( 'Print List', 'producerkit' ),
+		'to_do'   => __( 'To print', 'producerkit' ),
+		'mark'    => __( 'Mark as printed', 'producerkit' ),
+		'made'    => __( 'Printed', 'producerkit' ),
+		'waiting' => __( 'Printed, not sent yet', 'producerkit' ),
+		'again'   => __( 'Print again', 'producerkit' ),
+		'nothing' => __( 'Nothing to print right now.', 'producerkit' ),
+	],
 	'producer_names' => [
 		'byline'     => __( 'Printed by', 'producerkit' ),
 		'name_label' => __( 'Print shop name', 'producerkit' ),
