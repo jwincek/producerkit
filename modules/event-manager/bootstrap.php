@@ -22,4 +22,5 @@ require_once __DIR__ . '/includes/rsvp-response.php';
 require_once __DIR__ . '/includes/admin-rsvps.php';
 require_once __DIR__ . '/includes/rest-extensions.php';
 require_once __DIR__ . '/includes/render-helpers.php';
+require_once __DIR__ . '/includes/event-page.php';
 require_once __DIR__ . '/includes/abilities.php';

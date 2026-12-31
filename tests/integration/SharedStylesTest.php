@@ -94,11 +94,11 @@ final class SharedStylesTest extends WP_UnitTestCase {
 	public function test_a_blocks_own_stylesheet_keeps_its_name(): void {
 		$type = WP_Block_Type_Registry::get_instance()->get_registered( 'producerkit/event-list' );
 
-		$this->assertSame( [ 'producerkit-event-list-style', 'pkit-shared' ], $type->style_handles );
+		$this->assertSame( [ 'producerkit-event-list-style', 'pkit-rsvp', 'pkit-shared' ], $type->style_handles );
 	}
 
 	public function test_the_shared_stylesheets_exist_where_they_are_registered(): void {
-		foreach ( [ 'pkit-shared', 'pkit-single' ] as $handle ) {
+		foreach ( [ 'pkit-shared', 'pkit-single', 'pkit-rsvp' ] as $handle ) {
 			$style = wp_styles()->registered[ $handle ] ?? null;
 			$this->assertNotNull( $style, $handle );
 			$this->assertFileExists( $style->extra['path'] );
@@ -106,6 +106,7 @@ final class SharedStylesTest extends WP_UnitTestCase {
 		}
 
 		$this->assertSame( [ 'pkit-shared' ], wp_styles()->registered['pkit-single']->deps );
+		$this->assertSame( [ 'pkit-shared' ], wp_styles()->registered['pkit-rsvp']->deps );
 	}
 
 	public function test_only_a_page_with_details_loads_the_detail_styles(): void {
@@ -245,5 +246,19 @@ final class SharedStylesTest extends WP_UnitTestCase {
 		$html = do_blocks( '<!-- wp:producerkit/event-card {"eventId":' . $event . '} /-->' );
 
 		$this->assertStringContainsString( 'class="pkit-event-card__rsvp-btn wp-element-button"', $html );
+	}
+
+	/**
+	 * The form is printed by two blocks and an event's page. Two copies of its
+	 * styles had already come to differ.
+	 */
+	public function test_the_forms_styles_are_kept_once_and_come_with_it(): void {
+		foreach ( [ 'event-card', 'event-list' ] as $block ) {
+			$type = WP_Block_Type_Registry::get_instance()->get_registered( "producerkit/{$block}" );
+
+			$this->assertContains( 'pkit-rsvp', $type->style_handles, $block );
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The plugin's own file.
+			$this->assertStringNotContainsString( '__rsvp', (string) file_get_contents( dirname( __DIR__, 2 ) . "/blocks/{$block}/style.css" ), $block );
+		}
 	}
 }

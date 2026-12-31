@@ -96,8 +96,8 @@ add_action(
 				'description'         => __( 'Retrieve the current status, schedule, season dates, address, hours, and Venmo handle for a stand location.', 'producerkit' ),
 				'category'            => 'producerkit-locations',
 				'execute_callback'    => function ( array $input ): array {
-					$post = get_post( (int) $input['location_id'] );
-					if ( ! $post || $post->post_type !== 'pkit_location' || $post->post_status !== 'publish' ) {
+					$post = \ProducerKit\Core\BlockSubject\if_public( 'pkit_location', (int) $input['location_id'] );
+					if ( ! $post ) {
 						return [ 'error' => 'Stand not found.' ];
 					}
 					return \ProducerKit\StandStatus\REST\build_stand_data( $post );

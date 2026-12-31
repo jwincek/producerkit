@@ -89,6 +89,7 @@ function get_board( \WP_REST_Request $request ): \WP_REST_Response {
 		$wpdb->prepare( 'a.effective_date <= %s', $today ),
 		$wpdb->prepare( '(a.expires_date IS NULL OR a.expires_date >= %s)', $today ),
 		"p.post_status = 'publish'",
+		"p.post_password = ''",
 	];
 
 	// Status filter — read here, applied only after each product's winning row

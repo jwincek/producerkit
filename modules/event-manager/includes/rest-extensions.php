@@ -160,12 +160,13 @@ function get_upcoming_events( \WP_REST_Request $request ): \WP_REST_Response {
 
 	$events = get_posts(
 		[
-			'post_type'   => 'pkit_event',
-			'post_status' => 'publish',
-			'numberposts' => $per_page,
-			'orderby'     => [ 'starts' => 'ASC' ],
-			'meta_query'  => array_merge( EventTimes\upcoming_query(), [ Series\not_a_series() ] ),
-			'tax_query'   => of_type( $type ),
+			'post_type'    => 'pkit_event',
+			'post_status'  => 'publish',
+			'has_password' => false,
+			'numberposts'  => $per_page,
+			'orderby'      => [ 'starts' => 'ASC' ],
+			'meta_query'   => array_merge( EventTimes\upcoming_query(), [ Series\not_a_series() ] ),
+			'tax_query'    => of_type( $type ),
 		]
 	);
 
@@ -214,12 +215,13 @@ function get_past_events( \WP_REST_Request $request ): \WP_REST_Response {
 
 	$events = get_posts(
 		[
-			'post_type'   => 'pkit_event',
-			'post_status' => 'publish',
-			'numberposts' => $per_page,
-			'orderby'     => [ 'starts' => 'DESC' ],
-			'meta_query'  => array_merge( EventTimes\past_query(), [ Series\not_a_series() ] ),
-			'tax_query'   => of_type( $type ),
+			'post_type'    => 'pkit_event',
+			'post_status'  => 'publish',
+			'has_password' => false,
+			'numberposts'  => $per_page,
+			'orderby'      => [ 'starts' => 'DESC' ],
+			'meta_query'   => array_merge( EventTimes\past_query(), [ Series\not_a_series() ] ),
+			'tax_query'    => of_type( $type ),
 		]
 	);
 
@@ -370,10 +372,11 @@ function build_event_data( \WP_Post $event, string $lead_type = '' ): array {
 	if ( ! empty( $product_ids ) ) {
 		$posts    = get_posts(
 			[
-				'post_type'   => 'pkit_product',
-				'post__in'    => $product_ids,
-				'numberposts' => 10,
-				'post_status' => 'publish',
+				'post_type'    => 'pkit_product',
+				'post__in'     => $product_ids,
+				'numberposts'  => 10,
+				'post_status'  => 'publish',
+				'has_password' => false,
 			]
 		);
 		$products = array_map(

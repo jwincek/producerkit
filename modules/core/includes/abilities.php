@@ -94,9 +94,10 @@ function register_product_abilities(): void {
 			'execute_callback'    => function (): array {
 				$products = get_posts(
 					[
-						'post_type'   => 'pkit_product',
-						'post_status' => 'publish',
-						'numberposts' => 100,
+						'post_type'    => 'pkit_product',
+						'post_status'  => 'publish',
+						'has_password' => false,
+						'numberposts'  => 100,
 					]
 				);
 
@@ -375,9 +376,10 @@ function register_location_abilities(): void {
 			'execute_callback'    => function (): array {
 				$locations = get_posts(
 					[
-						'post_type'   => 'pkit_location',
-						'post_status' => 'publish',
-						'numberposts' => 50,
+						'post_type'    => 'pkit_location',
+						'post_status'  => 'publish',
+						'has_password' => false,
+						'numberposts'  => 50,
 					]
 				);
 

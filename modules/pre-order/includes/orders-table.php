@@ -182,7 +182,7 @@ function normalize_items( mixed $items ): array|\WP_Error {
 		$qty        = max( 1, min( MAX_QTY, (int) ( $line['qty'] ?? 0 ) ) );
 
 		$product = get_post( $product_id );
-		if ( ! $product || $product->post_type !== 'pkit_product' || $product->post_status !== 'publish' ) {
+		if ( ! $product || $product->post_type !== 'pkit_product' || $product->post_status !== 'publish' || Requests\is_locked( $product ) ) {
 			return new \WP_Error( 'invalid_product', __( 'One of the selected products is unavailable.', 'producerkit' ) );
 		}
 
@@ -387,7 +387,7 @@ function create_order( array $data ): array|\WP_Error {
 	$location_id = (int) ( $data['location_id'] ?? 0 );
 	if ( $location_id > 0 ) {
 		$location = get_post( $location_id );
-		if ( ! $location || $location->post_type !== 'pkit_location' || $location->post_status !== 'publish' ) {
+		if ( ! $location || $location->post_type !== 'pkit_location' || $location->post_status !== 'publish' || Requests\is_locked( $location ) ) {
 			return new \WP_Error( 'invalid_location', __( 'Pickup location not found.', 'producerkit' ) );
 		}
 	}

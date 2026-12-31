@@ -227,7 +227,7 @@ For a **Product Card**, **Availability Badge** or **Event Card**, pick the item 
    - **Location**: Select your Farm Stand (or another location) from the dropdown.
    - **Donation / Payment Link**: Your Venmo link for the event.
 5. Expand the **RSVP Settings** panel to enable RSVPs:
-   - **Enable RSVPs**: Toggle on.
+   - **Enable RSVPs**: Toggle on. The form appears on the event's own page, and in the Event List and Event Card blocks.
    - **RSVP Cap**: Drag the slider to set a max (e.g., 30). Leave at 0 for unlimited.
    - **Button Label**: Custom text (e.g., `Count me in!`).
    - **Manually Close RSVPs**: Toggle on to stop taking RSVPs regardless of cap.

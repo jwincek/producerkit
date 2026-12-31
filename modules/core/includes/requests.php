@@ -65,6 +65,17 @@ function issue_token(): string {
 }
 
 /**
+ * Whether something is behind a password this visitor has not given.
+ *
+ * It is not there for them, so nothing can be booked or ordered from it: the
+ * answer, and the email after it, would say what the password is for. Whoever
+ * can edit it can still take a booking on somebody's behalf.
+ */
+function is_locked( \WP_Post $post ): bool {
+	return post_password_required( $post ) && ! current_user_can( 'edit_post', $post->ID );
+}
+
+/**
  * Whether a honeypot field was filled in.
  *
  * The field is hidden from people and irresistible to naive bots, so any

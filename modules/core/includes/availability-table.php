@@ -228,7 +228,7 @@ function get_current( int $product_id, int $location_id = 0 ): array {
  */
 function get_public( int $product_id = 0, int $location_id = 0 ): array {
 	if ( $product_id < 1 ) {
-		return get_all_current( $location_id );
+		return get_all_current( $location_id, true );
 	}
 
 	$product = get_post( $product_id );
@@ -247,17 +247,22 @@ function get_public( int $product_id = 0, int $location_id = 0 ): array {
 /**
  * Get all current availability rows (for the board / widget).
  *
- * @param int $location_id Only rows that apply at this location; 0 for all.
+ * @param int  $location_id Only rows that apply at this location; 0 for all.
+ * @param bool $public_only Leave out products behind a password.
  * @return object[]
  */
-function get_all_current( int $location_id = 0 ): array {
+function get_all_current( int $location_id = 0, bool $public_only = false ): array {
 	global $wpdb;
 
 	$table = table_name();
 	$today = current_time( 'Y-m-d' );
 	$where = $location_id > 0 ? 'AND ' . location_clause( $location_id, 'a.location_id' ) : '';
 
-	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is a $wpdb->prefix identifier, not user input; identifiers cannot be parameterized. $where is $wpdb->prepare() output. Disabled rather than ignored because the interpolation sits inside a multi-line string.
+	if ( $public_only ) {
+		$where .= " AND p.post_password = ''";
+	}
+
+	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is a $wpdb->prefix identifier, not user input; identifiers cannot be parameterized. $where is $wpdb->prepare() output and a literal. Disabled rather than ignored because the interpolation sits inside a multi-line string.
 	return $wpdb->get_results(
 		$wpdb->prepare(
 			"SELECT a.*, p.post_title AS product_name
@@ -457,6 +462,7 @@ function get_for_location( int $location_id, bool $include_sold_out = false ): a
 			 WHERE {$location_clause}
 			   AND p.post_type = 'pkit_product'
 			   AND p.post_status = 'publish'
+			   AND p.post_password = ''
 			   AND a.effective_date <= %s
 			   AND ( a.expires_date IS NULL OR a.expires_date >= %s )
 			   {$status_clause}

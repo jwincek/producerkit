@@ -346,7 +346,7 @@
 					updateMeta( '_pkit_rsvp_enabled', val );
 				},
 				help: __(
-					'Allow visitors to RSVP on the front end.',
+					'Adds a form to the event page, and to the Event List and Event Card blocks.',
 					'producerkit'
 				),
 			} ),

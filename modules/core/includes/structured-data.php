@@ -25,7 +25,7 @@ function print_json_ld(): void {
 	}
 
 	$post = get_queried_object();
-	if ( ! $post instanceof \WP_Post ) {
+	if ( ! $post instanceof \WP_Post || post_password_required( $post ) ) {
 		return;
 	}
 

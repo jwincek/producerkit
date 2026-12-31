@@ -202,6 +202,34 @@ final class SeriesGeneratorTest extends WP_UnitTestCase {
 		}
 	}
 
+	/** Every date has a page of its own, so each one needs it. */
+	public function test_a_password_on_the_series_is_on_every_date(): void {
+		$passwords = static fn ( int $series ): array => array_unique( wp_list_pluck( Series\occurrences( $series ), 'post_password' ) );
+		$protect   = static function ( int $series, string $password ): void {
+			wp_update_post(
+				[
+					'ID'            => $series,
+					'post_password' => wp_slash( $password ),
+				]
+			);
+			Series\generate( $series );
+		};
+
+		$from_the_start = $this->series();
+		$protect( $from_the_start, 'hu\\sh' );
+		$this->assertSame( [ 'hu\\sh' ], $passwords( $from_the_start ) );
+
+		$later = $this->series();
+		Series\generate( $later );
+		$this->assertSame( [ '' ], $passwords( $later ) );
+
+		$protect( $later, 'hush' );
+		$this->assertSame( [ 'hush' ], $passwords( $later ) );
+
+		$protect( $later, '' );
+		$this->assertSame( [ '' ], $passwords( $later ) );
+	}
+
 	/* ── Dropping dates ─────────────────────────────────── */
 
 	public function test_a_dropped_untouched_occurrence_is_deleted(): void {

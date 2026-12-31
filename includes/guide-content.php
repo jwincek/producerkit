@@ -15,7 +15,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 return [
-	'source_hash' => '81e5cdbcbb4fd5b017ab8f24a3e6dcc0c26017ef22e889de9f9709429555332f',
+	'source_hash' => 'fb2dc035753c71a5dfae1fd3ac088b2223ec2512b93ac4f512cbad09939ff7e8',
 	'html'        => <<<'PKITGUIDE'
 <h1>Getting Started with ProducerKit</h1>
 <p>Welcome! This guide walks you through setting up your website's tools — your {{place_lower}} status, availability board, events, and more. You don't need to know how to code. Everything here happens through the WordPress admin.</p>
@@ -232,7 +232,7 @@ Milling Notes and the other reading Baking Notes.</p>
 <li>
 <p>Expand the <strong>RSVP Settings</strong> panel to enable RSVPs:</p>
 <ul>
-<li><strong>Enable RSVPs</strong>: Toggle on.</li>
+<li><strong>Enable RSVPs</strong>: Toggle on. The form appears on the event's own page, and in the Event List and Event Card blocks.</li>
 <li><strong>RSVP Cap</strong>: Drag the slider to set a max (e.g., 30). Leave at 0 for unlimited.</li>
 <li><strong>Button Label</strong>: Custom text (e.g., <code>Count me in!</code>).</li>
 <li><strong>Manually Close RSVPs</strong>: Toggle on to stop taking RSVPs regardless of cap.</li>

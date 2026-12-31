@@ -220,108 +220,6 @@ a.pkit-event-card__donate-link {
     background: var(--pkit-hover);
 }
 
-/* ── RSVP section ──────────────────────────────── */
-
-.pkit-event-card__rsvp {
-    margin-top: calc(0.75rem * var(--pkit-space));
-    padding-top: calc(0.75rem * var(--pkit-space));
-    border-top: 1px solid var(--pkit-line-soft);
-}
-
-.pkit-event-card__rsvp-summary {
-    font-size: 0.85rem;
-    font-weight: 600;
-    margin-bottom: 0.5rem;
-}
-
-.pkit-event-card__rsvp-form {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-    align-items: flex-end;
-}
-
-.pkit-event-card__rsvp-field {
-    flex: 1 1 10rem;
-    min-width: 0;
-}
-
-.pkit-event-card__rsvp-field--size {
-    flex: 0 0 auto;
-}
-
-.pkit-event-card__rsvp-field label {
-    display: block;
-    margin-bottom: 0.125rem;
-    font-size: 0.8rem;
-}
-
-.pkit-event-card__rsvp-input {
-    box-sizing: border-box;
-    width: 100%;
-    padding: 0.4rem 0.6rem;
-    font-size: 0.85rem;
-}
-
-.pkit-event-card__rsvp-why {
-    flex: 1 0 100%;
-    margin: 0;
-    font-size: 0.8rem;
-}
-
-.pkit-event-card__rsvp-size {
-    box-sizing: border-box;
-    width: 4rem;
-    padding: 0.4rem 0.4rem;
-    font-size: 0.85rem;
-    text-align: center;
-}
-
-/* Colored by the theme, like every other button. Only the size is ours, and it
-   takes two classes to keep it past the theme's own button rules. */
-.pkit-event-card .pkit-event-card__rsvp-btn {
-    padding: 0.4rem 0.9rem;
-    font-size: 0.85rem;
-    cursor: pointer;
-}
-
-.pkit-event-card__rsvp-btn:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-.pkit-event-card__rsvp-error {
-    font-size: 0.8rem;
-    border-inline-start: 3px solid var(--pkit-bad-mark);
-    padding-inline-start: 0.5rem;
-    margin: 0.35rem 0 0;
-}
-
-.pkit-event-card__rsvp-success {
-    font-size: 0.9rem;
-    font-weight: 600;
-    border-inline-start: 3px solid var(--pkit-good-mark);
-    padding-inline-start: 0.5rem;
-    margin: 0 0 0.35rem;
-}
-
-.pkit-event-card__rsvp-cancel-btn {
-    font-size: 0.8rem;
-    color: inherit;
-    background: none;
-    border: none;
-    cursor: pointer;
-    text-decoration: underline;
-    padding: 0;
-}
-
-.pkit-event-card__rsvp-full,
-.pkit-event-card__rsvp-closed {
-    font-size: 0.85rem;
-    font-style: var(--pkit-note-style, italic);
-    margin: 0;
-}
-
 /* ── Responsive ────────────────────────────────── */
 
 @media (max-width: 480px) {
@@ -338,40 +236,12 @@ a.pkit-event-card__donate-link {
         width: 100%;
         height: 160px;
     }
-
-    .pkit-event-card__rsvp-form {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .pkit-event-card__rsvp-field,
-    .pkit-event-card__rsvp-why {
-        flex: none;
-    }
-
-    .pkit-event-card__rsvp-input,
-    .pkit-event-card__rsvp-size,
-    .pkit-event-card__rsvp-btn {
-        width: 100%;
-    }
 }
 
 
 /* =================================================
  * ACCESSIBILITY
  * ================================================= */
-
-/* ── Honeypot field — hidden from humans ───────── */
-
-.pkit-event-card__rsvp-hp {
-    position: absolute;
-    left: -9999px;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    opacity: 0;
-    pointer-events: none;
-}
 
 /* ── Screen reader text ────────────────────────── */
 
@@ -394,17 +264,9 @@ a.pkit-event-card__donate-link {
 
 .pkit-event-card__title a:focus-visible,
 .pkit-event-card__donate-link:focus-visible,
-.pkit-event-card__rsvp-btn:focus-visible,
-.pkit-event-card__rsvp-cancel-btn:focus-visible,
 .pkit-event-list__filter-btn:focus-visible {
     outline: 2px solid currentcolor;
     outline-offset: 2px;
-}
-
-.pkit-event-card__rsvp-input:focus-visible,
-.pkit-event-card__rsvp-size:focus-visible {
-    outline: 2px solid currentcolor;
-    outline-offset: 1px;
 }
 
 /* ── Reduced motion ────────────────────────────── */
@@ -412,7 +274,6 @@ a.pkit-event-card__donate-link {
 @media (prefers-reduced-motion: reduce) {
 
     .pkit-event-card,
-    .pkit-event-card__rsvp-btn,
     .pkit-event-card__donate-link {
         transition: none;
     }
@@ -441,11 +302,6 @@ a.pkit-event-card__donate-link {
 
     .pkit-event-card__title a {
         color: LinkText;
-    }
-
-    .pkit-event-card__rsvp-btn {
-        forced-color-adjust: none;
-        border: 1px solid ButtonText;
     }
 
     .pkit-event-card__donate-link {

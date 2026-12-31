@@ -114,6 +114,7 @@ producerkit/
 │           ├── meta-extensions.php    # RSVP and billing meta on events
 │           ├── rsvp-table.php         # Custom RSVP table + CRUD + rate limiting
 │           ├── rest-extensions.php    # Event listing, RSVP endpoints
+│           ├── event-page.php         # The RSVP form on an event's own page
 │           ├── render-helpers.php     # Shared render functions for event blocks
 │           └── abilities.php          # Event abilities
 │   └── notifications/
@@ -281,6 +282,7 @@ Live product availability display grouped by product type. REST endpoint aggrega
 Farm events with RSVP support. Five-layer RSVP security: honeypot, IP rate limiting (salted SHA-256), duplicate detection, party size cap, atomic cap enforcement via `SELECT FOR UPDATE`.
 - **Event List** — Interactivity API, inline RSVP form. Name, party size and an optional email address, which is what the confirmation and the cancel link need
 - **Event Card** — Single event embed with RSVP, cancellation badge
+- **An event's own page** has the same form, under its details, with nothing to add. `/#rsvp` on the end of its address goes straight there. It is left out when the event's description already has a card or list with the form, and once the event is over or cancelled
 
 ### Notifications
 

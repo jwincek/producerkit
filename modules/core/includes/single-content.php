@@ -24,8 +24,19 @@ function enhance_single_content( string $content ): string {
 		return $content;
 	}
 
+	// An excerpt is made from the content when nobody has written one, and
+	// these are not the words for it.
+	if ( doing_filter( 'get_the_excerpt' ) ) {
+		return $content;
+	}
+
 	$post = get_post();
 	if ( ! $post ) {
+		return $content;
+	}
+
+	// The content is WordPress's password form. The details are what it is for.
+	if ( post_password_required( $post ) ) {
 		return $content;
 	}
 
@@ -448,13 +459,6 @@ function render_event_details( \WP_Post $post ): string {
 	// Event types.
 	$types = get_the_terms( $id, 'pkit_event_type' );
 
-	// RSVP.
-	$rsvp_enabled = (bool) get_post_meta( $id, '_pkit_rsvp_enabled', true );
-	$rsvp_summary = null;
-	if ( $rsvp_enabled && function_exists( 'ProducerKit\\EventManager\\RSVP\\get_event_rsvp_summary' ) ) {
-		$rsvp_summary = \ProducerKit\EventManager\RSVP\get_event_rsvp_summary( $id );
-	}
-
 	$when = \ProducerKit\Core\EventTimes\describe( (string) $start, (string) $end );
 
 	ob_start();
@@ -586,18 +590,6 @@ function render_event_details( \WP_Post $post ): string {
 			<div class="pkit-single-details__row">
 				<span class="pkit-single-details__label"><?php esc_html_e( 'What to bring', 'producerkit' ); ?></span>
 				<span class="pkit-single-details__value"><?php echo esc_html( $bring ); ?></span>
-			</div>
-		<?php endif; ?>
-
-		<?php if ( $rsvp_summary && $rsvp_summary['enabled'] ) : ?>
-			<div class="pkit-single-details__row">
-				<span class="pkit-single-details__label"><?php esc_html_e( 'RSVPs', 'producerkit' ); ?></span>
-				<span class="pkit-single-details__value">
-					<?php echo esc_html( $rsvp_summary['text'] ); ?>
-					<?php if ( $rsvp_summary['is_full'] ) : ?>
-						— <strong><?php esc_html_e( 'Full', 'producerkit' ); ?></strong>
-					<?php endif; ?>
-				</span>
 			</div>
 		<?php endif; ?>
 

@@ -26,11 +26,12 @@ defined( 'ABSPATH' ) || exit;
 function products( bool $only_available = true ): array {
 	$products = get_posts(
 		[
-			'post_type'   => 'pkit_product',
-			'post_status' => 'publish',
-			'numberposts' => 100,
-			'orderby'     => 'title',
-			'order'       => 'ASC',
+			'post_type'    => 'pkit_product',
+			'post_status'  => 'publish',
+			'has_password' => false,
+			'numberposts'  => 100,
+			'orderby'      => 'title',
+			'order'        => 'ASC',
 		]
 	);
 

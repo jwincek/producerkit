@@ -110,6 +110,26 @@
 	word-wrap: normal !important;
 }
 
+/* ── RSVPs on an event's page ──────────────────── */
+
+.pkit-single-rsvp {
+	margin-top: calc(1.5rem * var(--pkit-space));
+	padding-top: calc(1.5rem * var(--pkit-space));
+	border-top: var(--pkit-rule) solid var(--pkit-line);
+}
+
+.pkit-single-rsvp__title {
+	margin: 0 0 0.5rem;
+	font-size: 1.25rem;
+}
+
+/* The line above the form is for a card, where it follows other things. */
+.pkit-single-rsvp .pkit-event-card__rsvp {
+	margin-top: 0;
+	padding-top: 0;
+	border-top: none;
+}
+
 /* ── The pages a customer's own link opens ─────── */
 
 /* Clear of the screen's edge in a theme that leaves no room itself. At zero
