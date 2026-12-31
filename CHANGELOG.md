@@ -111,6 +111,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   address is sent back to be fixed. The email now also says where the event is
   and links to its page.
 
+- **Require an email for an event.** The box is optional, because a headcount
+  doesn't need one. Where places are limited, a guest who can't be reached and
+  can't cancel is a seat that stays taken, so there is a switch for it under
+  **RSVP Settings**, off until you turn it on.
+
 ### Changed
 
 - Every box on the RSVP form has its name above it. The party size was a bare "1".

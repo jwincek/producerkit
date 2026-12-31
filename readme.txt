@@ -70,7 +70,7 @@ ProducerKit gives small farms, makers, beekeepers and market gardeners a complet
 = Events =
 
 * **Farm events** — pizza nights, potlucks, workshops, tours — with event types, schedules, and optional donation links.
-* **RSVPs** — visitors RSVP with a party size, on the event's own page or from a list of events. If they leave an email address, they get a confirmation with a link to their booking, which they can cancel themselves. Rate-limited and spam-protected.
+* **RSVPs** — visitors RSVP with a party size, on the event's own page or from a list of events. If they leave an email address, which you can require for an event, they get a confirmation with a link to their booking, which they can cancel themselves. Rate-limited and spam-protected.
 * **Guest list screen** — see who is coming to each event with a headcount and spots remaining, cancel a booking on someone's behalf, and download the list as CSV to take to the door.
 * **Exhibitions and other long runs** — give a show its closing day, and it stays listed until then with both dates on its card.
 * **Event list and event card blocks** for upcoming and past events. Limit a list to one type for an exhibitions page.
@@ -118,7 +118,7 @@ Write operations require `edit_posts`. Anything that touches a customer's contac
 
 = Does the RSVP feature store personal data? =
 
-RSVPs store the name, optional email, party size, and note a visitor submits, in a table on your own site. Nothing is sent to any external service.
+RSVPs store the name, email (optional unless you require it for an event), party size, and note a visitor submits, in a table on your own site. Nothing is sent to any external service.
 
 A guest who leaves an email address gets a link to their own booking and can cancel it themselves. Deleting an event removes its RSVPs. If you delete the plugin, you choose under **ProducerKit → Producer Profile** whether your content goes with it; the default is to leave it alone.
 

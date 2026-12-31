@@ -383,6 +383,18 @@
 						} ),
 
 						el( ToggleControl, {
+							label: __( 'Require an Email', 'producerkit' ),
+							checked: !! meta._pkit_rsvp_email_required,
+							onChange( val ) {
+								updateMeta( '_pkit_rsvp_email_required', val );
+							},
+							help: __(
+								'Worth turning on when places are limited, so you can reach every guest if plans change. Off, the email box is optional.',
+								'producerkit'
+							),
+						} ),
+
+						el( ToggleControl, {
 							label: __( 'Manually Close RSVPs', 'producerkit' ),
 							checked: !! meta._pkit_rsvp_closed,
 							onChange( val ) {

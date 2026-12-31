@@ -57,6 +57,7 @@ function inherited_meta(): array {
 			'_pkit_what_to_bring',
 			'_pkit_rsvp_enabled',
 			'_pkit_rsvp_label',
+			'_pkit_rsvp_email_required',
 		]
 	);
 }

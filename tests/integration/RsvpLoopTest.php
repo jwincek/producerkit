@@ -169,6 +169,7 @@ final class RsvpLoopTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( '<label for="' . $box->get_attribute( 'id' ) . '">Email (optional)</label>', $html );
 		$this->assertMatchesRegularExpression( '#id="' . $box->get_attribute( 'aria-describedby' ) . '">\s*Leave your email for a confirmation#', $html, 'It says what it is for.' );
 	}
+
 	/** The Notifications module is off, so nothing will arrive. */
 	public function test_the_form_promises_no_email_when_none_is_sent(): void {
 		$event                     = \ProducerKit\EventManager\REST\build_event_data( get_post( $this->an_event() ) );
@@ -181,6 +182,71 @@ final class RsvpLoopTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'aria-describedby', $html );
 	}
 
+	/* ── Unless the owner needs one ───────────────────────────── */
+
+	/** Twelve seats and a guest nobody can reach is a seat that stays taken. */
+	public function test_an_event_can_need_an_email(): void {
+		$event = $this->an_event();
+		update_post_meta( $event, '_pkit_rsvp_email_required', 1 );
+
+		foreach ( [ '', '   ' ] as $blank ) {
+			$response = $this->book( $event, [ 'email' => $blank ] );
+			$this->assertSame( 400, $response->get_status() );
+			$this->assertSame( 'email_required', $response->get_data()['code'] );
+		}
+
+		$mistyped = $this->book( $event, [ 'email' => 'dana@example' ] )->get_data();
+		$this->assertSame( 'invalid_email', $mistyped['code'] );
+		$this->assertStringNotContainsString( 'leave it out', $mistyped['message'], 'They cannot.' );
+
+		$this->assertSame( 0, RSVP\get_headcount( $event ) );
+		$this->assertSame( 201, $this->book( $event, [ 'email' => 'dana@example.com' ] )->get_status() );
+	}
+
+	/** An agent books without the form, so the form can't be what asks. */
+	public function test_an_agent_needs_one_too_and_can_tell(): void {
+		if ( ! function_exists( 'wp_get_ability' ) ) {
+			$this->markTestSkipped( 'The Abilities API came in 6.9.' );
+		}
+
+		$event = $this->an_event();
+		update_post_meta( $event, '_pkit_rsvp_email_required', 1 );
+
+		$listed = array_column( wp_get_ability( 'producerkit/list-upcoming-events' )->execute( [] ), 'rsvp', 'id' );
+		$this->assertTrue( $listed[ $event ]['needs_email'] );
+
+		$booking = [
+			'event_id' => $event,
+			'name'     => 'Dana',
+		];
+		$book    = static fn ( array $more ) => wp_get_ability( 'producerkit/rsvp-to-event' )->execute( $booking + $more );
+
+		$this->assertFalse( $book( [] )['success'] );
+		$this->assertTrue( $book( [ 'email' => 'dana@example.com' ] )['success'] );
+	}
+
+	public function test_the_form_says_so(): void {
+		$event = $this->an_event();
+		$html  = static fn (): string => do_blocks( '<!-- wp:producerkit/event-card {"eventId":' . $event . '} /-->' );
+		$box   = static function ( string $html ): WP_HTML_Tag_Processor {
+			$tags = new WP_HTML_Tag_Processor( $html );
+			while ( $tags->next_tag( 'input' ) && 'email' !== $tags->get_attribute( 'type' ) ) {
+				continue;
+			}
+			return $tags;
+		};
+
+		$this->assertNull( $box( $html() )->get_attribute( 'required' ) );
+
+		update_post_meta( $event, '_pkit_rsvp_email_required', 1 );
+		$needed = $html();
+		$input  = $box( $needed );
+
+		$this->assertTrue( $input->get_attribute( 'required' ) );
+		$this->assertStringContainsString( '<label for="' . $input->get_attribute( 'id' ) . '">Email</label>', $needed );
+		$this->assertStringNotContainsString( 'optional', $needed );
+		$this->assertMatchesRegularExpression( '#id="' . $input->get_attribute( 'aria-describedby' ) . '">\s*We’ll send a confirmation#', $needed );
+	}
 
 	/** An event can be in a list and in a card of its own on the same page. */
 	public function test_two_forms_for_one_event_do_not_share_ids(): void {

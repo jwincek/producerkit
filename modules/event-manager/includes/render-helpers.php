@@ -210,7 +210,7 @@ function render_rsvp( array $event ): string {
 						>
 					</div>
 					<div class="pkit-event-card__rsvp-field">
-						<label for="<?php echo esc_attr( $uid ); ?>-email"><?php esc_html_e( 'Email (optional)', 'producerkit' ); ?></label>
+						<label for="<?php echo esc_attr( $uid ); ?>-email"><?php echo esc_html( $rsvp['needs_email'] ? __( 'Email', 'producerkit' ) : __( 'Email (optional)', 'producerkit' ) ); ?></label>
 						<input
 							type="email"
 							id="<?php echo esc_attr( $uid ); ?>-email"
@@ -221,6 +221,7 @@ function render_rsvp( array $event ): string {
 							<?php endif; ?>
 							data-wp-on--input="actions.updateRsvpEmail"
 							data-wp-bind--value="context.rsvpEmail"
+							<?php echo $rsvp['needs_email'] ? 'required' : ''; ?>
 						>
 					</div>
 					<div class="pkit-event-card__rsvp-field pkit-event-card__rsvp-field--size">
@@ -260,7 +261,13 @@ function render_rsvp( array $event ): string {
 					</button>
 					<?php if ( $rsvp['confirms'] ) : ?>
 						<p class="pkit-event-card__rsvp-why" id="<?php echo esc_attr( $uid ); ?>-why">
-							<?php esc_html_e( 'Leave your email for a confirmation and a link to cancel.', 'producerkit' ); ?>
+							<?php
+							echo esc_html(
+								$rsvp['needs_email']
+									? __( 'We’ll send a confirmation and a link to cancel.', 'producerkit' )
+									: __( 'Leave your email for a confirmation and a link to cancel.', 'producerkit' )
+							);
+							?>
 						</p>
 					<?php endif; ?>
 				</form>
