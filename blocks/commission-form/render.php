@@ -2,8 +2,8 @@
 /**
  * Commission Request Form — server render.
  *
- * A plain server-rendered form with a small viewScript that POSTs to
- * producerkit/v1/commissions. Deliberately not on the Interactivity API, unlike the
+ * A plain server-rendered form with a small viewScript that POSTs it, as a
+ * form, to producerkit/v1/commissions. Deliberately not on the Interactivity API, unlike the
  * pre-order form: that one has to keep a live basket of products and
  * quantities in sync, whereas this is one submission with no intermediate
  * state, and a form element plus fetch says so more clearly.
@@ -65,12 +65,21 @@ $material_label = $materials && taxonomy_exists( 'pkit_material' )
 	? get_taxonomy( 'pkit_material' )->labels->singular_name
 	: '';
 
+// What the script says, worded here so that it can be translated.
+$messages = [
+	'sending' => __( 'Sending…', 'producerkit' ),
+	'thanks'  => __( 'Thank you — your request is in. We will be in touch with a quote.', 'producerkit' ),
+	'failed'  => __( 'Something went wrong. Please try again.', 'producerkit' ),
+	'offline' => __( 'Could not reach the site. Please check your connection and try again.', 'producerkit' ),
+];
+
 $wrapper = get_block_wrapper_attributes( [ 'class' => 'pkit-commission-form' ] );
 ?>
 <?php /* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() returns escaped HTML. Not wp_kses_data(): that treats an attribute string as content and double-encodes any & in it. */ ?>
 <div <?php echo $wrapper; ?>
 	data-pkit-commission-form
-	data-endpoint="<?php echo esc_url( rest_url( 'producerkit/v1/commissions' ) ); ?>">
+	data-endpoint="<?php echo esc_url( rest_url( 'producerkit/v1/commissions' ) ); ?>"
+	data-messages="<?php echo esc_attr( (string) wp_json_encode( $messages ) ); ?>">
 
 	<?php if ( '' !== $heading ) : ?>
 		<h2 class="pkit-commission-form__heading"><?php echo esc_html( $heading ); ?></h2>
@@ -178,7 +187,8 @@ $wrapper = get_block_wrapper_attributes( [ 'class' => 'pkit-commission-form' ] )
 				<?php esc_html_e( 'Send request', 'producerkit' ); ?>
 			</button>
 		</p>
-
-		<p class="pkit-commission-form__message" role="status" aria-live="polite"></p>
 	</form>
+
+	<?php /* Outside the form, which goes once the request is in. This is what is left. */ ?>
+	<p class="pkit-commission-form__message" role="status" aria-live="polite" tabindex="-1"></p>
 </div>

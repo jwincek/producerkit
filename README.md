@@ -184,7 +184,7 @@ This module takes no money itself. It asks what a product costs up front through
 
 Pickup dates are validated against data other modules already hold — the location's weekly schedule, its season dates, and its blackout dates — so the form cannot offer a day the stand is shut. The **Harvest List** aggregates active orders per pickup date into per-product totals: what to have ready, and how much. An order that hasn't paid the money that holds it is counted separately until it does, or until staff confirm it by hand.
 
-Shares the request substrate in `Core\Requests` with RSVPs and commissions: salted IP hashing, honeypot, spam-guard delegation, token issue.
+Shares the request substrate in `Core\Requests` with RSVPs and commissions: salted IP hashing, honeypot, token issue. Pre-orders have their own rate limit, and don't consult Onsite Spam Guard.
 
 ### Commissions
 
@@ -195,6 +195,8 @@ Kept as its own table rather than folded into pre-orders, because at submission 
 - **Enforced transitions.** `new → quoted → accepted → in_progress → complete`, with `declined` and `cancelled` as terminal branches. Illegal moves are refused, so a stale admin tab cannot revive a decision the customer already made.
 - **Two tokens.** A long-lived one lets the customer see their own request; a quote token answers its quote once, within 30 days, so the emailed link cannot be replayed. After that the same link shows where the commission stands, which is what somebody who pressed Back or clicked twice needs to see.
 - **Guests, not accounts.** Accept and decline authenticate with the quote token alone, over POST rather than GET, so a link preview or mail-client prefetch cannot accept on the customer's behalf.
+
+- **Spam, last.** With [Onsite Spam Guard](https://github.com/jwincek/onsite-spam-guard) installed, the form carries its hidden fields and `create()` asks it about each request. The form is sent form-encoded because the plugin's trap box has a different name on every site and is only looked for in `$_POST`. It is asked after everything else has been checked, since it refuses to see the same message twice in a minute.
 
 - **Terms in money.** A quote can ask for part of its price up front. The form takes a percentage or an amount, and `quoted_deposit` stores what it came to, because that is what the customer agrees to. Null means the whole price, and 0 means nothing until the piece is finished.
 

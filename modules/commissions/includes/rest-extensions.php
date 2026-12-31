@@ -130,25 +130,11 @@ function create_args(): array {
 		// Honeypot. Named for what a bot expects to see, not what it does.
 		'website'      => [ 'type' => 'string' ],
 	] + array_fill_keys(
-		// Onsite Spam Guard's hidden fields. Declared so they survive into the
-		// handler: the guard falls back to $_POST, which is empty for a JSON
-		// body, so a REST submission has to carry them itself.
+		// Onsite Spam Guard's hidden fields, under the names it publishes. Its
+		// trap box usually comes under another one, which it finds for itself.
 		\ProducerKit\Core\Requests\spam_guard_fields(),
 		[ 'type' => 'string' ]
 	);
-}
-
-/**
- * A manually registered arg gets no validate_callback by default, so `type`
- * alone is documentation rather than enforcement: {"name":{"a":1}} reached
- * (string) and stored the row as the literal "Array".
- */
-function is_scalar_param( mixed $value ): bool|\WP_Error {
-	if ( is_scalar( $value ) || null === $value ) {
-		return true;
-	}
-
-	return new \WP_Error( 'rest_invalid_param', __( 'That field must be a single value.', 'producerkit' ), [ 'status' => 400 ] );
 }
 
 /**

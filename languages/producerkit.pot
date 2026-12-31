@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-31T19:55:33+00:00\n"
+"POT-Creation-Date: 2026-12-31T21:17:44+00:00\n"
 "Project-Id-Version: ProducerKit 2.10.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -171,7 +171,24 @@ msgstr ""
 msgid "The Commissions module is turned off, so this form is not shown to visitors."
 msgstr ""
 
-#: blocks/commission-form/render.php:85
+#: blocks/commission-form/render.php:70
+#: blocks/preorder-form/render.php:194
+msgid "Sending…"
+msgstr ""
+
+#: blocks/commission-form/render.php:71
+msgid "Thank you — your request is in. We will be in touch with a quote."
+msgstr ""
+
+#: blocks/commission-form/render.php:72
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#: blocks/commission-form/render.php:73
+msgid "Could not reach the site. Please check your connection and try again."
+msgstr ""
+
+#: blocks/commission-form/render.php:94
 #: modules/event-manager/includes/render-helpers.php:194
 #: modules/event-manager/includes/render-helpers.php:200
 #: blocks/event-card/index.js:410
@@ -179,54 +196,54 @@ msgstr ""
 msgid "Your name"
 msgstr ""
 
-#: blocks/commission-form/render.php:90
+#: blocks/commission-form/render.php:99
 #: modules/event-manager/includes/admin-rsvps.php:138
 #: blocks/commission-form/index.js:36
 msgid "Email"
 msgstr ""
 
-#: blocks/commission-form/render.php:92
+#: blocks/commission-form/render.php:101
 msgid "We send your quote here."
 msgstr ""
 
-#: blocks/commission-form/render.php:96
+#: blocks/commission-form/render.php:105
 msgid "Phone (optional)"
 msgstr ""
 
-#: blocks/commission-form/render.php:106
-#: blocks/commission-form/render.php:118
+#: blocks/commission-form/render.php:115
+#: blocks/commission-form/render.php:127
 msgid "— No preference —"
 msgstr ""
 
-#: blocks/commission-form/render.php:127
+#: blocks/commission-form/render.php:136
 #: blocks/commission-form/index.js:121
 msgid "What would you like made?"
 msgstr ""
 
-#: blocks/commission-form/render.php:129
+#: blocks/commission-form/render.php:138
 msgid "Size, colors, how it will be used, anything it has to match…"
 msgstr ""
 
-#: blocks/commission-form/render.php:134
+#: blocks/commission-form/render.php:143
 #: modules/notifications/includes/commission-notifications.php:95
 #: blocks/commission-form/index.js:39
 msgid "Budget"
 msgstr ""
 
-#: blocks/commission-form/render.php:136
+#: blocks/commission-form/render.php:145
 msgid "— Prefer not to say —"
 msgstr ""
 
-#: blocks/commission-form/render.php:146
+#: blocks/commission-form/render.php:155
 msgid "Needed by (optional)"
 msgstr ""
 
-#: blocks/commission-form/render.php:159
+#: blocks/commission-form/render.php:168
 #: blocks/preorder-form/render.php:181
 msgid "Website"
 msgstr ""
 
-#: blocks/commission-form/render.php:178
+#: blocks/commission-form/render.php:187
 msgid "Send request"
 msgstr ""
 
@@ -384,10 +401,6 @@ msgstr ""
 
 #: blocks/preorder-form/render.php:192
 msgid "Place Pre-Order and Pay"
-msgstr ""
-
-#: blocks/preorder-form/render.php:194
-msgid "Sending…"
 msgstr ""
 
 #: blocks/preorder-form/render.php:198
@@ -1589,63 +1602,67 @@ msgstr ""
 msgid "That is more than the price."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:189
+#: modules/commissions/includes/commissions-table.php:80
+msgid "ProducerKit request form"
+msgstr ""
+
+#: modules/commissions/includes/commissions-table.php:213
 msgid "Under $50"
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:190
+#: modules/commissions/includes/commissions-table.php:214
 msgid "$50 – $100"
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:191
+#: modules/commissions/includes/commissions-table.php:215
 msgid "$100 – $200"
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:192
+#: modules/commissions/includes/commissions-table.php:216
 msgid "$200 – $500"
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:193
+#: modules/commissions/includes/commissions-table.php:217
 msgid "$500+"
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:194
+#: modules/commissions/includes/commissions-table.php:218
 msgid "No preference"
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:258
+#: modules/commissions/includes/commissions-table.php:264
 #: modules/event-manager/includes/rsvp-table.php:164
 #: modules/pre-order/includes/orders-table.php:379
 msgid "Please provide your name."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:265
+#: modules/commissions/includes/commissions-table.php:271
 msgid "Please provide an email address so we can send you a quote."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:270
+#: modules/commissions/includes/commissions-table.php:276
 msgid "Please describe what you would like made."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:273
+#: modules/commissions/includes/commissions-table.php:279
 msgid "That description is too long. Please shorten it."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:278
+#: modules/commissions/includes/commissions-table.php:284
 msgid "That deadline is not a valid date."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:299
+#: modules/commissions/includes/commissions-table.php:305
 msgid "Too many requests from this connection. Please try again later."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:331
+#: modules/commissions/includes/commissions-table.php:346
 msgid "Could not save the request."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:527
-#: modules/commissions/includes/commissions-table.php:643
-#: modules/commissions/includes/rest-extensions.php:221
+#: modules/commissions/includes/commissions-table.php:567
+#: modules/commissions/includes/commissions-table.php:683
+#: modules/commissions/includes/rest-extensions.php:207
 #: modules/woocommerce/includes/checkout.php:42
 #: modules/woocommerce/includes/checkout.php:453
 #: modules/woocommerce/includes/commission-payments.php:240
@@ -1653,42 +1670,42 @@ msgid "Commission not found."
 msgstr ""
 
 #. translators: %s: current commission status.
-#: modules/commissions/includes/commissions-table.php:534
+#: modules/commissions/includes/commissions-table.php:574
 #, php-format
 msgid "A commission that is %s cannot be quoted."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:539
+#: modules/commissions/includes/commissions-table.php:579
 msgid "A quote needs a price greater than zero."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:548
+#: modules/commissions/includes/commissions-table.php:588
 msgid "That estimated date is not a valid date."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:571
+#: modules/commissions/includes/commissions-table.php:611
 msgid "Could not save the quote."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:599
+#: modules/commissions/includes/commissions-table.php:639
 msgid "What you ask for up front has to be between nothing and the full price."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:626
+#: modules/commissions/includes/commissions-table.php:666
 msgid "Unknown commission status."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:637
+#: modules/commissions/includes/commissions-table.php:677
 msgid "Send a quote with a price rather than setting the status directly."
 msgstr ""
 
 #. translators: 1: current status, 2: requested status.
-#: modules/commissions/includes/commissions-table.php:655
+#: modules/commissions/includes/commissions-table.php:695
 #, php-format
 msgid "A commission cannot go from %1$s to %2$s."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:678
+#: modules/commissions/includes/commissions-table.php:718
 msgid "Could not update the commission."
 msgstr ""
 
@@ -1872,11 +1889,7 @@ msgstr ""
 msgid "Your %s has been cancelled."
 msgstr ""
 
-#: modules/commissions/includes/rest-extensions.php:151
-msgid "That field must be a single value."
-msgstr ""
-
-#: modules/commissions/includes/rest-extensions.php:238
+#: modules/commissions/includes/rest-extensions.php:224
 msgid "That quote link is no longer valid. Please ask for a new one."
 msgstr ""
 

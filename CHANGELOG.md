@@ -86,6 +86,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Bots that fell for Onsite Spam Guard's trap got through the Request Form.**
+  That plugin hides a box for bots to fill in, and the form was sent in a way it
+  could not read. Its check on mouse and keyboard activity, if you had switched
+  it on, was always sent blank too. Both work now.
+
+- **A request that was sent back can be sent again at once.** Anything wrong with
+  it is found before Onsite Spam Guard sees it. That plugin turns away the same
+  message twice in a minute, so somebody who fixed a wrong date was told they
+  were repeating themselves.
+
+- **The Request Form says thank you.** It hid its own message along with the
+  form, so a customer who had just sent a request saw an empty page.
+
 - The Stand Hours Schedule has the line around it that it was meant to have.
   Its rounded corners were cutting it off.
 

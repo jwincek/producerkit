@@ -61,6 +61,30 @@ const USUAL_DEPOSIT_OPTION = 'pkit_commission_deposit_percent';
 /** Longest accepted free-text description. */
 const MAX_DESCRIPTION = 5000;
 
+/** What this form is called when Onsite Spam Guard is asked about it. */
+const SPAM_CONTEXT = 'commission';
+
+/**
+ * Tell Onsite Spam Guard about the form, so that it has a name on that
+ * plugin's settings page, and a limit on links that suits it.
+ *
+ * Its usual limit is three, which is right for a comment. Somebody asking for
+ * a logo may well send five things they like. Whatever the owner has set there
+ * still wins.
+ */
+add_filter(
+	'simple_spam_shield_contexts',
+	static function ( mixed $contexts ): array {
+		$contexts                 = is_array( $contexts ) ? $contexts : [];
+		$contexts[ SPAM_CONTEXT ] = [
+			'label'    => __( 'ProducerKit request form', 'producerkit' ),
+			'defaults' => [ 'simple_spam_shield_link_limit_max' => 10 ],
+		];
+
+		return $contexts;
+	}
+);
+
 add_action(
 	'plugins_loaded',
 	function (): void {
@@ -225,32 +249,14 @@ function budget_ranges(): array {
 function create( array $data ): array|\WP_Error {
 	global $wpdb;
 
-	// The guard scores content/author/email, and needs its own hidden fields
-	// forwarded because $_POST is empty for a JSON REST body.
-	$guard_fields = [
-		'content' => trim( (string) ( $data['description'] ?? '' ) ),
-		'author'  => (string) ( $data['name'] ?? '' ),
-		'email'   => (string) ( $data['email'] ?? '' ),
-	];
-	foreach ( Requests\spam_guard_fields() as $field ) {
-		if ( isset( $data[ $field ] ) ) {
-			$guard_fields[ $field ] = (string) $data[ $field ];
-		}
-	}
-
-	$guard = Requests\guard( $guard_fields, 'commission', $data['honeypot'] ?? '' );
-
-	// False means the honeypot tripped: hand back a plausible receipt so the
-	// bot does not learn which field caught it.
-	if ( false === $guard ) {
+	// Hand back a plausible receipt, so the bot does not learn which field
+	// caught it.
+	if ( Requests\honeypot_tripped( $data['honeypot'] ?? '' ) ) {
 		return [
 			'id'     => 0,
 			'token'  => Requests\issue_token(),
 			'status' => 'new',
 		];
-	}
-	if ( is_wp_error( $guard ) ) {
-		return $guard;
 	}
 
 	$name = sanitize_text_field( $data['name'] ?? '' );
@@ -299,6 +305,15 @@ function create( array $data ): array|\WP_Error {
 		return new \WP_Error( 'rate_limited', __( 'Too many requests from this connection. Please try again later.', 'producerkit' ) );
 	}
 
+	// Last, once there is nothing left to send back to be put right. The spam
+	// plugin remembers what it has passed and refuses to see it again for a
+	// minute, so somebody who fixed a wrong date and pressed Send again would
+	// be told they were repeating themselves.
+	$spam = Requests\check_spam( spam_fields( $data ), SPAM_CONTEXT );
+	if ( is_wp_error( $spam ) ) {
+		return $spam;
+	}
+
 	$row = [
 		'token'        => Requests\issue_token(),
 		'name'         => $name,
@@ -343,6 +358,31 @@ function create( array $data ): array|\WP_Error {
 	do_action( 'pkit_commission_created', $commission );
 
 	return $commission;
+}
+
+/**
+ * What to show Onsite Spam Guard: everything the customer wrote, and whatever
+ * of its own came back under a name it publishes.
+ *
+ * @param array<string, mixed> $data As create() takes it.
+ * @return array<string, string>
+ */
+function spam_fields( array $data ): array {
+	$fields = [
+		'content' => trim( (string) ( $data['description'] ?? '' ) ),
+		'author'  => (string) ( $data['name'] ?? '' ),
+		'email'   => (string) ( $data['email'] ?? '' ),
+	];
+
+	foreach ( Requests\spam_guard_fields() as $field ) {
+		// One that did not come is left out, not sent as blank: a blank trap box
+		// is a person, and a missing one is the plugin's to go and find.
+		if ( isset( $data[ $field ] ) ) {
+			$fields[ $field ] = (string) $data[ $field ];
+		}
+	}
+
+	return $fields;
 }
 
 /* ───────────────────────────────────────────────
