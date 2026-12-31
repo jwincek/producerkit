@@ -280,7 +280,7 @@ Live product availability display grouped by product type. REST endpoint aggrega
 ### Event Manager
 
 Farm events with RSVP support. Five-layer RSVP security: honeypot, IP rate limiting (salted SHA-256), duplicate detection, party size cap, atomic cap enforcement via `SELECT FOR UPDATE`.
-- **Event List** — Interactivity API, inline RSVP form. Name, party size and an optional email address, which is what the confirmation and the cancel link need
+- **Event List** — Interactivity API, inline RSVP form. Name, party size and an email address, which is what the confirmation and the cancel link need. It's optional unless the event has **Require an Email** on, which `add_rsvp()` checks, so agents and the REST route follow it too (`email_required`)
 - **Event Card** — Single event embed with RSVP, cancellation badge
 - **An event's own page** has the same form, under its details, with nothing to add. `/#rsvp` on the end of its address goes straight there. It is left out when the event's description already has a card or list with the form, and once the event is over or cancelled
 
@@ -303,7 +303,7 @@ Each CPT has custom sidebar panels using `PluginDocumentSettingPanel` with `useE
 
 **Product** — Product Details (price, unit dropdown with custom option, growing notes) + Sources (search and link source posts)
 
-**Event** — Event Details (date/time pickers, location selector, donation link, validation notice) + RSVP Settings (enable, cap slider, label, close toggle) + Event Info (cost note, what to bring, cancelled toggle)
+**Event** — Event Details (date/time pickers, location selector, donation link, validation notice) + RSVP Settings (enable, cap slider, label, email needed or not, close toggle) + Event Info (cost note, what to bring, cancelled toggle)
 
 ### Admin Columns
 

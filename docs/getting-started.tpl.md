@@ -230,6 +230,7 @@ For a **Product Card**, **Availability Badge** or **Event Card**, pick the item 
    - **Enable RSVPs**: Toggle on. The form appears on the event's own page, and in the Event List and Event Card blocks.
    - **RSVP Cap**: Drag the slider to set a max (e.g., 30). Leave at 0 for unlimited.
    - **Button Label**: Custom text (e.g., `Count me in!`).
+   - **Require an Email**: Toggle on when places are limited, so you can reach every guest if plans change, and they can cancel from their confirmation. Off, the email box is optional.
    - **Manually Close RSVPs**: Toggle on to stop taking RSVPs regardless of cap.
 
    Guests give a name and how many are coming. An email address is optional: those who leave one get a confirmation, with a link to cancel if their plans change.

@@ -139,7 +139,7 @@ add_action(
 						],
 						'email'      => [
 							'type'        => 'string',
-							'description' => 'Optional email.',
+							'description' => 'Email address, for the confirmation. Optional unless the event says rsvp.needs_email.',
 						],
 						'party_size' => [
 							'type'        => 'integer',

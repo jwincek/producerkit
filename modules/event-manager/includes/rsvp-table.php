@@ -177,11 +177,21 @@ function add_rsvp( array $data ): array|\WP_Error {
 		return new \WP_Error( 'name_required', __( 'Please provide your name.', 'producerkit' ) );
 	}
 
-	// Leaving it out is fine. One with a mistake in it is worth saying, or they
-	// wait for a confirmation that has nowhere to go.
-	$email = trim( (string) ( $data['email'] ?? '' ) );
+	// Leaving it out is fine, unless the owner needs one. One with a mistake in
+	// it is worth saying either way, or they wait for a confirmation that has
+	// nowhere to go.
+	$email       = trim( (string) ( $data['email'] ?? '' ) );
+	$needs_email = needs_email( $event_id );
+	if ( '' === $email && $needs_email ) {
+		return new \WP_Error( 'email_required', __( 'This event needs your email address. Please add it.', 'producerkit' ) );
+	}
 	if ( '' !== $email && ! is_email( $email ) ) {
-		return new \WP_Error( 'invalid_email', __( 'That email address doesn\'t look right. Please check it, or leave it out.', 'producerkit' ) );
+		return new \WP_Error(
+			'invalid_email',
+			$needs_email
+				? __( 'That email address doesn\'t look right. Please check it.', 'producerkit' )
+				: __( 'That email address doesn\'t look right. Please check it, or leave it out.', 'producerkit' )
+		);
 	}
 
 	// ── Server-side party size cap ──
@@ -531,6 +541,17 @@ function confirms_by_email(): bool {
 }
 
 /**
+ * Whether a guest has to leave an email address.
+ *
+ * Off unless the owner asks for it. Every box that must be filled in turns
+ * somebody away, and a headcount doesn't need one. Where places are limited it
+ * does: without an address, nobody can give their seat back.
+ */
+function needs_email( int $event_id ): bool {
+	return (bool) get_post_meta( $event_id, '_pkit_rsvp_email_required', true );
+}
+
+/**
  * Get RSVP summary for an event (public-safe).
  */
 function get_event_rsvp_summary( int $event_id ): array {
@@ -543,15 +564,16 @@ function get_event_rsvp_summary( int $event_id ): array {
 	$spots_left = $cap > 0 ? max( 0, $cap - $headcount ) : null;
 
 	return [
-		'enabled'    => $enabled,
-		'closed'     => $closed,
-		'headcount'  => $headcount,
-		'rsvp_count' => $rsvp_count,
-		'cap'        => $cap,
-		'spots_left' => $spots_left,
-		'is_full'    => $cap > 0 && $headcount >= $cap,
-		'text'       => headcount_text( $headcount, $spots_left ),
-		'button'     => button_text( $event_id ),
-		'confirms'   => confirms_by_email(),
+		'enabled'     => $enabled,
+		'closed'      => $closed,
+		'headcount'   => $headcount,
+		'rsvp_count'  => $rsvp_count,
+		'cap'         => $cap,
+		'spots_left'  => $spots_left,
+		'is_full'     => $cap > 0 && $headcount >= $cap,
+		'text'        => headcount_text( $headcount, $spots_left ),
+		'button'      => button_text( $event_id ),
+		'confirms'    => confirms_by_email(),
+		'needs_email' => needs_email( $event_id ),
 	];
 }

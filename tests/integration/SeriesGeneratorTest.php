@@ -86,9 +86,10 @@ final class SeriesGeneratorTest extends WP_UnitTestCase {
 		$series = $this->series(
 			'FREQ=WEEKLY;BYDAY=SA;COUNT=2',
 			[
-				'_pkit_rsvp_cap'     => 20,
-				'_pkit_rsvp_enabled' => 1,
-				'_pkit_cost_note'    => 'Free',
+				'_pkit_rsvp_cap'            => 20,
+				'_pkit_rsvp_enabled'        => 1,
+				'_pkit_cost_note'           => 'Free',
+				'_pkit_rsvp_email_required' => 1,
 			]
 		);
 
@@ -97,6 +98,7 @@ final class SeriesGeneratorTest extends WP_UnitTestCase {
 		foreach ( Series\occurrences( $series ) as $occurrence ) {
 			$this->assertSame( '20', (string) get_post_meta( $occurrence->ID, '_pkit_rsvp_cap', true ) );
 			$this->assertSame( 'Free', get_post_meta( $occurrence->ID, '_pkit_cost_note', true ) );
+			$this->assertSame( '1', (string) get_post_meta( $occurrence->ID, '_pkit_rsvp_email_required', true ) );
 		}
 	}
 

@@ -370,7 +370,9 @@
 				{ className: `${ base }-form` },
 				field( __( 'Your name', 'producerkit' ), 'text', 'input' ),
 				field(
-					__( 'Email (optional)', 'producerkit' ),
+					rsvp.needs_email
+						? __( 'Email', 'producerkit' )
+						: __( 'Email (optional)', 'producerkit' ),
 					'email',
 					'input'
 				),
@@ -393,10 +395,15 @@
 					? el(
 							'p',
 							{ className: `${ base }-why` },
-							__(
-								'Leave your email for a confirmation and a link to cancel.',
-								'producerkit'
-							)
+							rsvp.needs_email
+								? __(
+										'We’ll send a confirmation and a link to cancel.',
+										'producerkit'
+								  )
+								: __(
+										'Leave your email for a confirmation and a link to cancel.',
+										'producerkit'
+								  )
 					  )
 					: null
 			);
