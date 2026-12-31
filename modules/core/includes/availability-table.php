@@ -218,17 +218,46 @@ function get_current( int $product_id, int $location_id = 0 ): array {
 }
 
 /**
- * Get all current availability rows (for the board / widget).
+ * Current availability as anyone may read it, for the public route and ability.
+ *
+ * Both take whatever product ID a caller supplies. Work that isn't published
+ * gets the same empty answer as work with no availability, so counting through
+ * IDs doesn't show what is being prepared.
  *
  * @return object[]
  */
-function get_all_current(): array {
+function get_public( int $product_id = 0, int $location_id = 0 ): array {
+	if ( $product_id < 1 ) {
+		return get_all_current( $location_id );
+	}
+
+	$product = get_post( $product_id );
+
+	if ( ! $product instanceof \WP_Post
+		|| 'pkit_product' !== $product->post_type
+		|| 'publish' !== $product->post_status
+		|| '' !== (string) $product->post_password
+	) {
+		return [];
+	}
+
+	return get_current( $product_id, $location_id );
+}
+
+/**
+ * Get all current availability rows (for the board / widget).
+ *
+ * @param int $location_id Only rows that apply at this location; 0 for all.
+ * @return object[]
+ */
+function get_all_current( int $location_id = 0 ): array {
 	global $wpdb;
 
 	$table = table_name();
 	$today = current_time( 'Y-m-d' );
+	$where = $location_id > 0 ? 'AND ' . location_clause( $location_id, 'a.location_id' ) : '';
 
-	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is a $wpdb->prefix identifier, not user input; identifiers cannot be parameterized. Disabled rather than ignored because the interpolation sits inside a multi-line string.
+	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is a $wpdb->prefix identifier, not user input; identifiers cannot be parameterized. $where is $wpdb->prepare() output. Disabled rather than ignored because the interpolation sits inside a multi-line string.
 	return $wpdb->get_results(
 		$wpdb->prepare(
 			"SELECT a.*, p.post_title AS product_name
@@ -236,6 +265,7 @@ function get_all_current(): array {
          INNER JOIN {$wpdb->posts} p ON p.ID = a.product_id AND p.post_status = 'publish'
          WHERE a.effective_date <= %s
            AND (a.expires_date IS NULL OR a.expires_date >= %s)
+           {$where}
          ORDER BY a.status ASC, p.post_title ASC",
 			$today,
 			$today,

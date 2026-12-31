@@ -118,7 +118,7 @@ function render_page(): void {
 			</header>
 
 			<?php if ( empty( $board['groups'] ) ) : ?>
-				<p><?php esc_html_e( 'Nothing is marked available right now — update availability first (Farm Stand → Availability).', 'producerkit' ); ?></p>
+				<p><?php esc_html_e( 'Nothing is marked available right now — update availability first (ProducerKit → Availability).', 'producerkit' ); ?></p>
 			<?php endif; ?>
 
 			<?php foreach ( $board['groups'] ?? [] as $group ) : ?>

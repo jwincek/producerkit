@@ -427,8 +427,7 @@ function render_event_details( \WP_Post $post ): string {
 		: '';
 
 	// Location.
-	$location_id = (int) get_post_meta( $id, '_pkit_event_location_id', true );
-	$location    = $location_id > 0 ? get_post( $location_id ) : null;
+	$location = \ProducerKit\Core\Locations\for_event( $id );
 
 	// Event types.
 	$types = get_the_terms( $id, 'pkit_event_type' );
@@ -510,7 +509,7 @@ function render_event_details( \WP_Post $post ): string {
 			<div class="pkit-single-details__row">
 				<span class="pkit-single-details__label"><?php echo esc_html( \ProducerKit\Core\MetaLabels\label( '_pkit_doors_datetime' ) ); ?></span>
 				<span class="pkit-single-details__value">
-					<?php echo esc_html( wp_date( (string) get_option( 'time_format' ), strtotime( $doors ) ) ); ?>
+					<?php echo esc_html( \ProducerKit\Core\LocalTime\format( (string) $doors, (string) get_option( 'time_format' ) ) ); ?>
 				</span>
 			</div>
 		<?php endif; ?>

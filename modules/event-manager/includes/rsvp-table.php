@@ -237,9 +237,16 @@ function add_rsvp( array $data ): array|\WP_Error {
 		'note'       => sanitize_text_field( $data['note'] ?? '' ),
 		'ip_hash'    => $ip_hashed,
 		'token'      => $token,
+		// Named rather than left to the column's default, which is whatever
+		// clock the database server keeps. The guest list reads it as UTC.
+		'created_at' => current_time( 'mysql', true ),
 	];
 
-	$inserted = $wpdb->insert( $table, $row, [ '%d', '%s', '%s', '%d', '%s', '%s', '%s' ] );
+	$inserted = $wpdb->insert( $table, $row, [ '%d', '%s', '%s', '%d', '%s', '%s', '%s', '%s' ] );
+
+	// Capture before set_transient(): that writes to wp_options and would
+	// overwrite insert_id.
+	$id = (int) $wpdb->insert_id;
 
 	if ( $cap > 0 ) {
 		if ( $inserted ) {
@@ -250,14 +257,14 @@ function add_rsvp( array $data ): array|\WP_Error {
 		}
 	}
 
-	if ( ! $wpdb->insert_id ) {
+	if ( ! $inserted || ! $id ) {
 		return new \WP_Error( 'db_error', __( 'Could not save RSVP.', 'producerkit' ) );
 	}
 
 	// Increment rate limit counter.
 	set_transient( $rate_key, $recent_count + 1, HOUR_IN_SECONDS );
 
-	$row['id'] = (int) $wpdb->insert_id;
+	$row['id'] = $id;
 
 	/**
 	 * Fires after a new RSVP is added.

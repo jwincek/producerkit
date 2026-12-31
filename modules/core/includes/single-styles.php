@@ -121,7 +121,7 @@ add_action(
 			font-weight: 600;
 			text-transform: uppercase;
 			letter-spacing: 0.04em;
-			padding: 0.2rem: 0.5rem;
+			padding: 0.2rem 0.5rem;
 			border-radius: 0.25rem;
 		}
 

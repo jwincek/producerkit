@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace ProducerKit\EventManager\RSVPResponse;
 
+use ProducerKit\Core\LocalTime;
 use ProducerKit\Core\TokenPage;
 use ProducerKit\EventManager\RSVP;
 
@@ -111,9 +112,9 @@ function render_booking( string $token, array $rsvp, ?\WP_Post $event ): void {
 			<dd>
 				<?php
 				echo esc_html(
-					wp_date(
-						(string) get_option( 'date_format' ) . ', ' . (string) get_option( 'time_format' ),
-						(int) strtotime( $start )
+					LocalTime\format(
+						$start,
+						(string) get_option( 'date_format' ) . ', ' . (string) get_option( 'time_format' )
 					)
 				);
 				?>

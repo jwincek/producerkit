@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-30T23:38:05+00:00\n"
+"POT-Creation-Date: 2026-12-30T23:59:40+00:00\n"
 "Project-Id-Version: ProducerKit 2.9.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -122,7 +122,7 @@ msgstr ""
 #: modules/core/includes/admin-columns.php:275
 #: modules/core/includes/single-content.php:127
 #: modules/core/includes/single-content.php:320
-#: modules/core/includes/single-content.php:485
+#: modules/core/includes/single-content.php:484
 #: modules/notifications/includes/commission-notifications.php:63
 msgid "Type"
 msgstr ""
@@ -134,7 +134,7 @@ msgstr ""
 #: blocks/availability-board/render.php:295
 #: modules/commissions/includes/admin-commissions.php:118
 #: modules/pre-order/includes/admin-orders.php:190
-#: blocks/availability-board/index.js:299
+#: blocks/availability-board/index.js:301
 msgid "All"
 msgstr ""
 
@@ -169,8 +169,8 @@ msgstr ""
 #: blocks/commission-form/render.php:85
 #: modules/event-manager/includes/render-helpers.php:200
 #: modules/event-manager/includes/render-helpers.php:206
-#: blocks/event-card/index.js:459
-#: blocks/event-list/index.js:515
+#: blocks/event-card/index.js:469
+#: blocks/event-list/index.js:517
 msgid "Your name"
 msgstr ""
 
@@ -230,17 +230,17 @@ msgid "No upcoming events right now — check back soon!"
 msgstr ""
 
 #: blocks/event-list/render.php:99
-#: blocks/event-list/index.js:246
+#: blocks/event-list/index.js:248
 msgid "All Events"
 msgstr ""
 
 #: blocks/event-list/render.php:117
-#: blocks/event-list/index.js:265
+#: blocks/event-list/index.js:267
 msgid "Upcoming"
 msgstr ""
 
 #: blocks/event-list/render.php:129
-#: blocks/event-list/index.js:274
+#: blocks/event-list/index.js:276
 msgid "Past Events"
 msgstr ""
 
@@ -284,8 +284,8 @@ msgstr ""
 #: blocks/location-info/render.php:139
 #: blocks/stand-status-banner/render.php:261
 #: modules/core/includes/single-content.php:363
-#: modules/core/includes/single-content.php:562
-#: modules/core/includes/single-content.php:602
+#: modules/core/includes/single-content.php:561
+#: modules/core/includes/single-content.php:601
 #: modules/event-manager/includes/render-helpers.php:167
 msgid "(opens in a new tab)"
 msgstr ""
@@ -332,8 +332,8 @@ msgstr ""
 
 #: blocks/preorder-form/render.php:139
 #: modules/core/includes/availability-table.php:119
-#: blocks/availability-board/index.js:43
-#: blocks/product-card/index.js:34
+#: blocks/availability-board/index.js:45
+#: blocks/product-card/index.js:36
 msgid "Limited"
 msgstr ""
 
@@ -398,7 +398,7 @@ msgid "Current availability"
 msgstr ""
 
 #: blocks/product-card/render.php:160
-#: blocks/product-card/index.js:496
+#: blocks/product-card/index.js:503
 msgid "Sourced from:"
 msgstr ""
 
@@ -639,7 +639,7 @@ msgstr ""
 #: modules/core/includes/admin-columns.php:276
 #: modules/core/includes/single-content.php:310
 #: modules/pre-order/includes/admin-orders.php:215
-#: modules/pre-order/includes/order-response.php:131
+#: modules/pre-order/includes/order-response.php:132
 msgid "Status"
 msgstr ""
 
@@ -706,8 +706,8 @@ msgstr ""
 #: includes/admin-dashboard.php:413
 #: includes/admin-dashboard.php:421
 #: modules/core/includes/availability-table.php:118
-#: blocks/availability-board/index.js:42
-#: blocks/product-card/index.js:33
+#: blocks/availability-board/index.js:44
+#: blocks/product-card/index.js:35
 msgid "Available"
 msgstr ""
 
@@ -887,7 +887,7 @@ msgstr ""
 #: includes/guide.php:50
 #: modules/core/includes/post-types.php:281
 #: modules/event-manager/includes/admin-rsvps.php:95
-#: modules/event-manager/includes/rsvp-response.php:106
+#: modules/event-manager/includes/rsvp-response.php:107
 msgid "Event"
 msgstr ""
 
@@ -1143,7 +1143,7 @@ msgid "Print"
 msgstr ""
 
 #: modules/availability-board/includes/fresh-sheet.php:121
-msgid "Nothing is marked available right now — update availability first (Farm Stand → Availability)."
+msgid "Nothing is marked available right now — update availability first (ProducerKit → Availability)."
 msgstr ""
 
 #: modules/availability-board/includes/fresh-sheet.php:153
@@ -1226,9 +1226,9 @@ msgstr ""
 #: modules/event-manager/includes/render-helpers.php:40
 #: modules/event-manager/includes/render-helpers.php:103
 #: modules/pre-order/includes/admin-orders.php:53
-#: modules/pre-order/includes/order-response.php:188
-#: blocks/event-card/index.js:296
-#: blocks/event-list/index.js:365
+#: modules/pre-order/includes/order-response.php:189
+#: blocks/event-card/index.js:306
+#: blocks/event-list/index.js:367
 msgid "Cancelled"
 msgstr ""
 
@@ -1434,13 +1434,13 @@ msgid "It may have already been used, or it may have expired. Please get in touc
 msgstr ""
 
 #: modules/commissions/includes/quote-response.php:102
-#: modules/event-manager/includes/rsvp-response.php:70
-#: modules/pre-order/includes/order-response.php:72
+#: modules/event-manager/includes/rsvp-response.php:71
+#: modules/pre-order/includes/order-response.php:73
 msgid "That form had expired"
 msgstr ""
 
 #: modules/commissions/includes/quote-response.php:103
-#: modules/event-manager/includes/rsvp-response.php:71
+#: modules/event-manager/includes/rsvp-response.php:72
 msgid "Please open the link from your email again."
 msgstr ""
 
@@ -1564,19 +1564,19 @@ msgstr ""
 msgid "Retrieve the current availability status of all products, optionally filtered by product or location."
 msgstr ""
 
-#: modules/core/includes/abilities.php:301
+#: modules/core/includes/abilities.php:297
 msgid "Update Product Availability"
 msgstr ""
 
-#: modules/core/includes/abilities.php:302
+#: modules/core/includes/abilities.php:298
 msgid "Set the availability status of a product at a location for a given date."
 msgstr ""
 
-#: modules/core/includes/abilities.php:376
+#: modules/core/includes/abilities.php:372
 msgid "List Locations"
 msgstr ""
 
-#: modules/core/includes/abilities.php:377
+#: modules/core/includes/abilities.php:373
 msgid "Retrieve all published sales locations with address, type, hours, and open/closed status."
 msgstr ""
 
@@ -1587,7 +1587,7 @@ msgstr ""
 #: modules/core/includes/admin-columns.php:133
 #: modules/core/includes/meta-labels.php:49
 #: modules/core/includes/post-types.php:243
-#: modules/core/includes/single-content.php:494
+#: modules/core/includes/single-content.php:493
 #: modules/pre-order/includes/admin-orders.php:214
 #: assets/js/editor-event.js:244
 #: assets/js/editor-source.js:134
@@ -1598,7 +1598,7 @@ msgid "Location"
 msgstr ""
 
 #: modules/core/includes/admin-columns.php:134
-#: modules/core/includes/single-content.php:577
+#: modules/core/includes/single-content.php:576
 #: modules/event-manager/includes/admin-rsvps.php:34
 #: modules/event-manager/includes/admin-rsvps.php:35
 #: modules/event-manager/includes/admin-rsvps.php:81
@@ -1618,20 +1618,20 @@ msgid "Shown on the products and events you publish, when more than one producer
 msgstr ""
 
 #: modules/core/includes/availability-table.php:117
-#: blocks/availability-board/index.js:41
-#: blocks/product-card/index.js:32
+#: blocks/availability-board/index.js:43
+#: blocks/product-card/index.js:34
 msgid "Abundant"
 msgstr ""
 
 #: modules/core/includes/availability-table.php:120
-#: blocks/availability-board/index.js:44
-#: blocks/product-card/index.js:35
+#: blocks/availability-board/index.js:46
+#: blocks/product-card/index.js:37
 msgid "Sold out"
 msgstr ""
 
 #: modules/core/includes/availability-table.php:121
-#: blocks/availability-board/index.js:45
-#: blocks/product-card/index.js:36
+#: blocks/availability-board/index.js:47
+#: blocks/product-card/index.js:38
 msgid "Unavailable"
 msgstr ""
 
@@ -2101,7 +2101,7 @@ msgid "Used in"
 msgstr ""
 
 #: modules/core/includes/single-content.php:341
-#: modules/core/includes/single-content.php:598
+#: modules/core/includes/single-content.php:597
 msgid "Payment"
 msgstr ""
 
@@ -2113,54 +2113,54 @@ msgstr ""
 msgid "Running low"
 msgstr ""
 
-#: modules/core/includes/single-content.php:463
+#: modules/core/includes/single-content.php:462
 #: modules/event-manager/includes/rsvp-table.php:145
 msgid "This event has been cancelled."
 msgstr ""
 
-#: modules/core/includes/single-content.php:469
+#: modules/core/includes/single-content.php:468
 #: assets/js/editor-event.js:176
 #: assets/js/editor-event.js:217
 msgid "Date"
 msgstr ""
 
-#: modules/core/includes/single-content.php:473
+#: modules/core/includes/single-content.php:472
 #: assets/js/editor-event.js:188
 #: assets/js/editor-event.js:229
 msgid "Time"
 msgstr ""
 
-#: modules/core/includes/single-content.php:551
+#: modules/core/includes/single-content.php:550
 msgid "Cost"
 msgstr ""
 
-#: modules/core/includes/single-content.php:561
+#: modules/core/includes/single-content.php:560
 msgid "Buy tickets"
 msgstr ""
 
-#: modules/core/includes/single-content.php:570
+#: modules/core/includes/single-content.php:569
 msgid "What to bring"
 msgstr ""
 
 #. translators: %d: number of people who have RSVPed.
-#: modules/core/includes/single-content.php:581
+#: modules/core/includes/single-content.php:580
 #: modules/event-manager/includes/render-helpers.php:178
 #, php-format
 msgid "%d people coming"
 msgstr ""
 
 #. translators: %d: total number of RSVP spots.
-#: modules/core/includes/single-content.php:586
+#: modules/core/includes/single-content.php:585
 #, php-format
 msgid "(%d spots total)"
 msgstr ""
 
-#: modules/core/includes/single-content.php:590
+#: modules/core/includes/single-content.php:589
 #: modules/event-manager/includes/admin-rsvps.php:121
 msgid "Full"
 msgstr ""
 
-#: modules/core/includes/single-content.php:601
+#: modules/core/includes/single-content.php:600
 #: modules/event-manager/includes/render-helpers.php:166
 msgid "Donate / Pay"
 msgstr ""
@@ -2403,7 +2403,7 @@ msgid "RSVP form"
 msgstr ""
 
 #: modules/event-manager/includes/render-helpers.php:215
-#: modules/event-manager/includes/rsvp-response.php:122
+#: modules/event-manager/includes/rsvp-response.php:123
 msgid "Party size"
 msgstr ""
 
@@ -2412,19 +2412,19 @@ msgid "I'm coming!"
 msgstr ""
 
 #: modules/event-manager/includes/render-helpers.php:262
-#: blocks/event-card/index.js:432
-#: blocks/event-list/index.js:488
+#: blocks/event-card/index.js:442
+#: blocks/event-list/index.js:490
 msgid "This event is full!"
 msgstr ""
 
 #: modules/event-manager/includes/render-helpers.php:266
-#: blocks/event-card/index.js:444
-#: blocks/event-list/index.js:500
+#: blocks/event-card/index.js:454
+#: blocks/event-list/index.js:502
 msgid "RSVPs are closed."
 msgstr ""
 
 #: modules/event-manager/includes/render-helpers.php:277
-#: modules/event-manager/includes/rsvp-response.php:137
+#: modules/event-manager/includes/rsvp-response.php:138
 msgid "Cancel my RSVP"
 msgstr ""
 
@@ -2440,45 +2440,45 @@ msgstr ""
 msgid "Your RSVP has been cancelled."
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-response.php:60
+#: modules/event-manager/includes/rsvp-response.php:61
 msgid "We could not find that booking"
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-response.php:61
+#: modules/event-manager/includes/rsvp-response.php:62
 msgid "It may already have been cancelled. If you think it should still be here, get in touch and we will check."
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-response.php:78
+#: modules/event-manager/includes/rsvp-response.php:79
 msgid "Your RSVP is cancelled"
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-response.php:79
+#: modules/event-manager/includes/rsvp-response.php:80
 msgid "Thank you for letting us know — your place has been given back. You are welcome to book again if your plans change."
 msgstr ""
 
 #. translators: %s: guest name.
-#: modules/event-manager/includes/rsvp-response.php:98
+#: modules/event-manager/includes/rsvp-response.php:99
 #, php-format
 msgid "Hello %s — here is your booking."
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-response.php:110
+#: modules/event-manager/includes/rsvp-response.php:111
 msgid "When"
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-response.php:125
+#: modules/event-manager/includes/rsvp-response.php:126
 msgid "Your note"
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-response.php:131
+#: modules/event-manager/includes/rsvp-response.php:132
 msgid "See the event page"
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-response.php:142
+#: modules/event-manager/includes/rsvp-response.php:143
 msgid "Cancelling frees your place for someone else. There is no charge either way."
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-response.php:146
+#: modules/event-manager/includes/rsvp-response.php:147
 msgid "Your booking"
 msgstr ""
 
@@ -2506,8 +2506,8 @@ msgstr ""
 msgid "Sorry, this event is at capacity."
 msgstr ""
 
-#: modules/event-manager/includes/rsvp-table.php:249
-#: modules/event-manager/includes/rsvp-table.php:254
+#: modules/event-manager/includes/rsvp-table.php:256
+#: modules/event-manager/includes/rsvp-table.php:261
 msgid "Could not save RSVP."
 msgstr ""
 
@@ -2648,7 +2648,7 @@ msgid "Pending"
 msgstr ""
 
 #: modules/pre-order/includes/admin-orders.php:50
-#: modules/pre-order/includes/order-response.php:185
+#: modules/pre-order/includes/order-response.php:186
 msgid "Confirmed"
 msgstr ""
 
@@ -2696,7 +2696,7 @@ msgid "Orders"
 msgstr ""
 
 #: modules/pre-order/includes/admin-orders.php:211
-#: modules/pre-order/includes/order-response.php:117
+#: modules/pre-order/includes/order-response.php:118
 msgid "Pickup"
 msgstr ""
 
@@ -2718,61 +2718,61 @@ msgstr ""
 msgid "%1$d × %2$s %3$s"
 msgstr ""
 
-#: modules/pre-order/includes/order-response.php:64
+#: modules/pre-order/includes/order-response.php:65
 msgid "We could not find that order"
 msgstr ""
 
-#: modules/pre-order/includes/order-response.php:65
+#: modules/pre-order/includes/order-response.php:66
 msgid "The link may be incomplete, or the order may already have been collected. Please get in touch and we will check."
 msgstr ""
 
-#: modules/pre-order/includes/order-response.php:73
+#: modules/pre-order/includes/order-response.php:74
 msgid "Please open the link from your confirmation again."
 msgstr ""
 
-#: modules/pre-order/includes/order-response.php:83
+#: modules/pre-order/includes/order-response.php:84
 msgid "We could not cancel that"
 msgstr ""
 
-#: modules/pre-order/includes/order-response.php:89
+#: modules/pre-order/includes/order-response.php:90
 msgid "Your pre-order is cancelled"
 msgstr ""
 
-#: modules/pre-order/includes/order-response.php:90
+#: modules/pre-order/includes/order-response.php:91
 msgid "Thank you for letting us know — nothing will be set aside. You are welcome to order again any time."
 msgstr ""
 
 #. translators: %s: customer name.
-#: modules/pre-order/includes/order-response.php:110
+#: modules/pre-order/includes/order-response.php:111
 #, php-format
 msgid "Hello %s — here is your order."
 msgstr ""
 
-#: modules/pre-order/includes/order-response.php:160
+#: modules/pre-order/includes/order-response.php:161
 msgid "Cancel this order"
 msgstr ""
 
-#: modules/pre-order/includes/order-response.php:164
+#: modules/pre-order/includes/order-response.php:165
 msgid "Cancelling early means nothing is picked or set aside for you. There is nothing to pay either way."
 msgstr ""
 
-#: modules/pre-order/includes/order-response.php:168
+#: modules/pre-order/includes/order-response.php:169
 msgid "This order can no longer be cancelled online. Please get in touch if something has changed."
 msgstr ""
 
-#: modules/pre-order/includes/order-response.php:173
+#: modules/pre-order/includes/order-response.php:174
 msgid "Your pre-order"
 msgstr ""
 
-#: modules/pre-order/includes/order-response.php:184
+#: modules/pre-order/includes/order-response.php:185
 msgid "Received — we will confirm shortly"
 msgstr ""
 
-#: modules/pre-order/includes/order-response.php:186
+#: modules/pre-order/includes/order-response.php:187
 msgid "Ready for collection"
 msgstr ""
 
-#: modules/pre-order/includes/order-response.php:187
+#: modules/pre-order/includes/order-response.php:188
 msgid "Collected"
 msgstr ""
 
@@ -4235,7 +4235,7 @@ msgid "Stand Status"
 msgstr ""
 
 #: producerkit.php:112
-#: blocks/availability-board/index.js:196
+#: blocks/availability-board/index.js:198
 msgid "Availability Board"
 msgstr ""
 
@@ -4263,11 +4263,11 @@ msgstr ""
 #: assets/js/editor-product.js:610
 #: blocks/availability-badge/index.js:58
 #: blocks/availability-badge/index.js:70
-#: blocks/availability-board/index.js:157
-#: blocks/event-card/index.js:160
+#: blocks/availability-board/index.js:159
+#: blocks/event-card/index.js:170
 #: blocks/location-info/index.js:112
 #: blocks/preorder-form/index.js:60
-#: blocks/product-card/index.js:209
+#: blocks/product-card/index.js:216
 #: blocks/stand-hours-schedule/index.js:159
 #: blocks/stand-status-banner/index.js:165
 #: blocks/stand-toggle/index.js:97
@@ -4929,81 +4929,81 @@ msgstr ""
 msgid "Available (preview)"
 msgstr ""
 
-#: blocks/availability-board/index.js:119
+#: blocks/availability-board/index.js:121
 msgid "Could not load board data."
 msgstr ""
 
-#: blocks/availability-board/index.js:149
+#: blocks/availability-board/index.js:151
 msgid "— All locations —"
 msgstr ""
 
-#: blocks/availability-board/index.js:199
+#: blocks/availability-board/index.js:201
 msgid "Board data unavailable."
 msgstr ""
 
-#: blocks/availability-board/index.js:253
+#: blocks/availability-board/index.js:255
 msgid "Show:"
 msgstr ""
 
-#: blocks/availability-board/index.js:291
+#: blocks/availability-board/index.js:293
 msgid "Type:"
 msgstr ""
 
 #. translators: %d: number of items shown.
-#: blocks/availability-board/index.js:471
+#: blocks/availability-board/index.js:473
 #, js-format
 msgid "Showing %d items"
 msgstr ""
 
-#: blocks/availability-board/index.js:509
+#: blocks/availability-board/index.js:511
 msgid "Board Settings"
 msgstr ""
 
-#: blocks/availability-board/index.js:513
+#: blocks/availability-board/index.js:515
 #: blocks/stand-status-banner/index.js:486
 msgid "Layout"
 msgstr ""
 
-#: blocks/availability-board/index.js:517
+#: blocks/availability-board/index.js:519
 msgid "Grid"
 msgstr ""
 
-#: blocks/availability-board/index.js:521
+#: blocks/availability-board/index.js:523
 msgid "List"
 msgstr ""
 
-#: blocks/availability-board/index.js:530
+#: blocks/availability-board/index.js:532
 msgid "Location filter"
 msgstr ""
 
-#: blocks/availability-board/index.js:540
-#: blocks/event-list/index.js:585
+#: blocks/availability-board/index.js:542
+#: blocks/event-list/index.js:587
 msgid "Empty state message"
 msgstr ""
 
-#: blocks/availability-board/index.js:550
+#: blocks/availability-board/index.js:552
 msgid "Default Visibility"
 msgstr ""
 
-#: blocks/availability-board/index.js:582
-#: blocks/event-list/index.js:595
+#: blocks/availability-board/index.js:584
+#: blocks/event-list/index.js:597
 #: blocks/stand-status-banner/index.js:482
 msgid "Display Options"
 msgstr ""
 
-#: blocks/availability-board/index.js:586
+#: blocks/availability-board/index.js:588
 msgid "Show filter controls"
 msgstr ""
 
-#: blocks/availability-board/index.js:593
+#: blocks/availability-board/index.js:595
 msgid "Show product images"
 msgstr ""
 
-#: blocks/availability-board/index.js:600
+#: blocks/availability-board/index.js:602
 msgid "Show prices"
 msgstr ""
 
-#: blocks/availability-board/index.js:607
+#: blocks/availability-board/index.js:609
 msgid "Show quantity notes"
 msgstr ""
 
@@ -5039,76 +5039,76 @@ msgstr ""
 msgid "The form appears on the front end. Type and material options come from your producer profile."
 msgstr ""
 
-#: blocks/event-card/index.js:129
+#: blocks/event-card/index.js:139
 msgid "Event not found. It may be unpublished or not yet scheduled."
 msgstr ""
 
-#: blocks/event-card/index.js:181
-#: blocks/event-card/index.js:228
+#: blocks/event-card/index.js:191
+#: blocks/event-card/index.js:238
 msgid "Event Card"
 msgstr ""
 
-#: blocks/event-card/index.js:184
+#: blocks/event-card/index.js:194
 msgid "Select an event"
 msgstr ""
 
-#: blocks/event-card/index.js:231
+#: blocks/event-card/index.js:241
 msgid "Event data unavailable."
 msgstr ""
 
-#: blocks/event-card/index.js:497
+#: blocks/event-card/index.js:507
 msgid "Event Settings"
 msgstr ""
 
-#: blocks/event-card/index.js:501
+#: blocks/event-card/index.js:511
 msgid "Select Event"
 msgstr ""
 
-#: blocks/event-card/index.js:511
+#: blocks/event-card/index.js:521
 msgid "Show image"
 msgstr ""
 
-#: blocks/event-card/index.js:518
+#: blocks/event-card/index.js:528
 msgid "Show RSVP form"
 msgstr ""
 
-#: blocks/event-card/index.js:525
+#: blocks/event-card/index.js:535
 msgid "Show location"
 msgstr ""
 
-#: blocks/event-list/index.js:136
+#: blocks/event-list/index.js:138
 msgid "Could not load event data."
 msgstr ""
 
-#: blocks/event-list/index.js:183
+#: blocks/event-list/index.js:185
 msgid "Event List"
 msgstr ""
 
-#: blocks/event-list/index.js:555
+#: blocks/event-list/index.js:557
 msgid "Event List Settings"
 msgstr ""
 
-#: blocks/event-list/index.js:559
+#: blocks/event-list/index.js:561
 msgid "Events to show"
 msgstr ""
 
-#: blocks/event-list/index.js:568
+#: blocks/event-list/index.js:570
 msgid "Show past events"
 msgstr ""
 
-#: blocks/event-list/index.js:575
+#: blocks/event-list/index.js:577
 msgid "Show event type filters"
 msgstr ""
 
-#: blocks/event-list/index.js:599
+#: blocks/event-list/index.js:601
 msgid "Show event images"
 msgstr ""
 
-#: blocks/event-list/index.js:606
+#: blocks/event-list/index.js:608
 msgid "Show RSVP forms"
 msgstr ""
 
-#: blocks/event-list/index.js:613
+#: blocks/event-list/index.js:615
 msgid "Show location details"
 msgstr ""
 
@@ -5205,40 +5205,40 @@ msgstr ""
 msgid "All products are shown."
 msgstr ""
 
-#: blocks/product-card/index.js:158
+#: blocks/product-card/index.js:165
 msgid "Could not load product data."
 msgstr ""
 
-#: blocks/product-card/index.js:289
-#: blocks/product-card/index.js:336
+#: blocks/product-card/index.js:296
+#: blocks/product-card/index.js:343
 msgid "Product Card"
 msgstr ""
 
-#: blocks/product-card/index.js:292
+#: blocks/product-card/index.js:299
 msgid "Select a product"
 msgstr ""
 
-#: blocks/product-card/index.js:339
+#: blocks/product-card/index.js:346
 msgid "Product data unavailable."
 msgstr ""
 
-#: blocks/product-card/index.js:480
+#: blocks/product-card/index.js:487
 msgid "No availability set"
 msgstr ""
 
-#: blocks/product-card/index.js:544
+#: blocks/product-card/index.js:551
 msgid "Product Settings"
 msgstr ""
 
-#: blocks/product-card/index.js:548
+#: blocks/product-card/index.js:555
 msgid "Select Product"
 msgstr ""
 
-#: blocks/product-card/index.js:558
+#: blocks/product-card/index.js:565
 msgid "Show availability status"
 msgstr ""
 
-#: blocks/product-card/index.js:568
+#: blocks/product-card/index.js:575
 msgid "Show source / grain info"
 msgstr ""
 

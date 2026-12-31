@@ -103,4 +103,27 @@ final class BlockEditorDepsTest extends WP_UnitTestCase {
 			);
 		}
 	}
+
+	/**
+	 * On a site with plain permalinks the REST base already holds a "?", as in
+	 * index.php?rest_route=/producerkit/v1. Adding another turns the rest of
+	 * the address into part of the route, and the preview gets a 404.
+	 * wp.url.addQueryArgs() copes with both.
+	 *
+	 * @dataProvider blocks
+	 */
+	public function test_no_preview_adds_its_own_question_mark_to_the_rest_base( string $block_name ): void {
+		$script = (string) file_get_contents( dirname( __DIR__, 2 ) . '/blocks/' . basename( $block_name ) . '/index.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading a file of the plugin's own.
+
+		if ( ! str_contains( $script, 'getRestBase' ) ) {
+			$this->assertStringNotContainsString( 'restBase', $script );
+			return;
+		}
+
+		$this->assertDoesNotMatchRegularExpression(
+			'/[\'"`][^\'"`\n]*\?[a-z_]+(=[^\'"`\n]*)?[\'"`]/',
+			$script,
+			"{$block_name} builds a query string by hand."
+		);
+	}
 }

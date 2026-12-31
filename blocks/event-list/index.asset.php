@@ -14,5 +14,6 @@ return array(
 		'wp-components',
 		'wp-element',
 		'wp-i18n',
+		'wp-url',
 	),
 );

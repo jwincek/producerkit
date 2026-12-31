@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace ProducerKit\PreOrder\OrderResponse;
 
+use ProducerKit\Core\LocalTime;
 use ProducerKit\Core\TokenPage;
 use ProducerKit\PreOrder\Orders;
 
@@ -119,7 +120,7 @@ function render_order( string $token, array $order ): void {
 			<strong>
 				<?php
 				echo esc_html(
-					wp_date( (string) get_option( 'date_format' ), (int) strtotime( (string) $order['pickup_date'] ) )
+					LocalTime\format( (string) $order['pickup_date'], (string) get_option( 'date_format' ) )
 				);
 				?>
 			</strong>

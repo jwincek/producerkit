@@ -239,11 +239,7 @@ function register_availability_abilities(): void {
 				$product_id  = (int) ( $input['product_id'] ?? 0 );
 				$location_id = (int) ( $input['location_id'] ?? 0 );
 
-				if ( $product_id > 0 ) {
-					$rows = \ProducerKit\Core\Availability\get_current( $product_id, $location_id );
-				} else {
-					$rows = \ProducerKit\Core\Availability\get_all_current();
-				}
+				$rows = \ProducerKit\Core\Availability\get_public( $product_id, $location_id );
 
 				// wpdb returns every column as a string; cast to match the output schema.
 				return array_map(
