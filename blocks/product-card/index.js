@@ -9,12 +9,14 @@
  * @param components
  * @param data
  * @param i18n
+ * @param url
  */
-( function ( blocks, element, blockEditor, components, data, i18n ) {
+( function ( blocks, element, blockEditor, components, data, i18n, url ) {
 	'use strict';
 
 	const el = element.createElement;
 	const __ = i18n.__;
+	const addQueryArgs = url.addQueryArgs;
 	const Fragment = element.Fragment;
 	const useState = element.useState;
 	const useEffect = element.useEffect;
@@ -86,7 +88,10 @@
 					setError( '' );
 
 					const productFetch = fetch(
-						getRestBase() + '/products/' + productId + '?_embed'
+						addQueryArgs(
+							getRestBase() + '/products/' + productId,
+							{ _embed: 1 }
+						)
 					).then( function ( r ) {
 						if ( ! r.ok ) {
 							throw new Error( r.status );
@@ -127,10 +132,12 @@
 								const sourcePromises = sourceIds.map(
 									function ( sid ) {
 										return fetch(
-											getRestBase() +
-												'/sources/' +
-												sid +
-												'?_fields=id,title,meta'
+											addQueryArgs(
+												getRestBase() +
+													'/sources/' +
+													sid,
+												{ _fields: 'id,title,meta' }
+											)
 										)
 											.then( function ( r ) {
 												return r.ok ? r.json() : null;
@@ -585,5 +592,6 @@
 	window.wp.blockEditor,
 	window.wp.components,
 	window.wp.data,
-	window.wp.i18n
+	window.wp.i18n,
+	window.wp.url
 );

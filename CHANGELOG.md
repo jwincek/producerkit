@@ -93,6 +93,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   plugin doesn't store them in. Only published products without a password are
   listed.
 
+- Dates and times are right outside UTC. A pickup on January 15 was shown to a
+  customer in New York as January 14, and doors opening at 6:30 PM were listed
+  as 1:30 PM. The same went for the event time on a guest's RSVP page and in
+  their confirmation email.
+
+- Unpublished things stay unpublished. Anybody counting through IDs could read
+  a draft event in full and the availability of a product that isn't out yet.
+  An event also gave away the name and address of its location when that
+  location was a draft, private or password-protected; it now shows no location
+  until you publish it.
+
+- The first RSVP from each connection came back with the wrong ID, one
+  belonging to an unrelated row in the options table. It now has its own. An
+  RSVP's date is also stored in UTC, not on the database server's clock.
+
+- Asking for availability by location, through the REST API or the "Get Current
+  Availability" ability, returned every location's. It now filters.
+
+- The Product Card, Availability Board, Event List and Event Card previews work
+  in the editor on a site with plain permalinks.
+
+- The availability badge on a product's page has its padding back.
+
+- The empty Fresh Sheet pointed to a "Farm Stand" menu, which is now called
+  ProducerKit.
+
 ## [2.9.1] - 2026-09-30
 
 ### Security

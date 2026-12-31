@@ -354,19 +354,13 @@ function build_event_data( \WP_Post $event ): array {
 	$id = $event->ID;
 
 	// Location.
-	$location_id = (int) get_post_meta( $id, '_pkit_event_location_id', true );
-	$location    = null;
-	if ( $location_id > 0 ) {
-		$loc = get_post( $location_id );
-		if ( $loc ) {
-			$location = [
-				'id'      => $loc->ID,
-				'title'   => $loc->post_title,
-				'address' => get_post_meta( $loc->ID, '_pkit_address', true ),
-				'venmo'   => get_post_meta( $loc->ID, '_pkit_venmo_handle', true ),
-			];
-		}
-	}
+	$loc      = \ProducerKit\Core\Locations\for_event( $id );
+	$location = $loc ? [
+		'id'      => $loc->ID,
+		'title'   => $loc->post_title,
+		'address' => get_post_meta( $loc->ID, '_pkit_address', true ),
+		'venmo'   => get_post_meta( $loc->ID, '_pkit_venmo_handle', true ),
+	] : null;
 
 	// Event type terms.
 	$types      = get_the_terms( $id, 'pkit_event_type' );

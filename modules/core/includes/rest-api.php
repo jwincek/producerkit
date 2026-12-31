@@ -177,16 +177,13 @@ function register_routes(): void {
  * ─────────────────────────────────────────────── */
 
 function get_availability( \WP_REST_Request $request ): \WP_REST_Response {
-	$product  = $request->get_param( 'product' );
-	$location = $request->get_param( 'location' );
-
-	if ( $product > 0 ) {
-		$rows = Availability\get_current( $product, $location );
-	} else {
-		$rows = Availability\get_all_current();
-	}
-
-	return new \WP_REST_Response( $rows, 200 );
+	return new \WP_REST_Response(
+		Availability\get_public(
+			(int) $request->get_param( 'product' ),
+			(int) $request->get_param( 'location' )
+		),
+		200
+	);
 }
 
 function upsert_availability( \WP_REST_Request $request ): \WP_REST_Response {
@@ -239,29 +236,28 @@ function get_product_sources( \WP_REST_Request $request ): \WP_REST_Response {
 }
 
 function get_event_details( \WP_REST_Request $request ): \WP_REST_Response {
-	$event_id = $request->get_param( 'id' );
+	$event_id = (int) $request->get_param( 'id' );
 	$event    = get_post( $event_id );
 
-	if ( ! $event || $event->post_type !== 'pkit_event' ) {
+	// An unpublished event gets the same answer as an ID that was never used.
+	if ( ! $event
+		|| 'pkit_event' !== $event->post_type
+		|| 'publish' !== $event->post_status
+		|| '' !== (string) $event->post_password
+	) {
 		return new \WP_REST_Response( [ 'message' => 'Event not found.' ], 404 );
 	}
 
-	$location_id = (int) get_post_meta( $event_id, '_pkit_event_location_id', true );
 	$product_ids = get_post_meta( $event_id, '_pkit_featured_product_ids', true ) ?: [];
 
-	$location = null;
-	if ( $location_id > 0 ) {
-		$loc_post = get_post( $location_id );
-		if ( $loc_post ) {
-			$location = [
-				'id'      => $loc_post->ID,
-				'title'   => $loc_post->post_title,
-				'address' => get_post_meta( $loc_post->ID, '_pkit_address', true ),
-				'type'    => get_post_meta( $loc_post->ID, '_pkit_location_type', true ),
-				'venmo'   => get_post_meta( $loc_post->ID, '_pkit_venmo_handle', true ),
-			];
-		}
-	}
+	$loc_post = \ProducerKit\Core\Locations\for_event( $event_id );
+	$location = $loc_post ? [
+		'id'      => $loc_post->ID,
+		'title'   => $loc_post->post_title,
+		'address' => get_post_meta( $loc_post->ID, '_pkit_address', true ),
+		'type'    => get_post_meta( $loc_post->ID, '_pkit_location_type', true ),
+		'venmo'   => get_post_meta( $loc_post->ID, '_pkit_venmo_handle', true ),
+	] : null;
 
 	$products = [];
 	if ( ! empty( $product_ids ) ) {

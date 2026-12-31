@@ -150,9 +150,9 @@ add_action(
 
 		if ( '' !== $start ) {
 			$body .= '<p>' . esc_html(
-				wp_date(
-					(string) get_option( 'date_format' ) . ', ' . (string) get_option( 'time_format' ),
-					(int) strtotime( $start )
+				\ProducerKit\Core\LocalTime\format(
+					$start,
+					(string) get_option( 'date_format' ) . ', ' . (string) get_option( 'time_format' )
 				)
 			) . '</p>';
 		}

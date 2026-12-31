@@ -18,6 +18,8 @@ require_once __DIR__ . '/includes/meta-fields.php';
 require_once __DIR__ . '/includes/deposits.php';
 require_once __DIR__ . '/includes/meta-labels.php';
 require_once __DIR__ . '/includes/csv.php';
+require_once __DIR__ . '/includes/local-time.php';
+require_once __DIR__ . '/includes/locations.php';
 require_once __DIR__ . '/includes/sources.php';
 require_once __DIR__ . '/includes/producers.php';
 require_once __DIR__ . '/includes/requests.php';

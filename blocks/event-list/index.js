@@ -5,12 +5,14 @@
  * @param blockEditor
  * @param components
  * @param i18n
+ * @param url
  */
-( function ( blocks, element, blockEditor, components, i18n ) {
+( function ( blocks, element, blockEditor, components, i18n, url ) {
 	'use strict';
 
 	const el = element.createElement;
 	const __ = i18n.__;
+	const addQueryArgs = url.addQueryArgs;
 	const Fragment = element.Fragment;
 	const useState = element.useState;
 	const useEffect = element.useEffect;
@@ -101,9 +103,9 @@
 					setError( '' );
 					const fetches = [
 						fetch(
-							getRestBase() +
-								'/events/upcoming?per_page=' +
-								perPage
+							addQueryArgs( getRestBase() + '/events/upcoming', {
+								per_page: perPage,
+							} )
 						).then( function ( r ) {
 							if ( ! r.ok ) {
 								throw new Error( r.status );
@@ -114,9 +116,9 @@
 					if ( showPastEvents ) {
 						fetches.push(
 							fetch(
-								getRestBase() +
-									'/events/past?per_page=' +
-									perPage
+								addQueryArgs( getRestBase() + '/events/past', {
+									per_page: perPage,
+								} )
 							).then( function ( r ) {
 								if ( ! r.ok ) {
 									throw new Error( r.status );
@@ -626,5 +628,6 @@
 	window.wp.element,
 	window.wp.blockEditor,
 	window.wp.components,
-	window.wp.i18n
+	window.wp.i18n,
+	window.wp.url
 );

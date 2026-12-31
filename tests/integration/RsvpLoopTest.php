@@ -109,6 +109,28 @@ final class RsvpLoopTest extends WP_UnitTestCase {
 		remove_filter( 'pkit_notify_rsvp_confirmation', '__return_false' );
 	}
 
+	/**
+	 * Saving the rate limit writes to the options table, and the ID was read
+	 * after that. So the first booking from a connection came back carrying an
+	 * option's ID: a number for nobody's booking, or somebody else's.
+	 */
+	public function test_a_booking_comes_back_with_its_own_id(): void {
+		$event = $this->an_event();
+
+		foreach ( [ 'Jimmy', 'Dana' ] as $name ) {
+			$rsvp  = RSVP\add_rsvp(
+				[
+					'event_id' => $event,
+					'name'     => $name,
+				]
+			);
+			$found = RSVP\find_by_id( (int) $rsvp['id'] );
+
+			$this->assertNotNull( $found, "{$name}'s booking cannot be found by the ID it was given." );
+			$this->assertSame( $name, $found['name'] );
+		}
+	}
+
 	/* ── The token resolves ───────────────────────────────────── */
 
 	public function test_a_token_resolves_to_its_booking(): void {

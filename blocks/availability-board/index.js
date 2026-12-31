@@ -6,12 +6,14 @@
  * @param components
  * @param data
  * @param i18n
+ * @param url
  */
-( function ( blocks, element, blockEditor, components, data, i18n ) {
+( function ( blocks, element, blockEditor, components, data, i18n, url ) {
 	'use strict';
 
 	const el = element.createElement;
 	const __ = i18n.__;
+	const addQueryArgs = url.addQueryArgs;
 	const sprintf = i18n.sprintf;
 	const Fragment = element.Fragment;
 	const useState = element.useState;
@@ -97,11 +99,11 @@
 				function () {
 					setLoading( true );
 					setError( '' );
-					let url = getRestBase() + '/board';
-					if ( locationId ) {
-						url += '?location=' + locationId;
-					}
-					fetch( url )
+					fetch(
+						addQueryArgs( getRestBase() + '/board', {
+							location: locationId || undefined,
+						} )
+					)
 						.then( function ( r ) {
 							if ( ! r.ok ) {
 								throw new Error(
@@ -621,5 +623,6 @@
 	window.wp.blockEditor,
 	window.wp.components,
 	window.wp.data,
-	window.wp.i18n
+	window.wp.i18n,
+	window.wp.url
 );
