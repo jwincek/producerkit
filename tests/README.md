@@ -1,6 +1,6 @@
 # Tests
 
-Two suites, mirroring the plugin's module layout:
+Three suites, the first two mirroring the plugin's module layout:
 
 - **Unit** (`composer test:unit`) — pure helpers (price parsing, schema
   mapping, payment URL building) with WP-function stubs. No database,
@@ -11,7 +11,17 @@ Two suites, mirroring the plugin's module layout:
   pre-orders, pickup dates, harvest list, structured data). Each test
   runs in a rolled-back transaction, so nothing leaks between tests.
 
-`composer test` runs both.
+- **WooCommerce** (`composer test:wc`) — payments, stock, tax, editions and
+  the print list against the real WooCommerce. The integration suite uses a
+  stand-in for it (`woocommerce-stand-in.php`), which needs no download but
+  only knows what it was told. Runs twice: with orders in WooCommerce's own
+  tables, then as posts.
+
+`composer test` runs the first two. CI runs all three, on the oldest and the
+newest versions the plugin supports.
+
+Put a test of this plugin's own rules in the integration suite. Put it in
+`tests/wc` when it depends on how WooCommerce behaves.
 
 ## One-time setup
 
@@ -23,6 +33,15 @@ bash bin/install-wp-tests.sh wordpress_test <db-user> <db-pass> <db-host> <wp-ve
 The test library installs to `$TMPDIR/wordpress-tests-lib` (override
 with `WP_TESTS_DIR`) and is wiped on reboot — rerun the install script
 if the integration suite reports "WordPress test library not found".
+
+The WooCommerce suite also needs WooCommerce in that throwaway core:
+
+```sh
+bash bin/install-woocommerce.sh <wc-version>
+```
+
+Or point `WC_PLUGIN_DIR` at a copy you already have; it is only read. A
+WooCommerce from before PHP 8.3 fails its own way on a newer PHP.
 
 **Local by Flywheel:** MySQL listens on a per-site socket, not
 localhost. Find it and pass it as the host:

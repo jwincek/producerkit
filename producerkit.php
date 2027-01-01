@@ -7,7 +7,7 @@
  * Requires at least: 6.9
  * Requires PHP:      8.1
  * WC requires at least: 8.2
- * WC tested up to:   11.1
+ * WC tested up to:   11.4
  * Author:            Jerome Wincek
  * Author URI:        https://github.com/jwincek
  * License:           GPL-2.0-or-later
