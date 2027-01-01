@@ -70,8 +70,8 @@ function product_for_commission( int $commission_id ): int|\WP_Error {
 	$product->set_sold_individually( true );
 	$product->set_virtual( false );
 	$product->set_stock_status( 'instock' );
-	// The order's own line says so too. This is for WooCommerce's Recalculate
-	// button, which forgets what the line said and asks the product.
+	// The order's own line says so too. This is for a line the maker adds by
+	// hand, which WooCommerce taxes the way the product says.
 	$product->set_tax_status( Commissions\charges_tax( $commission ) ? 'taxable' : 'none' );
 	// Deliberately not the customer's description: it is their words about a
 	// private commission, and a product post is the wrong place to keep them.

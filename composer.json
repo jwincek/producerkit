@@ -41,6 +41,12 @@
             "@test:integration"
         ],
         "test:unit": "phpunit",
-        "test:integration": "phpunit -c phpunit-integration.xml.dist"
+        "test:integration": "phpunit -c phpunit-integration.xml.dist",
+        "test:wc": [
+            "@putenv PKIT_ORDERS=tables",
+            "phpunit -c phpunit-wc.xml.dist",
+            "@putenv PKIT_ORDERS=posts",
+            "phpunit -c phpunit-wc.xml.dist"
+        ]
     }
 }

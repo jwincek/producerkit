@@ -30,9 +30,25 @@ jobs:
       - name: Run PHPCS
         run: composer lint
 
+  # On the oldest versions the plugin says it works on, and on the newest.
+  #
+  # Names here and in the next job leave out the versions. Branch protection
+  # knows a check by its name, so a name that moved with them would leave every
+  # pull request waiting for a check that no longer exists.
   tests:
-    name: PHPUnit
+    name: PHPUnit${{ matrix.also }}
     runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - also: ''
+            wp: '6.9'
+            php: '8.1'
+          - also: ' (newest WordPress)'
+            wp: '7.2'
+            php: '8.4'
 
     services:
       mysql:
@@ -54,7 +70,7 @@ jobs:
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.1'
+          php-version: ${{ matrix.php }}
           tools: composer
           extensions: mysqli
 
@@ -69,10 +85,69 @@ jobs:
       # An explicit version, not "latest": the test library comes from the
       # wordpress-develop repository, where "latest" is not a tag.
       - name: Install the WordPress test library
-        run: bin/install-wp-tests.sh wordpress_test root root 127.0.0.1:3306 7.0.2
+        run: bin/install-wp-tests.sh wordpress_test root root 127.0.0.1:3306 ${{ matrix.wp }}
 
       - name: Integration suite
         run: composer test:integration
+
+  # The suite above uses a stand-in for WooCommerce, which only knows what it
+  # was told. This one takes real orders through the real thing, with orders
+  # kept in WooCommerce's own tables and then as posts.
+  #
+  # Keep the versions in step with "WC requires at least" and "WC tested up to"
+  # in producerkit.php.
+  woocommerce:
+    name: WooCommerce (${{ matrix.which }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - which: oldest
+            wp: '6.9'
+            wc: '8.2.5'
+            php: '8.1'
+          - which: newest
+            wp: '7.2'
+            wc: '11.4.2'
+            php: '8.4'
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer
+          extensions: mysqli
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Install the WordPress test library
+        run: bin/install-wp-tests.sh wordpress_test root root 127.0.0.1:3306 ${{ matrix.wp }}
+
+      - name: Install WooCommerce
+        run: bin/install-woocommerce.sh ${{ matrix.wc }}
+
+      - name: WooCommerce suite
+        run: composer test:wc
 
   validate-config:
     name: Contract Validator
