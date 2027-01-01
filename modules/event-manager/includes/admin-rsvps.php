@@ -21,6 +21,8 @@ namespace ProducerKit\EventManager\Admin;
 
 use ProducerKit\EventManager\RSVP;
 
+use function ProducerKit\Core\AdminColumns\sorted_by;
+
 defined( 'ABSPATH' ) || exit;
 
 const PAGE_SLUG = 'producerkit-rsvps';
@@ -40,7 +42,7 @@ function register_page(): void {
 }
 
 /**
- * Events that have RSVPs enabled, newest first, for the picker.
+ * Events that have RSVPs enabled, latest first, for the picker.
  *
  * @return \WP_Post[]
  */
@@ -52,15 +54,7 @@ function rsvp_events(): array {
 			'posts_per_page' => 100,
 			'meta_key'       => '_pkit_rsvp_enabled',
 			'meta_value'     => '1',
-			'orderby'        => 'meta_value',
-			'meta_query'     => [
-				[
-					'key'     => '_pkit_start_datetime',
-					'compare' => 'EXISTS',
-				],
-			],
-			'order'          => 'DESC',
-		]
+		] + sorted_by( '_pkit_start_datetime', 'DESC' )
 	);
 }
 

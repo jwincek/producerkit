@@ -26,6 +26,14 @@ final class StructuredDataHelpersTest extends TestCase {
 			'empty'               => [ '', null ],
 			'no digits'           => [ 'market price', null ],
 			'first number wins'   => [ '$3.25 ea / $12 flat', '3.25' ],
+			'thousands'           => [ '$1,200', '1200.00' ],
+			'thousands and cents' => [ '$12,500.50 framed', '12500.50' ],
+			'decimal comma'       => [ '12,50 €', '12.50' ],
+			'both, in Europe'     => [ '1.200,00 €', '1200.00' ],
+			'cents alone'         => [ '$.50', '0.50' ],
+			'a number of things'  => [ '2 for $5', '5.00' ],
+			'a list'              => [ '$5, $6 or $7', '5.00' ],
+			'a range'             => [ '$40–$95', '40.00' ],
 		];
 	}
 

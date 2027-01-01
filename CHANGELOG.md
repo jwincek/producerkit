@@ -33,6 +33,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Switch block say so. The block used to announce that the place was closed
   instead.
 - A location saved without choosing its type gets its button in the top bar.
+- **Every event is on the Events list.** The list sorts by date, and left out
+  any event without one, so a draft begun with only a title couldn't be found
+  again. They now come first. Products without a price and locations without a
+  type no longer vanish when you sort by those columns either.
+- The RSVPs screen lists events latest first, as it was meant to, and includes
+  those without a date.
+- **Products sort by price, not by spelling.** "$120" came before "$45". The
+  column now goes by what each price comes to, and by the shop's price for a
+  product sold there, which is the one it shows.
+- **Search engines are told the right price for a product over $999.** "$1,200"
+  was described as $1.00, "2 for $5" as $2.00 and "$.50" as $50.00. What
+  customers saw and paid was always right.
 - **Every screen agrees on whether a place is open.** A location's own page,
   the list of locations, the dashboard and the `list-locations` ability looked
   only at the switch. For a place that opens by its schedule, they said
@@ -80,6 +92,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tested with WooCommerce 11.4 and PHP 8.6. Every change is now checked
   against the real WooCommerce, versions 8.2 and 11.4, on WordPress 6.9 and
   7.2, and on PHP 8.1 and 8.6.
+
+### Removed
+
+- `PATCH /locations/{id}/toggle`. It opened or closed a place without saving
+  the time or a message, or telling anyone. Use `/locations/{id}/status`.
 
 ## [2.12.0] - 2027-01-01
 

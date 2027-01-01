@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2027-01-01T20:29:30+00:00\n"
+"POT-Creation-Date: 2027-01-01T20:59:48+00:00\n"
 "Project-Id-Version: ProducerKit 2.12.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -125,7 +125,7 @@ msgstr ""
 #: blocks/availability-board/render.php:289
 #: includes/admin-dashboard.php:304
 #: modules/availability-board/includes/admin-quick-entry.php:116
-#: modules/core/includes/admin-columns.php:272
+#: modules/core/includes/admin-columns.php:344
 #: modules/core/includes/single-content.php:154
 #: modules/core/includes/single-content.php:347
 #: modules/core/includes/single-content.php:506
@@ -200,7 +200,7 @@ msgid "Your name"
 msgstr ""
 
 #: blocks/commission-form/render.php:125
-#: modules/event-manager/includes/admin-rsvps.php:134
+#: modules/event-manager/includes/admin-rsvps.php:128
 #: modules/event-manager/includes/render-helpers.php:213
 #: assets/js/editor-block-controls.js:374
 #: blocks/commission-form/index.js:36
@@ -506,7 +506,7 @@ msgid "Limited"
 msgstr ""
 
 #: blocks/preorder-form/render.php:137
-#: modules/event-manager/includes/admin-rsvps.php:132
+#: modules/event-manager/includes/admin-rsvps.php:126
 #: blocks/commission-form/index.js:35
 msgid "Name"
 msgstr ""
@@ -647,7 +647,7 @@ msgstr ""
 
 #: includes/admin-dashboard.php:228
 #: modules/availability-board/includes/admin-quick-entry.php:25
-#: modules/core/includes/admin-columns.php:35
+#: modules/core/includes/admin-columns.php:150
 #: modules/core/includes/product-fields.php:48
 #: modules/core/includes/single-content.php:217
 msgid "Availability"
@@ -683,7 +683,7 @@ msgstr ""
 #: includes/default-pages.php:686
 #: modules/availability-board/includes/admin-quick-entry.php:117
 #: modules/commissions/includes/admin-commissions.php:189
-#: modules/core/includes/admin-columns.php:273
+#: modules/core/includes/admin-columns.php:345
 #: modules/core/includes/single-content.php:337
 #: modules/pre-order/includes/admin-orders.php:290
 #: modules/pre-order/includes/order-response.php:139
@@ -1047,7 +1047,7 @@ msgstr ""
 
 #: includes/guide.php:50
 #: modules/core/includes/post-types.php:281
-#: modules/event-manager/includes/admin-rsvps.php:95
+#: modules/event-manager/includes/admin-rsvps.php:89
 #: modules/event-manager/includes/rsvp-response.php:107
 #: assets/js/editor-block-controls.js:52
 msgid "Event"
@@ -1524,7 +1524,7 @@ msgid "Quote"
 msgstr ""
 
 #: modules/commissions/includes/admin-commissions.php:191
-#: modules/event-manager/includes/admin-rsvps.php:137
+#: modules/event-manager/includes/admin-rsvps.php:131
 #: modules/pre-order/includes/admin-orders.php:291
 #: modules/woocommerce/includes/admin-make-list.php:248
 msgid "Actions"
@@ -1794,7 +1794,7 @@ msgstr[1] ""
 #: modules/commissions/includes/rest-extensions.php:258
 #: modules/commissions/includes/rest-extensions.php:362
 #: modules/woocommerce/includes/checkout.php:42
-#: modules/woocommerce/includes/checkout.php:486
+#: modules/woocommerce/includes/checkout.php:483
 #: modules/woocommerce/includes/commission-payments.php:245
 msgid "Commission not found."
 msgstr ""
@@ -1980,7 +1980,7 @@ msgid "Hello %s,"
 msgstr ""
 
 #: modules/commissions/includes/quote-response.php:205
-#: modules/core/includes/admin-columns.php:34
+#: modules/core/includes/admin-columns.php:149
 #: modules/core/includes/product-fields.php:47
 #: modules/core/includes/single-content.php:114
 #: modules/notifications/includes/commission-notifications.php:110
@@ -2183,11 +2183,11 @@ msgstr ""
 msgid "Retrieve all published sales locations with address, type, hours, and open/closed status."
 msgstr ""
 
-#: modules/core/includes/admin-columns.php:134
+#: modules/core/includes/admin-columns.php:236
 msgid "Event Date"
 msgstr ""
 
-#: modules/core/includes/admin-columns.php:135
+#: modules/core/includes/admin-columns.php:237
 #: modules/core/includes/meta-labels.php:49
 #: modules/core/includes/post-types.php:243
 #: modules/core/includes/single-content.php:515
@@ -2200,18 +2200,18 @@ msgstr ""
 msgid "Location"
 msgstr ""
 
-#: modules/core/includes/admin-columns.php:136
-#: modules/event-manager/includes/admin-rsvps.php:34
-#: modules/event-manager/includes/admin-rsvps.php:35
-#: modules/event-manager/includes/admin-rsvps.php:81
+#: modules/core/includes/admin-columns.php:238
+#: modules/event-manager/includes/admin-rsvps.php:36
+#: modules/event-manager/includes/admin-rsvps.php:37
+#: modules/event-manager/includes/admin-rsvps.php:75
 msgid "RSVPs"
 msgstr ""
 
-#: modules/core/includes/admin-columns.php:159
+#: modules/core/includes/admin-columns.php:261
 msgid "Past"
 msgstr ""
 
-#: modules/core/includes/admin-columns.php:274
+#: modules/core/includes/admin-columns.php:346
 #: modules/core/includes/single-content.php:354
 #: assets/js/editor-location.js:73
 msgid "Address"
@@ -2808,7 +2808,7 @@ msgid "This isn't a backup. It leaves out each product's full description, the d
 msgstr ""
 
 #: modules/core/includes/product-import-export.php:505
-#: modules/event-manager/includes/admin-rsvps.php:108
+#: modules/event-manager/includes/admin-rsvps.php:102
 msgid "Download CSV"
 msgstr ""
 
@@ -3053,56 +3053,56 @@ msgstr ""
 msgid "Could not cancel that booking."
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:69
+#: modules/event-manager/includes/admin-rsvps.php:63
 msgid "You do not have permission to view RSVPs."
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:85
+#: modules/event-manager/includes/admin-rsvps.php:79
 msgid "No events have RSVPs turned on yet. Edit an event and enable RSVPs to start taking bookings."
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:103
+#: modules/event-manager/includes/admin-rsvps.php:97
 #: modules/producer-profiles/profiles/musician.php:30
 msgid "Show"
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:117
+#: modules/event-manager/includes/admin-rsvps.php:111
 msgid "Full"
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:126
+#: modules/event-manager/includes/admin-rsvps.php:120
 msgid "Nobody has RSVP'd to this event yet."
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:133
+#: modules/event-manager/includes/admin-rsvps.php:127
 msgid "Party"
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:135
+#: modules/event-manager/includes/admin-rsvps.php:129
 msgid "Note"
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:136
+#: modules/event-manager/includes/admin-rsvps.php:130
 msgid "Booked"
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:163
+#: modules/event-manager/includes/admin-rsvps.php:157
 msgid "Cancel"
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:186
+#: modules/event-manager/includes/admin-rsvps.php:180
 msgid "Cancel this RSVP? Their place goes back into the count."
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:187
+#: modules/event-manager/includes/admin-rsvps.php:181
 msgid "Cancelling…"
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:188
+#: modules/event-manager/includes/admin-rsvps.php:182
 msgid "Could not cancel that."
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:230
+#: modules/event-manager/includes/admin-rsvps.php:224
 msgid "You do not have permission to export RSVPs."
 msgstr ""
 
@@ -5657,8 +5657,8 @@ msgid "This commission has no quoted price to charge."
 msgstr ""
 
 #: modules/woocommerce/includes/checkout.php:59
-#: modules/woocommerce/includes/checkout.php:354
-#: modules/woocommerce/includes/checkout.php:743
+#: modules/woocommerce/includes/checkout.php:351
+#: modules/woocommerce/includes/checkout.php:740
 msgid "WooCommerce is not available."
 msgstr ""
 
@@ -5680,76 +5680,76 @@ msgid "%1$s for %2$s"
 msgstr ""
 
 #. translators: %s: product name.
-#: modules/woocommerce/includes/checkout.php:223
+#: modules/woocommerce/includes/checkout.php:220
 #, php-format
 msgid "“%s” does not have one clear price, so it could not be paid for online. Give it a price like “4.00”."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:257
+#: modules/woocommerce/includes/checkout.php:254
 msgid "That order has no items to charge for."
 msgstr ""
 
 #. translators: 1: product name, 2: full line amount.
-#: modules/woocommerce/includes/checkout.php:285
+#: modules/woocommerce/includes/checkout.php:282
 #, php-format
 msgid "Deposit — %1$s (of %2$s)"
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:405
+#: modules/woocommerce/includes/checkout.php:402
 msgid "Nothing on this order is payable up front, so no payment is needed."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:416
+#: modules/woocommerce/includes/checkout.php:413
 msgid "Awaiting payment for a ProducerKit request."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:449
+#: modules/woocommerce/includes/checkout.php:446
 msgid "This has already been paid, or the payment is on its way."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:457
+#: modules/woocommerce/includes/checkout.php:454
 msgid "Could not save the payment link. Please reload and try again."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:543
+#: modules/woocommerce/includes/checkout.php:540
 msgid "WooCommerce has no online payment method switched on."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:576
+#: modules/woocommerce/includes/checkout.php:573
 msgid "That pre-order does not exist."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:734
+#: modules/woocommerce/includes/checkout.php:731
 msgid "There is no balance outstanding on this."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:768
+#: modules/woocommerce/includes/checkout.php:765
 msgid "Awaiting the balance on a ProducerKit request."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:798
+#: modules/woocommerce/includes/checkout.php:795
 msgid "Balance due at pickup"
 msgstr ""
 
 #. translators: 1: product name, 2: full line amount.
-#: modules/woocommerce/includes/checkout.php:821
+#: modules/woocommerce/includes/checkout.php:818
 #, php-format
 msgid "Balance — %1$s (of %2$s)"
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:867
+#: modules/woocommerce/includes/checkout.php:864
 msgid "There is nothing outstanding on this."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:871
+#: modules/woocommerce/includes/checkout.php:868
 msgid "That has already been paid."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:879
+#: modules/woocommerce/includes/checkout.php:876
 msgid "Could not record that payment. Please reload and try again."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:888
+#: modules/woocommerce/includes/checkout.php:885
 msgid "Paid in person instead."
 msgstr ""
 

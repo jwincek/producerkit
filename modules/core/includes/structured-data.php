@@ -55,15 +55,26 @@ function print_json_ld(): void {
  * Extract a numeric amount from the free-text display price
  * ("$5/loaf" → 5.00). Returns null when there's nothing parseable or
  * the price is donation-style.
+ *
+ * The number after a currency sign is the price, so "2 for $5" is 5.00.
+ * Without a sign it is the first one. Good enough to describe and to sort by,
+ * not to charge: that is chargeable_price() in the WooCommerce module.
  */
 function parse_price( string $display_price ): ?string {
 	if ( $display_price === '' || stripos( $display_price, 'donation' ) !== false ) {
 		return null;
 	}
-	if ( ! preg_match( '/(\d+(?:\.\d{1,2})?)/', $display_price, $m ) ) {
+	if ( ! preg_match( '/\p{Sc}\s*(\.?\d[\d.,]*)/u', $display_price, $m ) && ! preg_match( '/(\.?\d[\d.,]*)/', $display_price, $m ) ) {
 		return null;
 	}
-	return number_format( (float) $m[1], 2, '.', '' );
+
+	// One or two digits after the last point or comma are cents. Any other
+	// point or comma is between thousands: "1,200.00" and "1.200,00" agree.
+	$number = rtrim( $m[1], '.,' );
+	$cents  = preg_match( '/[.,](\d{1,2})$/', $number, $c ) ? $c[1] : '';
+	$whole  = preg_replace( '/\D/', '', '' === $cents ? $number : substr( $number, 0, -strlen( $c[0] ) ) );
+
+	return number_format( (float) "{$whole}.{$cents}", 2, '.', '' );
 }
 
 /**

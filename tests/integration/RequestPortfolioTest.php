@@ -54,7 +54,7 @@ final class RequestPortfolioTest extends WP_UnitTestCase {
 			Store\table_name(),
 			[
 				'status'       => $status,
-				'quoted_price' => 300,
+				'quoted_price' => 314159,
 				'scope'        => 'Three sketches, then one logo.',
 				'maker_note'   => 'Lovely to meet you, Dana.',
 			],
@@ -104,7 +104,8 @@ final class RequestPortfolioTest extends WP_UnitTestCase {
 			]
 		);
 
-		foreach ( [ 'Dana', 'Rivers', 'dana@', '555', 'cafe', 'logo', 'sketches', '300' ] as $theirs ) {
+		// Whole numbers, and long ones: "555" was also the work's own ID once.
+		foreach ( [ 'Dana', 'Rivers', 'dana@', '555-0100', 'cafe', 'logo', 'sketches', '314159' ] as $theirs ) {
 			$this->assertStringNotContainsStringIgnoringCase( $theirs, $work );
 		}
 		$this->assertSame( '', get_post( $id )->post_content );
