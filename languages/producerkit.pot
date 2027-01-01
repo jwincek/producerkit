@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2027-01-01T16:49:05+00:00\n"
+"POT-Creation-Date: 2027-01-01T18:17:23+00:00\n"
 "Project-Id-Version: ProducerKit 2.12.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -1809,8 +1809,8 @@ msgstr[1] ""
 #: modules/commissions/includes/rest-extensions.php:258
 #: modules/commissions/includes/rest-extensions.php:362
 #: modules/woocommerce/includes/checkout.php:42
-#: modules/woocommerce/includes/checkout.php:458
-#: modules/woocommerce/includes/commission-payments.php:241
+#: modules/woocommerce/includes/checkout.php:486
+#: modules/woocommerce/includes/commission-payments.php:245
 msgid "Commission not found."
 msgstr ""
 
@@ -5634,129 +5634,118 @@ msgstr ""
 msgid "This commission has no quoted price to charge."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:60
-#: modules/woocommerce/includes/checkout.php:345
-#: modules/woocommerce/includes/checkout.php:713
+#: modules/woocommerce/includes/checkout.php:59
+#: modules/woocommerce/includes/checkout.php:354
+#: modules/woocommerce/includes/checkout.php:743
 msgid "WooCommerce is not available."
 msgstr ""
 
 #. translators: 1: this trade's word for a commission, 2: request id.
-#: modules/woocommerce/includes/checkout.php:83
+#: modules/woocommerce/includes/checkout.php:82
 #, php-format
 msgid "%1$s #%2$d — agreed at the quoted price."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:91
+#: modules/woocommerce/includes/checkout.php:90
+#: modules/woocommerce/includes/checkout.php:99
 msgid "Could not create the product."
 msgstr ""
 
 #. translators: 1: this trade's word for a commission, 2: customer name.
-#: modules/woocommerce/includes/checkout.php:106
+#: modules/woocommerce/includes/checkout.php:113
 #, php-format
 msgid "%1$s for %2$s"
 msgstr ""
 
 #. translators: %s: product name.
-#: modules/woocommerce/includes/checkout.php:216
+#: modules/woocommerce/includes/checkout.php:223
 #, php-format
 msgid "“%s” does not have one clear price, so it could not be paid for online. Give it a price like “4.00”."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:250
+#: modules/woocommerce/includes/checkout.php:257
 msgid "That order has no items to charge for."
 msgstr ""
 
 #. translators: 1: product name, 2: full line amount.
-#: modules/woocommerce/includes/checkout.php:278
+#: modules/woocommerce/includes/checkout.php:285
 #, php-format
 msgid "Deposit — %1$s (of %2$s)"
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:390
+#: modules/woocommerce/includes/checkout.php:405
 msgid "Nothing on this order is payable up front, so no payment is needed."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:401
+#: modules/woocommerce/includes/checkout.php:416
 msgid "Awaiting payment for a ProducerKit request."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:417
-msgid "Could not link this order to its ProducerKit request."
+#: modules/woocommerce/includes/checkout.php:449
+msgid "This has already been paid, or the payment is on its way."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:422
-msgid "Could not link the order to this request, so it was cancelled rather than left unpayable. Please try again."
+#: modules/woocommerce/includes/checkout.php:457
+msgid "Could not save the payment link. Please reload and try again."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:516
+#: modules/woocommerce/includes/checkout.php:543
 msgid "WooCommerce has no online payment method switched on."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:549
+#: modules/woocommerce/includes/checkout.php:576
 msgid "That pre-order does not exist."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:698
+#: modules/woocommerce/includes/checkout.php:734
 msgid "There is no balance outstanding on this."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:702
-msgid "The balance on this has already been paid, or is on its way."
-msgstr ""
-
-#: modules/woocommerce/includes/checkout.php:738
+#: modules/woocommerce/includes/checkout.php:768
 msgid "Awaiting the balance on a ProducerKit request."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:746
-msgid "Could not link this balance order to its request."
-msgstr ""
-
-#: modules/woocommerce/includes/checkout.php:751
-msgid "Could not link the balance order to this request, so it was cancelled rather than left unpayable. Please try again."
-msgstr ""
-
-#: modules/woocommerce/includes/checkout.php:779
+#: modules/woocommerce/includes/checkout.php:798
 msgid "Balance due at pickup"
 msgstr ""
 
 #. translators: 1: product name, 2: full line amount.
-#: modules/woocommerce/includes/checkout.php:802
+#: modules/woocommerce/includes/checkout.php:821
 #, php-format
 msgid "Balance — %1$s (of %2$s)"
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:848
+#: modules/woocommerce/includes/checkout.php:867
 msgid "There is nothing outstanding on this."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:852
+#: modules/woocommerce/includes/checkout.php:871
 msgid "That has already been paid."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:860
+#: modules/woocommerce/includes/checkout.php:879
 msgid "Could not record that payment. Please reload and try again."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:864
+#: modules/woocommerce/includes/checkout.php:888
 msgid "Paid in person instead."
 msgstr ""
 
-#: modules/woocommerce/includes/commission-payments.php:137
+#: modules/woocommerce/includes/commission-payments.php:141
 msgid "The piece was finished first, so the full price is due instead."
 msgstr ""
 
-#: modules/woocommerce/includes/commission-payments.php:147
+#: modules/woocommerce/includes/commission-payments.php:151
 msgid "The request was cancelled."
 msgstr ""
 
 #. translators: %d: order number.
-#: modules/woocommerce/includes/commission-payments.php:178
+#: modules/woocommerce/includes/commission-payments.php:182
 #, php-format
 msgid "The rest was paid with order %d, which is the one to finish when the piece is sent."
 msgstr ""
 
-#: modules/woocommerce/includes/commission-payments.php:257
+#: modules/woocommerce/includes/commission-payments.php:261
 #: modules/woocommerce/includes/preorder-payments.php:333
 msgid "Payment recorded."
 msgstr ""

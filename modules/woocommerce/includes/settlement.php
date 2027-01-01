@@ -189,31 +189,80 @@ function table_for( string $type ): ?string {
 }
 
 /**
- * Mark a request as settling through WooCommerce, against an order.
+ * Make an order the one that settles a request.
  *
- * @param string $type       'preorder' or 'commission'.
- * @param int    $id         Request id.
- * @param int    $order_id   WooCommerce order id.
- * @param int    $product_id Generated product, when there is one.
+ * Not once the request is finished: nothing is "up front" any more by then.
+ *
+ * @param string $type     'preorder' or 'commission'.
+ * @param int    $id       Request id.
+ * @param int    $order_id WooCommerce order id.
+ * @param int    $replaces The order it had when the caller looked, or 0.
  */
-function attach_order( string $type, int $id, int $order_id, int $product_id = 0 ): bool {
+function attach_order( string $type, int $id, int $order_id, int $replaces = 0 ): bool {
+	return attach( $type, $id, $order_id, $replaces, 'wc_order_id', 'settled_at', "'cancelled', 'complete', 'picked_up'" );
+}
+
+/**
+ * Point a request at the order for one part of its payment.
+ *
+ * A customer can pay any order that exists, and paying one its request does
+ * not point at settles nothing. So this refuses, and the caller throws its
+ * order away, when something else got there first: another order, the money
+ * itself, or the end of the request. All of it is asked in the WHERE clause,
+ * because asking beforehand leaves time for the answer to change.
+ *
+ * @param string $column  Where the order goes.
+ * @param string $settled What is no longer empty once that part is paid.
+ * @param string $over    Statuses it is too late in, quoted for SQL.
+ */
+function attach( string $type, int $id, int $order_id, int $replaces, string $column, string $settled, string $over ): bool {
 	global $wpdb;
 
 	$table = table_for( $type );
-	if ( null === $table || $id < 1 ) {
+	if ( null === $table || $id < 1 || $order_id < 1 ) {
 		return false;
 	}
 
-	$data = [
-		'settlement'  => VIA_WC,
-		'wc_order_id' => max( 0, $order_id ),
-	];
-	if ( $product_id > 0 ) {
-		$data['wc_product_id'] = $product_id;
+	$also = 'wc_order_id' === $column ? ", settlement = '" . VIA_WC . "'" : '';
+
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table, columns and statuses are this file's own; values are bound. Disabled rather than ignored because the interpolation sits on a different line from the call.
+	$updated = $wpdb->query(
+		$wpdb->prepare(
+			"UPDATE {$table} SET {$column} = %d{$also}
+			 WHERE id = %d AND {$column} = %d AND {$settled} IS NULL AND status NOT IN ({$over})",
+			$order_id,
+			$id,
+			$replaces
+		)
+	);
+	// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+	return (int) $updated > 0;
+}
+
+/**
+ * Remember the hidden product a commission is paid through, unless somebody
+ * else has just made one.
+ *
+ * @param int $replaces The product it had when the caller looked, or 0.
+ */
+function attach_product( int $id, int $product_id, int $replaces = 0 ): bool {
+	global $wpdb;
+
+	$table = table_for( 'commission' );
+	if ( null === $table || $id < 1 || $product_id < 1 ) {
+		return false;
 	}
 
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin-owned table.
-	return false !== $wpdb->update( $table, $data, [ 'id' => $id ] );
+	return (int) $wpdb->update(
+		$table,
+		[ 'wc_product_id' => $product_id ],
+		[
+			'id'            => $id,
+			'wc_product_id' => $replaces,
+		]
+	) > 0;
 }
 
 /**
@@ -327,18 +376,12 @@ function open_payments( string $type ): int {
 }
 
 /**
- * Attach the second, balance-paying order to a request.
+ * Make an order the one that pays a request's balance.
+ *
+ * @param int $replaces The order it had when the caller looked, or 0.
  */
-function attach_balance_order( string $type, int $id, int $order_id ): bool {
-	global $wpdb;
-
-	$table = table_for( $type );
-	if ( null === $table || $id < 1 || $order_id < 1 ) {
-		return false;
-	}
-
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin-owned table.
-	return false !== $wpdb->update( $table, [ 'balance_order_id' => $order_id ], [ 'id' => $id ] );
+function attach_balance_order( string $type, int $id, int $order_id, int $replaces = 0 ): bool {
+	return attach( $type, $id, $order_id, $replaces, 'balance_order_id', 'balance_settled_at', "'cancelled'" );
 }
 
 /**

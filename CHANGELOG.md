@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **One payment, one order.** Asking for the same payment twice at the same
+  moment, from two tabs or by two people, made two WooCommerce orders. Both
+  could be paid, and the request knew about only one, so a customer could pay
+  the other and still be shown as owing. Now only the first is kept, and both
+  people get its link. The same goes for a payment taken in person, a
+  cancellation, or a piece marked complete while a link is being made: no
+  second way to pay is left behind.
+- **A new payment link no longer unlinks a piece from its request.** After
+  adding a finished commission to the portfolio, sending a new link for the
+  balance made the request forget which piece it was, and offer to add it
+  again.
+
 ## [2.12.0] - 2027-01-01
 
 ### Security

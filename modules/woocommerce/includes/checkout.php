@@ -47,11 +47,10 @@ function product_for_commission( int $commission_id ): int|\WP_Error {
 		return new \WP_Error( 'not_quoted', __( 'This commission has no quoted price to charge.', 'producerkit' ) );
 	}
 
-	// Reuse the product if one was already made, so a second accept — a retry,
-	// a double click — does not litter the catalogue. Note the key:
-	// attach_product() writes `product_id`, and reading `wc_product_id` here
-	// always missed, so every retry made another product.
-	$existing = (int) ( $commission['product_id'] ?? 0 );
+	// Reuse the product if one was already made, so a retry does not litter the
+	// catalogue. Not to be confused with `product_id`, which is the finished
+	// piece in the maker's own catalog.
+	$existing = (int) ( $commission['wc_product_id'] ?? 0 );
 	if ( $existing > 0 && 'product' === get_post_type( $existing ) ) {
 		return $existing;
 	}
@@ -91,8 +90,16 @@ function product_for_commission( int $commission_id ): int|\WP_Error {
 		return new \WP_Error( 'db_error', __( 'Could not create the product.', 'producerkit' ) );
 	}
 
+	if ( ! Settlement\attach_product( $commission_id, $product_id, $existing ) ) {
+		$product->delete( true );
+		$product_id = (int) ( Commissions\get( $commission_id )['wc_product_id'] ?? 0 );
+
+		return $product_id > 0 && 'product' === get_post_type( $product_id )
+			? $product_id
+			: new \WP_Error( 'db_error', __( 'Could not create the product.', 'producerkit' ) );
+	}
+
 	update_post_meta( $product_id, REQUEST_META, 'commission:' . $commission_id );
-	Commissions\attach_product( $commission_id, $product_id );
 
 	return $product_id;
 }
@@ -331,6 +338,8 @@ function tax_class( \WC_Product $product ): string {
 /**
  * Raise a pending WooCommerce order for a request and hand back its pay URL.
  *
+ * Asked twice, it hands back the same link. See balance_checkout().
+ *
  * A draft order rather than a cart redirect: the customer may be opening the
  * link from an email days later, on a different device, where a cart built in
  * their old session no longer exists.
@@ -343,6 +352,12 @@ function tax_class( \WC_Product $product ): string {
 function create_order( string $type, int $id, array $args ): array|\WP_Error {
 	if ( ! function_exists( 'wc_create_order' ) ) {
 		return new \WP_Error( 'no_woocommerce', __( 'WooCommerce is not available.', 'producerkit' ) );
+	}
+
+	$replaces = Settlement\get_split( $type, $id )['order_id'] ?? 0;
+	$answer   = answer( standing( $type, $id )['now'] ?? null );
+	if ( null !== $answer ) {
+		return $answer;
 	}
 
 	$order = wc_create_order( [ 'created_via' => 'producerkit' ] );
@@ -401,32 +416,45 @@ function create_order( string $type, int $id, array $args ): array|\WP_Error {
 	$order->set_status( 'pending', __( 'Awaiting payment for a ProducerKit request.', 'producerkit' ) );
 	$order->save();
 
-	$order_id = (int) $order->get_id();
+	if ( ! Settlement\attach_order( $type, $id, (int) $order->get_id(), $replaces ) ) {
+		$order->delete( true );
 
-	$linked = Settlement\attach_order(
-		$type,
-		$id,
-		$order_id,
-		(int) ( $args['product_id'] ?? 0 )
-	);
-
-	if ( ! $linked ) {
-		// Without the link, paying the order settles nothing — the request
-		// stays open forever and the customer has paid. Better to fail loudly
-		// here than hand back a pay URL that quietly leads nowhere.
-		$order->set_status( 'cancelled', __( 'Could not link this order to its ProducerKit request.', 'producerkit' ) );
-		$order->save();
-
-		return new \WP_Error(
-			'not_linked',
-			__( 'Could not link the order to this request, so it was cancelled rather than left unpayable. Please try again.', 'producerkit' )
-		);
+		return answer( standing( $type, $id )['now'] ?? null ) ?? not_linked();
 	}
 
+	return link_to( $order );
+}
+
+/** @return array{order_id: int, pay_url: string} */
+function link_to( \WC_Order $order ): array {
 	return [
-		'order_id' => $order_id,
+		'order_id' => (int) $order->get_id(),
 		'pay_url'  => (string) $order->get_checkout_payment_url(),
 	];
+}
+
+/**
+ * What to say when half a payment needs no new order: the link it has, or that
+ * it is paid. Null when it does need one.
+ *
+ * @param ?array $half From standing().
+ * @return array{order_id: int, pay_url: string}|\WP_Error|null
+ */
+function answer( ?array $half ): array|\WP_Error|null {
+	if ( null === $half ) {
+		return null;
+	}
+
+	if ( DUE !== $half['status'] ) {
+		return new \WP_Error( 'already_paid', __( 'This has already been paid, or the payment is on its way.', 'producerkit' ) );
+	}
+
+	return $half['order'] ? link_to( $half['order'] ) : null;
+}
+
+/** Why an order that was just made has been thrown away again. */
+function not_linked(): \WP_Error {
+	return new \WP_Error( 'not_linked', __( 'Could not save the payment link. Please reload and try again.', 'producerkit' ) );
 }
 
 /**
@@ -469,7 +497,6 @@ function checkout_for_commission( int $commission_id ): array|\WP_Error {
 		[
 			'name'       => (string) $commission['name'],
 			'email'      => (string) $commission['email'],
-			'product_id' => $product_id,
 			'lines'      => [
 				[
 					'wc_product_id' => $product_id,
@@ -645,6 +672,13 @@ function standing( string $type, int $id ): ?array {
 	];
 }
 
+/** An order by its ID, or null when there is none or it was deleted. */
+function find_order( int $order_id ): ?\WC_Order {
+	$order = $order_id > 0 ? wc_get_order( $order_id ) : null;
+
+	return $order instanceof \WC_Order ? $order : null;
+}
+
 /**
  * @return array{status: string, amount: float, order: ?\WC_Order, in_person: bool}|null
  */
@@ -653,8 +687,7 @@ function half( float $amount, int $order_id, ?string $settled_at, bool $in_perso
 		return null;
 	}
 
-	$order = $order_id > 0 ? wc_get_order( $order_id ) : null;
-	$order = $order instanceof \WC_Order ? $order : null;
+	$order = find_order( $order_id );
 
 	if ( null !== $settled_at ) {
 		$reversed = ! $in_person && $order && $order->has_status( [ 'refunded', 'cancelled' ] );
@@ -685,12 +718,15 @@ function half( float $amount, int $order_id, ?string $settled_at, bool $in_perso
  * same decision. For a commission, finishing the piece asks for it.
  *
  * Asked twice, it hands back the same link, because two live links for one
- * balance is how a customer pays twice.
+ * balance is how a customer pays twice. That holds for two people asking at
+ * once: both may make an order, but only the first to be attached is kept.
  *
  * @param array{name?: string, email?: string} $customer
  * @return array{order_id: int, pay_url: string}|\WP_Error
  */
 function balance_checkout( string $type, int $id, array $customer = [] ): array|\WP_Error {
+	// Read first, so that an order attached after this is one it cannot replace.
+	$replaces = Settlement\get_split( $type, $id )['balance_order_id'] ?? 0;
 	$standing = standing( $type, $id );
 	$balance  = $standing['later'] ?? null;
 
@@ -698,15 +734,9 @@ function balance_checkout( string $type, int $id, array $customer = [] ): array|
 		return new \WP_Error( 'nothing_due', __( 'There is no balance outstanding on this.', 'producerkit' ) );
 	}
 
-	if ( DUE !== $balance['status'] ) {
-		return new \WP_Error( 'already_paid', __( 'The balance on this has already been paid, or is on its way.', 'producerkit' ) );
-	}
-
-	if ( $balance['order'] ) {
-		return [
-			'order_id' => (int) $balance['order']->get_id(),
-			'pay_url'  => (string) $balance['order']->get_checkout_payment_url(),
-		];
+	$answer = answer( $balance );
+	if ( null !== $answer ) {
+		return $answer;
 	}
 
 	if ( ! function_exists( 'wc_create_order' ) ) {
@@ -738,24 +768,13 @@ function balance_checkout( string $type, int $id, array $customer = [] ): array|
 	$order->set_status( 'pending', __( 'Awaiting the balance on a ProducerKit request.', 'producerkit' ) );
 	$order->save();
 
-	$order_id = (int) $order->get_id();
+	if ( ! Settlement\attach_balance_order( $type, $id, (int) $order->get_id(), $replaces ) ) {
+		$order->delete( true );
 
-	if ( ! Settlement\attach_balance_order( $type, $id, $order_id ) ) {
-		// Same reasoning as the deposit leg: an unlinked order is one the
-		// customer can pay while nothing records that they did.
-		$order->set_status( 'cancelled', __( 'Could not link this balance order to its request.', 'producerkit' ) );
-		$order->save();
-
-		return new \WP_Error(
-			'not_linked',
-			__( 'Could not link the balance order to this request, so it was cancelled rather than left unpayable. Please try again.', 'producerkit' )
-		);
+		return answer( standing( $type, $id )['later'] ?? null ) ?? not_linked();
 	}
 
-	return [
-		'order_id' => $order_id,
-		'pay_url'  => (string) $order->get_checkout_payment_url(),
-	];
+	return link_to( $order );
 }
 
 /**
@@ -860,8 +879,13 @@ function take_in_person( string $type, int $id, string $which ): bool|\WP_Error 
 		return new \WP_Error( 'not_recorded', __( 'Could not record that payment. Please reload and try again.', 'producerkit' ) );
 	}
 
-	if ( $half['order'] ) {
-		withdraw( $half['order'], __( 'Paid in person instead.', 'producerkit' ) );
+	// Looked up again, because a link may have been made since. None can be
+	// from here on.
+	$row   = Settlement\get_split( $type, $id );
+	$order = find_order( $row[ 'now' === $which ? 'order_id' : 'balance_order_id' ] ?? 0 );
+
+	if ( $order ) {
+		withdraw( $order, __( 'Paid in person instead.', 'producerkit' ) );
 	}
 
 	// The same two events as a paid order, by a different route.
