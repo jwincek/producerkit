@@ -194,6 +194,7 @@ You can also build a page yourself. Go to any page in the editor (or create a ne
   - Unlike the Availability Board, it includes items with no current status, so past work and one-offs stay on show. An item with no price or status simply leaves that line out.
   - To show one type only, open **Filters** in the block settings.
   - To drop the price or the status from every item, click it in the grid and delete it.
+- **A button to your request form**, such as "Start a project", is at the end of the page if you made it from the dashboard. It shows on your site once a page with your **Request Form** is published, and finds that page by itself. To add it to another page, look under **Patterns → ProducerKit**. You can change what it says.
 - **For part of a page**, such as your front page, open the inserter's **Patterns** tab and choose **ProducerKit**. The section there has a heading, your six newest items, and a link to the full page once you have published one.
 
 ### Events Page
@@ -218,6 +219,7 @@ For a **Product Card**, **Availability Badge** or **Event Card**, pick the item 
 
 - **Pre-Order Form**: Visitors reserve products for a pickup date. See *Payments, QR Codes, and Pre-Orders* above.
 - **Request Form**: For things you make to order — a commission, an inquiry about bulk honey, a special order. Visitors describe what they want, you quote a price and a date, and they accept or decline from a link in their email. They can add links, and photos or PDFs if you switch on **Let them send files** in the block's settings. Needs the Commissions module. The form and its emails use your trade's own word for the job, so nobody is asked to "commission a piece" of honey.
+  - **To show a finished piece**, press **Add to** your catalog, such as **Add to Portfolio**, beside the completed request. It starts a draft with the type and material filled in, and leaves out the customer's name, what they wrote, their files and the price. Add your pictures and a title, and ask the customer before you publish it. You'll see the button if yours is a trade where a request ends in a piece of work, rather than an order of bread or a booking.
 
 ---
 

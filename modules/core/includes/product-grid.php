@@ -187,8 +187,8 @@ function bound_paragraph( string $field ): array {
  * One block of a template as post content.
  *
  * WordPress can only do this in the browser, because the HTML around a static
- * block comes from its JavaScript. So this knows the four static blocks used
- * here and no others. The rest are drawn by the server and need no HTML.
+ * block comes from its JavaScript. So this knows the static blocks used here
+ * and in request-link.php, and no others. The rest are drawn by the server and need no HTML.
  *
  * `content` is HTML, as it is in the editor, so escape it before it gets here.
  *
@@ -207,6 +207,8 @@ function to_markup( array $block ): string {
 	$html = match ( $name ) {
 		'core/query'     => sprintf( '<div class="wp-block-query%s">%s</div>', esc_attr( $align ), $inner ),
 		'core/group'     => sprintf( '<div class="wp-block-group%s">%s</div>', esc_attr( $align ), $inner ),
+		'core/buttons'   => sprintf( '<div class="wp-block-buttons%s">%s</div>', esc_attr( $align ), $inner ),
+		'core/button'    => sprintf( '<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">%s</a></div>', $text ),
 		'core/heading'   => sprintf( '<h2 class="wp-block-heading">%s</h2>', $text ),
 		'core/paragraph' => isset( $attrs['fontSize'] )
 			? sprintf( '<p class="has-%s-font-size">%s</p>', esc_attr( $attrs['fontSize'] ), $text )

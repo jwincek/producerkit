@@ -1057,4 +1057,18 @@
 		render: ProductPaymentPanel,
 		icon: 'money-alt',
 	} );
+
+	// Here rather than on the button that started the draft, because this is
+	// where it is published from, perhaps weeks later.
+	if ( ( window.pkitSettings || {} ).askFirst ) {
+		wp.data
+			.dispatch( 'core/notices' )
+			.createWarningNotice(
+				__(
+					'You made this for a customer. Ask them before you publish it.',
+					'producerkit'
+				),
+				{ id: 'pkit-ask-first' }
+			);
+	}
 } )();

@@ -34,6 +34,7 @@ namespace ProducerKit\DefaultPages;
 use ProducerKit\Commissions\Vocabulary;
 use ProducerKit\Core\Locations;
 use ProducerKit\Core\ProductGrid;
+use ProducerKit\Core\RequestLink;
 use ProducerKit\PreOrder\Orderable;
 use ProducerKit\ProducerProfiles\Profiles;
 
@@ -178,7 +179,7 @@ function definitions(): array {
 		'requests'  => [
 			'slug'    => sanitize_title( $requests ),
 			'title'   => $requests,
-			'about'   => __( 'A form for asking you to make something.', 'producerkit' ),
+			'about'   => requests_about( $catalog ),
 			'needs'   => module_needed( 'commissions' ),
 			'block'   => 'producerkit/commission-form',
 			'content' => static fn (): string => block( 'commission-form', any_trade( 'takes_files' ) ? [ 'showFiles' => true ] : [] ),
@@ -186,8 +187,12 @@ function definitions(): array {
 	];
 }
 
+/**
+ * Everything they make, and then a way to ask for something.
+ */
 function catalog_content(): string {
-	return ProductGrid\page_markup();
+	return ProductGrid\page_markup()
+		. ( \ProducerKit\is_module_active( 'commissions' ) ? "\n\n" . RequestLink\button_markup() : '' );
 }
 
 /**
@@ -224,6 +229,28 @@ function home_content(): string {
 	);
 
 	return implode( "\n\n", $blocks );
+}
+
+/**
+ * What the request page is for, and the button that waits for it.
+ *
+ * The button shows in the editor and not on the site until this page is
+ * published, which needs explaining somewhere an owner will look.
+ */
+function requests_about( string $catalog ): string {
+	$about = __( 'A form for asking you to make something.', 'producerkit' );
+	$page  = find( 'catalog' );
+
+	if ( null === $page || ! RequestLink\is_on( $page ) || ! \ProducerKit\is_module_active( 'commissions' ) ) {
+		return $about;
+	}
+
+	return $about . ' ' . sprintf(
+		/* translators: 1: what a button says, e.g. "Start a project". 2: page title, e.g. "Portfolio". */
+		__( 'Once it is published, the “%1$s” button on your %2$s page goes to it.', 'producerkit' ),
+		Vocabulary\action(),
+		$catalog
+	);
 }
 
 /**

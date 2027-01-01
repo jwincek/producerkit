@@ -125,6 +125,10 @@ function get( string $slug ): ?array {
 			// A picture of the work is the work, as with a print or a book
 			// cover, so new product grids don't crop it.
 			'whole_pictures'  => false,
+			// A finished request is a piece of work, to go in the catalog with
+			// the rest. Not so for a trade whose requests are for more of what
+			// it sells, or for its time.
+			'request_is_work' => true,
 		]
 	);
 

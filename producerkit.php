@@ -453,6 +453,10 @@ add_action(
 						'requestWords'   => function_exists( '\\ProducerKit\\Commissions\\Vocabulary\\words' )
 							? \ProducerKit\Commissions\Vocabulary\words()
 							: null,
+						// Whether this is a draft of something made for a
+						// customer, who may not want it shown.
+						'askFirst'       => function_exists( '\\ProducerKit\\Commissions\\Portfolio\\needs_asking' )
+							&& \ProducerKit\Commissions\Portfolio\needs_asking( (int) get_the_ID() ),
 						// What a location block shows when none was picked.
 						'mainLocation'   => \ProducerKit\Core\Locations\main_for_editor(),
 						// Trade-specific field wording. Taxonomy labels reach

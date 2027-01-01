@@ -833,7 +833,7 @@ function set_status( int $id, string $status, bool $by_customer = false ): array
 }
 
 /**
- * Attach the catalogue product created for an accepted commission.
+ * Remember the catalog entry started from a request. See portfolio.php.
  */
 function attach_product( int $id, int $product_id ): bool {
 	global $wpdb;

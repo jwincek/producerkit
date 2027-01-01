@@ -26,6 +26,7 @@ namespace ProducerKit\Commissions\REST;
 
 use ProducerKit\Commissions\Files;
 use ProducerKit\Commissions\Payments;
+use ProducerKit\Commissions\Portfolio;
 use ProducerKit\Commissions\Store;
 use ProducerKit\Core\Requests;
 
@@ -141,6 +142,22 @@ function register_routes(): void {
 			'permission_callback' => fn () => current_user_can( Store\manage_cap() ),
 		]
 	);
+
+	register_rest_route(
+		NAMESPACE_V1,
+		'/commissions/(?P<id>\d+)/product',
+		[
+			'methods'             => \WP_REST_Server::CREATABLE,
+			'callback'            => __NAMESPACE__ . '\\add_to_portfolio',
+			'permission_callback' => fn () => Portfolio\may_add(),
+		]
+	);
+}
+
+function add_to_portfolio( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
+	$work = Portfolio\add( (int) $request->get_param( 'id' ) );
+
+	return is_wp_error( $work ) ? $work : new \WP_REST_Response( $work, $work['created'] ? 201 : 200 );
 }
 
 /**
