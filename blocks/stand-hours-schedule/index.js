@@ -5,9 +5,10 @@
  * @param blockEditor
  * @param components
  * @param i18n
+ * @param date
  * @param controls
  */
-( function ( blocks, element, blockEditor, components, i18n, controls ) {
+( function ( blocks, element, blockEditor, components, i18n, date, controls ) {
 	'use strict';
 
 	const el = element.createElement;
@@ -41,19 +42,18 @@
 	}
 
 	/**
-	 * Format a time string like "14:00" to "2:00 PM".
-	 * @param timeStr
+	 * A time of day such as "14:00", in the site's own format.
+	 *
+	 * format() and not date(), which would move it between time zones.
+	 *
+	 * @param {string} time As stored.
+	 * @return {string} As the page prints it.
 	 */
-	function formatTime( timeStr ) {
-		if ( ! timeStr ) {
-			return '';
-		}
-		const parts = timeStr.split( ':' );
-		let h = parseInt( parts[ 0 ], 10 );
-		const m = parts[ 1 ] || '00';
-		const ampm = h >= 12 ? 'PM' : 'AM';
-		h = h % 12 || 12;
-		return h + ':' + m + ' ' + ampm;
+	function formatTime( time ) {
+		return date.format(
+			date.getSettings().formats.time,
+			'2000-01-01T' + time
+		);
 	}
 
 	/**
@@ -354,5 +354,6 @@
 	window.wp.blockEditor,
 	window.wp.components,
 	window.wp.i18n,
+	window.wp.date,
 	window.pkitBlockControls
 );

@@ -17,9 +17,6 @@ use ProducerKit\PreOrder\Payments;
 
 defined( 'ABSPATH' ) || exit;
 
-/** Statuses that say there is none to be had. */
-const GONE = [ 'sold_out', 'unavailable' ];
-
 /**
  * Whether anything says this is for sale: a price, or a place on the board.
  *
@@ -30,7 +27,7 @@ const GONE = [ 'sold_out', 'unavailable' ];
  * @param string ...$statuses Current availability, '' where none is set.
  */
 function is_for_sale( string $price, string ...$statuses ): bool {
-	return '' !== $price || array_diff( $statuses, [ '', ...GONE ] );
+	return '' !== $price || array_diff( $statuses, [ '', ...Availability\GONE ] );
 }
 
 /**
@@ -78,7 +75,7 @@ function products( bool $only_available = true, int $location_id = 0 ): array {
 		}
 
 		$status = $status_by_product[ $product->ID ] ?? ( null !== $shop && $shop['sold_out'] ? 'sold_out' : '' );
-		if ( $only_available && in_array( $status, GONE, true ) ) {
+		if ( $only_available && in_array( $status, Availability\GONE, true ) ) {
 			continue;
 		}
 

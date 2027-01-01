@@ -114,11 +114,8 @@ $section_label = sprintf(
 							<?php
 							if ( $has_hours ) :
 								$time_strings = array_map(
-									function ( $e ) {
-										$open  = date_i18n( 'g:i A', strtotime( '2000-01-01 ' . ( $e['open'] ?? '00:00' ) ) );
-										$close = date_i18n( 'g:i A', strtotime( '2000-01-01 ' . ( $e['close'] ?? '23:59' ) ) );
-										return $open . ' – ' . $close;
-									},
+									static fn ( array $e ): string => \ProducerKit\Core\LocalTime\clock( (string) ( $e['open'] ?? '00:00' ) )
+										. ' – ' . \ProducerKit\Core\LocalTime\clock( (string) ( $e['close'] ?? '23:59' ) ),
 									$by_day[ $d ]
 								);
 								echo esc_html( implode( ', ', $time_strings ) );

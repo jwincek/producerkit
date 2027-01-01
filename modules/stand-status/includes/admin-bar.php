@@ -20,17 +20,12 @@ add_action( 'wp_footer', __NAMESPACE__ . '\\inline_script' );
 add_action( 'admin_footer', __NAMESPACE__ . '\\inline_script' );
 
 /**
- * Get all published stand-type locations, cached per request.
+ * Get all published stand-type locations.
  *
  * @return \WP_Post[]
  */
 function get_all_stands(): array {
-	static $stands = null;
-	if ( $stands !== null ) {
-		return $stands;
-	}
-
-	$stands = get_posts(
+	return get_posts(
 		[
 			'post_type'   => 'pkit_location',
 			'post_status' => 'publish',
@@ -45,56 +40,22 @@ function get_all_stands(): array {
 			'order'       => 'ASC',
 		]
 	);
-
-	return $stands;
 }
 
 /**
- * Compute effective open/closed status considering auto-toggle schedule
- * and season boundaries. Matches the logic in stand-status-banner render.php.
- */
-function get_effective_status( int $id ): bool {
-	$is_open = (bool) get_post_meta( $id, '_pkit_is_open', true );
-
-	$auto_toggle = (bool) get_post_meta( $id, '_pkit_auto_toggle', true );
-	$schedule    = get_post_meta( $id, '_pkit_weekly_schedule', true );
-	if ( $auto_toggle && $schedule && function_exists( '\\ProducerKit\\StandStatus\\REST\\compute_schedule_status' ) ) {
-		$is_open = \ProducerKit\StandStatus\REST\compute_schedule_status( $schedule );
-	}
-
-	$season_start = get_post_meta( $id, '_pkit_season_start', true );
-	$season_end   = get_post_meta( $id, '_pkit_season_end', true );
-	if ( $season_start && $season_end && function_exists( '\\ProducerKit\\StandStatus\\REST\\is_in_season' ) ) {
-		if ( ! \ProducerKit\StandStatus\REST\is_in_season( $season_start, $season_end ) ) {
-			$is_open = false;
-		}
-	}
-
-	return $is_open;
-}
-
-/**
- * Build stand data array for all stands.
- * Cached per request since multiple functions need it.
+ * What the top bar says about each stand.
  *
  * @return array<array{post: \WP_Post, is_open: bool, message: string}>
  */
 function get_stand_data(): array {
-	static $data = null;
-	if ( $data !== null ) {
-		return $data;
-	}
-
-	$data = [];
-	foreach ( get_all_stands() as $stand ) {
-		$data[] = [
+	return array_map(
+		static fn ( \WP_Post $stand ): array => [
 			'post'    => $stand,
-			'is_open' => get_effective_status( $stand->ID ),
-			'message' => get_post_meta( $stand->ID, '_pkit_status_message', true ) ?: '',
-		];
-	}
-
-	return $data;
+			'is_open' => \ProducerKit\Core\Locations\is_open( $stand->ID ),
+			'message' => (string) get_post_meta( $stand->ID, '_pkit_status_message', true ),
+		],
+		get_all_stands()
+	);
 }
 
 function add_stand_nodes( \WP_Admin_Bar $bar ): void {
@@ -174,10 +135,9 @@ function add_stand_nodes( \WP_Admin_Bar $bar ): void {
 					? __( 'Close the Stand', 'producerkit' )
 					: __( 'Open the Stand', 'producerkit' ),
 				'href'   => '#',
-				'meta'   => [
-					'class'         => 'pkit-stand-toggle-action',
-					'data-stand-id' => (string) $sid,
-				],
+				// The script takes the stand from this node's ID. WordPress
+				// prints no data-* given here.
+				'meta'   => [ 'class' => 'pkit-stand-toggle-action' ],
 			]
 		);
 
@@ -222,8 +182,10 @@ function inline_styles(): void {
 	}
 	?>
 	<style>
+		/* Under #wpadminbar, or WordPress's reset of everything in it wins. */
+
 		/* ── Indicator dot ── */
-		.pkit-ab-indicator {
+		#wpadminbar .pkit-ab-indicator {
 			display: inline-block;
 			width: 8px;
 			height: 8px;
@@ -231,29 +193,29 @@ function inline_styles(): void {
 			margin-right: 6px;
 			vertical-align: middle;
 		}
-		.pkit-ab-indicator--open  { background: #22c55e; box-shadow: 0 0 4px #22c55e; }
-		.pkit-ab-indicator--closed { background: #ef4444; box-shadow: 0 0 4px #ef4444; }
+		#wpadminbar .pkit-ab-indicator--open  { background: #22c55e; box-shadow: 0 0 4px #22c55e; }
+		#wpadminbar .pkit-ab-indicator--closed { background: #ef4444; box-shadow: 0 0 4px #ef4444; }
 
 		#wp-admin-bar-pkit-stands > .ab-item { cursor: pointer; }
 
 		/* ── Message text in node labels ── */
-		.pkit-ab-msg { opacity: 0.7; font-size: 0.9em; }
+		#wpadminbar .pkit-ab-msg { opacity: 0.7; font-size: 0.9em; }
 
 		/* ── Updating state ── */
-		.pkit-stand-toggle-action.pkit-ab-updating > .ab-item {
+		#wpadminbar .pkit-stand-toggle-action.pkit-ab-updating > .ab-item {
 			opacity: 0.5;
 			pointer-events: none;
 		}
 
 		/* ── Inline message form ── */
-		.pkit-stand-msg-form .ab-item {
+		#wpadminbar .pkit-stand-msg-form .ab-item {
 			display: flex !important;
 			align-items: center;
 			gap: 4px;
 			height: auto !important;
 			padding: 4px 8px !important;
 		}
-		.pkit-ab-msg-input {
+		#wpadminbar .pkit-ab-msg-input {
 			width: 150px;
 			padding: 3px 6px;
 			font-size: 12px;
@@ -263,13 +225,13 @@ function inline_styles(): void {
 			color: #eee;
 			line-height: 1.4;
 		}
-		.pkit-ab-msg-input:focus {
+		#wpadminbar .pkit-ab-msg-input:focus {
 			border-color: #72aee6;
 			outline: none;
 			box-shadow: 0 0 0 1px #72aee6;
 		}
-		.pkit-ab-msg-input::placeholder { color: #9ca3af; }
-		.pkit-ab-msg-save {
+		#wpadminbar .pkit-ab-msg-input::placeholder { color: #9ca3af; }
+		#wpadminbar .pkit-ab-msg-save {
 			padding: 3px 8px;
 			font-size: 11px;
 			font-weight: 600;
@@ -281,13 +243,82 @@ function inline_styles(): void {
 			white-space: nowrap;
 			line-height: 1.4;
 		}
-		.pkit-ab-msg-save:hover { background: #135e96; }
-		.pkit-ab-msg-save:disabled {
+		#wpadminbar .pkit-ab-msg-save:hover { background: #135e96; }
+		#wpadminbar .pkit-ab-msg-save:disabled {
 			opacity: 0.5;
 			pointer-events: none;
 		}
+
+		/* ── Phones, where WordPress hides what it didn't add itself ── */
+		@media screen and (max-width: 782px) {
+			#wpadminbar #wp-admin-bar-pkit-stands {
+				display: block;
+				position: static;
+			}
+
+			/* The menu takes the screen's width, or it runs off the side. */
+			#wpadminbar #wp-admin-bar-pkit-stands > .ab-sub-wrapper {
+				top: 46px;
+				right: 0;
+				left: 0;
+				width: auto;
+			}
+			#wpadminbar .pkit-ab-msg-input {
+				flex: 1;
+				width: auto;
+				min-width: 0;
+				font-size: 16px;
+			}
+			#wpadminbar .pkit-ab-msg-save {
+				padding: 8px 14px;
+				font-size: 14px;
+			}
+
+			/* Only the dot fits, so it has a shape as well as a color. */
+			#wpadminbar #wp-admin-bar-pkit-stands > .ab-item {
+				position: relative;
+				width: 52px;
+				padding: 0;
+				overflow: hidden;
+				text-indent: 100%;
+				white-space: nowrap;
+			}
+			#wp-admin-bar-pkit-stands > .ab-item > .pkit-ab-indicator.pkit-ab-indicator {
+				position: absolute;
+				top: 16px;
+				left: 19px;
+				width: 14px;
+				height: 14px;
+				margin: 0;
+			}
+			#wp-admin-bar-pkit-stands > .ab-item > .pkit-ab-indicator--closed.pkit-ab-indicator {
+				background: transparent;
+				box-shadow: inset 0 0 0 4px #ef4444;
+			}
+		}
 	</style>
 	<?php
+}
+
+/**
+ * What the script below says.
+ *
+ * @return array<string, string>
+ */
+function script_text(): array {
+	return [
+		'open'      => __( 'Stand Open', 'producerkit' ),
+		'closed'    => __( 'Stand Closed', 'producerkit' ),
+		'toOpen'    => __( 'Open the Stand', 'producerkit' ),
+		'toClose'   => __( 'Close the Stand', 'producerkit' ),
+		/* translators: %1$d: number of open stands, %2$d: total number of stands. */
+		'count'     => __( 'Stands (%1$d/%2$d open)', 'producerkit' ),
+		'updating'  => __( 'Updating…', 'producerkit' ),
+		'overruled' => __( 'Its schedule or season decides this', 'producerkit' ),
+		'failed'    => __( 'Not updated. Reload and try again.', 'producerkit' ),
+		'save'      => __( 'Save', 'producerkit' ),
+		'notSaved'  => __( 'Not saved', 'producerkit' ),
+	];
 }
 
 function inline_script(): void {
@@ -314,9 +345,10 @@ function inline_script(): void {
 		var nonce    = <?php echo wp_json_encode( wp_create_nonce( 'wp_rest' ) ); ?>;
 		var stands   = <?php echo wp_json_encode( $js_stands ); ?>;
 		var total    = Object.keys( stands ).length;
+		var text     = <?php echo wp_json_encode( script_text() ); ?>;
 
 		/**
-		 * PATCH stand status via REST API.
+		 * PATCH stand status via REST API. Rejects when it was refused.
 		 */
 		function patchStand( id, isOpen, message ) {
 			return fetch( restBase + '/stand/' + id + '/status', {
@@ -329,7 +361,12 @@ function inline_script(): void {
 					is_open: !! isOpen,
 					status_message: message,
 				} ),
-			} ).then( function ( r ) { return r.json(); } );
+			} ).then( function ( r ) {
+				if ( ! r.ok ) {
+					throw new Error( r.status );
+				}
+				return r.json();
+			} );
 		}
 
 		/**
@@ -353,7 +390,7 @@ function inline_script(): void {
 				'#wp-admin-bar-pkit-stand-' + id + '-toggle .ab-item'
 			);
 			if ( toggleItem ) {
-				toggleItem.textContent = s.isOpen ? 'Close the Stand' : 'Open the Stand';
+				toggleItem.textContent = s.isOpen ? text.toClose : text.toOpen;
 			}
 
 			// Message input: sync value.
@@ -366,7 +403,7 @@ function inline_script(): void {
 				// Single stand: update the top-level node directly.
 				var topItem = document.querySelector( '#wp-admin-bar-pkit-stands > .ab-item' );
 				if ( topItem ) {
-					var label = s.isOpen ? 'Stand Open' : 'Stand Closed';
+					var label = s.isOpen ? text.open : text.closed;
 					var msgHtml = s.message
 						? ' &mdash; <span class="pkit-ab-msg">' + esc( s.message ) + '</span>'
 						: '';
@@ -399,7 +436,7 @@ function inline_script(): void {
 					var topSlug = openCount > 0 ? 'open' : 'closed';
 					topItem2.innerHTML =
 						'<span class="pkit-ab-indicator pkit-ab-indicator--' + topSlug + '"></span>' +
-						'Stands (' + openCount + '/' + total + ' open)';
+						esc( text.count.replace( '%1$d', openCount ).replace( '%2$d', total ) );
 				}
 			}
 		}
@@ -411,14 +448,19 @@ function inline_script(): void {
 			if ( ! toggleLink ) return;
 
 			e.preventDefault();
-			var id = toggleLink.getAttribute( 'data-stand-id' );
+			var id = ( /-(\d+)-toggle$/.exec( toggleLink.id ) || [] )[ 1 ];
 			if ( ! id || ! stands[ id ] ) return;
 
 			// Show updating state.
 			toggleLink.classList.add( 'pkit-ab-updating' );
 			var item = toggleLink.querySelector( '.ab-item' );
-			var prevText = item ? item.textContent : '';
-			if ( item ) item.textContent = 'Updating\u2026';
+			function say( words ) {
+				if ( item ) {
+					item.setAttribute( 'aria-live', 'polite' );
+					item.textContent = words;
+				}
+			}
+			say( text.updating );
 
 			var newOpen = ! stands[ id ].isOpen;
 			var message = stands[ id ].message; // Preserve current message.
@@ -426,12 +468,14 @@ function inline_script(): void {
 			patchStand( id, newOpen, message )
 				.then( function ( data ) {
 					stands[ id ].isOpen = !! data.is_open;
-					stands[ id ].message = data.status_message || message;
+					stands[ id ].message = data.status_message;
 					updateDOM( id );
+					if ( stands[ id ].isOpen !== newOpen ) {
+						say( text.overruled );
+					}
 				} )
 				.catch( function () {
-					// Restore previous text on failure.
-					if ( item ) item.textContent = prevText;
+					say( text.failed );
 				} )
 				.finally( function () {
 					toggleLink.classList.remove( 'pkit-ab-updating' );
@@ -458,12 +502,16 @@ function inline_script(): void {
 
 			patchStand( id, stands[ id ].isOpen, msg )
 				.then( function ( data ) {
-					stands[ id ].message = data.status_message || msg;
+					stands[ id ].message = data.status_message;
 					updateDOM( id );
+					saveBtn.textContent = text.save;
+				} )
+				.catch( function () {
+					// What was typed stays, to be tried again.
+					saveBtn.textContent = text.notSaved;
 				} )
 				.finally( function () {
 					saveBtn.disabled = false;
-					saveBtn.textContent = 'Save';
 				} );
 		} );
 

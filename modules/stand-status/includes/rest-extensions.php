@@ -10,6 +10,9 @@ declare(strict_types=1);
 
 namespace ProducerKit\StandStatus\REST;
 
+use ProducerKit\Core\LocalTime;
+use ProducerKit\Core\Locations;
+
 defined( 'ABSPATH' ) || exit;
 
 add_action( 'rest_api_init', __NAMESPACE__ . '\\register_routes' );
@@ -123,8 +126,9 @@ function update_stand_status( \WP_REST_Request $request ): \WP_REST_Response {
 	return new \WP_REST_Response(
 		[
 			'id'             => $location_id,
-			'is_open'        => $is_open,
-			'status_message' => $status_message,
+			// Not simply what was asked for: a schedule or season can overrule it.
+			'is_open'        => Locations\is_open( $location_id ),
+			'status_message' => get_post_meta( $location_id, '_pkit_status_message', true ),
 			'last_toggled'   => get_post_meta( $location_id, '_pkit_last_toggled', true ),
 		],
 		200
@@ -137,7 +141,7 @@ function get_stand_info( \WP_REST_Request $request ): \WP_REST_Response {
 		return new \WP_REST_Response( [ 'message' => 'Stand not found.' ], 404 );
 	}
 
-	return new \WP_REST_Response( build_stand_data( $post ), 200 );
+	return new \WP_REST_Response( build_stand_data( $post ) + [ 'text' => banner_text( $post->ID ) ], 200 );
 }
 
 function list_stands( \WP_REST_Request $request ): \WP_REST_Response {
@@ -168,29 +172,15 @@ function list_stands( \WP_REST_Request $request ): \WP_REST_Response {
 function build_stand_data( \WP_Post $post ): array {
 	$id = $post->ID;
 
-	$is_open     = (bool) get_post_meta( $id, '_pkit_is_open', true );
-	$schedule    = get_post_meta( $id, '_pkit_weekly_schedule', true );
-	$auto_toggle = (bool) get_post_meta( $id, '_pkit_auto_toggle', true );
-
-	// If auto-toggle is enabled, compute status from schedule.
-	if ( $auto_toggle && $schedule ) {
-		$is_open = compute_schedule_status( $schedule );
-	}
-
-	// Season boundary check.
-	$season_start = get_post_meta( $id, '_pkit_season_start', true );
-	$season_end   = get_post_meta( $id, '_pkit_season_end', true );
-	$in_season    = is_in_season( $season_start, $season_end );
-
-	if ( ! $in_season ) {
-		$is_open = false;
-	}
+	$schedule     = get_post_meta( $id, '_pkit_weekly_schedule', true );
+	$season_start = (string) get_post_meta( $id, '_pkit_season_start', true );
+	$season_end   = (string) get_post_meta( $id, '_pkit_season_end', true );
 
 	return [
 		'id'              => $id,
 		'name'            => $post->post_title,
-		'is_open'         => $is_open,
-		'in_season'       => $in_season,
+		'is_open'         => Locations\is_open( $id ),
+		'in_season'       => is_in_season( $season_start, $season_end ),
 		'status_message'  => get_post_meta( $id, '_pkit_status_message', true ),
 		'last_toggled'    => get_post_meta( $id, '_pkit_last_toggled', true ),
 		'address'         => get_post_meta( $id, '_pkit_address', true ),
@@ -202,6 +192,42 @@ function build_stand_data( \WP_Post $post ): array {
 		'payment_methods' => \ProducerKit\Core\Payments\get_payment_methods( $id ),
 		'lat'             => (float) get_post_meta( $id, '_pkit_lat', true ),
 		'lng'             => (float) get_post_meta( $id, '_pkit_lng', true ),
+	];
+}
+
+/**
+ * The words on the status banner that change as the day goes on.
+ *
+ * Worked out here for the page and for the route it refreshes from, so a
+ * refreshed banner says what a fresh page would, in the site's language.
+ *
+ * @return array{status: string, next_open: string, updated: string} Empty where there is nothing to say.
+ */
+function banner_text( int $id ): array {
+	$is_open   = Locations\is_open( $id );
+	$schedule  = (string) get_post_meta( $id, '_pkit_weekly_schedule', true );
+	$next_open = '';
+
+	if ( ! $is_open && is_in_season( (string) get_post_meta( $id, '_pkit_season_start', true ), (string) get_post_meta( $id, '_pkit_season_end', true ) ) ) {
+		$next_open = compute_next_open( $schedule );
+	}
+
+	// Stored with its offset, so this is a true timestamp. current_time( 'timestamp' )
+	// would be off by the site's whole offset beside it.
+	$toggled = strtotime( (string) get_post_meta( $id, '_pkit_last_toggled', true ) );
+
+	return [
+		'status'    => $is_open ? __( 'Open Now', 'producerkit' ) : __( 'Closed', 'producerkit' ),
+		'next_open' => '' === $next_open ? '' : sprintf(
+			/* translators: %s: day and time the stand next opens. */
+			__( 'Next open: %s', 'producerkit' ),
+			$next_open
+		),
+		'updated'   => ! $toggled ? '' : sprintf(
+			/* translators: %s: human-readable time since the last update (e.g. "5 mins"). */
+			__( 'Updated %s ago', 'producerkit' ),
+			human_time_diff( $toggled, time() )
+		),
 	];
 }
 
@@ -306,7 +332,7 @@ function compute_next_open( string $schedule_json ): string {
 	usort( $candidates, fn ( $a, $b ) => $a['delta'] <=> $b['delta'] );
 	$next = $candidates[0];
 
-	$formatted_time = date_i18n( 'g:i A', strtotime( '2000-01-01 ' . $next['open'] ) );
+	$formatted_time = LocalTime\clock( (string) $next['open'] );
 
 	if ( $next['delta'] === 0 ) {
 		/* translators: %s: opening time (e.g. "9:00 AM"). */

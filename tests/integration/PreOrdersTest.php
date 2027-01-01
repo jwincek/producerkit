@@ -286,6 +286,22 @@ final class PreOrdersTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The same, for an order sent without the form: with no price, a word on
+	 * the board is all that says it is for sale, and last week's is not it.
+	 */
+	public function test_what_sold_out_today_cannot_be_ordered_because_of_last_week(): void {
+		update_post_meta( $this->product, '_pkit_price', '' );
+		$this->put_on_the_board( 'available', '-7 days' );
+		$this->assertNotWPError( create_order( $this->valid_order() ) );
+
+		$this->put_on_the_board( 'sold_out' );
+		$order = create_order( $this->valid_order() );
+
+		$this->assertWPError( $order );
+		$this->assertSame( 'not_for_sale', $order->get_error_code() );
+	}
+
+	/**
 	 * A shop that has run out says nothing about what is left at the studio,
 	 * which is where this is collected.
 	 */

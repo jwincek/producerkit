@@ -39,6 +39,9 @@ const MAX_PICKUP_DAYS = 30;
 /** What this form is called when Onsite Spam Guard is asked about it. */
 const SPAM_CONTEXT = 'pkit_preorder';
 
+/** The statuses of an order nobody has collected yet. */
+const OPEN_STATUSES = [ 'pending', 'confirmed', 'ready' ];
+
 Requests\name_spam_form( SPAM_CONTEXT, static fn (): string => __( 'ProducerKit pre-order form', 'producerkit' ) );
 
 add_action(
@@ -146,8 +149,9 @@ function on_post_delete( int $post_id, \WP_Post $post ): void {
 	}
 
 	$table = table_name();
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Table name is a $wpdb->prefix identifier, not user input; identifiers cannot be parameterized.
-	$open = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE location_id = %d AND status IN ('pending', 'confirmed', 'ready')", $post_id ) );
+	$where = $wpdb->prepare( 'location_id = %d', $post_id ) . ' AND ' . open_clause();
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Table name is a $wpdb->prefix identifier, and $where is $wpdb->prepare() output.
+	$open = $wpdb->get_results( "SELECT * FROM {$table} WHERE {$where}" );
 
 	foreach ( $open ?: [] as $row ) {
 		/**
@@ -172,6 +176,18 @@ add_action( 'before_delete_post', __NAMESPACE__ . '\\on_post_delete', 10, 2 );
  */
 function valid_statuses(): array {
 	return [ 'pending', 'confirmed', 'ready', 'picked_up', 'cancelled' ];
+}
+
+/**
+ * The SQL condition for an order nobody has collected yet.
+ */
+function open_clause(): string {
+	global $wpdb;
+
+	$marks = implode( ', ', array_fill( 0, count( OPEN_STATUSES ), '%s' ) );
+
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $marks is only placeholders, one for each status.
+	return (string) $wpdb->prepare( "status IN ( {$marks} )", OPEN_STATUSES );
 }
 
 /**
@@ -633,12 +649,7 @@ function get_harvest_list( array $args = [] ): array {
 	}
 	$location_id = (int) ( $args['location_id'] ?? 0 );
 
-	// Only orders that still need fulfilling.
-	$where = $wpdb->prepare(
-		"pickup_date BETWEEN %s AND %s AND status IN ('pending', 'confirmed', 'ready')",
-		$date_from,
-		$date_to,
-	);
+	$where = $wpdb->prepare( 'pickup_date BETWEEN %s AND %s', $date_from, $date_to ) . ' AND ' . open_clause();
 	if ( $location_id > 0 ) {
 		$where .= $wpdb->prepare( ' AND location_id = %d', $location_id );
 	}

@@ -112,7 +112,7 @@ Your roadside stand needs to exist as a Location in WordPress before your {{plac
    - **Weekly Schedule**: Click **Add Day** to set your {{place_lower}} hours. Pick the day, set open and close times. Add as many days as you need. The × button removes a day.
 5. **Publish** the location.
 
-You should now see a green or red dot in the admin bar at the top of every page — that's your {{place_lower}} toggle. Click it to open or close your {{place_lower}} from anywhere.
+You should now see a green or red dot in the admin bar at the top of every page — that's your {{place_lower}} toggle. Open it, pick your {{place_lower}}, and open or close it from anywhere.
 
 ---
 
@@ -304,7 +304,7 @@ from your own delivery notes.
 | Task | Where | How Often |
 |------|-------|-----------|
 | Open/close your {{place_lower}} | Admin bar dot (any page) | Every stand day |
-| Set a status message | Admin bar → "Set Status Message…" | As needed |
+| Set a status message | Admin bar dot → the message box under your {{place_lower}} | As needed |
 | Update availability | ProducerKit → Availability | Weekly (Saturday morning) |
 | Update a shop's shelf after a delivery | ProducerKit → Availability | Each delivery |
 | Add a new product | Catalog → Add New | As new crops/items come in |
@@ -333,7 +333,7 @@ Sample content is labeled with amber "Sample" badges on the front end and a noti
 
 - **Featured images matter.** Products with photos look much better on the availability board. Even a quick phone photo of the arugula bed or a fresh loaf is great.
 - **Keep excerpts short.** The excerpt field on products and events shows up in cards and lists. One sentence is perfect.
-- **The admin bar toggle works on your phone.** Open the WordPress app, visit any page on your site, and tap your {{place_lower}} status dot to open or close from the field.
+- **The admin bar toggle works on your phone.** Sign in to your site in your phone's browser, tap the red or green dot at the top of any page, then tap your {{place_lower}} to open or close it from the field.
 - **Availability expires automatically.** If you set an expiration date on an availability entry, it drops off the board on its own. A daily cleanup job removes expired entries from the database.
 - **"Copy Last Week" is your friend.** On the availability page, click Copy Last Week to pre-fill from current data, then adjust the few things that changed. Much faster than starting from scratch.
 - **Events sort by date.** Upcoming events appear in chronological order. An event moves to the "Past" section once it ends, and stops taking RSVPs. If you give no end, that is midnight on the day it starts.

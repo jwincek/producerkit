@@ -18,6 +18,9 @@ defined( 'ABSPATH' ) || exit;
 /** Bumped whenever the schema changes, to trigger the self-heal below. */
 const DB_VERSION = '1.0.1';
 
+/** Statuses that say there is none to be had. */
+const GONE = [ 'sold_out', 'unavailable' ];
+
 /**
  * Re-run the schema when the stored version is behind.
  *
@@ -187,11 +190,11 @@ function upsert( array $data ): int|false {
 }
 
 /**
- * Get current availability for a product, optionally filtered by location.
+ * Every row about a product that has begun and not expired, replaced or not.
  *
  * @return object[]
  */
-function get_current( int $product_id, int $location_id = 0 ): array {
+function applying_rows( int $product_id, int $location_id = 0 ): array {
 	global $wpdb;
 
 	$table = table_name();
@@ -209,9 +212,18 @@ function get_current( int $product_id, int $location_id = 0 ): array {
 	}
 
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The interpolated fragments are $wpdb->prepare() output.
-	$rows = (array) $wpdb->get_results( "SELECT * FROM {$table} WHERE {$where}" );
+	return (array) $wpdb->get_results( "SELECT * FROM {$table} WHERE {$where}" );
+}
 
-	// Every row that applies, the winning one first — callers read [0].
+/**
+ * What is said about a product now: one row for each place, or the one that
+ * counts at a location.
+ *
+ * @return object[] The newest word first, so a caller wanting one reads [0].
+ */
+function get_current( int $product_id, int $location_id = 0 ): array {
+	$rows = applying_rows( $product_id, $location_id );
+	$rows = $location_id > 0 ? winners( $rows ) : in_force( $rows );
 	usort( $rows, __NAMESPACE__ . '\\compare_precedence' );
 
 	return $rows;
@@ -245,9 +257,10 @@ function get_public( int $product_id = 0, int $location_id = 0 ): array {
 }
 
 /**
- * Get all current availability rows (for the board / widget).
+ * What is said about every published product now: one row for each place, or
+ * the one that counts at a location.
  *
- * @param int  $location_id Only rows that apply at this location; 0 for all.
+ * @param int  $location_id Only what applies at this location; 0 for all.
  * @param bool $public_only Leave out products behind a password.
  * @return object[]
  */
@@ -263,11 +276,11 @@ function get_all_current( int $location_id = 0, bool $public_only = false ): arr
 	}
 
 	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is a $wpdb->prefix identifier, not user input; identifiers cannot be parameterized. $where is $wpdb->prepare() output and a literal. Disabled rather than ignored because the interpolation sits inside a multi-line string.
-	return $wpdb->get_results(
+	$rows = (array) $wpdb->get_results(
 		$wpdb->prepare(
 			"SELECT a.*, p.post_title AS product_name
          FROM {$table} a
-         INNER JOIN {$wpdb->posts} p ON p.ID = a.product_id AND p.post_status = 'publish'
+         INNER JOIN {$wpdb->posts} p ON p.ID = a.product_id AND p.post_type = 'pkit_product' AND p.post_status = 'publish'
          WHERE a.effective_date <= %s
            AND (a.expires_date IS NULL OR a.expires_date >= %s)
            {$where}
@@ -277,6 +290,8 @@ function get_all_current( int $location_id = 0, bool $public_only = false ): arr
 		)
 	);
 	// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+	return $location_id > 0 ? winners( $rows ) : in_force( $rows );
 }
 
 /**
@@ -392,34 +407,67 @@ function compare_precedence( object $a, object $b ): int {
 }
 
 /**
+ * The rows that win among those sharing a key, in the order they came.
+ *
+ * @param array<int, object>         $rows
+ * @param callable( object ): string $key
+ * @return array<string, object>
+ */
+function best_by( array $rows, callable $key ): array {
+	$best = [];
+
+	foreach ( $rows as $row ) {
+		$name = $key( $row );
+		if ( ! isset( $best[ $name ] ) || compare_precedence( $row, $best[ $name ] ) < 0 ) {
+			// Out and in again, so it stands where the winner stood.
+			unset( $best[ $name ] );
+			$best[ $name ] = $row;
+		}
+	}
+
+	return $best;
+}
+
+/**
  * One row per product: the one that wins.
  *
- * Products keep the order in which they first appear, so a caller's own
- * ordering across products survives; only the choice within a product is
- * made here.
+ * For a question with one answer, such as what the board shows. Filter by
+ * status afterwards, never before: with this morning's "sold out" filtered
+ * away, last week's "abundant" would win.
  *
  * @param array<int, object> $rows
  * @return array<int, object>
  */
 function winners( array $rows ): array {
-	$best  = [];
-	$order = [];
+	return array_values( best_by( $rows, static fn ( object $row ): string => (string) $row->product_id ) );
+}
 
-	foreach ( $rows as $row ) {
-		$product = (int) $row->product_id;
+/**
+ * One row per product and place: what still holds.
+ *
+ * A row stays in the table after a newer one replaces it. A newer word about
+ * everywhere replaces what was said about a place too, if it reaches there;
+ * see general_rows_apply_at().
+ *
+ * @param array<int, object> $rows
+ * @return array<int, object>
+ */
+function in_force( array $rows ): array {
+	$key  = static fn ( object $row, ?int $place = null ): string => $row->product_id . '|' . ( $place ?? (int) $row->location_id );
+	$best = best_by( $rows, $key );
 
-		if ( ! isset( $best[ $product ] ) ) {
-			$order[]          = $product;
-			$best[ $product ] = $row;
-			continue;
-		}
+	return array_values(
+		array_filter(
+			$best,
+			static function ( object $row ) use ( $best, $key ): bool {
+				$everywhere = $best[ $key( $row, 0 ) ] ?? null;
 
-		if ( compare_precedence( $row, $best[ $product ] ) < 0 ) {
-			$best[ $product ] = $row;
-		}
-	}
-
-	return array_map( static fn ( int $product ): object => $best[ $product ], $order );
+				return ! $everywhere
+					|| compare_precedence( $row, $everywhere ) <= 0
+					|| ! general_rows_apply_at( (int) $row->location_id );
+			}
+		)
+	);
 }
 
 /**
@@ -438,42 +486,32 @@ function winners( array $rows ): array {
  * @return array<int, object> Rows joined to their product, newest first.
  */
 function get_for_location( int $location_id, bool $include_sold_out = false ): array {
-	global $wpdb;
-
 	if ( $location_id < 1 ) {
 		return [];
 	}
 
-	$table = table_name();
-	$today = current_time( 'Y-m-d' );
+	$rows = get_all_current( $location_id, true );
 
-	$status_clause = $include_sold_out
-		? ''
-		: " AND a.status NOT IN ( 'sold_out', 'unavailable' )";
+	if ( ! $include_sold_out ) {
+		$rows = to_be_had( $rows );
+	}
 
-	$location_clause = location_clause( $location_id, 'a.location_id' );
-
-	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is a $wpdb->prefix identifier; the status clause is a literal chosen above; the location clause is location_clause()'s prepared output, integers only. The dates are bound.
-	$rows = $wpdb->get_results(
-		$wpdb->prepare(
-			"SELECT a.*, p.post_title AS product_name, p.ID AS product_post_id
-			 FROM {$table} a
-			 INNER JOIN {$wpdb->posts} p ON p.ID = a.product_id
-			 WHERE {$location_clause}
-			   AND p.post_type = 'pkit_product'
-			   AND p.post_status = 'publish'
-			   AND p.post_password = ''
-			   AND a.effective_date <= %s
-			   AND ( a.expires_date IS NULL OR a.expires_date >= %s )
-			   {$status_clause}
-			 ORDER BY a.effective_date DESC, p.post_title ASC",
-			$today,
-			$today
-		)
+	usort(
+		$rows,
+		static fn ( object $a, object $b ): int => [ $b->effective_date, $a->product_name ] <=> [ $a->effective_date, $b->product_name ]
 	);
-	// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
-	return winners( (array) $rows );
+	return $rows;
+}
+
+/**
+ * Without what has sold out or isn't offered.
+ *
+ * @param array<int, object> $rows What counts, already chosen.
+ * @return array<int, object>
+ */
+function to_be_had( array $rows ): array {
+	return array_values( array_filter( $rows, static fn ( object $row ): bool => ! in_array( $row->status, GONE, true ) ) );
 }
 
 /**
@@ -485,45 +523,37 @@ function get_for_location( int $location_id, bool $include_sold_out = false ): a
  * @return array<int, object> Rows with location_id and status.
  */
 function get_locations_for_product( int $product_id, bool $include_sold_out = false ): array {
-	global $wpdb;
-
 	if ( $product_id < 1 ) {
 		return [];
 	}
 
-	$table = table_name();
-	$today = current_time( 'Y-m-d' );
-
-	$status_clause = $include_sold_out
-		? ''
-		: " AND a.status NOT IN ( 'sold_out', 'unavailable' )";
-
-	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is a $wpdb->prefix identifier and the status clause is one of two literals chosen above; neither is user input. The product and dates are bound.
-	$rows = $wpdb->get_results(
-		$wpdb->prepare(
-			"SELECT a.* FROM {$table} a
-			 WHERE a.product_id = %d
-			   AND a.location_id > 0
-			   AND a.effective_date <= %s
-			   AND ( a.expires_date IS NULL OR a.expires_date >= %s )
-			   {$status_clause}
-			 ORDER BY a.effective_date DESC",
-			$product_id,
-			$today,
-			$today
-		)
-	);
-	// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-
-	$seen = [];
+	$rows = applying_rows( $product_id );
 	$out  = [];
-	foreach ( (array) $rows as $row ) {
-		if ( isset( $seen[ $row->location_id ] ) ) {
+
+	foreach ( array_unique( array_map( 'intval', array_column( $rows, 'location_id' ) ) ) as $place ) {
+		if ( $place < 1 ) {
 			continue;
 		}
-		$seen[ $row->location_id ] = true;
-		$out[]                     = $row;
+
+		// What is said here: about this place, or about everywhere since.
+		$reaches = general_rows_apply_at( $place );
+		$here    = winners(
+			array_filter(
+				$rows,
+				static fn ( object $row ): bool => (int) $row->location_id === $place || ( $reaches && ! (int) $row->location_id )
+			)
+		);
+
+		$row              = clone $here[0];
+		$row->location_id = (string) $place;
+		$out[]            = $row;
 	}
+
+	if ( ! $include_sold_out ) {
+		$out = to_be_had( $out );
+	}
+
+	usort( $out, __NAMESPACE__ . '\\compare_precedence' );
 
 	return $out;
 }

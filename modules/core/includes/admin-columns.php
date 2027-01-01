@@ -289,7 +289,7 @@ add_action(
 				break;
 
 			case 'pkit_loc_status':
-				$is_open = (bool) get_post_meta( $post_id, '_pkit_is_open', true );
+				$is_open = \ProducerKit\Core\Locations\is_open( $post_id );
 				if ( $is_open ) {
 					echo '<span style="display:inline-block;padding:2px 8px;border-radius:9999px;font-size:12px;font-weight:600;background:#d1fae5;color:#065f46">Open</span>';
 				} else {
