@@ -349,7 +349,7 @@ final class SettlementTest extends WP_UnitTestCase {
 			]
 		);
 
-		$this->assertTrue( Settlement\attach_order( 'commission', $c['id'], 4242, 99 ) );
+		$this->assertTrue( Settlement\attach_order( 'commission', $c['id'], 4242 ) );
 
 		$found = Settlement\find_by_order( 4242 );
 		$this->assertSame( 'commission', $found['type'] );
@@ -357,7 +357,6 @@ final class SettlementTest extends WP_UnitTestCase {
 
 		$row = \ProducerKit\Commissions\Store\get( $c['id'] );
 		$this->assertSame( 'wc', $row['settlement'] );
-		$this->assertSame( 99, (int) $row['wc_product_id'] );
 		$this->assertNull( $row['settled_at'], 'Raising an order is not the same as being paid.' );
 
 		$this->assertTrue( Settlement\mark_settled( 'commission', $c['id'] ) );

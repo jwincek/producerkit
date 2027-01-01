@@ -107,11 +107,15 @@ function raise_the_rest( array $commission ): ?\WP_Error {
 
 /**
  * Keep the reason an order could not be raised, or forget the last one.
+ *
+ * "Already paid" is not kept. It is an answer for whoever just asked, and
+ * would otherwise be shown as the reason the rest has not been asked for.
  */
 function note_problem( int $id, array|\WP_Error $raised ): ?\WP_Error {
 	$problem = is_wp_error( $raised ) ? $raised : null;
+	$keep    = $problem && 'already_paid' !== $problem->get_error_code();
 
-	Settlement\record_problem( TYPE, $id, $problem ? $problem->get_error_message() : '' );
+	Settlement\record_problem( TYPE, $id, $keep ? $problem->get_error_message() : '' );
 
 	return $problem;
 }

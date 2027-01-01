@@ -903,7 +903,7 @@ final class CommissionPaymentsTest extends WP_UnitTestCase {
 			]
 		);
 		update_post_meta( $product, '_stand_in', [ 'price' => '185' ] );
-		Store\attach_product( $c['id'], $product );
+		Settlement\attach_product( $c['id'], $product );
 
 		$quote = Store\send_quote( $c['id'], 185.0, '2027-02-03', '', $deposit, $kind );
 		$this->assertIsArray( $quote );
