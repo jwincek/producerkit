@@ -21,7 +21,7 @@ inside the **ProducerKit** menu.
 
 **Payment options**: edit a Location and open the **Payment Options** panel in the sidebar. Add links (Venmo, Cash App, PayPal, or a custom payment URL) and badges for other accepted payments (cash, check, SNAP/EBT, market vouchers). They appear in the Location Info block, your {{place_lower}} banner, and the location's page. With more than one location, the panel offers to copy the list from one you have already set up, so you do not type it twice.
 
-**QR code**: in the Location Info block's settings, turn on **Show payment QR code**. Visitors scan it to open your first payment link — and if you print the page, the code enlarges for stand signage.
+**QR code**: in the Location Info block's settings, turn on **Show payment QR code**. Visitors scan it to open your first payment link — and if you print the page, the code enlarges for use as a sign.
 
 **Pre-orders**: add the **Pre-Order Form** block to a page. Visitors pick products and a pickup date and pay when they collect. Manage orders under **ProducerKit → Pre-Orders**: confirm them, mark them ready (the customer gets an email if they left one), and mark them picked up. Sold-out products are hidden from the form automatically. So is anything with no price, unless you've marked it available, limited or abundant, so finished work you only want to show isn't offered. Pickup dates respect the location's weekly schedule and season, and you can block specific dates (holidays, closures) under **Schedule & Season → Closed Dates** when editing the location.
 
@@ -94,12 +94,12 @@ Once you have chosen, the plugin adds default terms for your trade — for {{tra
 
 ## Step 2: Set Up Where You Sell
 
-Your roadside stand needs to exist as a Location in WordPress before your {{place_lower}} status tools will work.
+Your {{place_lower}} needs to exist as a Location in WordPress before you can show when it's open.
 
 1. Go to **ProducerKit → Locations**, then **Add New**.
-2. **Title**: `Farm Stand` (or whatever you call it).
+2. **Title**: `{{place}}` (or whatever you call it).
 3. In the post editor sidebar, you'll see a **Location Details** panel with proper form fields:
-   - **Location Type**: Pick "Farm Stand" from the dropdown.
+   - **Location Type**: Pick the nearest match. **Farm Stand** and **Studio or Workshop** are the ones you open and close yourself, so they get a button in the admin bar.
    - **Address**: `123 Farm Road, Yourtown, ST 00000`
    - **Hours**: `Saturdays 1:00 – 4:00 PM, May – December`
    - **Venmo Handle**: Your Venmo username (without the @). A payment link is generated automatically.
@@ -174,7 +174,7 @@ You can also build a page yourself. Go to any page in the editor (or create a ne
 
 ### Homepage (recommended blocks)
 
-- **Stand Status Banner**: Shows open/closed with address, hours, and payment links.
+- **Open or Closed Banner**: Shows open/closed with address, hours, and payment links.
   - Add the block, and it shows your main location. To show another, choose it in the sidebar.
   - Pick a layout: Banner (full-width), Compact (strip), or Card (centered).
   - Turn on "Auto-refresh" if you want it to update without page reload.
@@ -208,10 +208,10 @@ For a **Product Card**, **Availability Badge** or **Event Card**, pick the item 
 
 - **Event Card**: Feature a single event (like the next pizza night) on any page.
 - **Product Card**: Highlight a specific product.
-- **Location Info**: Show stand details in a sidebar or footer.
-- **Stand Hours Schedule**: Show your weekly schedule in a clean table format with today's row highlighted.
+- **Location Info**: Show a location's details in a sidebar or footer.
+- **Opening Hours**: Show your weekly schedule in a clean table format with today's row highlighted.
 - **Availability Badge**: Show a single product's status inline in any post or page.
-- **Stand Quick Toggle**: An open/closed switch you can put on a private page, for opening your {{place_lower}} from a phone without the admin bar.
+- **Open/Closed Switch**: A switch you can put on a private page, for opening your {{place_lower}} from a phone without the admin bar.
 
 ### Taking orders
 
@@ -229,7 +229,7 @@ For a **Product Card**, **Availability Badge** or **Event Card**, pick the item 
 4. In the sidebar, you'll see an **Event Details** panel:
    - **Start**: Pick a date and time using the date and time pickers.
    - **End**: Pick the end date and time. Defaults to the same day. For an exhibition or anything else that runs for days, choose its closing day; the card then shows both dates, such as `January 9 – February 6`.
-   - **Location**: Select your Farm Stand (or another location) from the dropdown.
+   - **Location**: Select your {{place_lower}} (or another location) from the dropdown.
    - **Donation / Payment Link**: Your Venmo link for the event.
 5. Expand the **RSVP Settings** panel to enable RSVPs:
    - **Enable RSVPs**: Toggle on. The form appears on the event's own page, and in the Event List and Event Card blocks.
@@ -279,7 +279,7 @@ customer reading the page needs to know when *that shop* is open.
 4. Fill in the shop's address and their opening hours.
 5. **Publish**.
 
-Then record what they have, the same way you would for your own stand:
+Then record what they have, the same way you would for your own {{place_lower}}:
 **ProducerKit → Availability**, choosing that shop as the location.
 
 Two pages update on their own once you do:
@@ -303,7 +303,7 @@ from your own delivery notes.
 
 | Task | Where | How Often |
 |------|-------|-----------|
-| Open/close your {{place_lower}} | Admin bar dot (any page) | Every stand day |
+| Open/close your {{place_lower}} | Admin bar dot (any page) | Every day you're open |
 | Set a status message | Admin bar dot → the message box under your {{place_lower}} | As needed |
 | Update availability | ProducerKit → Availability | Weekly (Saturday morning) |
 | Update a shop's shelf after a delivery | ProducerKit → Availability | Each delivery |

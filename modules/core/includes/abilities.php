@@ -60,7 +60,7 @@ add_action(
 			'producerkit-locations',
 			[
 				'label'       => __( 'Farm Locations', 'producerkit' ),
-				'description' => __( 'Abilities for managing sales locations — stand, market, on-farm.', 'producerkit' ),
+				'description' => __( 'Abilities for managing sales locations — stand, studio, market and so on.', 'producerkit' ),
 			]
 		);
 	}

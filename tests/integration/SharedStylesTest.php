@@ -218,13 +218,13 @@ final class SharedStylesTest extends WP_UnitTestCase {
 	 * between the two and the page.
 	 */
 	public function test_no_block_paints_its_own_background(): void {
-		foreach ( [ 'product-card', 'location-info', 'availability-board', 'event-list', 'event-card', 'stand-status-banner', 'stand-hours-schedule' ] as $block ) {
+		foreach ( [ 'product-card', 'location-info', 'availability-board', 'event-list', 'event-card', 'open-closed-banner', 'opening-hours' ] as $block ) {
 			$css     = $this->read( $this->root() . "/blocks/$block/style.css" );
 			$class   = [
 				'availability-board'   => 'pkit-avail-board',
 				'event-card'           => 'pkit-event-card-wrapper',
-				'stand-status-banner'  => 'pkit-stand-banner',
-				'stand-hours-schedule' => 'pkit-stand-schedule',
+				'open-closed-banner'  => 'pkit-open-closed-banner',
+				'opening-hours' => 'pkit-opening-hours',
 			][ $block ] ?? "pkit-$block";
 			$matched = preg_match( '/(?:^|\n)\.' . $class . '\s*\{([^}]*)\}/', $css, $rule );
 

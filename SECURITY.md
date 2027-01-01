@@ -33,10 +33,10 @@ themselves:
 
 - **Published products, sources, locations and events**, on their pages,
   through the `producerkit/v1` REST routes that list them (the availability
-  board, product sources, event details, upcoming and past events, stands)
-  and through the read abilities. Password-protected ones are not, and a form
-  on one asks for its password.
-- **Stand details**: whether the stand is open, its schedule, season, address
+  board, product sources, event details, upcoming and past events, and which
+  locations are open) and through the read abilities. Password-protected ones
+  are not, and a form on one asks for its password.
+- **Location details**: whether a location is open, its schedule, season, address
   and hours, and the payment handle the producer entered, which is there to be
   seen.
 - **RSVP totals**: the headcount and the spots left, never who is coming.
@@ -55,7 +55,7 @@ What should **not** be public, and is worth reporting if you find a way to it:
 - a submission's private link, or a way to guess one;
 - anything about a draft, private or password-protected product, source,
   event or location, without its password;
-- any write action (settings, availability, stand status, imports, quotes,
+- any write action (settings, availability, opening or closing a location, imports, quotes,
   changing a submission's status) without the matching capability and nonce.
 
 ## Out of scope

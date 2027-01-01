@@ -107,7 +107,7 @@
  * all four sides. So a block that someone has given either one is drawn with
  * its box, in any style.
  */
-:is(.pkit-avail-board, .pkit-event-card-wrapper, .pkit-event-list, .pkit-location-info, .pkit-product-card, .pkit-stand-banner, .pkit-stand-schedule):is(.has-background, [style*="border"]) {
+:is(.pkit-avail-board, .pkit-event-card-wrapper, .pkit-event-list, .pkit-location-info, .pkit-product-card, .pkit-open-closed-banner, .pkit-opening-hours):is(.has-background, [style*="border"]) {
 	--pkit-box: 1;
 }
 
@@ -194,7 +194,7 @@
 
 /* Every badge that is filled in says which mark it stands for, next to its
    own colors. There is no dot unless a style asks for one. */
-:is(.pkit-availability-badge, .pkit-avail-board__swatch, .pkit-event-card__cancelled-badge, .pkit-location-info__status, .pkit-preorder-form__product-status, .pkit-stand-schedule__today-badge, .pkit-stocked-item__flag)::before {
+:is(.pkit-availability-badge, .pkit-avail-board__swatch, .pkit-event-card__cancelled-badge, .pkit-location-info__status, .pkit-preorder-form__product-status, .pkit-opening-hours__today-badge, .pkit-stocked-item__flag)::before {
 	content: var(--pkit-badge-dot, none);
 	display: inline-block;
 	width: 0.5rem;
@@ -259,7 +259,7 @@
 	}
 
 	/* These keep their own colors here, so they need both of them. */
-	:is(.pkit-availability-badge, .pkit-avail-board__swatch, .pkit-event-card__cancelled-badge, .pkit-location-info__status, .pkit-stand-schedule__today-badge) {
+	:is(.pkit-availability-badge, .pkit-avail-board__swatch, .pkit-event-card__cancelled-badge, .pkit-location-info__status, .pkit-opening-hours__today-badge) {
 		--pkit-tag: 1;
 		--pkit-badge-fill: initial;
 		--pkit-badge-ink: initial;

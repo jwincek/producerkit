@@ -251,8 +251,8 @@ function register_location_meta(): void {
 		],
 		'_pkit_location_type'    => [
 			'type'        => 'string',
-			'description' => 'Type: stand, market, on-farm, retailer, other.',
-			'default'     => 'stand',
+			'description' => 'Type: stand, studio, market, on-farm, retailer, other.',
+			'default'     => \ProducerKit\Core\Locations\default_type(),
 		],
 		'_pkit_venmo_handle'     => [
 			'type'        => 'string',

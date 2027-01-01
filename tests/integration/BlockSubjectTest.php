@@ -86,8 +86,8 @@ final class BlockSubjectTest extends WP_UnitTestCase {
 			'availability badge' => [ 'availability-badge', 'pkit_product', 'productId' ],
 			'event card'         => [ 'event-card', 'pkit_event', 'eventId' ],
 			'location info'      => [ 'location-info', 'pkit_location', 'locationId' ],
-			'hours'              => [ 'stand-hours-schedule', 'pkit_location', 'locationId' ],
-			'status banner'      => [ 'stand-status-banner', 'pkit_location', 'locationId' ],
+			'hours'              => [ 'opening-hours', 'pkit_location', 'locationId' ],
+			'status banner'      => [ 'open-closed-banner', 'pkit_location', 'locationId' ],
 		];
 	}
 
@@ -232,8 +232,8 @@ final class BlockSubjectTest extends WP_UnitTestCase {
 	public static function location_blocks(): array {
 		return [
 			'location info' => [ 'location-info' ],
-			'hours'         => [ 'stand-hours-schedule' ],
-			'status banner' => [ 'stand-status-banner' ],
+			'hours'         => [ 'opening-hours' ],
+			'status banner' => [ 'open-closed-banner' ],
 		];
 	}
 
@@ -329,8 +329,8 @@ final class BlockSubjectTest extends WP_UnitTestCase {
 			$this->assertContains( 'postId', $context, $name );
 			$this->assertContains( 'postType', $context, $name );
 
-			// Stand Quick Toggle is for the editor and prints nothing.
-			if ( 'stand-toggle' !== $name ) {
+			// Open/Closed Switch is for the editor and prints nothing.
+			if ( 'open-closed-switch' !== $name ) {
 				$this->assertStringContainsString( 'BlockSubject', $render, "{$name}: the editor follows and the page does not." );
 			}
 		}

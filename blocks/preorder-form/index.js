@@ -106,7 +106,7 @@
 						instructions: sprintf(
 							/* translators: 1: pickup location name, 2: a sentence about whether sold-out products are shown. */
 							__(
-								'Visitors pick products and a pickup date, then pay at the stand. Pickup location: %1$s. %2$s The full form renders on the front end and needs the Pre-Orders module enabled.',
+								'Visitors pick products and a pickup date, then pay when they collect. Pickup location: %1$s. %2$s The full form renders on the front end and needs the Pre-Orders module enabled.',
 								'producerkit'
 							),
 							pickup,

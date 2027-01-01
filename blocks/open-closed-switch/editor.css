@@ -1,53 +1,53 @@
 /**
- * Stand Quick Toggle — editor-only styles.
+ * Open/Closed Switch — editor-only styles.
  */
 
-.pkit-stand-toggle {
+.pkit-open-closed-switch {
     border: 1.5px solid var(--pkit-line);
     border-radius: var(--pkit-radius);
     padding: 1.25rem;
 }
 
-.pkit-stand-toggle__loading {
+.pkit-open-closed-switch__loading {
     display: flex;
     align-items: center;
     gap: 0.5rem;
 }
 
-.pkit-stand-toggle__panel {
+.pkit-open-closed-switch__panel {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
 }
 
-.pkit-stand-toggle__header {
+.pkit-open-closed-switch__header {
     display: flex;
     align-items: center;
     gap: 0.5rem;
     font-size: 1rem;
 }
 
-.pkit-stand-toggle__dot {
+.pkit-open-closed-switch__dot {
     display: inline-block;
     width: 10px;
     height: 10px;
     border-radius: 50%;
 }
 
-.pkit-stand-toggle__dot--open {
+.pkit-open-closed-switch__dot--open {
     background: var(--pkit-good-mark);
     box-shadow: 0 0 4px var(--pkit-good-halo);
 }
 
-.pkit-stand-toggle__dot--closed {
+.pkit-open-closed-switch__dot--closed {
     background: var(--pkit-bad-mark);
     box-shadow: 0 0 4px var(--pkit-bad-halo);
 }
 
-.pkit-stand-toggle__actions {
+.pkit-open-closed-switch__actions {
     margin-top: 0.25rem;
 }
 
-.pkit-stand-toggle .components-notice {
+.pkit-open-closed-switch .components-notice {
     margin-top: 0.5rem;
 }

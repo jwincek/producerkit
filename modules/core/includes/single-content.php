@@ -325,7 +325,7 @@ function render_source_details( \WP_Post $post ): string {
 function render_location_details( \WP_Post $post ): string {
 	$id              = $post->ID;
 	$address         = get_post_meta( $id, '_pkit_address', true );
-	$location_type   = get_post_meta( $id, '_pkit_location_type', true );
+	$location_type   = \ProducerKit\Core\Locations\type_label( $id );
 	$hours           = get_post_meta( $id, '_pkit_hours', true );
 	$payment_methods = \ProducerKit\Core\Payments\get_payment_methods( $id );
 	$is_open         = \ProducerKit\Core\Locations\is_open( $id );
@@ -345,7 +345,7 @@ function render_location_details( \WP_Post $post ): string {
 		<?php if ( $location_type ) : ?>
 			<div class="pkit-single-details__row">
 				<span class="pkit-single-details__label"><?php esc_html_e( 'Type', 'producerkit' ); ?></span>
-				<span class="pkit-single-details__value"><?php echo esc_html( ucfirst( $location_type ) ); ?></span>
+				<span class="pkit-single-details__value"><?php echo esc_html( $location_type ); ?></span>
 			</div>
 		<?php endif; ?>
 

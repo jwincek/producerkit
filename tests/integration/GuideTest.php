@@ -133,7 +133,7 @@ class GuideTest extends WP_UnitTestCase {
 
 			$html = Guide\html();
 
-			foreach ( [ 'Stand Status Banner', 'Stand Hours Schedule', 'Fresh Sheet' ] as $label ) {
+			foreach ( [ 'Open or Closed Banner', 'Opening Hours', 'Fresh Sheet' ] as $label ) {
 				$this->assertStringContainsString( $label, $html, "{$slug} lost the {$label} label." );
 			}
 		}

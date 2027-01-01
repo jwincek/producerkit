@@ -26,7 +26,7 @@ if ( ! $location ) {
 
 $location_id     = $location->ID;
 $address         = get_post_meta( $location_id, '_pkit_address', true );
-$location_type   = get_post_meta( $location_id, '_pkit_location_type', true );
+$location_type   = \ProducerKit\Core\Locations\type_label( $location_id );
 $payment_methods = \ProducerKit\Core\Payments\get_payment_methods( $location_id );
 $hours           = get_post_meta( $location_id, '_pkit_hours', true );
 $is_open         = \ProducerKit\Core\Locations\is_open( $location_id );
@@ -62,7 +62,7 @@ $section_label = sprintf(
 
 	<?php if ( $location_type ) : ?>
 		<span class="pkit-location-info__type">
-			<?php echo esc_html( ucfirst( $location_type ) ); ?>
+			<?php echo esc_html( $location_type ); ?>
 		</span>
 	<?php endif; ?>
 

@@ -15,7 +15,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 return [
-	'source_hash' => 'b4b40520b72675f713d97130fec901b87a8404623d2e08085a26e18c9b840ed7',
+	'source_hash' => 'd6c8b38cd403c6afd29ae2af911718d994ced9ae5d2fc4da1c2340c40eb5c54e',
 	'html'        => <<<'PKITGUIDE'
 <h1>Getting Started with ProducerKit</h1>
 <p>Welcome! This guide walks you through setting up your website's tools — your {{place_lower}} status, availability board, events, and more. You don't need to know how to code. Everything here happens through the WordPress admin.</p>
@@ -30,7 +30,7 @@ inside the <strong>ProducerKit</strong> menu.</p>
 <hr>
 <h2>Payments, QR Codes, and Pre-Orders</h2>
 <p><strong>Payment options</strong>: edit a Location and open the <strong>Payment Options</strong> panel in the sidebar. Add links (Venmo, Cash App, PayPal, or a custom payment URL) and badges for other accepted payments (cash, check, SNAP/EBT, market vouchers). They appear in the Location Info block, your {{place_lower}} banner, and the location's page. With more than one location, the panel offers to copy the list from one you have already set up, so you do not type it twice.</p>
-<p><strong>QR code</strong>: in the Location Info block's settings, turn on <strong>Show payment QR code</strong>. Visitors scan it to open your first payment link — and if you print the page, the code enlarges for stand signage.</p>
+<p><strong>QR code</strong>: in the Location Info block's settings, turn on <strong>Show payment QR code</strong>. Visitors scan it to open your first payment link — and if you print the page, the code enlarges for use as a sign.</p>
 <p><strong>Pre-orders</strong>: add the <strong>Pre-Order Form</strong> block to a page. Visitors pick products and a pickup date and pay when they collect. Manage orders under <strong>ProducerKit → Pre-Orders</strong>: confirm them, mark them ready (the customer gets an email if they left one), and mark them picked up. Sold-out products are hidden from the form automatically. So is anything with no price, unless you've marked it available, limited or abundant, so finished work you only want to show isn't offered. Pickup dates respect the location's weekly schedule and season, and you can block specific dates (holidays, closures) under <strong>Schedule &amp; Season → Closed Dates</strong> when editing the location.</p>
 <p><strong>Taking money up front</strong>: by default a pre-order is a reservation and nothing is charged. If you use WooCommerce, you can mark a product to take a <strong>deposit</strong> or the <strong>full price</strong> when someone orders it. First go to <strong>ProducerKit</strong> and press <strong>Switch on</strong> beside <strong>WooCommerce Settlement</strong> in the <strong>Modules</strong> table; it starts off. WooCommerce also needs an online payment method switched on, under <strong>WooCommerce → Settings → Payments</strong>. Cash on delivery doesn't count. Then open the <strong>Pre-Order Payment</strong> panel when editing that product, and give it one clear price, like &quot;$40&quot;. A $50 deposit on a nucleus colony takes $100 for two and leaves $300 for pickup; anything else in the same order still asks for nothing.</p>
 <p>The customer goes on to the payment page as they order, and gets the link by email too. Paying confirms the order. Until then it says &quot;not paid&quot; under <strong>ProducerKit → Pre-Orders</strong> and stays off the harvest list, unless you confirm it yourself. The balance is yours to collect either way: press <strong>Email payment link</strong>, or take it at the table and press <strong>Paid in person</strong>. If somebody cancels after paying, you get an email. Nothing is refunded for you; do that in WooCommerce.</p>
@@ -77,13 +77,13 @@ Milling Notes and the other reading Baking Notes.</p>
 <hr>
 <hr>
 <h2>Step 2: Set Up Where You Sell</h2>
-<p>Your roadside stand needs to exist as a Location in WordPress before your {{place_lower}} status tools will work.</p>
+<p>Your {{place_lower}} needs to exist as a Location in WordPress before you can show when it's open.</p>
 <ol>
 <li>Go to <strong>ProducerKit → Locations</strong>, then <strong>Add New</strong>.</li>
-<li><strong>Title</strong>: <code>Farm Stand</code> (or whatever you call it).</li>
+<li><strong>Title</strong>: <code>{{place}}</code> (or whatever you call it).</li>
 <li>In the post editor sidebar, you'll see a <strong>Location Details</strong> panel with proper form fields:
 <ul>
-<li><strong>Location Type</strong>: Pick &quot;Farm Stand&quot; from the dropdown.</li>
+<li><strong>Location Type</strong>: Pick the nearest match. <strong>Farm Stand</strong> and <strong>Studio or Workshop</strong> are the ones you open and close yourself, so they get a button in the admin bar.</li>
 <li><strong>Address</strong>: <code>123 Farm Road, Yourtown, ST 00000</code></li>
 <li><strong>Hours</strong>: <code>Saturdays 1:00 – 4:00 PM, May – December</code></li>
 <li><strong>Venmo Handle</strong>: Your Venmo username (without the @). A payment link is generated automatically.</li>
@@ -156,7 +156,7 @@ Milling Notes and the other reading Baking Notes.</p>
 <h3>Homepage (recommended blocks)</h3>
 <ul>
 <li>
-<p><strong>Stand Status Banner</strong>: Shows open/closed with address, hours, and payment links.</p>
+<p><strong>Open or Closed Banner</strong>: Shows open/closed with address, hours, and payment links.</p>
 <ul>
 <li>Add the block, and it shows your main location. To show another, choose it in the sidebar.</li>
 <li>Pick a layout: Banner (full-width), Compact (strip), or Card (centered).</li>
@@ -201,10 +201,10 @@ Milling Notes and the other reading Baking Notes.</p>
 <ul>
 <li><strong>Event Card</strong>: Feature a single event (like the next pizza night) on any page.</li>
 <li><strong>Product Card</strong>: Highlight a specific product.</li>
-<li><strong>Location Info</strong>: Show stand details in a sidebar or footer.</li>
-<li><strong>Stand Hours Schedule</strong>: Show your weekly schedule in a clean table format with today's row highlighted.</li>
+<li><strong>Location Info</strong>: Show a location's details in a sidebar or footer.</li>
+<li><strong>Opening Hours</strong>: Show your weekly schedule in a clean table format with today's row highlighted.</li>
 <li><strong>Availability Badge</strong>: Show a single product's status inline in any post or page.</li>
-<li><strong>Stand Quick Toggle</strong>: An open/closed switch you can put on a private page, for opening your {{place_lower}} from a phone without the admin bar.</li>
+<li><strong>Open/Closed Switch</strong>: A switch you can put on a private page, for opening your {{place_lower}} from a phone without the admin bar.</li>
 </ul>
 <h3>Taking orders</h3>
 <ul>
@@ -232,7 +232,7 @@ Milling Notes and the other reading Baking Notes.</p>
 <ul>
 <li><strong>Start</strong>: Pick a date and time using the date and time pickers.</li>
 <li><strong>End</strong>: Pick the end date and time. Defaults to the same day. For an exhibition or anything else that runs for days, choose its closing day; the card then shows both dates, such as <code>January 9 – February 6</code>.</li>
-<li><strong>Location</strong>: Select your Farm Stand (or another location) from the dropdown.</li>
+<li><strong>Location</strong>: Select your {{place_lower}} (or another location) from the dropdown.</li>
 <li><strong>Donation / Payment Link</strong>: Your Venmo link for the event.</li>
 </ul>
 </li>
@@ -288,7 +288,7 @@ customer reading the page needs to know when <em>that shop</em> is open.</p>
 <li>Fill in the shop's address and their opening hours.</li>
 <li><strong>Publish</strong>.</li>
 </ol>
-<p>Then record what they have, the same way you would for your own stand:
+<p>Then record what they have, the same way you would for your own {{place_lower}}:
 <strong>ProducerKit → Availability</strong>, choosing that shop as the location.</p>
 <p>Two pages update on their own once you do:</p>
 <ul>
@@ -317,7 +317,7 @@ from your own delivery notes.</p>
 <tr>
 <td>Open/close your {{place_lower}}</td>
 <td>Admin bar dot (any page)</td>
-<td>Every stand day</td>
+<td>Every day you're open</td>
 </tr>
 <tr>
 <td>Set a status message</td>

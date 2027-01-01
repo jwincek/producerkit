@@ -1,27 +1,49 @@
 {
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
-    "name": "producerkit/stand-hours-schedule",
+    "name": "producerkit/open-closed-banner",
     "version": "2.12.0",
-    "title": "Stand Hours Schedule",
+    "title": "Open or Closed Banner",
     "category": "producerkit",
-    "icon": "clock",
-    "description": "Display the stand's weekly schedule with visual indicators for today's hours. Reads from the stand's schedule meta.",
+    "icon": "store",
+    "description": "A banner saying whether a location is open now, with your message, its address, hours and payment link. It can refresh itself while the page is open.",
     "textdomain": "producerkit",
     "attributes": {
         "locationId": {
             "type": "number",
             "default": 0
         },
-        "highlightToday": {
+        "showAddress": {
             "type": "boolean",
             "default": true
+        },
+        "showHours": {
+            "type": "boolean",
+            "default": true
+        },
+        "showPayments": {
+            "type": "boolean",
+            "default": true
+        },
+        "showSeasonDates": {
+            "type": "boolean",
+            "default": true
+        },
+        "layout": {
+            "type": "string",
+            "default": "banner",
+            "enum": ["banner", "compact", "card"]
+        },
+        "pollingEnabled": {
+            "type": "boolean",
+            "default": false
         }
     },
     "usesContext": [ "postId", "postType" ],
     "supports": {
         "html": false,
-        "align": ["wide"],
+        "interactivity": true,
+        "align": ["wide", "full"],
         "color": {
             "background": true,
             "text": true
@@ -45,5 +67,6 @@
     },
     "editorScript": "file:./index.js",
     "render": "file:./render.php",
-    "style": [ "file:./style.css", "pkit-shared" ]
+    "style": [ "file:./style.css", "pkit-shared" ],
+    "viewScriptModule": "file:./view.js"
 }

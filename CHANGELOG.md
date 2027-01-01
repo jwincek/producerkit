@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Studio or Workshop, a new type of location.** You open and close it
+  yourself, as you would a Farm Stand, so it gets a button in the top bar. New
+  locations start as one, unless your trade sells from a stand.
+
 ### Fixed
 
 - **One payment, one order.** Asking for the same payment twice at the same
@@ -20,14 +26,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   adding a finished commission to the portfolio, sending a new link for the
   balance made the request forget which piece it was, and offer to add it
   again.
-- **Open the Stand and Close the Stand work.** The buttons in the top bar did
-  nothing when pressed, the red and green dots beside them never showed, and
-  phones didn't get them at all. All of that now works. If the site can't save
-  a change, the button, the message box beside it and the Stand Quick Toggle
-  block say so. The block used to announce "Stand is now CLOSED" instead.
-- **Every screen agrees on whether a stand is open.** A location's own page,
+- **The button that opens and closes a place works.** The ones in the top bar
+  did nothing when pressed, the red and green dots beside them never showed,
+  and phones didn't get them at all. All of that now works. If the site can't
+  save a change, the button, the message box beside it and the Open/Closed
+  Switch block say so. The block used to announce that the place was closed
+  instead.
+- A location saved without choosing its type gets its button in the top bar.
+- **Every screen agrees on whether a place is open.** A location's own page,
   the list of locations, the dashboard and the `list-locations` ability looked
-  only at the switch. For a stand that opens by its schedule, they said
+  only at the switch. For a place that opens by its schedule, they said
   "Closed" beside a banner saying "Open Now". When a schedule or season
   overrules the button, it now says that too.
 - **The status banner refreshes itself.** Its option to check every minute
@@ -45,8 +53,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   when you switch modules on and off.
 - Opening hours follow the time format under **Settings → General**, as event
   times already did.
+- A location's type is written as the editor writes it, and can be translated.
+  Its page and the list of locations showed the stored word instead, such as
+  "On-farm". The Location Info block's preview never showed the type at all.
 
 ### Changed
+
+- **"Stand" is now "location", or the place's own name.** Most trades don't
+  have a stand. The top bar says "Mark as closed" under each place's name, and
+  Farm Stand stays as a type of location. The saved names changed with it, and
+  nothing carries the old ones over, so a page that uses one of these blocks
+  needs it added again:
+
+  | Before | Now |
+  |---|---|
+  | Stand Hours Schedule, `producerkit/stand-hours-schedule` | Opening Hours, `producerkit/opening-hours` |
+  | Stand Status Banner, `producerkit/stand-status-banner` | Open or Closed Banner, `producerkit/open-closed-banner` |
+  | Stand Quick Toggle, `producerkit/stand-toggle` | Open/Closed Switch, `producerkit/open-closed-switch` |
+  | Stand Status module, `stand-status` | Location Status module, `location-status` |
+  | `/stand/{id}/status`, `/stand/{id}/info` | `/locations/{id}/status`, `/locations/{id}/info` |
+  | `/stands` | `/locations/status` |
+  | `toggle-stand-status`, `get-stand-info` abilities | `set-location-status`, `get-location-info` |
+  | `pkit_stand_status_changed` action | `pkit_location_status_changed` |
+  | `pkit_notify_stand_status_changed` filter | `pkit_notify_location_status_changed` |
 
 - Tested with WooCommerce 11.4 and PHP 8.6. Every change is now checked
   against the real WooCommerce, versions 8.2 and 11.4, on WordPress 6.9 and

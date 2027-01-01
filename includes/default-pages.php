@@ -150,7 +150,7 @@ function definitions(): array {
 				"\n\n",
 				[
 					block( 'location-info' ),
-					block( 'stand-hours-schedule' ),
+					block( 'opening-hours' ),
 				]
 			),
 		],
@@ -205,7 +205,7 @@ function home_content(): string {
 	$blocks = [];
 
 	if ( sells_from_a_stand() ) {
-		$blocks[] = block( 'stand-status-banner' );
+		$blocks[] = block( 'open-closed-banner' );
 		$blocks[] = block(
 			'availability-board',
 			[

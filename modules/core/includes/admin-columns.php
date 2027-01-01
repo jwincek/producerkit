@@ -284,8 +284,8 @@ add_action(
 	function ( string $column, int $post_id ): void {
 		switch ( $column ) {
 			case 'pkit_loc_type':
-				$type = get_post_meta( $post_id, '_pkit_location_type', true );
-				echo $type ? esc_html( ucfirst( $type ) ) : '<span style="opacity:0.4">—</span>';
+				$type = \ProducerKit\Core\Locations\type_label( $post_id );
+				echo $type ? esc_html( $type ) : '<span style="opacity:0.4">—</span>';
 				break;
 
 			case 'pkit_loc_status':

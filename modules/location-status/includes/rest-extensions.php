@@ -1,6 +1,6 @@
 <?php
 /**
- * Stand-status REST extensions.
+ * Location status REST extensions.
  *
  * Adds a richer toggle endpoint and a public summary endpoint
  * that front-end blocks can poll without authentication.
@@ -8,7 +8,7 @@
 
 declare(strict_types=1);
 
-namespace ProducerKit\StandStatus\REST;
+namespace ProducerKit\LocationStatus\REST;
 
 use ProducerKit\Core\LocalTime;
 use ProducerKit\Core\Locations;
@@ -21,17 +21,17 @@ function register_routes(): void {
 	$ns = 'producerkit/v1';
 
 	/**
-	 * PATCH /producerkit/v1/stand/{id}/status
+	 * PATCH /producerkit/v1/locations/{id}/status
 	 *
 	 * Enhanced toggle: sets is_open, status_message, and records timestamp.
 	 * Designed to be called from the WP mobile app or admin bar.
 	 */
 	register_rest_route(
 		$ns,
-		'/stand/(?P<id>\d+)/status',
+		'/locations/(?P<id>\d+)/status',
 		[
 			'methods'             => \WP_REST_Server::EDITABLE,
-			'callback'            => __NAMESPACE__ . '\\update_stand_status',
+			'callback'            => __NAMESPACE__ . '\\update_status',
 			'permission_callback' => fn () => current_user_can( 'edit_posts' ),
 			'args'                => [
 				'id'             => [
@@ -52,7 +52,7 @@ function register_routes(): void {
 	);
 
 	/**
-	 * GET /producerkit/v1/stand/{id}/info
+	 * GET /producerkit/v1/locations/{id}/info
 	 *
 	 * Public, cacheable summary for front-end blocks.
 	 * Returns everything a visitor needs: open/closed, message, hours,
@@ -60,10 +60,10 @@ function register_routes(): void {
 	 */
 	register_rest_route(
 		$ns,
-		'/stand/(?P<id>\d+)/info',
+		'/locations/(?P<id>\d+)/info',
 		[
 			'methods'             => \WP_REST_Server::READABLE,
-			'callback'            => __NAMESPACE__ . '\\get_stand_info',
+			'callback'            => __NAMESPACE__ . '\\get_info',
 			'permission_callback' => '__return_true',
 			'args'                => [
 				'id' => [
@@ -76,16 +76,18 @@ function register_routes(): void {
 	);
 
 	/**
-	 * GET /producerkit/v1/stands
+	 * GET /producerkit/v1/locations/status
 	 *
-	 * Public list of all stand-type locations with their current status.
+	 * Public list of the places the producer opens and closes, and whether
+	 * each is open. Not /locations, which is WordPress's own route for the post
+	 * type.
 	 */
 	register_rest_route(
 		$ns,
-		'/stands',
+		'/locations/status',
 		[
 			'methods'             => \WP_REST_Server::READABLE,
-			'callback'            => __NAMESPACE__ . '\\list_stands',
+			'callback'            => __NAMESPACE__ . '\\list_statuses',
 			'permission_callback' => '__return_true',
 		]
 	);
@@ -95,7 +97,7 @@ function register_routes(): void {
  * Callbacks
  * ─────────────────────────────────────────────── */
 
-function update_stand_status( \WP_REST_Request $request ): \WP_REST_Response {
+function update_status( \WP_REST_Request $request ): \WP_REST_Response {
 	$location_id    = $request->get_param( 'id' );
 	$is_open        = $request->get_param( 'is_open' );
 	$status_message = $request->get_param( 'status_message' );
@@ -108,12 +110,12 @@ function update_stand_status( \WP_REST_Request $request ): \WP_REST_Response {
 	// Update core meta.
 	update_post_meta( $location_id, '_pkit_is_open', $is_open );
 
-	// Update stand-status-specific meta.
+	// Update location-status-specific meta.
 	update_post_meta( $location_id, '_pkit_status_message', sanitize_text_field( $status_message ) );
 	update_post_meta( $location_id, '_pkit_last_toggled', gmdate( 'c' ) );
 
 	/**
-	 * Fires after the stand status is toggled.
+	 * Fires after a location is opened or closed.
 	 *
 	 * Feature plugins can hook here for notifications, logging, etc.
 	 *
@@ -121,7 +123,7 @@ function update_stand_status( \WP_REST_Request $request ): \WP_REST_Response {
 	 * @param bool   $is_open
 	 * @param string $status_message
 	 */
-	do_action( 'pkit_stand_status_changed', $location_id, $is_open, $status_message );
+	do_action( 'pkit_location_status_changed', $location_id, $is_open, $status_message );
 
 	return new \WP_REST_Response(
 		[
@@ -135,32 +137,18 @@ function update_stand_status( \WP_REST_Request $request ): \WP_REST_Response {
 	);
 }
 
-function get_stand_info( \WP_REST_Request $request ): \WP_REST_Response {
+function get_info( \WP_REST_Request $request ): \WP_REST_Response {
 	$post = \ProducerKit\Core\BlockSubject\if_public( 'pkit_location', (int) $request->get_param( 'id' ) );
 	if ( ! $post ) {
-		return new \WP_REST_Response( [ 'message' => 'Stand not found.' ], 404 );
+		return new \WP_REST_Response( [ 'message' => 'Location not found.' ], 404 );
 	}
 
-	return new \WP_REST_Response( build_stand_data( $post ) + [ 'text' => banner_text( $post->ID ) ], 200 );
+	return new \WP_REST_Response( build_data( $post ) + [ 'text' => banner_text( $post->ID ) ], 200 );
 }
 
-function list_stands( \WP_REST_Request $request ): \WP_REST_Response {
-	$locations = get_posts(
-		[
-			'post_type'    => 'pkit_location',
-			'post_status'  => 'publish',
-			'has_password' => false,
-			'numberposts'  => 50,
-			'meta_query'   => [
-				[
-					'key'   => '_pkit_location_type',
-					'value' => 'stand',
-				],
-			],
-		]
-	);
-
-	$result = array_map( fn ( \WP_Post $p ) => build_stand_data( $p ), $locations );
+function list_statuses( \WP_REST_Request $request ): \WP_REST_Response {
+	$locations = Locations\with_switch( [ 'has_password' => false ] );
+	$result = array_map( fn ( \WP_Post $p ) => build_data( $p ), $locations );
 
 	return new \WP_REST_Response( $result, 200 );
 }
@@ -169,7 +157,7 @@ function list_stands( \WP_REST_Request $request ): \WP_REST_Response {
  * Helpers
  * ─────────────────────────────────────────────── */
 
-function build_stand_data( \WP_Post $post ): array {
+function build_data( \WP_Post $post ): array {
 	$id = $post->ID;
 
 	$schedule     = get_post_meta( $id, '_pkit_weekly_schedule', true );
@@ -179,6 +167,8 @@ function build_stand_data( \WP_Post $post ): array {
 	return [
 		'id'              => $id,
 		'name'            => $post->post_title,
+		'type'            => get_post_meta( $id, '_pkit_location_type', true ),
+		'type_label'      => Locations\type_label( $id ),
 		'is_open'         => Locations\is_open( $id ),
 		'in_season'       => is_in_season( $season_start, $season_end ),
 		'status_message'  => get_post_meta( $id, '_pkit_status_message', true ),
@@ -219,7 +209,7 @@ function banner_text( int $id ): array {
 	return [
 		'status'    => $is_open ? __( 'Open Now', 'producerkit' ) : __( 'Closed', 'producerkit' ),
 		'next_open' => '' === $next_open ? '' : sprintf(
-			/* translators: %s: day and time the stand next opens. */
+			/* translators: %s: day and time the location next opens. */
 			__( 'Next open: %s', 'producerkit' ),
 			$next_open
 		),

@@ -38,7 +38,7 @@ final class EditorMetaCoverageTest extends WP_UnitTestCase {
 	private const NO_CONTROL_EXPECTED = [
 		// Stamped by the toggle itself, in both the REST route and the
 		// ability. A control would let someone falsify it.
-		'_pkit_last_toggled'    => 'written by the stand toggle, never by hand',
+		'_pkit_last_toggled'    => 'written by the open/closed switch, never by hand',
 
 		// Read by two REST responses and written nowhere, the same shape as
 		// the sources bug. Unlike the others it is not a missing control:
@@ -71,7 +71,7 @@ final class EditorMetaCoverageTest extends WP_UnitTestCase {
 
 		foreach (
 			[
-				'\ProducerKit\StandStatus\Meta\register',
+				'\ProducerKit\LocationStatus\Meta\register',
 				'\ProducerKit\EventManager\Meta\register',
 			] as $callback
 		) {

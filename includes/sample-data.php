@@ -74,7 +74,7 @@ function get_dashboard_html(): string {
 		// post_status => 'publish', so on a live site this is visible to
 		// visitors straight away. The banner that warns about it is shown only
 		// to logged-in editors, so the copy is where a producer finds out.
-		: __( 'Publish example products, a stand location, events, and availability entries so you can see how the blocks look with content. These are published, so visitors can see them until you remove them.', 'producerkit' );
+		: __( 'Publish example products, a location, events, and availability entries so you can see how the blocks look with content. These are published, so visitors can see them until you remove them.', 'producerkit' );
 
 	$url = wp_nonce_url(
 		admin_url( 'admin.php?page=producerkit&pkit_sample_action=' . $action ),
@@ -151,7 +151,7 @@ function seed_locations(): int {
 
 	update_post_meta( $id, SAMPLE_META_KEY, '1' );
 	update_post_meta( $id, '_pkit_address', $farm ? '123 Farm Road, Yourtown, ST 00000' : '123 Main Street, Yourtown, ST 00000' );
-	update_post_meta( $id, '_pkit_location_type', 'stand' );
+	update_post_meta( $id, '_pkit_location_type', \ProducerKit\Core\Locations\default_type() );
 	update_post_meta( $id, '_pkit_payment_methods', (string) wp_json_encode( sample_payment_methods( $farm ) ) );
 	update_post_meta( $id, '_pkit_is_open', false );
 	update_post_meta( $id, '_pkit_lat', 36.3134 );

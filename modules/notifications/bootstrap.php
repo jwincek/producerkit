@@ -6,7 +6,7 @@
  *   - RSVP added / cancelled
  *   - Pre-order created / ready for pickup
  *   - Commission requested / quoted / accepted / declined / finished
- *   - Stand status toggled
+ *   - Location opened or closed
  *   - Availability rows expired (daily summary)
  *
  * All notifications can be filtered or disabled via hooks.

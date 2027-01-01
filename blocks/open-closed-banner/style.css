@@ -1,10 +1,10 @@
 /**
- * Stand Status Banner — styles for banner, compact, and card layouts.
+ * Open or Closed Banner — styles for banner, compact, and card layouts.
  */
 
 /* ── Base / shared ─────────────────────────────── */
 
-.pkit-stand-banner {
+.pkit-open-closed-banner {
     box-sizing: border-box;
     border: 1.5px solid;
     border-width: 1.5px calc(1.5px * var(--pkit-box)) calc(1.5px * var(--pkit-box));
@@ -12,17 +12,17 @@
     line-height: 1.5;
 }
 
-.pkit-stand-banner--open {
+.pkit-open-closed-banner--open {
     border-color: var(--pkit-good-mark);
 }
 
-.pkit-stand-banner--closed {
+.pkit-open-closed-banner--closed {
     border-color: var(--pkit-bad-mark);
 }
 
 /* ── Indicator dot ─────────────────────────────── */
 
-.pkit-stand-banner__indicator {
+.pkit-open-closed-banner__indicator {
     display: inline-block;
     width: 12px;
     height: 12px;
@@ -30,13 +30,13 @@
     flex-shrink: 0;
 }
 
-.pkit-stand-banner__indicator--open {
+.pkit-open-closed-banner__indicator--open {
     background: var(--pkit-good-mark);
     box-shadow: 0 0 0 3px var(--pkit-good-halo);
     animation: pkit-pulse 2s ease-in-out infinite;
 }
 
-.pkit-stand-banner__indicator--closed {
+.pkit-open-closed-banner__indicator--closed {
     background: var(--pkit-bad-mark);
     box-shadow: 0 0 0 3px var(--pkit-bad-halo);
 }
@@ -50,13 +50,13 @@
 
 /* ── Status row ────────────────────────────────── */
 
-.pkit-stand-banner__status-row {
+.pkit-open-closed-banner__status-row {
     display: flex;
     align-items: center;
     gap: 0.5rem;
 }
 
-.pkit-stand-banner__status-label {
+.pkit-open-closed-banner__status-label {
     font-weight: var(--pkit-label-weight, 700);
     text-transform: var(--pkit-label-case, uppercase);
     font-size: 0.8rem;
@@ -65,7 +65,7 @@
 
 /* ── Name ──────────────────────────────────────── */
 
-.pkit-stand-banner__name {
+.pkit-open-closed-banner__name {
     margin: 0.35rem 0 0;
     font-size: 1.3rem;
     font-weight: var(--pkit-strong-weight, 700);
@@ -74,7 +74,7 @@
 
 /* ── Message ───────────────────────────────────── */
 
-.pkit-stand-banner__message {
+.pkit-open-closed-banner__message {
     margin: 0.35rem 0 0;
     font-style: var(--pkit-note-style, italic);
     font-size: 0.95rem;
@@ -82,7 +82,7 @@
 
 /* ── Next open ─────────────────────────────────── */
 
-.pkit-stand-banner__next-open {
+.pkit-open-closed-banner__next-open {
     margin: 0.35rem 0 0;
     font-size: 0.85rem;
     font-weight: var(--pkit-strong-weight, 600);
@@ -90,45 +90,45 @@
 
 /* ── Updated timestamp ─────────────────────────── */
 
-.pkit-stand-banner__updated {
+.pkit-open-closed-banner__updated {
     display: inline-block;
     margin-top: 0.35rem;
     font-size: 0.75rem;
 }
 
-.pkit-stand-banner__updated[hidden] {
+.pkit-open-closed-banner__updated[hidden] {
     display: none;
 }
 
 /* ── Details section ───────────────────────────── */
 
-.pkit-stand-banner__details {
+.pkit-open-closed-banner__details {
     margin-top: 0.75rem;
 }
 
-.pkit-stand-banner__address,
-.pkit-stand-banner__hours,
-.pkit-stand-banner__season-note,
-.pkit-stand-banner__off-season {
+.pkit-open-closed-banner__address,
+.pkit-open-closed-banner__hours,
+.pkit-open-closed-banner__season-note,
+.pkit-open-closed-banner__off-season {
     margin: 0.3rem 0 0;
     font-size: 0.9rem;
 }
 
-.pkit-stand-banner__season-note {
+.pkit-open-closed-banner__season-note {
     font-size: 0.8rem;
 }
 
-.pkit-stand-banner__off-season {
+.pkit-open-closed-banner__off-season {
     font-weight: var(--pkit-strong-weight, 600);
 }
 
-.pkit-stand-banner__icon {
+.pkit-open-closed-banner__icon {
     margin-right: 0.3rem;
 }
 
 /* ── Venmo link ────────────────────────────────── */
 
-a.pkit-stand-banner__payment-link {
+a.pkit-open-closed-banner__payment-link {
     display: inline-block;
     margin-top: 0.5rem;
     font-size: 0.85rem;
@@ -141,14 +141,14 @@ a.pkit-stand-banner__payment-link {
     transition: background 0.15s;
 }
 
-.pkit-stand-banner__payment-link:hover,
-.pkit-stand-banner__payment-link:focus {
+.pkit-open-closed-banner__payment-link:hover,
+.pkit-open-closed-banner__payment-link:focus {
     background: var(--pkit-hover);
 }
 
 /* ── Editor loading state ─────────────────────── */
 
-.pkit-stand-banner__loading {
+.pkit-open-closed-banner__loading {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -161,7 +161,7 @@ a.pkit-stand-banner__payment-link {
  * LAYOUT: BANNER (full-width strip)
  * ================================================= */
 
-.pkit-stand-banner--banner {
+.pkit-open-closed-banner--banner {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
@@ -170,7 +170,7 @@ a.pkit-stand-banner__payment-link {
     border-radius: var(--pkit-radius);
 }
 
-.pkit-stand-banner--banner .pkit-stand-banner__details {
+.pkit-open-closed-banner--banner .pkit-open-closed-banner__details {
     margin-top: 0;
     text-align: end;
     flex-shrink: 0;
@@ -178,11 +178,11 @@ a.pkit-stand-banner__payment-link {
 
 @media (max-width: 600px) {
 
-    .pkit-stand-banner--banner {
+    .pkit-open-closed-banner--banner {
         flex-direction: column;
     }
 
-    .pkit-stand-banner--banner .pkit-stand-banner__details {
+    .pkit-open-closed-banner--banner .pkit-open-closed-banner__details {
         text-align: start;
     }
 }
@@ -192,7 +192,7 @@ a.pkit-stand-banner__payment-link {
  * LAYOUT: COMPACT (minimal strip, one line)
  * ================================================= */
 
-.pkit-stand-banner--compact {
+.pkit-open-closed-banner--compact {
     display: flex;
     align-items: center;
     gap: 1rem;
@@ -201,29 +201,29 @@ a.pkit-stand-banner__payment-link {
     flex-wrap: wrap;
 }
 
-.pkit-stand-banner--compact .pkit-stand-banner__main {
+.pkit-open-closed-banner--compact .pkit-open-closed-banner__main {
     display: flex;
     align-items: center;
     gap: 0.75rem;
     flex: 1;
 }
 
-.pkit-stand-banner--compact .pkit-stand-banner__name {
+.pkit-open-closed-banner--compact .pkit-open-closed-banner__name {
     margin: 0;
     font-size: 1rem;
 }
 
-.pkit-stand-banner--compact .pkit-stand-banner__message {
+.pkit-open-closed-banner--compact .pkit-open-closed-banner__message {
     margin: 0;
     font-size: 0.85rem;
 }
 
-.pkit-stand-banner--compact .pkit-stand-banner__updated,
-.pkit-stand-banner--compact .pkit-stand-banner__next-open {
+.pkit-open-closed-banner--compact .pkit-open-closed-banner__updated,
+.pkit-open-closed-banner--compact .pkit-open-closed-banner__next-open {
     margin: 0;
 }
 
-.pkit-stand-banner--compact .pkit-stand-banner__details {
+.pkit-open-closed-banner--compact .pkit-open-closed-banner__details {
     display: flex;
     align-items: center;
     gap: 1rem;
@@ -231,15 +231,15 @@ a.pkit-stand-banner__payment-link {
     flex-wrap: wrap;
 }
 
-.pkit-stand-banner--compact .pkit-stand-banner__address,
-.pkit-stand-banner--compact .pkit-stand-banner__hours,
-.pkit-stand-banner--compact .pkit-stand-banner__season-note,
-.pkit-stand-banner--compact .pkit-stand-banner__off-season {
+.pkit-open-closed-banner--compact .pkit-open-closed-banner__address,
+.pkit-open-closed-banner--compact .pkit-open-closed-banner__hours,
+.pkit-open-closed-banner--compact .pkit-open-closed-banner__season-note,
+.pkit-open-closed-banner--compact .pkit-open-closed-banner__off-season {
     margin: 0;
     font-size: 0.8rem;
 }
 
-.pkit-stand-banner--compact .pkit-stand-banner__payment-link {
+.pkit-open-closed-banner--compact .pkit-open-closed-banner__payment-link {
     margin-top: 0;
     padding: 0.25rem 0.6rem;
     font-size: 0.8rem;
@@ -250,18 +250,18 @@ a.pkit-stand-banner__payment-link {
  * LAYOUT: CARD (centered, self-contained)
  * ================================================= */
 
-.pkit-stand-banner--card {
+.pkit-open-closed-banner--card {
     max-width: 400px;
     padding: calc(1.5rem * var(--pkit-space)) calc(1.5rem * var(--pkit-space) * var(--pkit-box));
     border-radius: var(--pkit-radius);
     text-align: center;
 }
 
-.pkit-stand-banner--card .pkit-stand-banner__status-row {
+.pkit-open-closed-banner--card .pkit-open-closed-banner__status-row {
     justify-content: center;
 }
 
-.pkit-stand-banner--card .pkit-stand-banner__details {
+.pkit-open-closed-banner--card .pkit-open-closed-banner__details {
     text-align: center;
 }
 
@@ -274,18 +274,18 @@ a.pkit-stand-banner__payment-link {
 
 @media (prefers-reduced-motion: reduce) {
 
-    .pkit-stand-banner__indicator--open {
+    .pkit-open-closed-banner__indicator--open {
         animation: none;
     }
 
-    .pkit-stand-banner__payment-link {
+    .pkit-open-closed-banner__payment-link {
         transition: none;
     }
 }
 
 /* ── Focus styles ──────────────────────────────── */
 
-.pkit-stand-banner__payment-link:focus-visible {
+.pkit-open-closed-banner__payment-link:focus-visible {
     outline: 2px solid currentcolor;
     outline-offset: 2px;
 }
@@ -295,7 +295,7 @@ a.pkit-stand-banner__payment-link {
 /* WordPress themes usually include this class, but
    we define a fallback in case the theme doesn't. */
 
-.pkit-stand-banner .screen-reader-text {
+.pkit-open-closed-banner .screen-reader-text {
     border: 0;
     clip: rect(1px, 1px, 1px, 1px);
     clip-path: inset(50%);
@@ -312,24 +312,24 @@ a.pkit-stand-banner__payment-link {
 
 @media (forced-colors: active) {
 
-    .pkit-stand-banner__indicator {
+    .pkit-open-closed-banner__indicator {
         forced-color-adjust: none;
         border: 2px solid LinkText;
     }
 
-    .pkit-stand-banner__indicator--open {
+    .pkit-open-closed-banner__indicator--open {
         background: LinkText;
     }
 
-    .pkit-stand-banner__indicator--closed {
+    .pkit-open-closed-banner__indicator--closed {
         background: transparent;
     }
 
-    .pkit-stand-banner {
+    .pkit-open-closed-banner {
         border-color: CanvasText;
     }
 
-    .pkit-stand-banner__payment-link {
+    .pkit-open-closed-banner__payment-link {
         border-color: LinkText;
         color: LinkText;
     }

@@ -45,7 +45,7 @@
  *
  * Exit code: 1 if any ERROR-level issue is found (warnings do not fail CI).
  *
- * @package Farm_Stand_Manager
+ * @package ProducerKit
  */
 
 declare( strict_types = 1 );

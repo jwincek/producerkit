@@ -1,14 +1,14 @@
 <?php
 /**
- * Stand Status module bootstrap.
+ * Location Status module bootstrap.
  *
- * Real-time open/closed status for the farm stand.
+ * Real-time open/closed status for a stand, studio or shop.
  * Toggle from the field, display on the site.
  */
 
 declare(strict_types=1);
 
-namespace ProducerKit\StandStatus;
+namespace ProducerKit\LocationStatus;
 
 defined( 'ABSPATH' ) || exit;
 

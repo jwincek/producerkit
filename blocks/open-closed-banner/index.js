@@ -1,5 +1,5 @@
 /**
- * Stand Status Banner — editor block (no-build IIFE).
+ * Open or Closed Banner — editor block (no-build IIFE).
  * @param blocks
  * @param element
  * @param blockEditor
@@ -27,8 +27,7 @@
 
 	function getRestBase() {
 		return (
-			( window.pkitStandSettings || window.pkitSettings || {} )
-				.restBase || '/wp-json/producerkit/v1'
+			( window.pkitSettings || {} ).restBase || '/wp-json/producerkit/v1'
 		);
 	}
 
@@ -53,7 +52,7 @@
 		} );
 	}
 
-	registerBlockType( 'producerkit/stand-status-banner', {
+	registerBlockType( 'producerkit/open-closed-banner', {
 		edit: function EditBanner( props ) {
 			const attributes = props.attributes;
 			const setAttributes = props.setAttributes;
@@ -70,10 +69,10 @@
 			const layout = attributes.layout;
 			const pollingEnabled = attributes.pollingEnabled;
 
-			// Stand data from REST.
-			const _stand = useState( null );
-			const stand = _stand[ 0 ];
-			const setStand = _stand[ 1 ];
+			// The location, from REST.
+			const _place = useState( null );
+			const place = _place[ 0 ];
+			const setPlace = _place[ 1 ];
 
 			const _loading = useState( false );
 			const loading = _loading[ 0 ];
@@ -83,16 +82,18 @@
 			const error = _error[ 0 ];
 			const setError = _error[ 1 ];
 
-			// Fetch stand info when locationId changes.
+			// Fetch it when locationId changes.
 			useEffect(
 				function () {
 					if ( ! locationId ) {
-						setStand( null );
+						setPlace( null );
 						return;
 					}
 					setLoading( true );
 					setError( '' );
-					fetch( getRestBase() + '/stand/' + locationId + '/info' )
+					fetch(
+						getRestBase() + '/locations/' + locationId + '/info'
+					)
 						.then( function ( r ) {
 							if ( ! r.ok ) {
 								throw new Error(
@@ -102,47 +103,47 @@
 							return r.json();
 						} )
 						.then( function ( payload ) {
-							setStand( payload );
+							setPlace( payload );
 							setLoading( false );
 						} )
 						.catch( function () {
 							setError(
 								__(
-									'Could not load stand data.',
+									'Could not load this location.',
 									'producerkit'
 								)
 							);
-							setStand( null );
+							setPlace( null );
 							setLoading( false );
 						} );
 				},
 				[ locationId ]
 			);
 
-			// Derive display values from stand data.
-			const statusSlug = stand
-				? stand.is_open
+			// Derive display values from it.
+			const statusSlug = place
+				? place.is_open
 					? 'open'
 					: 'closed'
 				: 'closed';
-			const statusLabel = stand
-				? stand.is_open
+			const statusLabel = place
+				? place.is_open
 					? __( 'Open Now', 'producerkit' )
 					: __( 'Closed', 'producerkit' )
 				: '';
-			const updated = stand ? stand.text.updated : '';
+			const updated = place ? place.text.updated : '';
 			// The first method that is a link, as on the page.
-			const payLink = ( ( stand && stand.payment_methods ) || [] ).find(
+			const payLink = ( ( place && place.payment_methods ) || [] ).find(
 				( method ) => method.is_link
 			);
 			const hasSeasonDates =
-				stand && stand.season_start && stand.season_end;
+				place && place.season_start && place.season_end;
 
 			const blockProps = useBlockProps( {
 				className:
-					'pkit-stand-banner pkit-stand-banner--' +
+					'pkit-open-closed-banner pkit-open-closed-banner--' +
 					layout +
-					( stand ? ' pkit-stand-banner--' + statusSlug : '' ),
+					( place ? ' pkit-open-closed-banner--' + statusSlug : '' ),
 			} );
 
 			// --- Render ---
@@ -161,7 +162,7 @@
 							subject,
 							context: props.context,
 							icon: 'store',
-							label: __( 'Stand Status Banner', 'producerkit' ),
+							label: __( 'Open or Closed Banner', 'producerkit' ),
 							onChange: pick,
 						} )
 					)
@@ -179,16 +180,16 @@
 						blockProps,
 						el(
 							'div',
-							{ className: 'pkit-stand-banner__loading' },
+							{ className: 'pkit-open-closed-banner__loading' },
 							el( Spinner ),
-							' Loading stand status…'
+							' ' + __( 'Loading…', 'producerkit' )
 						)
 					)
 				);
 			}
 
 			// Error state.
-			if ( error || ! stand ) {
+			if ( error || ! place ) {
 				return el(
 					Fragment,
 					null,
@@ -198,13 +199,13 @@
 						blockProps,
 						el( Placeholder, {
 							icon: 'warning',
-							label: __( 'Stand Status Banner', 'producerkit' ),
+							label: __( 'Open or Closed Banner', 'producerkit' ),
 							instructions: controls.whyMissing(
 								'pkit_location',
 								subject,
 								error ||
 									__(
-										'Stand data unavailable. Check that this location is still published.',
+										'This location can’t be shown. Check that it’s still published.',
 										'producerkit'
 									)
 							),
@@ -225,50 +226,59 @@
 					// Main status area.
 					el(
 						'div',
-						{ className: 'pkit-stand-banner__main' },
+						{ className: 'pkit-open-closed-banner__main' },
 						el(
 							'div',
-							{ className: 'pkit-stand-banner__status-row' },
+							{
+								className:
+									'pkit-open-closed-banner__status-row',
+							},
 							el( 'span', {
 								className:
-									'pkit-stand-banner__indicator pkit-stand-banner__indicator--' +
+									'pkit-open-closed-banner__indicator pkit-open-closed-banner__indicator--' +
 									statusSlug,
 							} ),
 							el(
 								'span',
 								{
 									className:
-										'pkit-stand-banner__status-label',
+										'pkit-open-closed-banner__status-label',
 								},
 								statusLabel
 							)
 						),
 						el(
 							'h2',
-							{ className: 'pkit-stand-banner__name' },
-							stand.name
+							{ className: 'pkit-open-closed-banner__name' },
+							place.name
 						),
-						stand.status_message
-							? el(
-									'p',
-									{ className: 'pkit-stand-banner__message' },
-									stand.status_message
-							  )
-							: null,
-						stand.text.next_open
+						place.status_message
 							? el(
 									'p',
 									{
 										className:
-											'pkit-stand-banner__next-open',
+											'pkit-open-closed-banner__message',
 									},
-									stand.text.next_open
+									place.status_message
+							  )
+							: null,
+						place.text.next_open
+							? el(
+									'p',
+									{
+										className:
+											'pkit-open-closed-banner__next-open',
+									},
+									place.text.next_open
 							  )
 							: null,
 						updated
 							? el(
 									'span',
-									{ className: 'pkit-stand-banner__updated' },
+									{
+										className:
+											'pkit-open-closed-banner__updated',
+									},
 									updated
 							  )
 							: null
@@ -277,14 +287,14 @@
 					// Details area.
 					el(
 						'div',
-						{ className: 'pkit-stand-banner__details' },
+						{ className: 'pkit-open-closed-banner__details' },
 						// Off-season notice.
-						! stand.in_season && showSeasonDates && hasSeasonDates
+						! place.in_season && showSeasonDates && hasSeasonDates
 							? el(
 									'p',
 									{
 										className:
-											'pkit-stand-banner__off-season',
+											'pkit-open-closed-banner__off-season',
 									},
 									sprintf(
 										/* translators: 1: season start date, 2: season end date. */
@@ -293,20 +303,20 @@
 											'producerkit'
 										),
 										formatDate(
-											stand.season_start,
+											place.season_start,
 											'long'
 										),
-										formatDate( stand.season_end, 'long' )
+										formatDate( place.season_end, 'long' )
 									)
 							  )
 							: null,
 						// In-season note.
-						stand.in_season && showSeasonDates && hasSeasonDates
+						place.in_season && showSeasonDates && hasSeasonDates
 							? el(
 									'p',
 									{
 										className:
-											'pkit-stand-banner__season-note',
+											'pkit-open-closed-banner__season-note',
 									},
 									sprintf(
 										/* translators: 1: season start date, 2: season end date. */
@@ -315,45 +325,51 @@
 											'producerkit'
 										),
 										formatDate(
-											stand.season_start,
+											place.season_start,
 											'short'
 										),
-										formatDate( stand.season_end, 'short' )
+										formatDate( place.season_end, 'short' )
 									)
 							  )
 							: null,
 						// Address.
-						showAddress && stand.address
+						showAddress && place.address
 							? el(
 									'p',
-									{ className: 'pkit-stand-banner__address' },
+									{
+										className:
+											'pkit-open-closed-banner__address',
+									},
 									el(
 										'span',
 										{
 											className:
-												'pkit-stand-banner__icon pkit-icon',
+												'pkit-open-closed-banner__icon pkit-icon',
 											'aria-hidden': 'true',
 										},
 										'\uD83D\uDCCD'
 									),
-									stand.address
+									place.address
 							  )
 							: null,
 						// Hours.
-						showHours && stand.hours
+						showHours && place.hours
 							? el(
 									'p',
-									{ className: 'pkit-stand-banner__hours' },
+									{
+										className:
+											'pkit-open-closed-banner__hours',
+									},
 									el(
 										'span',
 										{
 											className:
-												'pkit-stand-banner__icon pkit-icon',
+												'pkit-open-closed-banner__icon pkit-icon',
 											'aria-hidden': 'true',
 										},
 										'\uD83D\uDD50'
 									),
-									stand.hours
+									place.hours
 							  )
 							: null,
 						// Payment link.
@@ -362,13 +378,13 @@
 									'span',
 									{
 										className:
-											'pkit-stand-banner__payment-link',
+											'pkit-open-closed-banner__payment-link',
 									},
 									el(
 										'span',
 										{
 											className:
-												'pkit-stand-banner__icon pkit-icon',
+												'pkit-open-closed-banner__icon pkit-icon',
 											'aria-hidden': 'true',
 										},
 										'\uD83D\uDCB8'
@@ -413,7 +429,7 @@
 					el(
 						PanelBody,
 						{
-							title: __( 'Stand Selection', 'producerkit' ),
+							title: __( 'Location', 'producerkit' ),
 							initialOpen: true,
 						},
 						el( controls.SubjectControl, {

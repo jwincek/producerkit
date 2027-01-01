@@ -12,7 +12,7 @@
  *
  * And a per-block store cannot answer a question about another block. A
  * favourites toggle that updates a count elsewhere, an availability board that
- * reacts to a stand closing — none of that is reachable when each block keeps
+ * reacts to a place closing — none of that is reachable when each block keeps
  * its state to itself.
  *
  * Feature modules under ./interactivity/ add to this namespace; a block's

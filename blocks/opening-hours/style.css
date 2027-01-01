@@ -1,25 +1,25 @@
 /**
- * Stand Hours Schedule — front + editor styles.
+ * Opening Hours — front + editor styles.
  */
 
-.pkit-stand-schedule {
+.pkit-opening-hours {
     font-family: inherit;
     line-height: 1.5;
 }
 
-.pkit-stand-schedule__loading {
+.pkit-opening-hours__loading {
     display: flex;
     align-items: center;
     gap: 0.5rem;
     font-size: 0.9rem;
 }
 
-.pkit-stand-schedule__fallback {
+.pkit-opening-hours__fallback {
     font-size: 0.95rem;
     margin: 0;
 }
 
-.pkit-stand-schedule__empty {
+.pkit-opening-hours__empty {
     font-size: 0.9rem;
     font-style: var(--pkit-note-style, italic);
     margin: 0;
@@ -27,7 +27,7 @@
 
 /* ── Table ─────────────────────────────────────── */
 
-.pkit-stand-schedule__table {
+.pkit-opening-hours__table {
     width: 100%;
     border-collapse: collapse;
 
@@ -39,24 +39,24 @@
     overflow: hidden;
 }
 
-.pkit-stand-schedule__day {
+.pkit-opening-hours__day {
     border-bottom: 1px solid var(--pkit-line-soft);
     transition: background 0.15s;
 }
 
-.pkit-stand-schedule__day:last-child {
+.pkit-opening-hours__day:last-child {
     border-bottom: none;
 }
 
-.pkit-stand-schedule__day-label,
-.pkit-stand-schedule__day-hours {
+.pkit-opening-hours__day-label,
+.pkit-opening-hours__day-hours {
     padding: calc(0.6rem * var(--pkit-space)) calc(1rem * var(--pkit-box));
     font-size: 0.9rem;
     font-weight: 400;
     text-align: start;
 }
 
-.pkit-stand-schedule__day-label {
+.pkit-opening-hours__day-label {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -64,19 +64,19 @@
     font-weight: 500;
 }
 
-.pkit-stand-schedule__day-hours {
+.pkit-opening-hours__day-hours {
     text-align: end;
 }
 
-.pkit-stand-schedule__day--closed .pkit-stand-schedule__day-hours {
+.pkit-opening-hours__day--closed .pkit-opening-hours__day-hours {
     font-style: var(--pkit-note-style, italic);
 }
 
-.pkit-stand-schedule__day--today .pkit-stand-schedule__day-label {
+.pkit-opening-hours__day--today .pkit-opening-hours__day-label {
     font-weight: 600;
 }
 
-.pkit-stand-schedule__today-badge {
+.pkit-opening-hours__today-badge {
     font-size: 0.65rem;
     font-weight: var(--pkit-label-weight, 700);
     text-transform: var(--pkit-label-case, uppercase);
@@ -90,7 +90,7 @@
 
 /* ── Accessibility ─────────────────────────────── */
 
-.pkit-stand-schedule .screen-reader-text {
+.pkit-opening-hours .screen-reader-text {
     border: 0; clip: rect(1px, 1px, 1px, 1px); clip-path: inset(50%);
     height: 1px; margin: -1px; overflow: hidden; padding: 0;
     position: absolute; width: 1px; word-wrap: normal !important;
@@ -98,24 +98,24 @@
 
 @media (prefers-reduced-motion: reduce) {
 
-    .pkit-stand-schedule__day { transition: none; }
+    .pkit-opening-hours__day { transition: none; }
 }
 
 @media (forced-colors: active) {
 
-    .pkit-stand-schedule__table { outline-color: CanvasText; }
+    .pkit-opening-hours__table { outline-color: CanvasText; }
 
-    .pkit-stand-schedule__day { border-bottom-color: CanvasText; }
+    .pkit-opening-hours__day { border-bottom-color: CanvasText; }
 
     /* Without the first line, the browser puts a plate of its own behind the
        words, in the color of the page, and the words are that color too. */
-    .pkit-stand-schedule__day--today {
+    .pkit-opening-hours__day--today {
         forced-color-adjust: none;
         background: Highlight;
         color: HighlightText;
     }
 
-    .pkit-stand-schedule__today-badge {
+    .pkit-opening-hours__today-badge {
         forced-color-adjust: none;
         border: 1px solid HighlightText;
     }
@@ -125,18 +125,18 @@
 
 @media (max-width: 480px) {
 
-    .pkit-stand-schedule__day-label,
-    .pkit-stand-schedule__day-hours {
+    .pkit-opening-hours__day-label,
+    .pkit-opening-hours__day-hours {
         display: block;
         padding: 0.3rem calc(0.75rem * var(--pkit-box));
         text-align: start;
     }
 
-    .pkit-stand-schedule__day-label {
+    .pkit-opening-hours__day-label {
         padding-bottom: 0;
     }
 
-    .pkit-stand-schedule__day-hours {
+    .pkit-opening-hours__day-hours {
         padding-top: 0;
         font-size: 0.85rem;
     }

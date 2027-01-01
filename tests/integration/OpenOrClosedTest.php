@@ -15,11 +15,11 @@ use WP_REST_Request;
 use WP_UnitTestCase;
 
 use ProducerKit\Core\Locations;
-use ProducerKit\StandStatus;
+use ProducerKit\LocationStatus;
 
 class OpenOrClosedTest extends WP_UnitTestCase {
 
-	private int $stand;
+	private int $place;
 
 	public function set_up(): void {
 		parent::set_up();
@@ -27,21 +27,21 @@ class OpenOrClosedTest extends WP_UnitTestCase {
 		\ProducerKit\Core\Post_Types\register();
 		\ProducerKit\Core\Taxonomies\register();
 
-		$this->stand = (int) self::factory()->post->create(
+		$this->place = (int) self::factory()->post->create(
 			[
 				'post_type'   => 'pkit_location',
 				'post_status' => 'publish',
 				'post_title'  => 'The Studio',
 			]
 		);
-		update_post_meta( $this->stand, '_pkit_location_type', 'stand' );
+		update_post_meta( $this->place, '_pkit_location_type', 'stand' );
 	}
 
 	/** Open all day today by the schedule, or closed all day. */
 	private function schedule( bool $open_now ): void {
 		$today = (int) current_datetime()->format( 'w' );
 		update_post_meta(
-			$this->stand,
+			$this->place,
 			'_pkit_weekly_schedule',
 			wp_json_encode(
 				[
@@ -53,12 +53,12 @@ class OpenOrClosedTest extends WP_UnitTestCase {
 				]
 			)
 		);
-		update_post_meta( $this->stand, '_pkit_auto_toggle', true );
+		update_post_meta( $this->place, '_pkit_auto_toggle', true );
 	}
 
 	private function out_of_season(): void {
-		update_post_meta( $this->stand, '_pkit_season_start', gmdate( 'Y-m-d', strtotime( '-90 days' ) ) );
-		update_post_meta( $this->stand, '_pkit_season_end', gmdate( 'Y-m-d', strtotime( '-30 days' ) ) );
+		update_post_meta( $this->place, '_pkit_season_start', gmdate( 'Y-m-d', strtotime( '-90 days' ) ) );
+		update_post_meta( $this->place, '_pkit_season_end', gmdate( 'Y-m-d', strtotime( '-30 days' ) ) );
 	}
 
 	/**
@@ -78,7 +78,7 @@ class OpenOrClosedTest extends WP_UnitTestCase {
 		);
 
 		ob_start();
-		do_action( 'manage_pkit_location_posts_custom_column', 'pkit_loc_status', $this->stand );
+		do_action( 'manage_pkit_location_posts_custom_column', 'pkit_loc_status', $this->place );
 		$column = (string) ob_get_clean();
 
 		wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
@@ -86,20 +86,20 @@ class OpenOrClosedTest extends WP_UnitTestCase {
 		\ProducerKit\Admin\render_dashboard();
 		$dashboard = (string) ob_get_clean();
 
-		$info   = rest_do_request( new WP_REST_Request( 'GET', "/producerkit/v1/stand/{$this->stand}/info" ) )->get_data();
-		$stands = rest_do_request( new WP_REST_Request( 'GET', '/producerkit/v1/stands' ) )->get_data();
+		$info   = rest_do_request( new WP_REST_Request( 'GET', "/producerkit/v1/locations/{$this->place}/info" ) )->get_data();
+		$all = rest_do_request( new WP_REST_Request( 'GET', '/producerkit/v1/locations/status' ) )->get_data();
 		$listed = array_column( (array) wp_get_ability( 'producerkit/list-locations' )->execute(), 'is_open', 'id' );
 
 		return [
-			'the banner'             => (bool) preg_match( '/\sclass="[^"]*pkit-stand-banner--open/', $block( 'producerkit/stand-status-banner', $this->stand ) ),
-			'the location block'     => str_contains( $block( 'producerkit/location-info', $this->stand ), 'pkit-location-info__status--open' ),
-			'its own page'           => str_contains( \ProducerKit\Core\SingleContent\render_location_details( get_post( $this->stand ) ), 'pkit-location-info__status--open' ),
+			'the banner'             => (bool) preg_match( '/\sclass="[^"]*pkit-open-closed-banner--open/', $block( 'producerkit/open-closed-banner', $this->place ) ),
+			'the location block'     => str_contains( $block( 'producerkit/location-info', $this->place ), 'pkit-location-info__status--open' ),
+			'its own page'           => str_contains( \ProducerKit\Core\SingleContent\render_location_details( get_post( $this->place ) ), 'pkit-location-info__status--open' ),
 			'the list of locations'  => str_contains( $column, '>Open<' ),
-			'the dashboard'          => str_contains( $dashboard, 'pkit-dashboard__stand-card--open' ),
+			'the dashboard'          => str_contains( $dashboard, 'pkit-dashboard__location-card--open' ),
 			'the top bar'            => str_contains( $this->admin_bar(), 'pkit-ab-indicator--open' ),
 			'the route for one'      => (bool) $info['is_open'],
-			'the route for them all' => (bool) $stands[0]['is_open'],
-			'an AI agent'            => (bool) $listed[ $this->stand ],
+			'the route for them all' => (bool) $all[0]['is_open'],
+			'an AI agent'            => (bool) $listed[ $this->place ],
 		];
 	}
 
@@ -114,7 +114,7 @@ class OpenOrClosedTest extends WP_UnitTestCase {
 		require_once ABSPATH . WPINC . '/class-wp-admin-bar.php';
 
 		$bar = new \WP_Admin_Bar();
-		StandStatus\AdminBar\add_stand_nodes( $bar );
+		LocationStatus\AdminBar\add_nodes( $bar );
 		return $bar;
 	}
 
@@ -137,13 +137,13 @@ class OpenOrClosedTest extends WP_UnitTestCase {
 	 * @dataProvider situations
 	 */
 	public function test_everywhere_gives_the_same_answer( bool $switch, string $what, bool $open ): void {
-		update_post_meta( $this->stand, '_pkit_is_open', $switch );
+		update_post_meta( $this->place, '_pkit_is_open', $switch );
 
 		if ( str_contains( $what, 'hours' ) ) {
 			$this->schedule( str_contains( $what, 'in hours' ) );
 		}
 		if ( str_contains( $what, 'by hand' ) ) {
-			delete_post_meta( $this->stand, '_pkit_auto_toggle' );
+			delete_post_meta( $this->place, '_pkit_auto_toggle' );
 		}
 		if ( str_contains( $what, 'out of season' ) ) {
 			$this->out_of_season();
@@ -152,14 +152,14 @@ class OpenOrClosedTest extends WP_UnitTestCase {
 		$answers = $this->answers();
 
 		$this->assertSame( array_fill_keys( array_keys( $answers ), $open ), $answers );
-		$this->assertSame( $open, Locations\is_open( $this->stand ) );
+		$this->assertSame( $open, Locations\is_open( $this->place ) );
 	}
 
 	/* ── Changing it ──────────────────────────────────── */
 
 	/**
 	 * WP_Admin_Bar prints the keys it knows and drops the rest without a word.
-	 * The stand's ID was in one it drops, so pressing the button did nothing.
+	 * The location's ID was in one it drops, so pressing the button did nothing.
 	 */
 	public function test_the_top_bar_uses_only_what_wordpress_prints(): void {
 		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
@@ -173,13 +173,13 @@ class OpenOrClosedTest extends WP_UnitTestCase {
 		}
 
 		// Where the script finds the ID instead.
-		$this->assertStringContainsString( "id='wp-admin-bar-pkit-stand-{$this->stand}-toggle'", str_replace( '"', "'", $this->admin_bar() ) );
+		$this->assertStringContainsString( "id='wp-admin-bar-pkit-location-{$this->place}-toggle'", str_replace( '"', "'", $this->admin_bar() ) );
 	}
 
 	private function press( bool $open ): array {
 		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
 
-		$request = new WP_REST_Request( 'PATCH', "/producerkit/v1/stand/{$this->stand}/status" );
+		$request = new WP_REST_Request( 'PATCH', "/producerkit/v1/locations/{$this->place}/status" );
 		$request->set_param( 'is_open', $open );
 
 		return rest_do_request( $request )->get_data();
@@ -197,16 +197,16 @@ class OpenOrClosedTest extends WP_UnitTestCase {
 		$this->out_of_season();
 
 		$this->assertFalse( $this->press( true )['is_open'] );
-		$this->assertTrue( (bool) get_post_meta( $this->stand, '_pkit_is_open', true ), 'What was asked for is still kept.' );
+		$this->assertTrue( (bool) get_post_meta( $this->place, '_pkit_is_open', true ), 'What was asked for is still kept.' );
 	}
 
 	public function test_an_agent_is_told_when_the_schedule_overrules_it(): void {
 		$this->schedule( false );
 		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
 
-		$result = wp_get_ability( 'producerkit/toggle-stand-status' )->execute(
+		$result = wp_get_ability( 'producerkit/set-location-status' )->execute(
 			[
-				'location_id' => $this->stand,
+				'location_id' => $this->place,
 				'is_open'     => true,
 			]
 		);
@@ -248,12 +248,12 @@ class OpenOrClosedTest extends WP_UnitTestCase {
 				],
 			]
 		);
-		update_post_meta( $this->stand, '_pkit_weekly_schedule', $schedule );
+		update_post_meta( $this->place, '_pkit_weekly_schedule', $schedule );
 
 		$hours = render_block(
 			[
-				'blockName'    => 'producerkit/stand-hours-schedule',
-				'attrs'        => [ 'locationId' => $this->stand ],
+				'blockName'    => 'producerkit/opening-hours',
+				'attrs'        => [ 'locationId' => $this->place ],
 				'innerBlocks'  => [],
 				'innerHTML'    => '',
 				'innerContent' => [],
@@ -261,14 +261,14 @@ class OpenOrClosedTest extends WP_UnitTestCase {
 		);
 
 		$this->assertStringContainsString( "{$opens} – {$closes}", $hours );
-		$this->assertSame( "Tomorrow at {$opens}", StandStatus\REST\compute_next_open( $schedule ) );
+		$this->assertSame( "Tomorrow at {$opens}", LocationStatus\REST\compute_next_open( $schedule ) );
 	}
 
 	/* ── What the banner says ─────────────────────────── */
 
 	/** @return array{status: string, next_open: string, updated: string} */
 	private function refreshed(): array {
-		return rest_do_request( new WP_REST_Request( 'GET', "/producerkit/v1/stand/{$this->stand}/info" ) )->get_data()['text'];
+		return rest_do_request( new WP_REST_Request( 'GET', "/producerkit/v1/locations/{$this->place}/info" ) )->get_data()['text'];
 	}
 
 	/**
@@ -278,7 +278,7 @@ class OpenOrClosedTest extends WP_UnitTestCase {
 		update_option( 'time_format', 'H:i' );
 		$this->schedule( false );
 		$changed = time() - 5 * MINUTE_IN_SECONDS;
-		update_post_meta( $this->stand, '_pkit_last_toggled', gmdate( 'c', $changed ) );
+		update_post_meta( $this->place, '_pkit_last_toggled', gmdate( 'c', $changed ) );
 
 		$text = $this->refreshed();
 		$this->assertSame( 'Closed', $text['status'] );
@@ -288,8 +288,8 @@ class OpenOrClosedTest extends WP_UnitTestCase {
 
 		$banner = render_block(
 			[
-				'blockName'    => 'producerkit/stand-status-banner',
-				'attrs'        => [ 'locationId' => $this->stand ],
+				'blockName'    => 'producerkit/open-closed-banner',
+				'attrs'        => [ 'locationId' => $this->place ],
 				'innerBlocks'  => [],
 				'innerHTML'    => '',
 				'innerContent' => [],

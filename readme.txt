@@ -12,7 +12,7 @@ Catalog, sales locations, live availability, pickup pre-orders and events for sm
 
 == Description ==
 
-ProducerKit gives small farms, makers, beekeepers and market gardeners a complete toolkit for running their web presence: a product catalog, sales locations, a live availability board, an open/closed stand banner, and events with RSVPs — all managed from the WordPress admin, with no build step and no external services.
+ProducerKit gives small farms, makers, beekeepers and market gardeners a complete toolkit for running their web presence: a product catalog, sales locations, a live availability board, an open/closed banner for your stand or studio, and events with RSVPs — all managed from the WordPress admin, with no build step and no external services.
 
 = Products and sources =
 
@@ -28,17 +28,17 @@ ProducerKit gives small farms, makers, beekeepers and market gardeners a complet
 * **Availability badge block** — an inline status badge for any single product.
 * **Shops that carry your goods** — mark a location as a **Retailer** and record what they have in stock. Their page gains an "Available here" list, and every product page gains a "Where to find it" line naming the shops that currently have it. Sold-out items drop off both, so nobody makes a wasted trip. Retailers need no accounts — you update it from your own delivery notes.
 
-= Payments (at the stand, not online) =
+= Payments (in person, or online) =
 
 * **Payment options per location** — list every way customers can pay: Venmo, Cash App, PayPal, a custom payment link, plus accepted-payment badges for cash, check, SNAP/EBT, and WIC/Senior FMNP market vouchers.
-* **QR codes** — show a scannable code for your payment link right in the location card; the print stylesheet enlarges it for stand signage. Generated locally by a bundled library — no external service.
-* **Pre-orders** — visitors reserve products for a pickup date and pay at the stand, and can view or cancel their own order from a link in the confirmation. Orders are rate-limited and spam-protected, staff manage them from a dedicated admin screen (pending → confirmed → ready → picked up), and email notifications keep both sides informed. Nothing is charged unless you ask for it, as below.
+* **QR codes** — show a scannable code for your payment link right in the location card; the print stylesheet enlarges it for use as a sign. Generated locally by a bundled library — no external service.
+* **Pre-orders** — visitors reserve products for a pickup date and pay when they collect, and can view or cancel their own order from a link in the confirmation. Orders are rate-limited and spam-protected, staff manage them from a dedicated admin screen (pending → confirmed → ready → picked up), and email notifications keep both sides informed. Nothing is charged unless you ask for it, as below.
 * **Harvest list** — active pre-orders aggregated into per-pickup-date totals of each product to have ready. Print it and take it to the field.
 * **Deposits, per product** — some things a producer will not hold without money down. Mark a product to take a deposit (a fixed amount per item, or a percentage) or the full amount when someone pre-orders it, and leave everything else as a reservation. A $50 deposit on a nucleus colony takes $100 for two and leaves $300 for pickup; the jars in the same order ask for nothing. The customer goes on to WooCommerce's payment page as they order, and an order that hasn't been paid stays off your harvest list. The balance is yours to collect either way — send a payment link, or take it at the table and mark it paid. Requires WooCommerce, and the WooCommerce Settlement module switched on.
 * **Sell through WooCommerce** — link a product to a WooCommerce one, and its page shows the shop's price and a button to buy it. Sizes, stock, shipping and tax stay in WooCommerce, and the price is only kept in one place. One button drafts the WooCommerce product for you, with the sizes and prices of one you have already set up, and you can do your whole catalog at once. When it sells out there, it says so here. Requires WooCommerce, and the WooCommerce Settlement module switched on.
 * **A list of what to make** — paid WooCommerce orders added up by product, size and options, so you can print, throw or sew a whole batch at once instead of reading orders one by one. Mark each batch as it's done, and see which orders are ready to send. Requires WooCommerce, and the WooCommerce Settlement module switched on.
 * **Limited editions** — say how many prints there will be, and each one the shop sells gets the next number: No. 12 of 50. The buyer sees theirs on the order and in the email. Pass over the ones you sold in person or are keeping, change a number on an order, and print a certificate of authenticity to sign and send along. Requires WooCommerce, and the WooCommerce Settlement module switched on.
-* **Smart pickup dates** — pre-order dates are validated against the location's weekly schedule, season dates, and a per-location closed-dates list, so nobody orders for a day the stand is shut.
+* **Smart pickup dates** — pre-order dates are validated against the location's weekly schedule, season dates, and a per-location closed-dates list, so nobody orders for a day you are shut.
 
 = Producer profiles =
 
@@ -58,14 +58,15 @@ ProducerKit gives small farms, makers, beekeepers and market gardeners a complet
 
 = Print and search =
 
-* **Fresh Sheet** — a print-ready one-pager of today's availability with prices, hours, payment options, and a payment QR code. Print it each morning and tape it to the stand.
+* **Fresh Sheet** — a print-ready one-pager of today's availability with prices, hours, payment options, and a payment QR code. Print it each morning and tape it up where you sell.
 * **Structured data** — products emit schema.org Product/Offer markup (price and live availability) and locations emit LocalBusiness (address, coordinates, opening hours, accepted payments), helping farms surface in local search.
 * **Get directions** — a one-tap directions link on the location card, built from the location's coordinates or address.
 
-= Stand status =
+= Open or closed =
 
-* **Stand status banner block** — a live open/closed banner with an optional message ("Back at 2 PM"), polling for changes while the page is open.
-* **Admin-bar quick toggle** — open or close the stand from anywhere in the admin.
+* **Open or closed banner block** — a live open/closed banner with an optional message ("Back at 2 PM"), polling for changes while the page is open.
+* **Admin-bar quick toggle** — open or close your stand, studio or shop from anywhere in the admin, on a phone too.
+* **Opening hours block** — your week at a glance, with today picked out.
 * **Location info block** — address, hours, and payment options for each sales location, with an optional QR code.
 
 = Events =
@@ -82,8 +83,8 @@ ProducerKit gives small farms, makers, beekeepers and market gardeners a complet
 * **A style for the whole site** — choose the standard look, Professional, with square corners, thin lines and closer spacing, or Gallery, with no boxes, larger pictures and open space, from previews on the dashboard. Colors and fonts stay your theme's.
 * Eleven blocks under a dedicated category, server-rendered with live front-end updates via the WordPress Interactivity API.
 * **Blocks that follow the page** — put a product card, badge, event card or location block in a template or a Query Loop, and it shows each item in turn. Anywhere else, location blocks show your main location without being told.
-* REST API endpoints for products, sources, taxonomies, availability, locations, stand status, events, RSVPs, pre-orders and commissions.
-* **Abilities API** — on WordPress 6.9+, twenty operations (list products, get/update availability, toggle stand status, RSVP to an event, read a guest list, create and manage pre-orders and commissions, send a quote, build a harvest list, and more) are registered as Abilities, so AI agents and automation tools can discover and call them with full input/output schemas and permission checks.
+* REST API endpoints for products, sources, taxonomies, availability, locations and whether they are open, events, RSVPs, pre-orders and commissions.
+* **Abilities API** — on WordPress 6.9+, twenty operations (list products, get/update availability, open or close a location, RSVP to an event, read a guest list, create and manage pre-orders and commissions, send a quote, build a harvest list, and more) are registered as Abilities, so AI agents and automation tools can discover and call them with full input/output schemas and permission checks.
 * Modular architecture — switch off the parts you don't use from the ProducerKit dashboard, or disable any feature module with a single filter.
 * **Your data stays yours.** Deleting an event or a location removes the bookings attached to it rather than leaving names and addresses behind, and deleting the plugin only removes your content if you have asked it to.
 
@@ -103,13 +104,13 @@ No. It is plain PHP and vanilla JavaScript — no bundler, no API keys, no third
 
 = How do visitors see availability changes? =
 
-The availability board and stand status banner are server-rendered and then kept fresh with the WordPress Interactivity API, polling the plugin's REST endpoints while the page is open.
+The availability board and the open or closed banner are server-rendered and then kept fresh with the WordPress Interactivity API, polling the plugin's REST endpoints while the page is open.
 
 = Can I turn off features I don't use? =
 
 Yes. Pre-Orders, Commissions, Notifications and WooCommerce Settlement can be switched off from the ProducerKit dashboard. It tells you what each one is holding before you switch it off, and never deletes anything, so switching one back on restores everything. WooCommerce Settlement starts off, and the other three start on.
 
-In code, every feature module except the core data layer — producer profiles, stand status, availability board, event manager, notifications, pre-orders, commissions and WooCommerce — can be disabled via the `pkit_active_modules` filter, which takes precedence over the dashboard.
+In code, every feature module except the core data layer — producer profiles, location status, availability board, event manager, notifications, pre-orders, commissions and WooCommerce — can be disabled via the `pkit_active_modules` filter, which takes precedence over the dashboard.
 
 = What are Abilities? =
 
@@ -146,7 +147,7 @@ They are generated in the visitor's browser by a bundled open-source library (qr
 3. A portfolio page for a visual artist: everything they make, each picture in its own shape. Work that isn't for sale simply has no price.
 4. Updating availability: a status and a note for everything you sell, on one screen, once a week.
 5. Pre-order payment, set per product: reserve only, take a deposit, or take the full price when they order.
-6. The stand status banner — open or closed, with your message, address and payment link — above the week's hours.
+6. The open or closed banner, with your message, address and payment link — above the week's hours.
 7. Recurring events: pick a pattern, see the dates before you publish. Each one becomes a real event people can book.
 8. A shop that carries your goods, showing what is on their shelf right now.
 

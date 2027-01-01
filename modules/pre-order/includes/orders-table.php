@@ -286,7 +286,7 @@ function validate_pickup_date( string $date ): bool {
 
 /**
  * Pickup constraints for a location, derived from data other modules
- * already store: the stand-status weekly schedule (allowed weekdays),
+ * already store: the location-status weekly schedule (allowed weekdays),
  * season dates, and the location's pickup blackout dates.
  *
  * @return array{allowed_days: int[]|null, season_start: string, season_end: string, blackouts: string[]}

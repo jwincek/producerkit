@@ -235,7 +235,7 @@ function register_source(): void {
 }
 
 /* ───────────────────────────────────────────────
- * Location — sales channels (stand, market, farm).
+ * Location — where it is made or sold (stand, studio, market).
  * ─────────────────────────────────────────────── */
 function register_location(): void {
 	$labels = [

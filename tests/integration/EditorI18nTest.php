@@ -180,7 +180,7 @@ final class EditorI18nTest extends WP_UnitTestCase {
 			}
 
 			// An ALL-CAPS token is a constant, not a sentence — except the two
-			// the stand toggle genuinely shows a person.
+			// the open/closed switch genuinely shows a person.
 			if ( preg_match( '/^[A-Z][A-Z0-9-]*$/', $text ) && ! in_array( $text, [ 'OPEN', 'CLOSED' ], true ) ) {
 				continue;
 			}

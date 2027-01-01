@@ -1,16 +1,16 @@
 <?php
 /**
- * Abilities API registration for Stand Status.
+ * Abilities API registration for Location Status.
  *
  * Extends the core producerkit-locations category with
- * stand-specific abilities for toggling and querying status.
+ * abilities for opening, closing and asking about a location.
  *
  * Requires WordPress 6.9+ (gracefully skips on older versions).
  */
 
 declare(strict_types=1);
 
-namespace ProducerKit\StandStatus\Abilities;
+namespace ProducerKit\LocationStatus\Abilities;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,10 +22,10 @@ add_action(
 		}
 
 		wp_register_ability(
-			'producerkit/toggle-stand-status',
+			'producerkit/set-location-status',
 			[
-				'label'               => __( 'Toggle Stand Status', 'producerkit' ),
-				'description'         => __( 'Open or close the farm stand and optionally set a status message. Records a timestamp of the change. The answer says whether it is open now, which a weekly schedule or season can overrule.', 'producerkit' ),
+				'label'               => __( 'Set Location Status', 'producerkit' ),
+				'description'         => __( 'Open or close a location and optionally set a status message. Records a timestamp of the change. The answer says whether it is open now, which a weekly schedule or season can overrule.', 'producerkit' ),
 				'category'            => 'producerkit-locations',
 				'execute_callback'    => function ( array $input ): array {
 					$location_id    = (int) $input['location_id'];
@@ -44,7 +44,7 @@ add_action(
 					update_post_meta( $location_id, '_pkit_status_message', $status_message );
 					update_post_meta( $location_id, '_pkit_last_toggled', gmdate( 'c' ) );
 
-					do_action( 'pkit_stand_status_changed', $location_id, $is_open, $status_message );
+					do_action( 'pkit_location_status_changed', $location_id, $is_open, $status_message );
 
 					return [
 						'success'        => true,
@@ -58,7 +58,7 @@ add_action(
 					'properties' => [
 						'location_id'    => [
 							'type'        => 'integer',
-							'description' => 'The stand location post ID.',
+							'description' => 'The location post ID.',
 						],
 						'is_open'        => [
 							'type'        => 'boolean',
@@ -90,24 +90,24 @@ add_action(
 		);
 
 		wp_register_ability(
-			'producerkit/get-stand-info',
+			'producerkit/get-location-info',
 			[
-				'label'               => __( 'Get Stand Info', 'producerkit' ),
-				'description'         => __( 'Retrieve the current status, schedule, season dates, address, hours, and Venmo handle for a stand location.', 'producerkit' ),
+				'label'               => __( 'Get Location Info', 'producerkit' ),
+				'description'         => __( 'Retrieve the current status, schedule, season dates, address, hours, and Venmo handle for a location.', 'producerkit' ),
 				'category'            => 'producerkit-locations',
 				'execute_callback'    => function ( array $input ): array {
 					$post = \ProducerKit\Core\BlockSubject\if_public( 'pkit_location', (int) $input['location_id'] );
 					if ( ! $post ) {
-						return [ 'error' => 'Stand not found.' ];
+						return [ 'error' => 'Location not found.' ];
 					}
-					return \ProducerKit\StandStatus\REST\build_stand_data( $post );
+					return \ProducerKit\LocationStatus\REST\build_data( $post );
 				},
 				'input_schema'        => [
 					'type'       => 'object',
 					'properties' => [
 						'location_id' => [
 							'type'        => 'integer',
-							'description' => 'The stand location post ID.',
+							'description' => 'The location post ID.',
 						],
 					],
 					'required'   => [ 'location_id' ],
@@ -117,6 +117,8 @@ add_action(
 					'properties' => [
 						'id'              => [ 'type' => 'integer' ],
 						'name'            => [ 'type' => 'string' ],
+						'type'            => [ 'type' => 'string' ],
+						'type_label'      => [ 'type' => 'string' ],
 						'is_open'         => [ 'type' => 'boolean' ],
 						'in_season'       => [ 'type' => 'boolean' ],
 						'status_message'  => [ 'type' => 'string' ],

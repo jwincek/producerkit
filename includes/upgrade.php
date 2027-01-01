@@ -65,7 +65,7 @@ const META_KEY_RENAMES = [
 	'_pkit_em_age_restriction' => '_pkit_age_restriction',
 	'_pkit_em_ticket_url'      => '_pkit_ticket_url',
 
-	// stand-status module infix.
+	// location-status module infix.
 	'_pkit_ss_status_message'  => '_pkit_status_message',
 	'_pkit_ss_last_toggled'    => '_pkit_last_toggled',
 	'_pkit_ss_schedule'        => '_pkit_weekly_schedule',

@@ -176,7 +176,7 @@ function register_routes(): void {
 		]
 	);
 
-	/* ── Stand status (quick toggle) ─────── */
+	/* ── Open or closed (quick toggle) ───── */
 
 	// PATCH /producerkit/v1/locations/(?P<id>\d+)/toggle
 	register_rest_route(

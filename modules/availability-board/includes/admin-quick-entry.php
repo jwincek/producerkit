@@ -7,7 +7,7 @@
  * and quantity note fields. Saves via AJAX to the existing
  * REST availability endpoint.
  *
- * Accessible under the Farm Stand menu.
+ * Accessible under the ProducerKit menu.
  */
 
 declare(strict_types=1);
