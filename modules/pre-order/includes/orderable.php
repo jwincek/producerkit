@@ -56,16 +56,7 @@ function products( bool $only_available = true, int $location_id = 0 ): array {
 		return [];
 	}
 
-	// The row that speaks for each product. Older ones stay in the table. What
-	// is said about this place is read last, so it replaces what is said about
-	// any other.
-	$status_by_product = [];
-	foreach ( array_unique( [ 0, $location_id ] ) as $place ) {
-		foreach ( Availability\winners( Availability\get_all_current( $place ) ) as $row ) {
-			$status_by_product[ (int) $row->product_id ] = (string) $row->status;
-		}
-	}
-
+	$said      = Availability\said_at( $location_id );
 	$orderable = [];
 	foreach ( $products as $product ) {
 		$shop = Shop\listing( $product->ID );
@@ -74,7 +65,7 @@ function products( bool $only_available = true, int $location_id = 0 ): array {
 			continue;
 		}
 
-		$status = $status_by_product[ $product->ID ] ?? ( null !== $shop && $shop['sold_out'] ? 'sold_out' : '' );
+		$status = Shop\status_now( $product->ID, $said );
 		if ( $only_available && in_array( $status, Availability\GONE, true ) ) {
 			continue;
 		}

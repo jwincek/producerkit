@@ -16,5 +16,5 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/includes/rest-extensions.php';
 require_once __DIR__ . '/includes/admin-quick-entry.php';
-require_once __DIR__ . '/includes/fresh-sheet.php';
+require_once __DIR__ . '/includes/price-sheet.php';
 require_once __DIR__ . '/includes/abilities.php';

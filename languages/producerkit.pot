@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2027-01-01T20:59:48+00:00\n"
+"POT-Creation-Date: 2027-01-01T21:15:58+00:00\n"
 "Project-Id-Version: ProducerKit 2.12.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -358,14 +358,14 @@ msgstr ""
 
 #. translators: %s: payment method label.
 #: blocks/location-info/render.php:154
-#: modules/availability-board/includes/fresh-sheet.php:167
+#: modules/availability-board/includes/price-sheet.php:259
 #, php-format
 msgid "QR code: pay with %s"
 msgstr ""
 
 #. translators: %s: payment method label.
 #: blocks/location-info/render.php:164
-#: modules/availability-board/includes/fresh-sheet.php:177
+#: modules/availability-board/includes/price-sheet.php:269
 #, php-format
 msgid "Scan to pay with %s"
 msgstr ""
@@ -1338,7 +1338,7 @@ msgid "Set what's available this week. Changes take effect immediately on the si
 msgstr ""
 
 #: modules/availability-board/includes/admin-quick-entry.php:85
-#: modules/availability-board/includes/fresh-sheet.php:92
+#: modules/availability-board/includes/price-sheet.php:184
 #: modules/event-manager/includes/render-helpers.php:105
 msgid "Location:"
 msgstr ""
@@ -1386,29 +1386,34 @@ msgstr ""
 msgid "No products found. <a href=\"%s\">Add your first product</a> to get started."
 msgstr ""
 
-#: modules/availability-board/includes/fresh-sheet.php:21
-#: modules/availability-board/includes/fresh-sheet.php:22
-#: modules/availability-board/includes/fresh-sheet.php:83
-msgid "Fresh Sheet"
+#: modules/availability-board/includes/price-sheet.php:26
+#: modules/availability-board/includes/price-sheet.php:27
+#: modules/availability-board/includes/price-sheet.php:175
+msgid "Price Sheet"
 msgstr ""
 
-#: modules/availability-board/includes/fresh-sheet.php:85
+#: modules/availability-board/includes/price-sheet.php:117
+#: modules/availability-board/includes/rest-extensions.php:246
+#: modules/core/includes/locations.php:108
+msgid "Other"
+msgstr ""
+
+#: modules/availability-board/includes/price-sheet.php:177
 #: modules/pre-order/includes/admin-orders.php:74
 #: modules/woocommerce/includes/certificates.php:226
 msgid "Print"
 msgstr ""
 
-#: modules/availability-board/includes/fresh-sheet.php:121
-msgid "Nothing is marked available right now — update availability first (ProducerKit → Availability)."
+#: modules/availability-board/includes/price-sheet.php:213
+msgid "Nothing for sale has a price yet. Add one to each piece, and it will be listed here until it sells."
 msgstr ""
 
-#: modules/availability-board/includes/fresh-sheet.php:153
+#: modules/availability-board/includes/price-sheet.php:215
+msgid "Nothing is marked available here right now. Update that first, under ProducerKit → Availability."
+msgstr ""
+
+#: modules/availability-board/includes/price-sheet.php:245
 msgid "We accept"
-msgstr ""
-
-#: modules/availability-board/includes/rest-extensions.php:246
-#: modules/core/includes/locations.php:108
-msgid "Other"
 msgstr ""
 
 #: modules/commissions/includes/abilities.php:83

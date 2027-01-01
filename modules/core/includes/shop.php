@@ -89,6 +89,16 @@ function amount( int $product_id ): ?float {
 }
 
 /**
+ * A product's status given what Availability\said_at() answered, or '' when
+ * nobody has said. Selling out in the shop fills the gap, as in status_rows().
+ *
+ * @param array<int, string> $said
+ */
+function status_now( int $product_id, array $said ): string {
+	return $said[ $product_id ] ?? ( listing( $product_id )['sold_out'] ?? false ? 'sold_out' : '' );
+}
+
+/**
  * The availability to show for a product, the row that speaks for it first.
  *
  * Selling out in the shop only fills a gap. A status set by hand wins, because
