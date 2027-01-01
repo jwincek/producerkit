@@ -3,8 +3,8 @@
  * Sample Data front-end markers.
  *
  * When sample data is loaded, this file:
- *  1. Adds a "(Sample)" badge next to any post title that has the
- *     _pkit_sample_data meta — works across all blocks automatically.
+ *  1. Adds "(Sample)" to the title of any post that has the
+ *     _pkit_sample_data meta.
  *  2. Shows a site-wide banner on the front end (logged-in editors only)
  *     reminding them sample data is active.
  *  3. Shows a persistent admin notice on all admin pages.
@@ -24,46 +24,38 @@ if ( ! get_option( 'pkit_sample_data_loaded', false ) ) {
 }
 
 /* ───────────────────────────────────────────────
- * 1. Title badge — appends "(Sample)" to post titles
+ * 1. Title mark — appends "(Sample)" to post titles
  *    for any post with the _pkit_sample_data meta.
- *    Works in both front-end and admin list views.
  * ─────────────────────────────────────────────── */
 
-add_filter(
-	'the_title',
-	function ( string $title, int $post_id = 0 ): string {
-		if ( $post_id < 1 ) {
-			return $title;
-		}
+add_filter( 'the_title', __NAMESPACE__ . '\\mark_title', 10, 2 );
 
-		// Only tag our custom post types.
-		$our_types = [ 'pkit_product', 'pkit_source', 'pkit_location', 'pkit_event' ];
-		$post_type = get_post_type( $post_id );
+/**
+ * Say that a title belongs to a sample.
+ *
+ * In words, never in markup. Most places escape a title before they print it,
+ * and emails and exports have nowhere to put a tag, so a badge made of HTML
+ * came out as code.
+ */
+function mark_title( string $title, int $post_id = 0 ): string {
+	if ( $post_id < 1 ) {
+		return $title;
+	}
 
-		if ( ! in_array( $post_type, $our_types, true ) ) {
-			return $title;
-		}
+	// Only tag our custom post types.
+	$our_types = [ 'pkit_product', 'pkit_source', 'pkit_location', 'pkit_event' ];
 
-		if ( ! get_post_meta( $post_id, '_pkit_sample_data', true ) ) {
-			return $title;
-		}
+	if ( ! in_array( get_post_type( $post_id ), $our_types, true ) ) {
+		return $title;
+	}
 
-		// Don't double-tag if the title already contains "(Sample)".
-		if ( str_contains( $title, '(Sample)' ) ) {
-			return $title;
-		}
+	if ( ! get_post_meta( $post_id, '_pkit_sample_data', true ) ) {
+		return $title;
+	}
 
-		// In the admin, add a plain text marker.
-		if ( is_admin() ) {
-			return $title . ' (Sample)';
-		}
-
-		// On the front end, add a styled badge.
-		return $title . ' <span class="pkit-sample-badge">Sample</span>';
-	},
-	10,
-	2
-);
+	// Some samples say so in their own names.
+	return str_contains( $title, '(Sample)' ) ? $title : $title . ' (Sample)';
+}
 
 /* ───────────────────────────────────────────────
  * 2. Front-end banner — shown to logged-in editors
@@ -106,23 +98,6 @@ add_action( 'admin_head', __NAMESPACE__ . '\\output_styles' );
 function output_styles(): void {
 	?>
 	<style>
-		/* Sample badge on post titles */
-		.pkit-sample-badge {
-			display: inline-block;
-			font-size: 0.6rem;
-			font-weight: 700;
-			text-transform: uppercase;
-			letter-spacing: 0.06em;
-			padding: 0.15rem 0.45rem;
-			border-radius: 0.2rem;
-			background: #fef3c7;
-			color: #92400e;
-			border: 1px solid #fcd34d;
-			vertical-align: middle;
-			margin-left: 0.35rem;
-			line-height: 1;
-		}
-
 		/* Front-end banner for editors */
 		.pkit-sample-banner {
 			position: fixed;
@@ -154,13 +129,6 @@ function output_styles(): void {
 
 		.pkit-sample-banner__link:hover {
 			color: #78350f;
-		}
-
-		/* Admin: highlight sample rows in list tables */
-		.post-type-pkit_product tr.type-pkit_product .row-title:has(~ .pkit-sample-badge),
-		.post-type-pkit_event tr.type-pkit_event .row-title:has(~ .pkit-sample-badge),
-		.post-type-pkit_location tr.type-pkit_location .row-title:has(~ .pkit-sample-badge) {
-			opacity: 0.7;
 		}
 	</style>
 	<?php

@@ -24,6 +24,7 @@ final class PickupDatesTest extends WP_UnitTestCase {
 			[
 				'post_type'   => 'pkit_product',
 				'post_status' => 'publish',
+				'meta_input'  => [ '_pkit_price' => '$4' ],
 			]
 		);
 		$this->location = self::factory()->post->create(

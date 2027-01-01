@@ -26,7 +26,7 @@ if ( ! function_exists( 'ProducerKit\\PreOrder\\Orders\\create_order' ) ) {
 $location_id    = \ProducerKit\Core\BlockSubject\find_id( 'pkit_location', $attributes['locationId'] ?? 0, $block );
 $only_available = (bool) ( $attributes['onlyAvailable'] ?? true );
 
-$orderable = \ProducerKit\PreOrder\Orderable\products( $only_available );
+$orderable = \ProducerKit\PreOrder\Orderable\products( $only_available, $location_id );
 
 if ( ! $orderable ) {
 	return;

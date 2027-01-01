@@ -41,6 +41,7 @@ final class SpamGuardOtherFormsTest extends WP_UnitTestCase {
 			[
 				'post_type'  => 'pkit_product',
 				'post_title' => 'Heron Print',
+				'meta_input' => [ '_pkit_price' => '$4' ],
 			]
 		);
 	}

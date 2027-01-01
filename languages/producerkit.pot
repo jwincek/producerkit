@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2027-01-01T00:35:37+00:00\n"
+"POT-Creation-Date: 2027-01-01T02:52:56+00:00\n"
 "Project-Id-Version: ProducerKit 2.11.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -651,7 +651,7 @@ msgid "drafts"
 msgstr ""
 
 #: includes/admin-dashboard.php:221
-#: includes/default-pages.php:754
+#: includes/default-pages.php:755
 #: modules/core/includes/payment-parts.php:164
 msgid "View"
 msgstr ""
@@ -695,7 +695,7 @@ msgid "Module"
 msgstr ""
 
 #: includes/admin-dashboard.php:307
-#: includes/default-pages.php:668
+#: includes/default-pages.php:669
 #: modules/availability-board/includes/admin-quick-entry.php:117
 #: modules/commissions/includes/admin-commissions.php:176
 #: modules/core/includes/admin-columns.php:273
@@ -706,7 +706,7 @@ msgid "Status"
 msgstr ""
 
 #: includes/admin-dashboard.php:309
-#: includes/default-pages.php:669
+#: includes/default-pages.php:670
 msgid "Action"
 msgstr ""
 
@@ -954,86 +954,86 @@ msgstr ""
 msgid "See modules"
 msgstr ""
 
-#: includes/default-pages.php:292
-msgid "Nothing you have published can be pre-ordered. The form leaves out anything sold out, and anything your online shop sells in sizes."
+#: includes/default-pages.php:293
+msgid "Nothing you have published can be pre-ordered. The form leaves out anything sold out, anything with no price that isn’t marked available, and anything your online shop sells in sizes."
 msgstr ""
 
-#: includes/default-pages.php:301
+#: includes/default-pages.php:302
 msgid "Needs something to order first."
 msgstr ""
 
-#: includes/default-pages.php:303
+#: includes/default-pages.php:304
 msgid "Add New Product"
 msgstr ""
 
-#: includes/default-pages.php:512
+#: includes/default-pages.php:513
 #: includes/styles.php:79
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: includes/default-pages.php:589
+#: includes/default-pages.php:590
 msgid "Created as drafts. Look each one over, then publish it:"
 msgstr ""
 
-#: includes/default-pages.php:601
+#: includes/default-pages.php:602
 msgid "No pages were ticked, so none were created."
 msgstr ""
 
 #. translators: %s: list of page titles.
-#: includes/default-pages.php:608
+#: includes/default-pages.php:609
 #, php-format
 msgid "Left alone, because it already exists or cannot be created yet: %s."
 msgstr ""
 
 #. translators: %s: list of page titles.
-#: includes/default-pages.php:619
+#: includes/default-pages.php:620
 #, php-format
 msgid "WordPress could not save: %s. Please try again."
 msgstr ""
 
-#: includes/default-pages.php:650
+#: includes/default-pages.php:651
 msgid "Pages"
 msgstr ""
 
-#: includes/default-pages.php:653
+#: includes/default-pages.php:654
 msgid "Tick the pages you want on your site. They are created as drafts with everything in place, and pages you already have are never changed."
 msgstr ""
 
-#: includes/default-pages.php:666
+#: includes/default-pages.php:667
 msgid "Create"
 msgstr ""
 
-#: includes/default-pages.php:667
+#: includes/default-pages.php:668
 msgid "Page"
 msgstr ""
 
-#: includes/default-pages.php:683
+#: includes/default-pages.php:684
 msgid "Create pages"
 msgstr ""
 
 #. translators: %s: name of a block pattern, e.g. "Portfolio section".
-#: includes/default-pages.php:692
+#: includes/default-pages.php:693
 #, php-format
 msgid "To show your work on a page you already have, edit that page and insert the “%s” pattern."
 msgstr ""
 
-#: includes/default-pages.php:699
+#: includes/default-pages.php:700
 msgid "Some themes add published pages to your menu by themselves. If yours doesn't:"
 msgstr ""
 
-#: includes/default-pages.php:700
+#: includes/default-pages.php:701
 msgid "Edit your menu"
 msgstr ""
 
-#: includes/default-pages.php:741
+#: includes/default-pages.php:742
 msgid "Not created"
 msgstr ""
 
-#: includes/default-pages.php:749
+#: includes/default-pages.php:750
 msgid "Edit"
 msgstr ""
 
-#: includes/default-pages.php:760
+#: includes/default-pages.php:761
 msgid "Restore"
 msgstr ""
 
@@ -1144,16 +1144,16 @@ msgid_plural "%d published pages use its block, and would render nothing there."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/sample-data-markers.php:89
+#: includes/sample-data-markers.php:81
 msgid "Sample data is active. Content marked \"Sample\" is test data."
 msgstr ""
 
-#: includes/sample-data-markers.php:92
-#: includes/sample-data-markers.php:196
+#: includes/sample-data-markers.php:84
+#: includes/sample-data-markers.php:164
 msgid "Remove sample data →"
 msgstr ""
 
-#: includes/sample-data-markers.php:194
+#: includes/sample-data-markers.php:162
 msgid "ProducerKit sample data is loaded. Remember to remove it before going live."
 msgstr ""
 
@@ -1724,7 +1724,7 @@ msgstr ""
 
 #: modules/commissions/includes/commissions-table.php:268
 #: modules/event-manager/includes/rsvp-table.php:177
-#: modules/pre-order/includes/orders-table.php:384
+#: modules/pre-order/includes/orders-table.php:395
 msgid "Please provide your name."
 msgstr ""
 
@@ -3823,77 +3823,83 @@ msgstr ""
 msgid "Collected"
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:40
+#: modules/pre-order/includes/orders-table.php:42
 msgid "ProducerKit pre-order form"
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:170
-#: modules/pre-order/includes/orders-table.php:226
+#: modules/pre-order/includes/orders-table.php:172
+#: modules/pre-order/includes/orders-table.php:237
 msgid "Please choose at least one product."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:173
+#: modules/pre-order/includes/orders-table.php:175
 msgid "Too many product lines in one order."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:186
+#: modules/pre-order/includes/orders-table.php:188
 msgid "One of the selected products is unavailable."
 msgstr ""
 
 #. translators: %s: product name.
-#: modules/pre-order/includes/orders-table.php:195
+#: modules/pre-order/includes/orders-table.php:197
 #, php-format
 msgid "“%s” comes in more than one option, so please choose one in the online shop."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:315
+#. translators: %s: product name.
+#: modules/pre-order/includes/orders-table.php:216
+#, php-format
+msgid "“%s” isn’t for sale."
+msgstr ""
+
+#: modules/pre-order/includes/orders-table.php:326
 msgid "Please choose a pickup date within the next month."
 msgstr ""
 
 #. translators: %s: comma-separated list of weekday names.
-#: modules/pre-order/includes/orders-table.php:327
+#: modules/pre-order/includes/orders-table.php:338
 #, php-format
 msgid "That day isn't a pickup day. Pickups are available on: %s."
 msgstr ""
 
 #. translators: 1: season start date, 2: season end date.
-#: modules/pre-order/includes/orders-table.php:341
+#: modules/pre-order/includes/orders-table.php:352
 #, php-format
 msgid "That date is outside our season (%1$s – %2$s)."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:349
+#: modules/pre-order/includes/orders-table.php:360
 msgid "We're closed that day — please choose another date."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:391
+#: modules/pre-order/includes/orders-table.php:402
 msgid "Pickup location not found."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:411
+#: modules/pre-order/includes/orders-table.php:422
 msgid "Please add your email address. We need it to send your receipt and payment link."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:428
+#: modules/pre-order/includes/orders-table.php:439
 msgid "Too many pre-orders from this connection. Please try again later."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:461
+#: modules/pre-order/includes/orders-table.php:472
 msgid "Could not save the pre-order."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:531
-#: modules/pre-order/includes/orders-table.php:557
+#: modules/pre-order/includes/orders-table.php:542
+#: modules/pre-order/includes/orders-table.php:568
 #: modules/pre-order/includes/rest-extensions.php:184
 #: modules/woocommerce/includes/preorder-payments.php:321
 msgid "Pre-order not found."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:534
+#: modules/pre-order/includes/orders-table.php:545
 msgid "This pre-order can no longer be cancelled online."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:552
+#: modules/pre-order/includes/orders-table.php:563
 msgid "Unknown pre-order status."
 msgstr ""
 
@@ -4033,7 +4039,7 @@ msgid "ProducerKit names things after your trade. Until you choose one it uses a
 msgstr ""
 
 #: modules/producer-profiles/includes/first-run.php:156
-msgid "It is one dropdown, it takes a moment, and it is easier now than after you have typed a season’s worth of products."
+msgid "Tick what you make on the next screen, more than one if you like. It takes a moment, and it is easier now than after you have typed a season’s worth of products."
 msgstr ""
 
 #: modules/producer-profiles/includes/first-run.php:165
@@ -6999,7 +7005,7 @@ msgid "Sold-out products are hidden."
 msgstr ""
 
 #: blocks/preorder-form/index.js:118
-msgid "All products are shown."
+msgid "Sold-out products are shown too."
 msgstr ""
 
 #: blocks/product-card/index.js:179

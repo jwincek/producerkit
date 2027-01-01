@@ -107,6 +107,18 @@ final class FirstRunPromptTest extends WP_UnitTestCase {
 		$this->assertSame( '', ob_get_clean() );
 	}
 
+	public function test_it_describes_the_list_it_leads_to(): void {
+		set_current_screen( 'pkit_product' );
+
+		ob_start();
+		FirstRun\render();
+		$prompt = (string) ob_get_clean();
+
+		// The next screen is a list of checkboxes, and more than one can be ticked.
+		$this->assertStringContainsString( 'Tick', $prompt );
+		$this->assertStringNotContainsString( 'dropdown', $prompt );
+	}
+
 	public function test_it_renders_a_way_forward_and_a_way_out(): void {
 		set_current_screen( 'pkit_product' );
 

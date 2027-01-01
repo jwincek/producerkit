@@ -68,6 +68,7 @@ class DefaultPagesTest extends WP_UnitTestCase {
 				'post_type'   => 'pkit_product',
 				'post_status' => 'publish',
 				'post_title'  => $title,
+				'meta_input'  => [ '_pkit_price' => '$45' ],
 			]
 		);
 	}
@@ -404,6 +405,14 @@ class DefaultPagesTest extends WP_UnitTestCase {
 		);
 
 		$this->assertFalse( DefaultPages\checklist()['preorders']['can_create'] );
+	}
+
+	public function test_the_preorder_page_waits_when_nothing_is_for_sale(): void {
+		update_post_meta( $this->make_product(), '_pkit_price', '' );
+
+		$row = DefaultPages\checklist()['preorders'];
+		$this->assertFalse( $row['can_create'] );
+		$this->assertStringContainsString( 'no price', $row['needs']['text'] );
 	}
 
 	public function test_a_page_whose_module_is_off_says_so(): void {

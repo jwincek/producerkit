@@ -17,7 +17,9 @@ declare(strict_types=1);
 
 namespace ProducerKit\PreOrder\Orders;
 
+use ProducerKit\Core\Availability;
 use ProducerKit\Core\Requests;
+use ProducerKit\PreOrder\Orderable;
 use ProducerKit\PreOrder\Payments;
 
 defined( 'ABSPATH' ) || exit;
@@ -205,6 +207,15 @@ function normalize_items( mixed $items ): array|\WP_Error {
 		}
 
 		$price_parts = \ProducerKit\Core\Shop\price_parts( $product_id );
+
+		// Wherever it is for sale: the form is what goes by the pickup place.
+		if ( ! Orderable\is_for_sale( $price_parts['price'], ...array_column( Availability\get_current( $product_id ), 'status' ) ) ) {
+			return new \WP_Error(
+				'not_for_sale',
+				/* translators: %s: product name. */
+				sprintf( __( '“%s” isn’t for sale.', 'producerkit' ), $product->post_title )
+			);
+		}
 
 		$normalized[ $product_id ] = [
 			'product_id' => $product_id,

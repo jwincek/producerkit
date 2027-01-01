@@ -41,8 +41,8 @@ function render_page(): void {
 		]
 	);
 
-	// Get current availability.
-	$current    = \ProducerKit\Core\Availability\get_all_current();
+	// Get current availability: for each product, the row that speaks for it.
+	$current    = \ProducerKit\Core\Availability\winners( \ProducerKit\Core\Availability\get_all_current() );
 	$by_product = [];
 	foreach ( $current as $row ) {
 		$by_product[ (int) $row->product_id ] = $row;
