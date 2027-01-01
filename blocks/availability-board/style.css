@@ -41,7 +41,7 @@
 }
 
 .pkit-avail-board__count {
-	font-weight: 600;
+	font-weight: var(--pkit-strong-weight, 600);
 	font-variant-numeric: tabular-nums;
 }
 
@@ -74,7 +74,7 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 0.4rem;
-	margin-bottom: 0.75rem;
+	margin-bottom: max(0.75rem, 0.75rem * var(--pkit-space));
 	padding: 0.3rem 0.7rem;
 	border: 1px solid var(--pkit-line-strong);
 	border-radius: var(--pkit-radius-badge);
@@ -172,6 +172,13 @@
 	border-radius: 50%;
 }
 
+.pkit-avail-board__swatch::before {
+	display: block;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+}
+
 .pkit-avail-board__n {
 	font-size: 0.72rem;
 	font-variant-numeric: tabular-nums;
@@ -261,8 +268,8 @@
 .pkit-avail-board__group-count {
 	font-size: 0.75rem;
 	font-weight: 400;
-	border: 1px solid var(--pkit-line);
-	padding: 0.1rem 0.45rem;
+	border: calc(1px * var(--pkit-tag)) solid var(--pkit-line);
+	padding: 0.1rem calc(0.45rem * var(--pkit-tag));
 	border-radius: var(--pkit-radius-pill);
 }
 
@@ -274,11 +281,18 @@
 	gap: var(--_pkit-board-gap);
 }
 
+/* Each card has a line along its top, so without boxes the heading's own
+   would be a second one just above it. */
+.pkit-avail-board--grid .pkit-avail-board__group-title {
+	border-bottom-width: calc(var(--pkit-rule) * var(--pkit-box));
+}
+
 .pkit-avail-board--grid .pkit-avail-board__item {
 	display: flex;
 	gap: calc(0.75rem * var(--pkit-space));
-	padding: calc(0.75rem * var(--pkit-space));
+	padding: calc(0.75rem * var(--pkit-space)) calc(0.75rem * var(--pkit-space) * var(--pkit-box));
 	border: 1px solid var(--pkit-line);
+	border-width: 1px calc(1px * var(--pkit-box)) calc(1px * var(--pkit-box));
 	border-radius: var(--pkit-radius);
 	transition: box-shadow 0.15s;
 }
@@ -299,13 +313,13 @@
 	display: flex;
 	align-items: center;
 	gap: 0.75rem;
-	padding: calc(0.6rem * var(--pkit-space)) 0.75rem;
+	padding: calc(0.6rem * var(--pkit-space)) calc(0.75rem * var(--pkit-box));
 	border-bottom: 1px solid var(--pkit-line-soft);
-	transition: background 0.1s;
 }
 
+/* Only with a box. Without one the words start at the very edge of the tint. */
 .pkit-avail-board--list .pkit-avail-board__item:hover {
-	background: var(--pkit-hover);
+	background: linear-gradient(var(--pkit-hover), var(--pkit-hover)) no-repeat 0 0 / calc(100% * var(--pkit-box)) 100%;
 }
 
 .pkit-avail-board--list .pkit-avail-board__item:last-child {
@@ -315,23 +329,19 @@
 /* ── Item parts ────────────────────────────────── */
 
 .pkit-avail-board__item-image {
-	flex: 0 0 60px;
+	flex: 0 0 calc(60px * var(--pkit-picture));
 }
 
 .pkit-avail-board__item-image img {
-	width: 60px;
-	height: 60px;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1;
 	object-fit: cover;
 	border-radius: var(--pkit-radius-small);
 }
 
 .pkit-avail-board--list .pkit-avail-board__item-image {
-	flex: 0 0 40px;
-}
-
-.pkit-avail-board--list .pkit-avail-board__item-image img {
-	width: 40px;
-	height: 40px;
+	flex-basis: calc(40px * var(--pkit-picture));
 }
 
 .pkit-avail-board__item-body {
@@ -347,7 +357,7 @@
 }
 
 a.pkit-avail-board__item-name {
-	font-weight: 600;
+	font-weight: var(--pkit-strong-weight, 600);
 	font-size: 0.95rem;
 	text-decoration: none;
 	color: inherit;
@@ -365,7 +375,7 @@ a.pkit-avail-board__item-name {
 
 .pkit-avail-board__item-price {
 	font-size: 0.85rem;
-	font-weight: 600;
+	font-weight: var(--pkit-strong-weight, 600);
 	margin-top: 0.15rem;
 	display: block;
 }
@@ -384,15 +394,15 @@ a.pkit-avail-board__item-name {
 
 .pkit-avail-board__item-seasons {
 	display: flex;
-	gap: 0.25rem;
+	gap: calc(0.75rem - 0.5rem * var(--pkit-tag));
 	margin-top: 0.35rem;
 }
 
 .pkit-avail-board__season-tag {
 	font-size: 0.65rem;
-	padding: 0.1rem 0.4rem;
+	padding: 0.1rem calc(0.4rem * var(--pkit-tag));
 	border-radius: var(--pkit-radius-pill);
-	border: 1px solid var(--pkit-line);
+	border: calc(1px * var(--pkit-tag)) solid var(--pkit-line);
 	text-transform: var(--pkit-label-case, inherit);
 	letter-spacing: var(--pkit-label-spacing, inherit);
 }
@@ -438,7 +448,6 @@ a.pkit-avail-board__item-name {
 @media (prefers-reduced-motion: reduce) {
 
 	.pkit-avail-board--grid .pkit-avail-board__item,
-	.pkit-avail-board--list .pkit-avail-board__item,
 	.pkit-avail-board__caret {
 		transition: none;
 	}

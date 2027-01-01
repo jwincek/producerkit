@@ -11,7 +11,7 @@
 
 .pkit-event-card__rsvp-summary {
 	font-size: 0.85rem;
-	font-weight: 600;
+	font-weight: var(--pkit-strong-weight, 600);
 	margin-bottom: 0.5rem;
 }
 
@@ -126,7 +126,7 @@
 
 .pkit-event-card__rsvp-hp {
 	position: absolute;
-	left: -9999px;
+	inset-inline-start: -9999px;
 	width: 1px;
 	height: 1px;
 	overflow: hidden;

@@ -366,7 +366,7 @@
 										'span',
 										{
 											className:
-												'pkit-stand-banner__icon',
+												'pkit-stand-banner__icon pkit-icon',
 											'aria-hidden': 'true',
 										},
 										'\uD83D\uDCCD'
@@ -383,7 +383,7 @@
 										'span',
 										{
 											className:
-												'pkit-stand-banner__icon',
+												'pkit-stand-banner__icon pkit-icon',
 											'aria-hidden': 'true',
 										},
 										'\uD83D\uDD50'
@@ -403,7 +403,7 @@
 										'span',
 										{
 											className:
-												'pkit-stand-banner__icon',
+												'pkit-stand-banner__icon pkit-icon',
 											'aria-hidden': 'true',
 										},
 										'\uD83D\uDCB8'

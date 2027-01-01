@@ -32,8 +32,9 @@
     border-collapse: collapse;
 
     /* Not a border: a collapsed table's own is clipped away by rounded corners. */
-    outline: 1px solid var(--pkit-line);
+    outline: calc(1px * var(--pkit-box)) solid var(--pkit-line);
     outline-offset: -1px;
+    border-top: calc(1px - 1px * var(--pkit-box)) solid var(--pkit-line);
     border-radius: var(--pkit-radius);
     overflow: hidden;
 }
@@ -49,10 +50,10 @@
 
 .pkit-stand-schedule__day-label,
 .pkit-stand-schedule__day-hours {
-    padding: calc(0.6rem * var(--pkit-space)) 1rem;
+    padding: calc(0.6rem * var(--pkit-space)) calc(1rem * var(--pkit-box));
     font-size: 0.9rem;
     font-weight: 400;
-    text-align: left;
+    text-align: start;
 }
 
 .pkit-stand-schedule__day-label {
@@ -64,7 +65,7 @@
 }
 
 .pkit-stand-schedule__day-hours {
-    text-align: right;
+    text-align: end;
 }
 
 .pkit-stand-schedule__day--closed .pkit-stand-schedule__day-hours {
@@ -80,10 +81,11 @@
     font-weight: var(--pkit-label-weight, 700);
     text-transform: var(--pkit-label-case, uppercase);
     letter-spacing: var(--pkit-label-spacing, 0.05em);
-    padding: 0.1rem 0.4rem;
+    padding: 0.1rem calc(0.4rem * var(--pkit-tag));
     border-radius: var(--pkit-radius-pill);
-    background: var(--pkit-good-text);
-    color: var(--pkit-good-background);
+    --_pkit-mark: var(--pkit-good-mark);
+    background: var(--pkit-badge-fill, var(--pkit-good-text));
+    color: var(--pkit-badge-ink, var(--pkit-good-background));
 }
 
 /* ── Accessibility ─────────────────────────────── */
@@ -105,7 +107,13 @@
 
     .pkit-stand-schedule__day { border-bottom-color: CanvasText; }
 
-    .pkit-stand-schedule__day--today { background: Highlight; color: HighlightText; }
+    /* Without the first line, the browser puts a plate of its own behind the
+       words, in the color of the page, and the words are that color too. */
+    .pkit-stand-schedule__day--today {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+    }
 
     .pkit-stand-schedule__today-badge {
         forced-color-adjust: none;
@@ -120,8 +128,8 @@
     .pkit-stand-schedule__day-label,
     .pkit-stand-schedule__day-hours {
         display: block;
-        padding: 0.3rem 0.75rem;
-        text-align: left;
+        padding: 0.3rem calc(0.75rem * var(--pkit-box));
+        text-align: start;
     }
 
     .pkit-stand-schedule__day-label {

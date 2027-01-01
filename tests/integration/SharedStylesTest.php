@@ -199,7 +199,8 @@ final class SharedStylesTest extends WP_UnitTestCase {
 	 * once filled the chosen one with currentcolor, the color of its own label.
 	 */
 	public function test_text_is_never_given_a_color_of_ours(): void {
-		$allowed = '/^(inherit|FieldText|LinkText|CanvasText|ButtonText|HighlightText|var\(--pkit-(good|info|warn|bad|neutral)-(text|background)\))$/i';
+		$pair    = 'var\(--pkit-(?:good|info|warn|bad|neutral)-(?:text|background)\)';
+		$allowed = "/^(inherit|FieldText|LinkText|CanvasText|ButtonText|HighlightText|$pair|var\(--pkit-badge-ink, $pair\))$/i";
 
 		foreach ( $this->sheets() as $path => $css ) {
 			preg_match_all( '/(?<![\w-])color:\s*([^;}]+)/', $css, $found );
@@ -230,6 +231,23 @@ final class SharedStylesTest extends WP_UnitTestCase {
 			$this->assertSame( 1, $matched, "$block has no wrapper rule." );
 			$this->assertDoesNotMatchRegularExpression( '/(^|[\s;])(background|color)\b/', $rule[1], $block );
 		}
+	}
+
+	/* ── Either way round ────────────────────────────────────── */
+
+	/**
+	 * Hidden fields are parked past the left edge. In a language read from the
+	 * right that is where the page goes on, so it opened 10,000 pixels wide and
+	 * blank. Named by where a line starts, they are off the page in both.
+	 */
+	public function test_hidden_fields_are_off_the_page_in_either_direction(): void {
+		$parked = 0;
+		foreach ( $this->sheets() as $path => $css ) {
+			$this->assertDoesNotMatchRegularExpression( '/(?<![\w-])(left|right):\s*-\d{4}/', $css, $path );
+			$parked += preg_match_all( '/inset-inline-start:\s*-9999px/', $css );
+		}
+
+		$this->assertSame( 4, $parked );
 	}
 
 	/* ── Hidden is hidden ────────────────────────────────────── */

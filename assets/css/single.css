@@ -21,7 +21,7 @@
 }
 
 .pkit-single-details__label {
-	flex: 0 0 120px;
+	flex: 0 0 max(120px, 100px * var(--pkit-space));
 	font-weight: var(--pkit-label-weight, 600);
 	font-size: 0.85rem;
 	text-transform: var(--pkit-label-case, uppercase);
@@ -35,7 +35,7 @@
 
 .pkit-single-details__value a {
 	color: inherit;
-	font-weight: 600;
+	font-weight: var(--pkit-strong-weight, 600);
 	text-decoration: underline;
 	text-decoration-color: var(--pkit-line-strong);
 	text-underline-offset: 2px;
@@ -76,10 +76,11 @@
 }
 
 .pkit-stocked-item__flag {
-	padding: 0.05rem 0.45rem;
+	padding: 0.05rem calc(0.45rem * var(--pkit-tag));
 	border-radius: var(--pkit-radius-pill);
-	background: var(--pkit-warn-background);
-	color: var(--pkit-warn-text);
+	--_pkit-mark: var(--pkit-warn-mark);
+	background: var(--pkit-badge-fill, var(--pkit-warn-background));
+	color: var(--pkit-badge-ink, var(--pkit-warn-text));
 }
 
 .pkit-single-details__links {

@@ -359,6 +359,8 @@ A profile that sets `'from_a_stand' => true` gets a starter home page about toda
 
 To add one, add the file and an entry in `all()`. The dashboard draws its preview from the same file. A style can't set a color, because those come from the theme, and it can't hold rules for one block, because the next block would be missed. If a style needs something no setting covers, add the setting to `shared.css` and use it in every block it applies to. A setting left as `initial` there means each rule keeps its own value, written as the fallback: `var(--pkit-label-case, uppercase)`.
 
+Three settings are numbers that other values are multiplied by, so that one choice reaches every side of a card. `--pkit-box: 0` takes the box away and leaves the line along the top, `--pkit-tag: 0` does the same for small tags, and `--pkit-picture` makes pictures in cards larger. A new card needs `calc(1px * var(--pkit-box))` on its other three borders and the same on its inline padding. If its block takes a background, its class goes in the list in `shared.css` that gives the box back. A new status badge needs a `--_pkit-mark` beside its colors and a place in the list just below that, so that Gallery can draw it as a dot.
+
 ### Interactivity API Patterns (WP 6.9)
 
 Lessons learned and patterns established during development:

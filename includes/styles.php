@@ -39,6 +39,10 @@ function all(): array {
 			'name'  => __( 'Professional', 'producerkit' ),
 			'about' => __( 'Square corners, thin lines and closer spacing.', 'producerkit' ),
 		],
+		'gallery'      => [
+			'name'  => __( 'Gallery', 'producerkit' ),
+			'about' => __( 'No boxes, larger pictures and open space.', 'producerkit' ),
+		],
 	];
 }
 

@@ -45,6 +45,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   says, such as "Start a project". It is at the end of a new catalog page, and
   there is a pattern for a page you already have. It finds the page your form
   is on, and isn't shown until that page is published.
+- **Gallery**, a third style for the whole site. It draws no boxes: each card
+  has a thin line above it and starts at the edge of the page. Pictures in
+  cards are larger, there is more space round everything, and a status such as
+  "Sold out" is a colored dot and plain words. A block you have given a
+  background or border of its own keeps its box. Choose it on the dashboard,
+  under **Style**. Standard and Professional look as they did.
 
 ### Fixed
 
@@ -73,6 +79,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and RSVP pages, and emails.
 - The welcome message and the guide called choosing a trade "one dropdown". It
   is a list to tick, and you can tick more than one.
+- **Pages with a form open properly in languages read from the right.** The
+  hidden fields that catch bots made the page 10,000 pixels wide, so it opened
+  on an empty part of it. The hours and the stand banner line up on the correct
+  side there too.
+- In Windows high contrast mode, today's row in Stand Hours was unreadable.
+- On Location Info and the Product Card, a link kept the theme's color when the
+  block had a background and text color of its own, and could vanish into it.
 
 ## [2.11.0] - 2026-12-31
 

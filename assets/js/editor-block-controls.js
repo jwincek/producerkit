@@ -417,7 +417,12 @@
 		);
 	}
 
+	// A small picture beside an address or a cost, as the page has it.
+	const icon = ( emoji ) =>
+		el( 'span', { className: 'pkit-icon', 'aria-hidden': 'true' }, emoji );
+
 	window.pkitBlockControls = {
+		icon,
 		rsvpPreview,
 		subjectOf,
 		whyMissing,

@@ -231,7 +231,9 @@
 										className:
 											'pkit-stand-schedule__fallback',
 									},
-									'\uD83D\uDD50 ' + stand.hours
+									controls.icon( '\uD83D\uDD50' ),
+									' ',
+									stand.hours
 							  )
 							: el(
 									'p',

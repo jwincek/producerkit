@@ -7,6 +7,7 @@
 .pkit-stand-banner {
     box-sizing: border-box;
     border: 1.5px solid;
+    border-width: 1.5px calc(1.5px * var(--pkit-box)) calc(1.5px * var(--pkit-box));
     font-family: inherit;
     line-height: 1.5;
 }
@@ -67,7 +68,7 @@
 .pkit-stand-banner__name {
     margin: 0.35rem 0 0;
     font-size: 1.3rem;
-    font-weight: 700;
+    font-weight: var(--pkit-strong-weight, 700);
     line-height: 1.25;
 }
 
@@ -84,7 +85,7 @@
 .pkit-stand-banner__next-open {
     margin: 0.35rem 0 0;
     font-size: 0.85rem;
-    font-weight: 600;
+    font-weight: var(--pkit-strong-weight, 600);
 }
 
 /* ── Updated timestamp ─────────────────────────── */
@@ -114,7 +115,7 @@
 }
 
 .pkit-stand-banner__off-season {
-    font-weight: 600;
+    font-weight: var(--pkit-strong-weight, 600);
 }
 
 .pkit-stand-banner__icon {
@@ -127,7 +128,7 @@ a.pkit-stand-banner__payment-link {
     display: inline-block;
     margin-top: 0.5rem;
     font-size: 0.85rem;
-    font-weight: 600;
+    font-weight: var(--pkit-strong-weight, 600);
     color: inherit;
     text-decoration: none;
     padding: 0.4rem 0.9rem;
@@ -161,13 +162,13 @@ a.pkit-stand-banner__payment-link {
     align-items: flex-start;
     justify-content: space-between;
     gap: 1.5rem;
-    padding: calc(1.25rem * var(--pkit-space)) calc(1.5rem * var(--pkit-space));
+    padding: calc(1.25rem * var(--pkit-space)) calc(1.5rem * var(--pkit-space) * var(--pkit-box));
     border-radius: var(--pkit-radius);
 }
 
 .pkit-stand-banner--banner .pkit-stand-banner__details {
     margin-top: 0;
-    text-align: right;
+    text-align: end;
     flex-shrink: 0;
 }
 
@@ -178,7 +179,7 @@ a.pkit-stand-banner__payment-link {
     }
 
     .pkit-stand-banner--banner .pkit-stand-banner__details {
-        text-align: left;
+        text-align: start;
     }
 }
 
@@ -191,7 +192,7 @@ a.pkit-stand-banner__payment-link {
     display: flex;
     align-items: center;
     gap: 1rem;
-    padding: 0.6rem 1.25rem;
+    padding: 0.6rem calc(1.25rem * var(--pkit-box));
     border-radius: var(--pkit-radius);
     flex-wrap: wrap;
 }
@@ -247,7 +248,7 @@ a.pkit-stand-banner__payment-link {
 
 .pkit-stand-banner--card {
     max-width: 400px;
-    padding: calc(1.5rem * var(--pkit-space));
+    padding: calc(1.5rem * var(--pkit-space)) calc(1.5rem * var(--pkit-space) * var(--pkit-box));
     border-radius: var(--pkit-radius);
     text-align: center;
 }

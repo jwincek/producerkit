@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2027-01-01T04:52:27+00:00\n"
+"POT-Creation-Date: 2027-01-01T05:38:12+00:00\n"
 "Project-Id-Version: ProducerKit 2.11.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -311,7 +311,7 @@ msgstr ""
 #: modules/commissions/includes/admin-commissions.php:276
 #: modules/core/includes/single-content.php:340
 #: blocks/location-info/index.js:199
-#: blocks/stand-hours-schedule/index.js:308
+#: blocks/stand-hours-schedule/index.js:310
 #: blocks/stand-status-banner/index.js:158
 #: blocks/stand-toggle/index.js:245
 msgid "Closed"
@@ -515,7 +515,7 @@ msgid "%s — Weekly Schedule"
 msgstr ""
 
 #: blocks/stand-hours-schedule/render.php:74
-#: blocks/stand-hours-schedule/index.js:239
+#: blocks/stand-hours-schedule/index.js:241
 msgid "No schedule set yet."
 msgstr ""
 
@@ -531,7 +531,7 @@ msgid "Hours"
 msgstr ""
 
 #: blocks/stand-hours-schedule/render.php:109
-#: blocks/stand-hours-schedule/index.js:296
+#: blocks/stand-hours-schedule/index.js:298
 msgid "Today"
 msgstr ""
 
@@ -973,7 +973,7 @@ msgid "Add New Product"
 msgstr ""
 
 #: includes/default-pages.php:530
-#: includes/styles.php:79
+#: includes/styles.php:83
 msgid "You are not allowed to do this."
 msgstr ""
 
@@ -1289,46 +1289,54 @@ msgstr ""
 msgid "Square corners, thin lines and closer spacing."
 msgstr ""
 
-#: includes/styles.php:143
-#: includes/styles.php:161
+#: includes/styles.php:43
+msgid "Gallery"
+msgstr ""
+
+#: includes/styles.php:44
+msgid "No boxes, larger pictures and open space."
+msgstr ""
+
+#: includes/styles.php:147
+#: includes/styles.php:165
 #: modules/producer-profiles/profiles/beekeeping.php:23
 msgid "Style"
 msgstr ""
 
-#: includes/styles.php:148
+#: includes/styles.php:152
 msgid "Style saved."
 msgstr ""
 
-#: includes/styles.php:149
+#: includes/styles.php:153
 msgid "See your site"
 msgstr ""
 
-#: includes/styles.php:154
+#: includes/styles.php:158
 msgid "How everything ProducerKit adds to your site is drawn. Colors and fonts come from your theme, and anything you have set on a single block stays as you set it."
 msgstr ""
 
-#: includes/styles.php:173
+#: includes/styles.php:177
 msgid "Save style"
 msgstr ""
 
-#: includes/styles.php:185
+#: includes/styles.php:189
 msgid "Something you make"
 msgstr ""
 
-#: includes/styles.php:186
+#: includes/styles.php:190
 #: blocks/availability-board/index.js:525
 msgid "Product type"
 msgstr ""
 
-#: includes/styles.php:191
+#: includes/styles.php:195
 msgid "A note about how it was made."
 msgstr ""
 
-#: includes/styles.php:196
+#: includes/styles.php:200
 msgid "Workshop"
 msgstr ""
 
-#: includes/styles.php:197
+#: includes/styles.php:201
 msgid "An event of yours"
 msgstr ""
 
@@ -6864,12 +6872,12 @@ msgid "List"
 msgstr ""
 
 #: blocks/availability-board/index.js:526
-#: blocks/event-list/index.js:476
+#: blocks/event-list/index.js:480
 msgid "All types"
 msgstr ""
 
 #: blocks/availability-board/index.js:533
-#: blocks/event-list/index.js:498
+#: blocks/event-list/index.js:502
 msgid "Empty state message"
 msgstr ""
 
@@ -6878,7 +6886,7 @@ msgid "Default Visibility"
 msgstr ""
 
 #: blocks/availability-board/index.js:572
-#: blocks/event-list/index.js:509
+#: blocks/event-list/index.js:513
 #: blocks/stand-status-banner/index.js:464
 msgid "Display Options"
 msgstr ""
@@ -6960,19 +6968,19 @@ msgstr ""
 msgid "Event data unavailable."
 msgstr ""
 
-#: blocks/event-card/index.js:377
+#: blocks/event-card/index.js:384
 msgid "Event Settings"
 msgstr ""
 
-#: blocks/event-card/index.js:387
+#: blocks/event-card/index.js:394
 msgid "Show image"
 msgstr ""
 
-#: blocks/event-card/index.js:394
+#: blocks/event-card/index.js:401
 msgid "Show RSVP form"
 msgstr ""
 
-#: blocks/event-card/index.js:401
+#: blocks/event-card/index.js:408
 msgid "Show location"
 msgstr ""
 
@@ -6984,35 +6992,35 @@ msgstr ""
 msgid "Event List"
 msgstr ""
 
-#: blocks/event-list/index.js:454
+#: blocks/event-list/index.js:458
 msgid "Event List Settings"
 msgstr ""
 
-#: blocks/event-list/index.js:458
+#: blocks/event-list/index.js:462
 msgid "Events to show"
 msgstr ""
 
-#: blocks/event-list/index.js:467
+#: blocks/event-list/index.js:471
 msgid "Show past events"
 msgstr ""
 
-#: blocks/event-list/index.js:475
+#: blocks/event-list/index.js:479
 msgid "Event type"
 msgstr ""
 
-#: blocks/event-list/index.js:486
+#: blocks/event-list/index.js:490
 msgid "Show event type filters"
 msgstr ""
 
-#: blocks/event-list/index.js:513
+#: blocks/event-list/index.js:517
 msgid "Show event images"
 msgstr ""
 
-#: blocks/event-list/index.js:520
+#: blocks/event-list/index.js:524
 msgid "Show RSVP forms"
 msgstr ""
 
-#: blocks/event-list/index.js:527
+#: blocks/event-list/index.js:531
 msgid "Show location details"
 msgstr ""
 
@@ -7137,11 +7145,11 @@ msgstr ""
 msgid "Schedule data unavailable."
 msgstr ""
 
-#: blocks/stand-hours-schedule/index.js:328
+#: blocks/stand-hours-schedule/index.js:330
 msgid "Schedule Settings"
 msgstr ""
 
-#: blocks/stand-hours-schedule/index.js:338
+#: blocks/stand-hours-schedule/index.js:340
 msgid "Highlight today"
 msgstr ""
 
