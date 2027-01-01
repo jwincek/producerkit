@@ -51,6 +51,24 @@ add_action(
 	20
 );
 
+/**
+ * Capability required to read pre-orders and move them along.
+ *
+ * Not edit_posts. That is Contributor, and these rows hold a customer's name,
+ * email and phone, as commissions and RSVPs do. Editor is the floor, as it is
+ * for those.
+ *
+ * @return string
+ */
+function manage_cap(): string {
+	/**
+	 * Filters the capability that gates pre-order management.
+	 *
+	 * @param string $cap Default 'edit_others_posts'.
+	 */
+	return (string) apply_filters( 'pkit_preorder_manage_cap', 'edit_others_posts' );
+}
+
 function table_name(): string {
 	global $wpdb;
 	return $wpdb->prefix . 'pkit_preorders';

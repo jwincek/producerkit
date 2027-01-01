@@ -307,10 +307,12 @@ function register_route(): void {
 /**
  * Who may ask a customer for money, or say that it arrived.
  *
- * Higher than for moving an order along, which a contributor can do.
+ * Whoever may manage pre-orders, and never below Editor: a site that lowers
+ * pkit_preorder_manage_cap lets more people move orders along, not take
+ * payments.
  */
 function can_act(): bool {
-	return current_user_can( 'edit_others_posts' );
+	return current_user_can( Orders\manage_cap() ) && current_user_can( 'edit_others_posts' );
 }
 
 function act( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
