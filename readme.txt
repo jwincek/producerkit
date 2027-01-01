@@ -3,7 +3,7 @@ Contributors: jeromewincek
 Tags: availability, pre-orders, farmers market, artisan, events
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 2.11.0
+Stable tag: 2.12.0
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -19,7 +19,7 @@ ProducerKit gives small farms, makers, beekeepers and market gardeners a complet
 * **Products** as a custom post type with price, unit, product type, and season.
 * **Sources** — record where what you sell came from: who, where, and what was done to it in between. Link sources to products to tell the story behind what you make. The fields are named for your trade, so a beekeeper fills in an Apiary with Forage Notes and a musician a Label with a Studio.
 * **Product grid** — everything you make in a grid of photos, with a title, price and availability for each. It shows the whole catalog, including work that isn't for sale, so it doubles as a portfolio. It is WordPress's own Query Loop block, so you can filter it, reorder it and restyle each part.
-* **CSV import/export** — bulk-manage products from a spreadsheet, with a downloadable template and optional featured-image sideloading from URLs.
+* **CSV import/export** — bulk-manage products from a spreadsheet, with every column explained on the screen and optional featured-image sideloading from URLs.
 
 = Availability =
 
@@ -143,7 +143,7 @@ They are generated in the visitor's browser by a bundled open-source library (qr
 
 1. The availability board: what you have this week, grouped by type, with your own notes. Visitors can filter it.
 2. Choosing your trade. Your choice names the fields and adds the ones that trade needs — a beekeeper gets Floral Source and Container, a visual artist gets Medium and Edition.
-3. A portfolio page for a visual artist: everything they make, in a grid of photos. Work that isn't for sale simply has no price.
+3. A portfolio page for a visual artist: everything they make, each picture in its own shape. Work that isn't for sale simply has no price.
 4. Updating availability: a status and a note for everything you sell, on one screen, once a week.
 5. Pre-order payment, set per product: reserve only, take a deposit, or take the full price when they order.
 6. The stand status banner — open or closed, with your message, address and payment link — above the week's hours.
@@ -151,6 +151,19 @@ They are generated in the visitor's browser by a bundled open-source library (qr
 8. A shop that carries your goods, showing what is on their shelf right now.
 
 == Changelog ==
+
+= 2.12.0 =
+* Security: Contributors and Authors could read pre-order customers' names, emails and phone numbers. Pre-orders now need an Editor or Administrator account.
+* Security: Contributors and Authors could change other people's products and download drafts through the product import, and a Contributor could publish with it. It now needs an Editor or Administrator account.
+* Added: Whole picture, so the grid of photos shows all of each picture instead of a square. Visual artists, painters, comics makers, screen printers and authors start with it.
+* Added: start a portfolio piece from a finished request, with the customer's details left out.
+* Added: a button from your portfolio to your request form, such as "Start a project".
+* Added: Gallery, a style with no boxes, larger pictures and open space.
+* Fixed: an import changes only the columns in the spreadsheet. A sheet of titles and prices used to publish every draft it matched.
+* Fixed: the pre-order form offers only what's for sale, and goes by the newest availability.
+* Fixed: on sample content, "(Sample)" came out as code in some places.
+* Fixed: pages with a form opened blank in languages read from right to left.
+* [Everything that changed](https://github.com/jwincek/producerkit/blob/main/CHANGELOG.md)
 
 = 2.11.0 =
 * Security: the price, times and address of a password-protected product, event or location could be read without the password. They can't any more.
@@ -298,6 +311,9 @@ They are generated in the visitor's browser by a bundled open-source library (qr
 * REST API and Abilities API coverage for all core operations.
 
 == Upgrade Notice ==
+
+= 2.12.0 =
+Recommended: Contributors and Authors could read pre-order customers' contact details and change any product through the import. Both now need an Editor. Anything with no price and no availability set drops off the pre-order form. Adds the Gallery style and whole pictures in the portfolio.
 
 = 2.11.0 =
 Recommended: a password on a product, event or location now hides its price, times and address too. Protected items no longer appear in ProducerKit's lists, even for you. Adds limited editions, a list of what to make, files with requests, and confirmation emails for RSVPs.

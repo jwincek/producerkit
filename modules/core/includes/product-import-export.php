@@ -448,7 +448,8 @@ function render_page(): void {
 		delete_transient( 'pkit_import_results' );
 	}
 
-	$product_count = (int) wp_count_posts( 'pkit_product' )->publish;
+	$counts        = wp_count_posts( 'pkit_product' );
+	$product_count = (int) $counts->publish + (int) $counts->draft; // What handle_export() writes.
 	?>
 	<div class="wrap pkit-product-io">
 		<h1><?php esc_html_e( 'Product Import / Export', 'producerkit' ); ?></h1>
@@ -489,12 +490,13 @@ function render_page(): void {
 				<p>
 				<?php
 				printf(
-					/* translators: %d: number of published products. */
-					esc_html__( 'Download all %d products as a CSV file. Use this as a backup or as a template for bulk edits.', 'producerkit' ),
+					/* translators: %d: number of products, published and draft. */
+					esc_html( _n( 'Download %d product as a CSV file, drafts included. Edit it in a spreadsheet, then upload it here to make the changes.', 'Download %d products as a CSV file, drafts included. Edit it in a spreadsheet, then upload it here to make the changes.', $product_count, 'producerkit' ) ),
 					(int) $product_count,
 				);
 				?>
 				</p>
+				<p><?php esc_html_e( "This isn't a backup. It leaves out each product's full description, the details your trade adds, its shop link and how it takes pre-order payment. To keep a copy of everything, back up the whole site.", 'producerkit' ); ?></p>
 				<a
 					href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin.php?page=producerkit-product-io&pkit_export_products=1' ), 'pkit_export_products' ) ); ?>"
 					class="button button-primary"

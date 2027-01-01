@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.12.0] - 2027-01-01
+
 ### Security
 
 - **Only Editors and above see pre-orders.** The Pre-Orders screen, the
@@ -86,6 +88,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In Windows high contrast mode, today's row in Stand Hours was unreadable.
 - On Location Info and the Product Card, a link kept the theme's color when the
   block had a background and text color of its own, and could vanish into it.
+- The export screen called its file a backup. It leaves out a product's full
+  description, the fields your trade adds, the shop link and the pre-order
+  payment settings, and the screen now says so. It also counts the drafts that
+  are in the file, and the guide no longer mentions a template to download.
 
 ## [2.11.0] - 2026-12-31
 
@@ -1750,7 +1756,8 @@ before updating any site that ran 1.1.0 or earlier.
 - **Modular architecture** — every feature module except the core data layer
   can be switched off through the `pkit_active_modules` filter.
 
-[Unreleased]: https://github.com/jwincek/producerkit/compare/v2.11.0...HEAD
+[Unreleased]: https://github.com/jwincek/producerkit/compare/v2.12.0...HEAD
+[2.12.0]: https://github.com/jwincek/producerkit/compare/v2.11.0...v2.12.0
 [2.11.0]: https://github.com/jwincek/producerkit/compare/v2.10.0...v2.11.0
 [2.10.0]: https://github.com/jwincek/producerkit/compare/v2.9.1...v2.10.0
 [2.9.1]: https://github.com/jwincek/producerkit/compare/v2.9.0...v2.9.1

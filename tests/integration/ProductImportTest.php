@@ -306,4 +306,21 @@ final class ProductImportTest extends WP_UnitTestCase {
 		$this->assertSame( [ 1, 0 ], [ $result['created'], $result['updated'] ] );
 		$this->assertSame( 'trash', get_post_status( $id ) );
 	}
+
+	/* ── What the screen says ─────────────────────────────────── */
+
+	/** The file has the drafts in it, so they are in the number too. */
+	public function test_the_export_counts_drafts_and_does_not_pass_for_a_backup(): void {
+		$this->become( 'editor' );
+		$this->product( 'Heron' );
+		$this->product( 'Unfinished Heron', 'draft' );
+		$this->product( 'Old Heron', 'trash' );
+
+		ob_start();
+		ProductIO\render_page();
+		$screen = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'Download 2 products as a CSV file, drafts included.', $screen );
+		$this->assertStringContainsString( 'This isn&#039;t a backup.', $screen );
+	}
 }
