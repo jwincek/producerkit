@@ -1,5 +1,6 @@
 /**
- * Event List + Event Card — front + editor styles.
+ * Event List: what is around the events. How each one looks is in
+ * ../event-card/style.css, which this block's block.json also loads.
  */
 
 /* ── List container ────────────────────────────── */
@@ -34,7 +35,8 @@
     border-bottom: calc(var(--pkit-rule) * var(--pkit-box)) solid var(--pkit-line);
 }
 
-.pkit-event-list__section--past .pkit-event-card__image {
+/* A cancelled one has stepped back already, and further. */
+.pkit-event-list__section--past .pkit-event-card:not(.pkit-event-card--cancelled) .pkit-event-card__image {
     opacity: 0.7;
 }
 
@@ -68,248 +70,14 @@
     box-shadow: inset 0 0 0 1.5px currentcolor;
 }
 
-/* ── Event card ────────────────────────────────── */
+/* ── Accessibility ─────────────────────────────── */
 
-.pkit-event-card {
-    display: flex;
-    gap: calc(1rem * var(--pkit-space));
-    padding: calc(1rem * var(--pkit-space)) calc(1rem * var(--pkit-space) * var(--pkit-box));
-    border: 1px solid var(--pkit-line);
-    border-width: 1px calc(1px * var(--pkit-box)) calc(1px * var(--pkit-box));
-    border-radius: var(--pkit-radius);
-    margin-bottom: calc(0.75rem * var(--pkit-space));
-    transition: box-shadow 0.15s;
-}
-
-.pkit-event-card:hover {
-    box-shadow: var(--pkit-hover-shadow);
-}
-
-/* The badge says it is cancelled. Fading the card would fade that too, so only
-   the picture steps back. */
-.pkit-event-card--cancelled {
-    border-left: calc(3px * var(--pkit-box)) solid var(--pkit-bad-mark);
-    padding-left: calc((1rem * var(--pkit-space) - 2px) * var(--pkit-box));
-}
-
-.pkit-event-card--cancelled .pkit-event-card__image {
-    opacity: 0.6;
-}
-
-/* ── Image ─────────────────────────────────────── */
-
-.pkit-event-card__image {
-    flex: 0 0 clamp(120px, 30%, 120px * var(--pkit-picture));
-}
-
-.pkit-event-card__image img {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    border-radius: var(--pkit-radius-small);
-}
-
-/* ── Body ──────────────────────────────────────── */
-
-.pkit-event-card__body {
-    flex: 1;
-    min-width: 0;
-}
-
-.pkit-event-card__header {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    margin-bottom: 0.25rem;
-}
-
-.pkit-event-card__type-badge {
-    font-size: 0.65rem;
-    font-weight: var(--pkit-label-weight, 700);
-    text-transform: var(--pkit-label-case, uppercase);
-    letter-spacing: var(--pkit-label-spacing, 0.05em);
-    padding: 0.15rem calc(0.5rem * var(--pkit-tag));
-    border-radius: var(--pkit-radius-pill);
-    border: calc(1px * var(--pkit-tag)) solid var(--pkit-line-strong);
-}
-
-.pkit-event-card__cancelled-badge {
-    font-size: 0.65rem;
-    font-weight: var(--pkit-label-weight, 700);
-    text-transform: var(--pkit-label-case, uppercase);
-    padding: 0.15rem calc(0.5rem * var(--pkit-tag));
-    border-radius: var(--pkit-radius-pill);
-    --_pkit-mark: var(--pkit-bad-mark);
-    background: var(--pkit-badge-fill, var(--pkit-bad-background));
-    color: var(--pkit-badge-ink, var(--pkit-bad-text));
-    letter-spacing: var(--pkit-label-spacing, inherit);
-}
-
-.pkit-event-card__title {
-    margin: 0 0 0.25rem;
-    font-size: 1.1rem;
-}
-
-.pkit-event-card__title a {
-    text-decoration: none;
-    color: inherit;
-}
-
-.pkit-event-card__title a:hover {
-    text-decoration: underline;
-}
-
-/* ── Date & time ───────────────────────────────── */
-
-.pkit-event-card__datetime {
-    margin: 0.25rem 0;
-    font-size: 0.9rem;
-}
-
-.pkit-event-card__date {
-    font-weight: var(--pkit-strong-weight, 600);
-}
-
-.pkit-event-card__time {
-    margin-left: 0.25rem;
-}
-
-.pkit-event-card__time::before {
-    content: '·';
-    margin-right: 0.25rem;
-}
-
-/* ── Location ──────────────────────────────────── */
-
-.pkit-event-card__location {
-    margin: 0.25rem 0;
-    font-size: 0.85rem;
-}
-
-/* ── Excerpt ───────────────────────────────────── */
-
-.pkit-event-card__excerpt {
-    margin: calc(0.5rem * var(--pkit-space)) 0;
-    font-size: 0.9rem;
-}
-
-/* ── Details ───────────────────────────────────── */
-
-.pkit-event-card__details {
-    display: flex;
-    gap: 1rem;
-    flex-wrap: wrap;
-    margin-top: 0.35rem;
-    font-size: 0.85rem;
-}
-
-/* ── Donate link ───────────────────────────────── */
-
-a.pkit-event-card__donate-link {
-    display: inline-block;
-    margin-top: 0.5rem;
-    font-size: 0.8rem;
-    font-weight: var(--pkit-strong-weight, 600);
-    color: inherit;
-    text-decoration: none;
-    padding: 0.3rem 0.7rem;
-    border: 1.5px solid currentcolor;
-    border-radius: var(--pkit-radius-small);
-    transition: background 0.15s;
-}
-
-.pkit-event-card__donate-link:hover {
-    background: var(--pkit-hover);
-}
-
-/* ── Responsive ────────────────────────────────── */
-
-@media (max-width: 480px) {
-
-    .pkit-event-card {
-        flex-direction: column;
-    }
-
-    .pkit-event-card__image {
-        flex: none;
-    }
-
-    .pkit-event-card__image img {
-        height: calc(160px * var(--pkit-picture));
-    }
-}
-
-
-/* =================================================
- * ACCESSIBILITY
- * ================================================= */
-
-/* ── Screen reader text ────────────────────────── */
-
-.pkit-event-list .screen-reader-text,
-.pkit-event-card .screen-reader-text,
-.pkit-event-card-wrapper .screen-reader-text {
-    border: 0;
-    clip: rect(1px, 1px, 1px, 1px);
-    clip-path: inset(50%);
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    padding: 0;
-    position: absolute;
-    width: 1px;
-    word-wrap: normal !important;
-}
-
-/* ── Focus styles ──────────────────────────────── */
-
-.pkit-event-card__title a:focus-visible,
-.pkit-event-card__donate-link:focus-visible,
 .pkit-event-list__filter-btn:focus-visible {
     outline: 2px solid currentcolor;
     outline-offset: 2px;
 }
 
-/* ── Reduced motion ────────────────────────────── */
-
-@media (prefers-reduced-motion: reduce) {
-
-    .pkit-event-card,
-    .pkit-event-card__donate-link {
-        transition: none;
-    }
-}
-
-/* ── High contrast mode ────────────────────────── */
-
 @media (forced-colors: active) {
-
-    .pkit-event-card {
-        border-color: CanvasText;
-    }
-
-    .pkit-event-card--cancelled {
-        border-left-color: LinkText;
-    }
-
-    .pkit-event-card__type-badge,
-    .pkit-event-card__cancelled-badge {
-        border: 1px solid CanvasText;
-    }
-
-    .pkit-event-card__cancelled-badge {
-        forced-color-adjust: none;
-    }
-
-    .pkit-event-card__title a {
-        color: LinkText;
-    }
-
-    .pkit-event-card__donate-link {
-        border-color: LinkText;
-        color: LinkText;
-    }
 
     .pkit-event-list__filter-btn {
         border-color: ButtonText;

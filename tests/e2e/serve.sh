@@ -24,6 +24,7 @@ mkdir -p "$SITE/wp-content/mu-plugins"
 rsync -a --delete build/producerkit/ "$SITE/wp-content/plugins/producerkit/"
 cp "$HERE/config.php" "$SITE/wp-config.php"
 cp "$HERE/mu-plugin.php" "$SITE/wp-content/mu-plugins/producerkit-e2e.php"
+rsync -a --delete "$HERE/plain-theme/" "$SITE/wp-content/themes/plain-theme/"
 
 php "$HERE/install.php" "$SITE"
 php "$HERE/seed.php" "$SITE"

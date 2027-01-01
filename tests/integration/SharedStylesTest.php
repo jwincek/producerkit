@@ -94,7 +94,64 @@ final class SharedStylesTest extends WP_UnitTestCase {
 	public function test_a_blocks_own_stylesheet_keeps_its_name(): void {
 		$type = WP_Block_Type_Registry::get_instance()->get_registered( 'producerkit/event-list' );
 
-		$this->assertSame( [ 'producerkit-event-list-style', 'pkit-rsvp', 'pkit-shared' ], $type->style_handles );
+		$this->assertSame( [ 'producerkit-event-list-style', 'producerkit-event-card-style', 'pkit-rsvp', 'pkit-shared' ], $type->style_handles );
+	}
+
+	/** Asking for one that isn't there is no error. The block just arrives unstyled. */
+	public function test_every_stylesheet_a_block_asks_for_by_name_is_there(): void {
+		foreach ( glob( $this->root() . '/blocks/*/block.json' ) as $json ) {
+			$name = basename( dirname( $json ) );
+			$type = WP_Block_Type_Registry::get_instance()->get_registered( "producerkit/$name" );
+
+			foreach ( [ ...$type->style_handles, ...$type->editor_style_handles ] as $handle ) {
+				$this->assertTrue( wp_style_is( $handle, 'registered' ), "$name asks for $handle" );
+			}
+		}
+	}
+
+	/**
+	 * A rule written in two files has to be changed in both, and a page that
+	 * loads both follows whichever came last.
+	 */
+	public function test_no_rule_is_written_in_two_stylesheets(): void {
+		$written = [];
+		foreach ( $this->sheets() as $file => $css ) {
+			foreach ( $this->rules( $css ) as $rule ) {
+				$written[ $rule ][ $file ] = $file;
+			}
+		}
+		$this->assertGreaterThan( 200, count( $written ) );
+
+		$twice = array_filter( $written, static fn( array $files ): bool => count( $files ) > 1 );
+		$this->assertSame( [], array_map( 'array_values', $twice ) );
+	}
+
+	/**
+	 * Each selector with what is written for it, one line apiece.
+	 *
+	 * @return string[]
+	 */
+	private function rules( string $css, string $at = '' ): array {
+		$rules = [];
+		preg_match_all( '/([^{}]+)(\{(?:[^{}]|(?2))*\})/', $css, $found, PREG_SET_ORDER );
+
+		foreach ( $found as [ , $head, $body ] ) {
+			$head = trim( (string) preg_replace( '/\s+/', ' ', $head ) );
+			$body = trim( substr( $body, 1, -1 ) );
+
+			if ( str_starts_with( $head, '@' ) ) {
+				$rules = [ ...$rules, ...$this->rules( $body, "$at$head " ) ];
+				continue;
+			}
+
+			$lines = array_filter( array_map( 'trim', explode( ';', (string) preg_replace( '/\s+/', ' ', $body ) ) ) );
+			sort( $lines );
+			foreach ( explode( ',', $head ) as $selector ) {
+				$rules[] = $at . trim( $selector ) . ' { ' . implode( '; ', $lines ) . ' }';
+			}
+		}
+
+		return $rules;
 	}
 
 	public function test_the_shared_stylesheets_exist_where_they_are_registered(): void {
