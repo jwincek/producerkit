@@ -45,3 +45,11 @@ function format( string $value, string $format ): string {
 
 	return $moment ? (string) wp_date( $format, $moment->getTimestamp() ) : '';
 }
+
+/**
+ * A time of day such as "13:00", in the format chosen under Settings → General.
+ */
+function clock( string $time ): string {
+	// A day with no change of clocks.
+	return format( '2000-01-01T' . $time, (string) get_option( 'time_format' ) );
+}

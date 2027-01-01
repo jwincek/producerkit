@@ -209,4 +209,161 @@ class AvailabilityOneRuleTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'data-original="available"', $screen );
 		$this->assertStringNotContainsString( 'data-original="sold_out"', $screen );
 	}
+
+	/* ── What a replaced row must not do ──────────────── */
+
+	/**
+	 * The public list, as place => status for one product.
+	 *
+	 * @param array<string, int> $filter
+	 * @return array<int, string>
+	 */
+	private function listed( array $filter = [] ): array {
+		$request = new WP_REST_Request( 'GET', '/producerkit/v1/availability' );
+		foreach ( $filter as $name => $value ) {
+			$request->set_param( $name, $value );
+		}
+
+		$out = [];
+		foreach ( (array) rest_do_request( $request )->get_data() as $row ) {
+			$this->assertArrayNotHasKey( (int) $row->location_id, $out, 'Two answers about one place.' );
+			$out[ (int) $row->location_id ] = $row->status;
+		}
+		ksort( $out );
+		return $out;
+	}
+
+	/**
+	 * It used to hand over every row ever written, so one product was both
+	 * abundant and sold out.
+	 */
+	public function test_the_public_list_says_one_thing_about_each_place(): void {
+		$honey = $this->product( 'Honey' );
+		$this->say( $honey, $this->stand, 'abundant', '-3 days' );
+		$this->say( $honey, $this->stand, 'sold_out' );
+		$this->say( $honey, $this->shop, 'limited', '-3 days' );
+
+		$expected = [
+			$this->stand => 'sold_out',
+			$this->shop  => 'limited',
+		];
+		ksort( $expected );
+
+		$this->assertSame( $expected, $this->listed(), 'Two places may differ.' );
+		$this->assertSame( $expected, $this->listed( [ 'product' => $honey ] ) );
+		$this->assertSame( [ $this->stand => 'sold_out' ], $this->listed( [ 'location' => $this->stand ] ) );
+
+		$agent = (array) wp_get_ability( 'producerkit/get-availability' )->execute( [ 'product_id' => $honey ] );
+		$this->assertEqualsCanonicalizing( [ 'sold_out', 'limited' ], array_column( $agent, 'status' ) );
+	}
+
+	/**
+	 * "Sold out everywhere", said today, covers the stand. It says nothing
+	 * about a shop, which has what it was brought.
+	 */
+	public function test_a_newer_word_about_everywhere_replaces_the_stands_and_not_the_shops(): void {
+		$honey = $this->product( 'Honey' );
+		$this->say( $honey, $this->stand, 'abundant', '-3 days' );
+		$this->say( $honey, $this->shop, 'available', '-3 days' );
+		$this->say( $honey, 0, 'sold_out' );
+
+		$this->assertSame(
+			[
+				0           => 'sold_out',
+				$this->shop => 'available',
+			],
+			$this->listed()
+		);
+	}
+
+	/**
+	 * Leaving out what has sold out before choosing the row that counts let
+	 * last week's answer through.
+	 */
+	public function test_a_location_page_does_not_offer_what_sold_out_today(): void {
+		$honey = $this->product( 'Honey' );
+		$this->say( $honey, $this->stand, 'abundant', '-3 days' );
+		$this->assertCount( 1, Availability\get_for_location( $this->stand ) );
+
+		$this->say( $honey, $this->stand, 'sold_out' );
+		$this->assertSame( [], Availability\get_for_location( $this->stand ) );
+	}
+
+	public function test_where_to_find_it_follows_the_same_rule(): void {
+		$honey  = $this->product( 'Honey' );
+		$places = static fn ( bool $all = false ): array => array_map( 'intval', array_column( Availability\get_locations_for_product( $honey, $all ), 'location_id' ) );
+
+		$this->say( $honey, $this->stand, 'abundant', '-3 days' );
+		$this->say( $honey, $this->shop, 'available', '-3 days' );
+		$this->assertEqualsCanonicalizing( [ $this->stand, $this->shop ], $places() );
+
+		// There is more everywhere, which is no reason to drop the stand.
+		$this->say( $honey, 0, 'abundant', '-1 day' );
+		$this->assertEqualsCanonicalizing( [ $this->stand, $this->shop ], $places() );
+
+		$this->say( $honey, 0, 'sold_out' );
+		$this->assertSame( [ $this->shop ], $places() );
+		$this->assertEqualsCanonicalizing( [ $this->stand, $this->shop ], $places( true ) );
+	}
+
+	/* ── The dashboard ────────────────────────────────── */
+
+	/** @return array<int, string> */
+	private function needs_attention(): array {
+		return array_column( \ProducerKit\Admin\get_content_gaps(), 'label' );
+	}
+
+	public function test_the_dashboard_counts_a_product_once(): void {
+		$honey = $this->product( 'Honey' );
+		$this->say( $honey, $this->stand, 'abundant', '-3 days' );
+		$this->say( $honey, 0, 'limited', '-2 days' );
+		$this->say( $honey, $this->stand, 'sold_out' );
+		$this->say( $this->product( 'Jam' ), 0, 'abundant' );
+
+		$this->assertSame(
+			[
+				'abundant' => 1,
+				'sold_out' => 1,
+			],
+			\ProducerKit\Admin\get_availability_summary()
+		);
+	}
+
+	/**
+	 * It took one count from another, so a draft with a status hid a published
+	 * product without one.
+	 */
+	public function test_a_draft_does_not_hide_a_product_missing_from_the_board(): void {
+		$draft = $this->product( 'Not finished' );
+		$this->say( $draft, 0, 'available' );
+		wp_update_post(
+			[
+				'ID'          => $draft,
+				'post_status' => 'draft',
+			]
+		);
+
+		$this->product( 'Honey' );
+		$this->say( $this->product( 'Jam' ), 0, 'limited' );
+
+		$this->assertContains( '1 product not on the availability board', $this->needs_attention() );
+		$this->assertSame( [ 'limited' => 1 ], \ProducerKit\Admin\get_availability_summary(), 'Nobody can see a draft on the board.' );
+	}
+
+	/**
+	 * Otherwise a product updated this morning is nagged about for as long as
+	 * last month's row is there, which is for good.
+	 */
+	public function test_only_the_row_that_counts_can_be_out_of_date(): void {
+		global $wpdb;
+
+		$honey = $this->product( 'Honey' );
+		$this->say( $honey, 0, 'available', '-10 days' );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET updated_at = %s', Availability\table_name(), gmdate( 'Y-m-d H:i:s', time() - 10 * DAY_IN_SECONDS ) ) );
+
+		$this->assertContains( '1 product with availability over a week old', $this->needs_attention() );
+
+		$this->say( $honey, 0, 'limited' );
+		$this->assertNotContains( '1 product with availability over a week old', $this->needs_attention() );
+	}
 }

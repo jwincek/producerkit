@@ -328,7 +328,7 @@ function render_location_details( \WP_Post $post ): string {
 	$location_type   = get_post_meta( $id, '_pkit_location_type', true );
 	$hours           = get_post_meta( $id, '_pkit_hours', true );
 	$payment_methods = \ProducerKit\Core\Payments\get_payment_methods( $id );
-	$is_open         = (bool) get_post_meta( $id, '_pkit_is_open', true );
+	$is_open         = \ProducerKit\Core\Locations\is_open( $id );
 
 	ob_start();
 	?>
@@ -409,7 +409,7 @@ function render_location_details( \WP_Post $post ): string {
 				<span class="pkit-single-details__value pkit-single-details__value--stack">
 					<?php foreach ( $here as $here_row ) : ?>
 						<span class="pkit-stocked-item">
-							<a href="<?php echo esc_url( (string) get_permalink( (int) $here_row->product_post_id ) ); ?>">
+							<a href="<?php echo esc_url( (string) get_permalink( (int) $here_row->product_id ) ); ?>">
 								<?php echo esc_html( (string) $here_row->product_name ); ?>
 							</a>
 							<?php if ( ! empty( $here_row->quantity_note ) ) : ?>

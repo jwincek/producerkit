@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace ProducerKit\Core\REST;
 
 use ProducerKit\Core\Availability;
+use ProducerKit\Core\Locations;
 use ProducerKit\Core\Requests;
 
 defined( 'ABSPATH' ) || exit;
@@ -352,7 +353,7 @@ function toggle_location_open( \WP_REST_Request $request ): \WP_REST_Response {
 	return new \WP_REST_Response(
 		[
 			'id'      => $location_id,
-			'is_open' => $is_open,
+			'is_open' => Locations\is_open( $location_id ),
 		],
 		200
 	);

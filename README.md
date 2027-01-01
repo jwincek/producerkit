@@ -391,7 +391,7 @@ All under `producerkit/v1`. 30 custom endpoints plus standard WP REST for each C
 ### Core
 | Method | Endpoint | Auth | Purpose |
 |--------|----------|------|---------|
-| GET | `/availability` | Public | All current availability |
+| GET | `/availability` | Public | Current availability: one row for each product and place, or one for each product with `location` |
 | POST | `/availability` | Editor+ | Upsert a status row |
 | DELETE | `/availability/{id}` | Editor+ | Delete a status row |
 | GET | `/products/{id}/sources` | Public | Sources linked to a product |

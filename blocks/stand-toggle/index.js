@@ -44,6 +44,22 @@
 		);
 	}
 
+	/**
+	 * The body of an answer, unless it was a refusal.
+	 *
+	 * An error comes back as JSON too, and has no is_open in it. Read as an
+	 * answer, it said the stand was closed.
+	 *
+	 * @param {Response} r
+	 * @return {Promise<Object>} What the server sent.
+	 */
+	function answerOf( r ) {
+		if ( ! r.ok ) {
+			throw new Error( r.status );
+		}
+		return r.json();
+	}
+
 	registerBlockType( 'producerkit/stand-toggle', {
 		edit: function EditStandToggle( props ) {
 			const attributes = props.attributes;
@@ -74,13 +90,24 @@
 			const saving = _saving[ 0 ];
 			const setSaving = _saving[ 1 ];
 
-			const _notice = useState( '' );
+			// What visitors are told, and so what the heading says. The switch
+			// is only a wish until it is saved.
+			const _saved = useState( false );
+			const savedOpen = _saved[ 0 ];
+			const setSavedOpen = _saved[ 1 ];
+
+			// { status, text }, or null.
+			const _notice = useState( null );
 			const notice = _notice[ 0 ];
 			const setNotice = _notice[ 1 ];
 
 			const _loaded = useState( false );
 			const loaded = _loaded[ 0 ];
 			const setLoaded = _loaded[ 1 ];
+
+			const _unknown = useState( false );
+			const unknown = _unknown[ 0 ];
+			const setUnknown = _unknown[ 1 ];
 
 			// Load current state from REST.
 			useEffect(
@@ -89,17 +116,18 @@
 						return;
 					}
 					setLoaded( false );
+					setUnknown( false );
 					fetch( getRestBase() + '/stand/' + locationId + '/info' )
-						.then( function ( r ) {
-							return r.json();
-						} )
+						.then( answerOf )
 						.then( function ( payload ) {
 							setIsOpen( !! payload.is_open );
+							setSavedOpen( !! payload.is_open );
 							setMessage( payload.status_message || '' );
 							setName( payload.name || '' );
 							setLoaded( true );
 						} )
 						.catch( function () {
+							setUnknown( true );
 							setLoaded( true );
 						} );
 				},
@@ -113,7 +141,7 @@
 						return;
 					}
 					setSaving( true );
-					setNotice( '' );
+					setNotice( null );
 					fetch( getRestBase() + '/stand/' + locationId + '/status', {
 						method: 'PATCH',
 						headers: {
@@ -125,32 +153,52 @@
 							status_message: message,
 						} ),
 					} )
-						.then( function ( r ) {
-							return r.json();
-						} )
+						.then( answerOf )
 						.then( function ( payload ) {
+							const nowOpen = !! payload.is_open;
 							setSaving( false );
-							setNotice(
-								sprintf(
+							setSavedOpen( nowOpen );
+
+							if ( nowOpen !== isOpen ) {
+								setIsOpen( nowOpen );
+								setNotice( {
+									status: 'warning',
+									text: nowOpen
+										? __(
+												'Saved, but still open: its weekly schedule decides.',
+												'producerkit'
+										  )
+										: __(
+												'Saved, but still closed: its weekly schedule or season decides.',
+												'producerkit'
+										  ),
+								} );
+								return;
+							}
+
+							setNotice( {
+								status: 'success',
+								text: sprintf(
 									/* translators: %s: OPEN or CLOSED. */
 									__( 'Stand is now %s.', 'producerkit' ),
-									payload.is_open
+									nowOpen
 										? __( 'OPEN', 'producerkit' )
 										: __( 'CLOSED', 'producerkit' )
-								)
-							);
+								),
+							} );
 							setTimeout( function () {
-								setNotice( '' );
+								setNotice( null );
 							}, 4000 );
 						} )
 						.catch( function () {
 							setSaving( false );
-							setNotice(
-								__(
-									'Error updating stand status.',
+							setNotice( {
+								status: 'error',
+								text: __(
+									'The stand wasn’t updated. Reload the page and try again.',
 									'producerkit'
-								)
-							);
+								),
+							} );
 						} );
 				},
 				[ locationId, isOpen, message ]
@@ -200,7 +248,17 @@
 								'div',
 								{ className: 'pkit-stand-toggle__loading' },
 								el( Spinner ),
-								' Loading stand status…'
+								' ' +
+									__( 'Loading stand status…', 'producerkit' )
+						  )
+						: unknown
+						? el(
+								Notice,
+								{ status: 'error', isDismissible: false },
+								__(
+									'Couldn’t read whether this location is open. Check that it’s published, then reload the page.',
+									'producerkit'
+								)
 						  )
 						: el(
 								'div',
@@ -211,12 +269,12 @@
 									el( 'span', {
 										className:
 											'pkit-stand-toggle__dot pkit-stand-toggle__dot--' +
-											( isOpen ? 'open' : 'closed' ),
+											( savedOpen ? 'open' : 'closed' ),
 									} ),
 									el(
 										'strong',
 										null,
-										isOpen
+										savedOpen
 											? __(
 													'Stand is OPEN',
 													'producerkit'
@@ -285,17 +343,13 @@
 									? el(
 											Notice,
 											{
-												status: notice.includes(
-													__( 'Error', 'producerkit' )
-												)
-													? 'error'
-													: 'success',
+												status: notice.status,
 												isDismissible: true,
 												onDismiss() {
-													setNotice( '' );
+													setNotice( null );
 												},
 											},
-											notice
+											notice.text
 									  )
 									: null
 						  )

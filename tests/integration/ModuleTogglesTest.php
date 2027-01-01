@@ -262,6 +262,29 @@ class ModuleTogglesTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'render nothing', implode( ' ', $usage['lines'] ) );
 	}
 
+	/**
+	 * One that is packed and waiting still has to be collected.
+	 */
+	public function test_an_order_ready_to_collect_has_not_been_collected(): void {
+		global $wpdb;
+
+		\ProducerKit\PreOrder\Orders\create_table();
+		foreach ( \ProducerKit\PreOrder\Orders\valid_statuses() as $status ) {
+			$wpdb->insert(
+				\ProducerKit\PreOrder\Orders\table_name(),
+				[
+					'token'       => wp_generate_password( 32, false ),
+					'name'        => 'Pat',
+					'pickup_date' => gmdate( 'Y-m-d' ),
+					'items'       => '[]',
+					'status'      => $status,
+				]
+			);
+		}
+
+		$this->assertSame( '5 orders, 3 still to collect', Modules\usage( 'pre-order' )['lines'][0] );
+	}
+
 	public function test_usage_is_quiet_when_nothing_depends_on_it(): void {
 		$usage = Modules\usage( 'pre-order' );
 

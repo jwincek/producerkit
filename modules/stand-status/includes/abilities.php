@@ -25,7 +25,7 @@ add_action(
 			'producerkit/toggle-stand-status',
 			[
 				'label'               => __( 'Toggle Stand Status', 'producerkit' ),
-				'description'         => __( 'Open or close the farm stand and optionally set a status message. Records a timestamp of the change.', 'producerkit' ),
+				'description'         => __( 'Open or close the farm stand and optionally set a status message. Records a timestamp of the change. The answer says whether it is open now, which a weekly schedule or season can overrule.', 'producerkit' ),
 				'category'            => 'producerkit-locations',
 				'execute_callback'    => function ( array $input ): array {
 					$location_id    = (int) $input['location_id'];
@@ -49,7 +49,7 @@ add_action(
 					return [
 						'success'        => true,
 						'id'             => $location_id,
-						'is_open'        => $is_open,
+						'is_open'        => \ProducerKit\Core\Locations\is_open( $location_id ),
 						'status_message' => $status_message,
 					];
 				},

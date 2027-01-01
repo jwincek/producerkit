@@ -96,6 +96,10 @@
     font-size: 0.75rem;
 }
 
+.pkit-stand-banner__updated[hidden] {
+    display: none;
+}
+
 /* ── Details section ───────────────────────────── */
 
 .pkit-stand-banner__details {

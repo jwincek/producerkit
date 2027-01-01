@@ -15,7 +15,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 return [
-	'source_hash' => 'b63d4e27f4b75ea9bc5245b6909131743b09deda7ec737074d604b428f8e2cbd',
+	'source_hash' => 'b4b40520b72675f713d97130fec901b87a8404623d2e08085a26e18c9b840ed7',
 	'html'        => <<<'PKITGUIDE'
 <h1>Getting Started with ProducerKit</h1>
 <p>Welcome! This guide walks you through setting up your website's tools — your {{place_lower}} status, availability board, events, and more. You don't need to know how to code. Everything here happens through the WordPress admin.</p>
@@ -101,7 +101,7 @@ Milling Notes and the other reading Baking Notes.</p>
 </li>
 <li><strong>Publish</strong> the location.</li>
 </ol>
-<p>You should now see a green or red dot in the admin bar at the top of every page — that's your {{place_lower}} toggle. Click it to open or close your {{place_lower}} from anywhere.</p>
+<p>You should now see a green or red dot in the admin bar at the top of every page — that's your {{place_lower}} toggle. Open it, pick your {{place_lower}}, and open or close it from anywhere.</p>
 <hr>
 <h2>Step 3: Add Your {{products}}</h2>
 <p>Products are everything you sell — produce, bread, baked goods, seedlings, pantry items.</p>
@@ -321,7 +321,7 @@ from your own delivery notes.</p>
 </tr>
 <tr>
 <td>Set a status message</td>
-<td>Admin bar → &quot;Set Status Message…&quot;</td>
+<td>Admin bar dot → the message box under your {{place_lower}}</td>
 <td>As needed</td>
 </tr>
 <tr>
@@ -377,7 +377,7 @@ from your own delivery notes.</p>
 <ul>
 <li><strong>Featured images matter.</strong> Products with photos look much better on the availability board. Even a quick phone photo of the arugula bed or a fresh loaf is great.</li>
 <li><strong>Keep excerpts short.</strong> The excerpt field on products and events shows up in cards and lists. One sentence is perfect.</li>
-<li><strong>The admin bar toggle works on your phone.</strong> Open the WordPress app, visit any page on your site, and tap your {{place_lower}} status dot to open or close from the field.</li>
+<li><strong>The admin bar toggle works on your phone.</strong> Sign in to your site in your phone's browser, tap the red or green dot at the top of any page, then tap your {{place_lower}} to open or close it from the field.</li>
 <li><strong>Availability expires automatically.</strong> If you set an expiration date on an availability entry, it drops off the board on its own. A daily cleanup job removes expired entries from the database.</li>
 <li><strong>&quot;Copy Last Week&quot; is your friend.</strong> On the availability page, click Copy Last Week to pre-fill from current data, then adjust the few things that changed. Much faster than starting from scratch.</li>
 <li><strong>Events sort by date.</strong> Upcoming events appear in chronological order. An event moves to the &quot;Past&quot; section once it ends, and stops taking RSVPs. If you give no end, that is midnight on the day it starts.</li>

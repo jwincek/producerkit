@@ -20,6 +20,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   adding a finished commission to the portfolio, sending a new link for the
   balance made the request forget which piece it was, and offer to add it
   again.
+- **Open the Stand and Close the Stand work.** The buttons in the top bar did
+  nothing when pressed, the red and green dots beside them never showed, and
+  phones didn't get them at all. All of that now works. If the site can't save
+  a change, the button, the message box beside it and the Stand Quick Toggle
+  block say so. The block used to announce "Stand is now CLOSED" instead.
+- **Every screen agrees on whether a stand is open.** A location's own page,
+  the list of locations, the dashboard and the `list-locations` ability looked
+  only at the switch. For a stand that opens by its schedule, they said
+  "Closed" beside a banner saying "Open Now". When a schedule or season
+  overrules the button, it now says that too.
+- **The status banner refreshes itself.** Its option to check every minute
+  never worked. It also keeps the site's language now, and no longer promises
+  a next opening while out of season.
+- **Only the newest word on a product counts.** After a status changed, the old
+  one was still used in places. The dashboard counted the product twice, and
+  kept calling it a week out of date. The `/availability` route and the
+  `get-availability` ability gave both answers. A location's page and "Where to
+  find it" could offer what had sold out that day, and a sold-out piece with no
+  price could still be ordered by skipping the form.
+- A draft with a status no longer hides the dashboard's note about a published
+  product that isn't on the availability board.
+- Pre-orders that are ready but not picked up are counted as still to collect
+  when you switch modules on and off.
+- Opening hours follow the time format under **Settings → General**, as event
+  times already did.
 
 ### Changed
 

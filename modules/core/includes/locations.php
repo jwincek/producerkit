@@ -1,6 +1,7 @@
 <?php
 /**
- * Which locations the public may be told about, and which is the main one.
+ * Which locations the public may be told about, which is the main one, and
+ * whether it is open.
  */
 
 declare(strict_types=1);
@@ -89,4 +90,29 @@ function main_for_editor(): array {
 		'id'   => $id,
 		'name' => $id > 0 ? get_the_title( $id ) : '',
 	];
+}
+
+/**
+ * Whether a location is open right now, as visitors are told.
+ *
+ * The switch is only part of the answer. A location can keep to its weekly
+ * schedule instead, and is closed outside its season whatever either says.
+ */
+function is_open( int $location_id ): bool {
+	$is_open = (bool) get_post_meta( $location_id, '_pkit_is_open', true );
+
+	// Schedules and seasons belong to the stand-status module.
+	if ( ! function_exists( '\\ProducerKit\\StandStatus\\REST\\compute_schedule_status' ) ) {
+		return $is_open;
+	}
+
+	$schedule = (string) get_post_meta( $location_id, '_pkit_weekly_schedule', true );
+	if ( '' !== $schedule && get_post_meta( $location_id, '_pkit_auto_toggle', true ) ) {
+		$is_open = \ProducerKit\StandStatus\REST\compute_schedule_status( $schedule );
+	}
+
+	return $is_open && \ProducerKit\StandStatus\REST\is_in_season(
+		(string) get_post_meta( $location_id, '_pkit_season_start', true ),
+		(string) get_post_meta( $location_id, '_pkit_season_end', true )
+	);
 }

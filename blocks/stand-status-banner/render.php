@@ -35,54 +35,18 @@ if ( ! $location ) {
 $location_id = $location->ID;
 
 // Gather all meta.
-$is_open        = (bool) get_post_meta( $location_id, '_pkit_is_open', true );
+$is_open        = \ProducerKit\Core\Locations\is_open( $location_id );
 $address        = get_post_meta( $location_id, '_pkit_address', true );
 $hours          = get_post_meta( $location_id, '_pkit_hours', true );
 $pay_methods    = \ProducerKit\Core\Payments\get_payment_methods( $location_id );
 $status_message = get_post_meta( $location_id, '_pkit_status_message', true );
-$last_toggled   = get_post_meta( $location_id, '_pkit_last_toggled', true );
 $season_start   = get_post_meta( $location_id, '_pkit_season_start', true );
 $season_end     = get_post_meta( $location_id, '_pkit_season_end', true );
-$auto_toggle    = (bool) get_post_meta( $location_id, '_pkit_auto_toggle', true );
-$schedule       = get_post_meta( $location_id, '_pkit_weekly_schedule', true );
 
-// Compute effective status.
-if ( $auto_toggle && $schedule ) {
-	$is_open = \ProducerKit\StandStatus\REST\compute_schedule_status( $schedule );
-}
-if ( $season_start && $season_end ) {
-	$in_season = \ProducerKit\StandStatus\REST\is_in_season( $season_start, $season_end );
-	if ( ! $in_season ) {
-		$is_open = false;
-	}
-} else {
-	$in_season = true;
-}
+$in_season = \ProducerKit\StandStatus\REST\is_in_season( (string) $season_start, (string) $season_end );
 
-$status_slug  = $is_open ? 'open' : 'closed';
-$status_label = $is_open
-	? __( 'Open Now', 'producerkit' )
-	: __( 'Closed', 'producerkit' );
-
-// Format "last updated" as relative time.
-$time_ago = '';
-if ( $last_toggled ) {
-	$toggled_ts = strtotime( $last_toggled );
-	if ( $toggled_ts ) {
-		// time(), not current_time( 'timestamp' ): _pkit_last_toggled is
-		// stored with an offset, so strtotime() yields a true UTC epoch, while
-		// current_time( 'timestamp' ) yields epoch + gmt_offset. Comparing the
-		// two made a stand toggled seconds ago read "4 hours ago" on a UTC-4
-		// site — off by exactly the site's offset, in whichever direction.
-		$time_ago = human_time_diff( $toggled_ts, time() ) . ' ' . __( 'ago', 'producerkit' );
-	}
-}
-
-// Next scheduled opening.
-$next_open = '';
-if ( ! $is_open && $schedule ) {
-	$next_open = \ProducerKit\StandStatus\REST\compute_next_open( $schedule );
-}
+$status_slug = $is_open ? 'open' : 'closed';
+$words       = \ProducerKit\StandStatus\REST\banner_text( $location_id );
 
 // Primary payment link: the first link-kind method (legacy Venmo merges in first).
 $pay_link = null;
@@ -117,11 +81,10 @@ $context = [
 	'locationId'     => $location_id,
 	'isOpen'         => $is_open,
 	'inSeason'       => $in_season,
-	'statusLabel'    => $status_label,
+	'statusLabel'    => $words['status'],
 	'statusMessage'  => $status_message ?: '',
-	'nextOpen'       => $next_open,
-	'timeAgo'        => $time_ago,
-	'pollingEnabled' => $polling_enabled,
+	'nextOpen'       => $words['next_open'],
+	'updated'        => $words['updated'],
 	'restBase'       => esc_url_raw( rest_url( 'producerkit/v1' ) ),
 ];
 
@@ -144,7 +107,8 @@ $section_label = sprintf(
 	aria-label="<?php echo esc_attr( $section_label ); ?>"
 	data-wp-interactive="producerkit"
 	<?php echo wp_interactivity_data_wp_context( $context ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- returns a pre-escaped data-wp-context attribute. ?>
-	data-wp-init="callbacks.initPolling"
+	<?php echo $polling_enabled ? 'data-wp-on-window--pkit-stand-refresh="actions.refreshStatus"' : ''; ?>
+
 	data-wp-class--pkit-stand-banner--open="context.isOpen"
 	data-wp-class--pkit-stand-banner--closed="!context.isOpen"
 >
@@ -152,6 +116,7 @@ $section_label = sprintf(
 		The status region uses aria-live="polite" so screen readers
 		announce changes when polling updates the open/closed state.
 		"polite" waits for the user's current reading to finish.
+		Not how long ago it changed, which is different every minute.
 	-->
 	<div class="pkit-stand-banner__main" aria-live="polite" aria-atomic="true">
 		<div class="pkit-stand-banner__status-row">
@@ -165,7 +130,7 @@ $section_label = sprintf(
 				class="pkit-stand-banner__status-label"
 				role="status"
 				data-wp-text="context.statusLabel"
-			><?php echo esc_html( $status_label ); ?></span>
+			><?php echo esc_html( $words['status'] ); ?></span>
 		</div>
 
 		<h2 class="pkit-stand-banner__name"><?php echo esc_html( $location->post_title ); ?></h2>
@@ -179,29 +144,18 @@ $section_label = sprintf(
 
 		<p
 			class="pkit-stand-banner__next-open"
-			data-wp-text="state.nextOpenText"
-			data-wp-bind--hidden="state.hideNextOpen"
-			<?php echo ( ! $is_open && $next_open ) ? '' : 'hidden'; ?>
-		>
-		<?php
-		if ( ! $is_open && $next_open ) {
-			/* translators: %s: date and time the stand next opens. */
-			printf( esc_html__( 'Next open: %s', 'producerkit' ), esc_html( $next_open ) );
-		}
-		?>
-		</p>
+			data-wp-text="context.nextOpen"
+			data-wp-bind--hidden="!context.nextOpen"
+			<?php echo $words['next_open'] ? '' : 'hidden'; ?>
+		><?php echo esc_html( $words['next_open'] ); ?></p>
 
-		<?php if ( $time_ago ) : ?>
-			<span
-				class="pkit-stand-banner__updated"
-				data-wp-text="state.updatedText"
-			>
-			<?php
-				/* translators: %s: human-readable time since the last status update (e.g. "5 mins ago"). */
-				printf( esc_html__( 'Updated %s', 'producerkit' ), esc_html( $time_ago ) );
-			?>
-			</span>
-		<?php endif; ?>
+		<span
+			class="pkit-stand-banner__updated"
+			aria-live="off"
+			data-wp-text="context.updated"
+			data-wp-bind--hidden="!context.updated"
+			<?php echo $words['updated'] ? '' : 'hidden'; ?>
+		><?php echo esc_html( $words['updated'] ); ?></span>
 	</div>
 
 	<div class="pkit-stand-banner__details">

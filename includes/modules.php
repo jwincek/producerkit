@@ -135,7 +135,7 @@ function usage( string $slug ): array {
 	switch ( $slug ) {
 		case 'pre-order':
 			if ( function_exists( '\\ProducerKit\\PreOrder\\Orders\\table_name' ) ) {
-				$counts = row_counts( \ProducerKit\PreOrder\Orders\table_name(), [ 'pending', 'confirmed' ] );
+				$counts = row_counts( \ProducerKit\PreOrder\Orders\table_name(), \ProducerKit\PreOrder\Orders\OPEN_STATUSES );
 
 				if ( $counts['total'] > 0 ) {
 					$holds   = true;

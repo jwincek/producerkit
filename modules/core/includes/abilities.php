@@ -17,6 +17,8 @@ declare(strict_types=1);
 
 namespace ProducerKit\Core\Abilities;
 
+use ProducerKit\Core\Locations;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -390,7 +392,7 @@ function register_location_abilities(): void {
 						'type'            => get_post_meta( $p->ID, '_pkit_location_type', true ),
 						'address'         => get_post_meta( $p->ID, '_pkit_address', true ),
 						'hours'           => get_post_meta( $p->ID, '_pkit_hours', true ),
-						'is_open'         => (bool) get_post_meta( $p->ID, '_pkit_is_open', true ),
+						'is_open'         => Locations\is_open( $p->ID ),
 						'venmo'           => get_post_meta( $p->ID, '_pkit_venmo_handle', true ),
 						'payment_methods' => \ProducerKit\Core\Payments\get_payment_methods( $p->ID ),
 					],

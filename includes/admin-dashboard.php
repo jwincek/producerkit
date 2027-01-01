@@ -16,6 +16,8 @@ declare(strict_types=1);
 
 namespace ProducerKit\Admin;
 
+use ProducerKit\Core\Availability;
+
 defined( 'ABSPATH' ) || exit;
 
 // Priority 9, ahead of core's _add_post_type_submenus() at 10. Post types
@@ -123,7 +125,7 @@ function render_dashboard(): void {
 			$stand_data = [
 				'id'             => $stand->ID,
 				'title'          => $stand->post_title,
-				'is_open'        => (bool) get_post_meta( $stand->ID, '_pkit_is_open', true ),
+				'is_open'        => \ProducerKit\Core\Locations\is_open( $stand->ID ),
 				'status_message' => get_post_meta( $stand->ID, '_pkit_status_message', true ),
 				'last_toggled'   => get_post_meta( $stand->ID, '_pkit_last_toggled', true ),
 				'season_start'   => get_post_meta( $stand->ID, '_pkit_season_start', true ),
@@ -567,23 +569,12 @@ function get_content_gaps(): array {
 	$avail_table = $wpdb->prefix . 'pkit_availability';
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is a $wpdb->prefix identifier, not user input; identifiers cannot be parameterized.
 	if ( $wpdb->get_var( "SHOW TABLES LIKE '{$avail_table}'" ) === $avail_table ) {
-		$today    = current_time( 'Y-m-d' );
 		$week_ago = gmdate( 'Y-m-d', strtotime( '-7 days', current_time( 'timestamp' ) ) );
 
+		$said = Availability\winners( Availability\get_all_current() );
+
 		// Products with availability older than 7 days.
-		$stale_count = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is a $wpdb->prefix identifier, not user input; identifiers cannot be parameterized.
-				"SELECT COUNT(DISTINCT a.product_id) FROM {$avail_table} a
-             INNER JOIN {$wpdb->posts} p ON p.ID = a.product_id AND p.post_status = 'publish'
-             WHERE a.effective_date <= %s
-               AND (a.expires_date IS NULL OR a.expires_date >= %s)
-               AND a.updated_at < %s",
-				$today,
-				$today,
-				$week_ago . ' 00:00:00',
-			)
-		);
+		$stale_count = count( array_filter( $said, static fn ( object $row ): bool => $row->updated_at < $week_ago . ' 00:00:00' ) );
 		if ( $stale_count > 0 ) {
 			$gaps[] = [
 				'icon'     => '🕐',
@@ -597,20 +588,9 @@ function get_content_gaps(): array {
 		}
 
 		// Products not on the board at all.
-		$total_products = (int) $wpdb->get_var(
-			"SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'pkit_product' AND post_status = 'publish'"
-		);
-		$listed_count   = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is a $wpdb->prefix identifier, not user input; identifiers cannot be parameterized.
-				"SELECT COUNT(DISTINCT product_id) FROM {$avail_table}
-             WHERE effective_date <= %s AND (expires_date IS NULL OR expires_date >= %s)",
-				$today,
-				$today,
-			)
-		);
-		$unlisted = $total_products - $listed_count;
-		if ( $unlisted > 0 && $total_products > 0 ) {
+		$published = $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'pkit_product' AND post_status = 'publish'" );
+		$unlisted  = count( array_diff( $published, array_column( $said, 'product_id' ) ) );
+		if ( $unlisted > 0 ) {
 			$gaps[] = [
 				'icon'     => '🫥',
 				/* translators: %d: number of products not on the availability board. */
@@ -626,10 +606,15 @@ function get_content_gaps(): array {
 	return $gaps;
 }
 
+/**
+ * How many products the board shows at each status, best news first.
+ *
+ * @return array<string, int>
+ */
 function get_availability_summary(): array {
 	global $wpdb;
 
-	$table = $wpdb->prefix . 'pkit_availability';
+	$table = Availability\table_name();
 
 	// Check if table exists.
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is a $wpdb->prefix identifier, not user input; identifiers cannot be parameterized.
@@ -637,29 +622,9 @@ function get_availability_summary(): array {
 		return [];
 	}
 
-	$today = current_time( 'Y-m-d' );
+	$counts = array_count_values( array_column( Availability\winners( Availability\get_all_current() ), 'status' ) );
 
-	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is a $wpdb->prefix identifier, not user input; identifiers cannot be parameterized. Disabled rather than ignored because the interpolation sits inside a multi-line string.
-	$rows = $wpdb->get_results(
-		$wpdb->prepare(
-			"SELECT status, COUNT(*) as cnt
-         FROM {$table}
-         WHERE effective_date <= %s
-           AND (expires_date IS NULL OR expires_date >= %s)
-         GROUP BY status
-         ORDER BY FIELD(status, 'abundant', 'available', 'limited', 'sold_out', 'unavailable')",
-			$today,
-			$today,
-		)
-	);
-	// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-
-	$summary = [];
-	foreach ( $rows as $row ) {
-		$summary[ $row->status ] = (int) $row->cnt;
-	}
-
-	return $summary;
+	return array_intersect_key( array_replace( array_flip( Availability\valid_statuses() ), $counts ), $counts );
 }
 
 function get_dashboard_css(): string {

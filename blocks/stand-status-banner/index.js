@@ -33,33 +33,6 @@
 	}
 
 	/**
-	 * Format an ISO 8601 timestamp as relative time, matching view.js logic.
-	 * @param isoString
-	 */
-	function formatTimeAgo( isoString ) {
-		if ( ! isoString ) {
-			return '';
-		}
-		const then = new Date( isoString );
-		const now = new Date();
-		const diff = Math.floor( ( now - then ) / 1000 );
-
-		if ( diff < 60 ) {
-			return 'just now';
-		}
-		if ( diff < 3600 ) {
-			const mins = Math.floor( diff / 60 );
-			return mins + ' minute' + ( mins === 1 ? '' : 's' ) + ' ago';
-		}
-		if ( diff < 86400 ) {
-			const hrs = Math.floor( diff / 3600 );
-			return hrs + ' hour' + ( hrs === 1 ? '' : 's' ) + ' ago';
-		}
-		const days = Math.floor( diff / 86400 );
-		return days + ' day' + ( days === 1 ? '' : 's' ) + ' ago';
-	}
-
-	/**
 	 * Format a YYYY-MM-DD date string for display.
 	 * short = "Apr 15", long = "April 15".
 	 * @param dateStr
@@ -157,7 +130,7 @@
 					? __( 'Open Now', 'producerkit' )
 					: __( 'Closed', 'producerkit' )
 				: '';
-			const timeAgo = stand ? formatTimeAgo( stand.last_toggled ) : '';
+			const updated = stand ? stand.text.updated : '';
 			// The first method that is a link, as on the page.
 			const payLink = ( ( stand && stand.payment_methods ) || [] ).find(
 				( method ) => method.is_link
@@ -282,29 +255,21 @@
 									stand.status_message
 							  )
 							: null,
-						! stand.is_open && stand.next_open
+						stand.text.next_open
 							? el(
 									'p',
 									{
 										className:
 											'pkit-stand-banner__next-open',
 									},
-									sprintf(
-										/* translators: %s: the next date the stand opens. */
-										__( 'Next open: %s', 'producerkit' ),
-										stand.next_open
-									)
+									stand.text.next_open
 							  )
 							: null,
-						timeAgo
+						updated
 							? el(
 									'span',
 									{ className: 'pkit-stand-banner__updated' },
-									sprintf(
-										/* translators: %s: a relative time, e.g. "4 hours ago". */
-										__( 'Updated %s', 'producerkit' ),
-										timeAgo
-									)
+									updated
 							  )
 							: null
 					),
