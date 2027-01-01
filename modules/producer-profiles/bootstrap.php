@@ -36,6 +36,7 @@ add_filter( 'pkit_should_seed_terms', static fn ( $seed ): bool => $seed && Firs
 add_filter( 'pkit_post_type_names', __NAMESPACE__ . '\\Taxonomies\\filter_post_type_names', 10, 2 );
 add_filter( 'pkit_commission_names', __NAMESPACE__ . '\\Taxonomies\\filter_commission_names' );
 add_filter( 'pkit_make_list_names', __NAMESPACE__ . '\\Taxonomies\\filter_make_list_names' );
+add_filter( 'pkit_whole_pictures', static fn ( $whole ): bool => $whole || Profiles\any( 'whole_pictures' ) );
 add_filter( 'pkit_meta_labels', __NAMESPACE__ . '\\Taxonomies\\filter_meta_labels' );
 add_filter( 'pkit_producer_words', __NAMESPACE__ . '\\Taxonomies\\filter_producer_names', 10, 2 );
 

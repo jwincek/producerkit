@@ -335,6 +335,8 @@ Not a block of its own: a variation of core's Query Loop (`producerkit/product-g
 
 The grid is described once, as a block template in `modules/core/includes/product-grid.php`. The editor script is handed that template, and `to_markup()` writes it out as post content for the catalog page and for the section pattern (`producerkit/product-grid-section`). `to_markup()` supplies the HTML for the four static blocks it uses, so adding another kind of static block means adding its HTML there.
 
+**Whole picture** (`pkit-whole-picture`) is a block style on `core/post-featured-image`, so the editor already has the switch. Its rules are in `assets/css/whole-picture.css`. A new grid starts with it when `pkit_whole_pictures` returns true, which it does for a profile that sets `'whole_pictures' => true`. `finish_look()` enqueues the file as the picture is drawn, because a block theme draws the page before WordPress starts watching for block styles to load.
+
 The editor preview reads the same values from `pkit_display`, a REST field on `pkit_product` that appears in the `edit` context only.
 
 ### Page Checklist

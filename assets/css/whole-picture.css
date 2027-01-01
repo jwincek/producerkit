@@ -1,0 +1,42 @@
+/**
+ * "Whole picture", a look for WordPress's Featured Image block.
+ *
+ * The picture is fitted inside the space the block gives it, and stands on the
+ * bottom of that space. Pictures of any shape then share a line, with their
+ * names just under it. WordPress's own "Contain" centers them instead, which
+ * leaves a wide picture floating above its name.
+ *
+ * WordPress writes `object-fit` on the picture itself, hence the !important.
+ */
+
+.wp-block-post-featured-image.is-style-pkit-whole-picture img {
+	object-fit: contain !important;
+	object-position: left bottom;
+
+	/* A theme's round corners go on the space, not on the picture in it, so
+	   they would clip some corners of some pictures. */
+	border-radius: 0;
+}
+
+[dir="rtl"] .wp-block-post-featured-image.is-style-pkit-whole-picture img {
+	object-position: right bottom;
+}
+
+/*
+ * On a phone each picture has a row to itself. There is nothing beside it to
+ * line up with, so the space would only be a gap above it. It takes its own
+ * height, short of filling the screen.
+ */
+@media (max-width: 560px) {
+
+	/* WordPress 6.9 keeps the shape of the space here, and 7.2 on the picture. */
+	.wp-block-post-featured-image.is-style-pkit-whole-picture {
+		aspect-ratio: auto !important;
+	}
+
+	.wp-block-post-featured-image.is-style-pkit-whole-picture img[style*="--pkit-shape"] {
+		aspect-ratio: var(--pkit-shape) !important;
+		height: auto !important;
+		max-height: 80vh;
+	}
+}

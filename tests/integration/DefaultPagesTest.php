@@ -458,6 +458,40 @@ class DefaultPagesTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A square crop cuts the edges off a painting or a book cover. It does a
+	 * loaf no harm.
+	 *
+	 * @dataProvider trades_and_their_pictures
+	 */
+	public function test_pictures_are_shown_whole_where_the_picture_is_the_work( array $trades, bool $whole ): void {
+		update_option( Profiles\OPTION, $trades );
+		$class = '"className":"is-style-pkit-whole-picture"';
+
+		foreach ( [
+			'the page'    => ProductGrid\page_markup(),
+			'the section' => ProductGrid\section_markup(),
+			'the editor'  => (string) wp_json_encode( ProductGrid\for_editor() ),
+		] as $where => $grid ) {
+			$this->assertSame( $whole ? 1 : 0, substr_count( $grid, $class ), $where );
+			$this->assertStringContainsString( '"aspectRatio":"1"', $grid, "Every picture has the same space, so names line up on {$where}." );
+		}
+	}
+
+	public static function trades_and_their_pictures(): array {
+		return [
+			'visual arts'          => [ [ 'visual-arts' ], true ],
+			'painting'             => [ [ 'painting' ], true ],
+			'comics'               => [ [ 'comics' ], true ],
+			'screen printing'      => [ [ 'screen-printing' ], true ],
+			'an author'            => [ [ 'author' ], true ],
+			'a farm'               => [ [ 'farm' ], false ],
+			'a potter'             => [ [ 'pottery' ], false ],
+			'a farm that paints'   => [ [ 'farm', 'painting' ], true ],
+			'nothing recognizable' => [ [ 'gone' ], false ],
+		];
+	}
+
+	/**
 	 * Titles follow the trade, so a musician is not sent to a "Calendar".
 	 */
 	public function test_titles_follow_the_trade(): void {

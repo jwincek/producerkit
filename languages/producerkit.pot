@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2027-01-01T02:52:56+00:00\n"
+"POT-Creation-Date: 2027-01-01T03:21:31+00:00\n"
 "Project-Id-Version: ProducerKit 2.11.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -16,12 +16,12 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: producerkit.php:3
-#: producerkit.php:409
+#: producerkit.php:411
 #: includes/admin-dashboard.php:32
 #: includes/admin-dashboard.php:33
 #: includes/admin-dashboard.php:145
 #: modules/core/includes/admin-producer-field.php:33
-#: modules/core/includes/product-grid.php:250
+#: modules/core/includes/product-grid.php:336
 msgid "ProducerKit"
 msgstr ""
 
@@ -620,7 +620,7 @@ msgid "Locations"
 msgstr ""
 
 #: includes/admin-dashboard.php:88
-#: includes/default-pages.php:120
+#: includes/default-pages.php:110
 #: includes/guide.php:49
 #: modules/core/includes/post-types.php:282
 msgid "Events"
@@ -651,7 +651,7 @@ msgid "drafts"
 msgstr ""
 
 #: includes/admin-dashboard.php:221
-#: includes/default-pages.php:755
+#: includes/default-pages.php:745
 #: modules/core/includes/payment-parts.php:164
 msgid "View"
 msgstr ""
@@ -695,7 +695,7 @@ msgid "Module"
 msgstr ""
 
 #: includes/admin-dashboard.php:307
-#: includes/default-pages.php:669
+#: includes/default-pages.php:659
 #: modules/availability-board/includes/admin-quick-entry.php:117
 #: modules/commissions/includes/admin-commissions.php:176
 #: modules/core/includes/admin-columns.php:273
@@ -706,7 +706,7 @@ msgid "Status"
 msgstr ""
 
 #: includes/admin-dashboard.php:309
-#: includes/default-pages.php:670
+#: includes/default-pages.php:660
 msgid "Action"
 msgstr ""
 
@@ -896,144 +896,144 @@ msgstr ""
 msgid "The guide could not be loaded. Reinstalling the plugin should restore it."
 msgstr ""
 
-#: includes/default-pages.php:129
+#: includes/default-pages.php:119
 msgid "Everything you make, in a grid of photos."
 msgstr ""
 
-#: includes/default-pages.php:138
+#: includes/default-pages.php:128
 msgid "Home (starter)"
 msgstr ""
 
-#: includes/default-pages.php:140
+#: includes/default-pages.php:130
 msgid "What you have this week, and what is coming up. It won't replace your front page."
 msgstr ""
 
-#: includes/default-pages.php:141
+#: includes/default-pages.php:131
 msgid "Your newest work, and what is coming up. It won't replace your front page."
 msgstr ""
 
-#: includes/default-pages.php:148
+#: includes/default-pages.php:138
 msgid "Visit"
 msgstr ""
 
-#: includes/default-pages.php:149
+#: includes/default-pages.php:139
 msgid "Where to find you, and when you are open."
 msgstr ""
 
-#: includes/default-pages.php:151
+#: includes/default-pages.php:141
 msgid "Needs a location first."
 msgstr ""
 
-#: includes/default-pages.php:153
+#: includes/default-pages.php:143
 msgid "Add a location"
 msgstr ""
 
-#: includes/default-pages.php:169
+#: includes/default-pages.php:159
 msgid "What is coming up, with a way to RSVP."
 msgstr ""
 
-#: includes/default-pages.php:182
+#: includes/default-pages.php:172
 msgid "Pre-orders"
 msgstr ""
 
-#: includes/default-pages.php:183
+#: includes/default-pages.php:173
 msgid "A form for reserving things to pick up."
 msgstr ""
 
-#: includes/default-pages.php:191
+#: includes/default-pages.php:181
 msgid "A form for asking you to make something."
 msgstr ""
 
 #. translators: %s: module name, e.g. "Pre-Orders".
-#: includes/default-pages.php:262
+#: includes/default-pages.php:252
 #, php-format
 msgid "The %s module is switched off."
 msgstr ""
 
-#: includes/default-pages.php:266
+#: includes/default-pages.php:256
 msgid "See modules"
 msgstr ""
 
-#: includes/default-pages.php:293
+#: includes/default-pages.php:283
 msgid "Nothing you have published can be pre-ordered. The form leaves out anything sold out, anything with no price that isn’t marked available, and anything your online shop sells in sizes."
 msgstr ""
 
-#: includes/default-pages.php:302
+#: includes/default-pages.php:292
 msgid "Needs something to order first."
 msgstr ""
 
-#: includes/default-pages.php:304
+#: includes/default-pages.php:294
 msgid "Add New Product"
 msgstr ""
 
-#: includes/default-pages.php:513
+#: includes/default-pages.php:503
 #: includes/styles.php:79
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: includes/default-pages.php:590
+#: includes/default-pages.php:580
 msgid "Created as drafts. Look each one over, then publish it:"
 msgstr ""
 
-#: includes/default-pages.php:602
+#: includes/default-pages.php:592
 msgid "No pages were ticked, so none were created."
 msgstr ""
 
 #. translators: %s: list of page titles.
-#: includes/default-pages.php:609
+#: includes/default-pages.php:599
 #, php-format
 msgid "Left alone, because it already exists or cannot be created yet: %s."
 msgstr ""
 
 #. translators: %s: list of page titles.
-#: includes/default-pages.php:620
+#: includes/default-pages.php:610
 #, php-format
 msgid "WordPress could not save: %s. Please try again."
 msgstr ""
 
-#: includes/default-pages.php:651
+#: includes/default-pages.php:641
 msgid "Pages"
 msgstr ""
 
-#: includes/default-pages.php:654
+#: includes/default-pages.php:644
 msgid "Tick the pages you want on your site. They are created as drafts with everything in place, and pages you already have are never changed."
 msgstr ""
 
-#: includes/default-pages.php:667
+#: includes/default-pages.php:657
 msgid "Create"
 msgstr ""
 
-#: includes/default-pages.php:668
+#: includes/default-pages.php:658
 msgid "Page"
 msgstr ""
 
-#: includes/default-pages.php:684
+#: includes/default-pages.php:674
 msgid "Create pages"
 msgstr ""
 
 #. translators: %s: name of a block pattern, e.g. "Portfolio section".
-#: includes/default-pages.php:693
+#: includes/default-pages.php:683
 #, php-format
 msgid "To show your work on a page you already have, edit that page and insert the “%s” pattern."
 msgstr ""
 
-#: includes/default-pages.php:700
+#: includes/default-pages.php:690
 msgid "Some themes add published pages to your menu by themselves. If yours doesn't:"
 msgstr ""
 
-#: includes/default-pages.php:701
+#: includes/default-pages.php:691
 msgid "Edit your menu"
 msgstr ""
 
-#: includes/default-pages.php:742
+#: includes/default-pages.php:732
 msgid "Not created"
 msgstr ""
 
-#: includes/default-pages.php:750
+#: includes/default-pages.php:740
 msgid "Edit"
 msgstr ""
 
-#: includes/default-pages.php:761
+#: includes/default-pages.php:751
 msgid "Restore"
 msgstr ""
 
@@ -1509,8 +1509,8 @@ msgid "No %s yet. Add the request form to a page so customers can send one."
 msgstr ""
 
 #: modules/commissions/includes/admin-commissions.php:175
-#: modules/producer-profiles/profiles/author.php:27
-#: modules/producer-profiles/profiles/comics.php:39
+#: modules/producer-profiles/profiles/author.php:28
+#: modules/producer-profiles/profiles/comics.php:40
 msgid "Request"
 msgstr ""
 
@@ -2300,9 +2300,9 @@ msgstr ""
 #: modules/producer-profiles/profiles/jewelry.php:28
 #: modules/producer-profiles/profiles/leather.php:28
 #: modules/producer-profiles/profiles/metalwork.php:28
-#: modules/producer-profiles/profiles/painting.php:32
+#: modules/producer-profiles/profiles/painting.php:33
 #: modules/producer-profiles/profiles/pottery.php:29
-#: modules/producer-profiles/profiles/screen-printing.php:43
+#: modules/producer-profiles/profiles/screen-printing.php:44
 #: modules/producer-profiles/profiles/taxidermy.php:39
 #: modules/producer-profiles/profiles/woodworking.php:28
 msgid "Shown on the product page. Free-form."
@@ -2525,7 +2525,7 @@ msgid "All %s"
 msgstr ""
 
 #: modules/core/includes/post-types.php:174
-#: modules/core/includes/product-grid.php:235
+#: modules/core/includes/product-grid.php:261
 msgid "Catalog"
 msgstr ""
 
@@ -2599,7 +2599,7 @@ msgstr ""
 #: modules/producer-profiles/profiles/jewelry.php:21
 #: modules/producer-profiles/profiles/leather.php:21
 #: modules/producer-profiles/profiles/pottery.php:22
-#: modules/producer-profiles/profiles/visual-arts.php:54
+#: modules/producer-profiles/profiles/visual-arts.php:55
 #: modules/producer-profiles/profiles/woodworking.php:21
 msgid "Made by"
 msgstr ""
@@ -2628,35 +2628,39 @@ msgstr ""
 msgid "Price and availability as they are shown to visitors."
 msgstr ""
 
-#: modules/core/includes/product-grid.php:128
+#: modules/core/includes/product-grid.php:154
 msgid "Nothing here yet. Check back soon."
 msgstr ""
 
-#: modules/core/includes/product-grid.php:219
+#: modules/core/includes/product-grid.php:245
 msgid "See everything"
 msgstr ""
 
 #. translators: %s: what this trade calls its catalog, e.g. "Portfolio".
-#: modules/core/includes/product-grid.php:243
+#: modules/core/includes/product-grid.php:269
 #, php-format
 msgid "%s section"
 msgstr ""
 
-#: modules/core/includes/product-grid.php:256
+#: modules/core/includes/product-grid.php:286
+msgid "Whole picture"
+msgstr ""
+
+#: modules/core/includes/product-grid.php:342
 msgid "Your newest work under a heading, for part of a page."
 msgstr ""
 
-#: modules/core/includes/product-grid.php:258
+#: modules/core/includes/product-grid.php:344
 #: assets/js/editor-product-grid.js:92
 msgid "portfolio"
 msgstr ""
 
-#: modules/core/includes/product-grid.php:258
+#: modules/core/includes/product-grid.php:344
 #: assets/js/editor-product-grid.js:93
 msgid "gallery"
 msgstr ""
 
-#: modules/core/includes/product-grid.php:258
+#: modules/core/includes/product-grid.php:344
 #: assets/js/editor-product-grid.js:94
 msgid "shop"
 msgstr ""
@@ -4090,90 +4094,90 @@ msgstr ""
 msgid "Self-published and small-press books, sold at readings and by post."
 msgstr ""
 
-#: modules/producer-profiles/profiles/author.php:19
-#: modules/producer-profiles/profiles/comics.php:33
+#: modules/producer-profiles/profiles/author.php:20
+#: modules/producer-profiles/profiles/comics.php:34
 msgid "Binding"
 msgstr ""
 
-#: modules/producer-profiles/profiles/author.php:19
-#: modules/producer-profiles/profiles/comics.php:33
+#: modules/producer-profiles/profiles/author.php:20
+#: modules/producer-profiles/profiles/comics.php:34
 msgid "Bindings"
 msgstr ""
 
-#: modules/producer-profiles/profiles/author.php:20
-#: modules/producer-profiles/profiles/comics.php:32
+#: modules/producer-profiles/profiles/author.php:21
+#: modules/producer-profiles/profiles/comics.php:33
 #: modules/producer-profiles/profiles/musician.php:33
-#: modules/producer-profiles/profiles/visual-arts.php:29
+#: modules/producer-profiles/profiles/visual-arts.php:30
 msgid "Edition"
 msgstr ""
 
-#: modules/producer-profiles/profiles/author.php:20
-#: modules/producer-profiles/profiles/comics.php:32
+#: modules/producer-profiles/profiles/author.php:21
+#: modules/producer-profiles/profiles/comics.php:33
 #: modules/producer-profiles/profiles/musician.php:33
-#: modules/producer-profiles/profiles/visual-arts.php:29
+#: modules/producer-profiles/profiles/visual-arts.php:30
 msgid "Editions"
 msgstr ""
 
-#: modules/producer-profiles/profiles/author.php:21
+#: modules/producer-profiles/profiles/author.php:22
 msgid "Extra"
 msgstr ""
 
-#: modules/producer-profiles/profiles/author.php:21
+#: modules/producer-profiles/profiles/author.php:22
 msgid "Extras"
 msgstr ""
 
-#: modules/producer-profiles/profiles/author.php:24
+#: modules/producer-profiles/profiles/author.php:25
 msgid "Title"
 msgstr ""
 
-#: modules/producer-profiles/profiles/author.php:24
+#: modules/producer-profiles/profiles/author.php:25
 msgid "Titles"
 msgstr ""
 
-#: modules/producer-profiles/profiles/author.php:28
 #: modules/producer-profiles/profiles/author.php:29
-#: modules/producer-profiles/profiles/comics.php:40
+#: modules/producer-profiles/profiles/author.php:30
 #: modules/producer-profiles/profiles/comics.php:41
+#: modules/producer-profiles/profiles/comics.php:42
 msgid "Requests"
 msgstr ""
 
-#: modules/producer-profiles/profiles/author.php:30
+#: modules/producer-profiles/profiles/author.php:31
 msgid "Request a signed copy or an appearance"
 msgstr ""
 
-#: modules/producer-profiles/profiles/author.php:33
+#: modules/producer-profiles/profiles/author.php:34
 msgid "Written by"
 msgstr ""
 
-#: modules/producer-profiles/profiles/author.php:34
-#: modules/producer-profiles/profiles/comics.php:55
+#: modules/producer-profiles/profiles/author.php:35
+#: modules/producer-profiles/profiles/comics.php:56
 msgid "Pen name or imprint"
 msgstr ""
 
-#: modules/producer-profiles/profiles/author.php:37
-#: modules/producer-profiles/profiles/comics.php:58
+#: modules/producer-profiles/profiles/author.php:38
+#: modules/producer-profiles/profiles/comics.php:59
 msgid "Book Notes"
 msgstr ""
 
-#: modules/producer-profiles/profiles/author.php:37
-#: modules/producer-profiles/profiles/comics.php:58
+#: modules/producer-profiles/profiles/author.php:38
+#: modules/producer-profiles/profiles/comics.php:59
 msgid "Shown on the book page. Free-form."
 msgstr ""
 
-#: modules/producer-profiles/profiles/author.php:38
+#: modules/producer-profiles/profiles/author.php:39
 msgid "Also reading"
 msgstr ""
 
-#: modules/producer-profiles/profiles/author.php:38
+#: modules/producer-profiles/profiles/author.php:39
 #: modules/producer-profiles/profiles/musician.php:52
 msgid "Who else is on the bill."
 msgstr ""
 
-#: modules/producer-profiles/profiles/author.php:43
+#: modules/producer-profiles/profiles/author.php:44
 msgid "The Desk"
 msgstr ""
 
-#: modules/producer-profiles/profiles/author.php:44
+#: modules/producer-profiles/profiles/author.php:45
 msgid "Where the writing happens, and where orders are posted from."
 msgstr ""
 
@@ -4377,82 +4381,82 @@ msgstr ""
 msgid "Graphic novels, single issues, minis and zines, plus prints and original pages."
 msgstr ""
 
-#: modules/producer-profiles/profiles/comics.php:31
+#: modules/producer-profiles/profiles/comics.php:32
 msgid "Printing"
 msgstr ""
 
-#: modules/producer-profiles/profiles/comics.php:36
+#: modules/producer-profiles/profiles/comics.php:37
 msgid "Comics"
 msgstr ""
 
-#: modules/producer-profiles/profiles/comics.php:42
+#: modules/producer-profiles/profiles/comics.php:43
 msgid "Request a commission or a sketch"
-msgstr ""
-
-#: modules/producer-profiles/profiles/comics.php:45
-#: modules/producer-profiles/profiles/screen-printing.php:27
-#: modules/producer-profiles/profiles/visual-arts.php:45
-msgid "Print List"
 msgstr ""
 
 #: modules/producer-profiles/profiles/comics.php:46
 #: modules/producer-profiles/profiles/screen-printing.php:28
 #: modules/producer-profiles/profiles/visual-arts.php:46
-msgid "To print"
+msgid "Print List"
 msgstr ""
 
 #: modules/producer-profiles/profiles/comics.php:47
 #: modules/producer-profiles/profiles/screen-printing.php:29
 #: modules/producer-profiles/profiles/visual-arts.php:47
-msgid "Mark as printed"
+msgid "To print"
 msgstr ""
 
 #: modules/producer-profiles/profiles/comics.php:48
 #: modules/producer-profiles/profiles/screen-printing.php:30
 #: modules/producer-profiles/profiles/visual-arts.php:48
-msgid "Printed"
+msgid "Mark as printed"
 msgstr ""
 
 #: modules/producer-profiles/profiles/comics.php:49
 #: modules/producer-profiles/profiles/screen-printing.php:31
 #: modules/producer-profiles/profiles/visual-arts.php:49
-msgid "Printed, not sent yet"
+msgid "Printed"
 msgstr ""
 
 #: modules/producer-profiles/profiles/comics.php:50
 #: modules/producer-profiles/profiles/screen-printing.php:32
 #: modules/producer-profiles/profiles/visual-arts.php:50
-msgid "Print again"
+msgid "Printed, not sent yet"
 msgstr ""
 
 #: modules/producer-profiles/profiles/comics.php:51
 #: modules/producer-profiles/profiles/screen-printing.php:33
 #: modules/producer-profiles/profiles/visual-arts.php:51
+msgid "Print again"
+msgstr ""
+
+#: modules/producer-profiles/profiles/comics.php:52
+#: modules/producer-profiles/profiles/screen-printing.php:34
+#: modules/producer-profiles/profiles/visual-arts.php:52
 msgid "Nothing to print right now."
 msgstr ""
 
-#: modules/producer-profiles/profiles/comics.php:54
+#: modules/producer-profiles/profiles/comics.php:55
 msgid "Drawn by"
 msgstr ""
 
-#: modules/producer-profiles/profiles/comics.php:59
+#: modules/producer-profiles/profiles/comics.php:60
 msgid "Also tabling"
 msgstr ""
 
-#: modules/producer-profiles/profiles/comics.php:59
+#: modules/producer-profiles/profiles/comics.php:60
 msgid "Who else is sharing the table."
 msgstr ""
 
-#: modules/producer-profiles/profiles/comics.php:64
+#: modules/producer-profiles/profiles/comics.php:65
 #: modules/producer-profiles/profiles/fiber-arts.php:33
-#: modules/producer-profiles/profiles/painting.php:38
+#: modules/producer-profiles/profiles/painting.php:39
 #: modules/producer-profiles/profiles/pottery.php:35
 #: modules/producer-profiles/profiles/taxidermy.php:44
-#: modules/producer-profiles/profiles/visual-arts.php:67
+#: modules/producer-profiles/profiles/visual-arts.php:68
 msgid "The Studio"
 msgstr ""
 
-#: modules/producer-profiles/profiles/comics.php:65
+#: modules/producer-profiles/profiles/comics.php:66
 msgid "Where the pages are drawn and the books are put together."
 msgstr ""
 
@@ -4510,10 +4514,10 @@ msgstr ""
 
 #: modules/producer-profiles/profiles/fiber-arts.php:22
 #: modules/producer-profiles/profiles/jewelry.php:22
-#: modules/producer-profiles/profiles/painting.php:29
+#: modules/producer-profiles/profiles/painting.php:30
 #: modules/producer-profiles/profiles/pottery.php:23
 #: modules/producer-profiles/profiles/taxidermy.php:34
-#: modules/producer-profiles/profiles/visual-arts.php:55
+#: modules/producer-profiles/profiles/visual-arts.php:56
 msgid "Studio name"
 msgstr ""
 
@@ -4530,8 +4534,8 @@ msgstr ""
 #: modules/producer-profiles/profiles/metalwork.php:26
 #: modules/producer-profiles/profiles/musician.php:49
 #: modules/producer-profiles/profiles/pottery.php:27
-#: modules/producer-profiles/profiles/screen-printing.php:41
-#: modules/producer-profiles/profiles/visual-arts.php:59
+#: modules/producer-profiles/profiles/screen-printing.php:42
+#: modules/producer-profiles/profiles/visual-arts.php:60
 #: modules/producer-profiles/profiles/woodworking.php:26
 msgid "Background"
 msgstr ""
@@ -4552,7 +4556,7 @@ msgstr ""
 #: modules/producer-profiles/profiles/jewelry.php:28
 #: modules/producer-profiles/profiles/leather.php:28
 #: modules/producer-profiles/profiles/metalwork.php:28
-#: modules/producer-profiles/profiles/painting.php:32
+#: modules/producer-profiles/profiles/painting.php:33
 #: modules/producer-profiles/profiles/pottery.php:29
 #: modules/producer-profiles/profiles/woodworking.php:28
 msgid "Making Notes"
@@ -4853,57 +4857,57 @@ msgstr ""
 msgid "Original work on canvas and paper, plus prints and commissions."
 msgstr ""
 
-#: modules/producer-profiles/profiles/painting.php:20
-#: modules/producer-profiles/profiles/visual-arts.php:27
+#: modules/producer-profiles/profiles/painting.php:21
+#: modules/producer-profiles/profiles/visual-arts.php:28
 msgid "Medium"
 msgstr ""
 
-#: modules/producer-profiles/profiles/painting.php:20
-#: modules/producer-profiles/profiles/visual-arts.php:27
+#: modules/producer-profiles/profiles/painting.php:21
+#: modules/producer-profiles/profiles/visual-arts.php:28
 msgid "Media"
 msgstr ""
 
-#: modules/producer-profiles/profiles/painting.php:21
-#: modules/producer-profiles/profiles/visual-arts.php:28
+#: modules/producer-profiles/profiles/painting.php:22
+#: modules/producer-profiles/profiles/visual-arts.php:29
 msgid "Surface"
 msgstr ""
 
-#: modules/producer-profiles/profiles/painting.php:21
-#: modules/producer-profiles/profiles/visual-arts.php:28
+#: modules/producer-profiles/profiles/painting.php:22
+#: modules/producer-profiles/profiles/visual-arts.php:29
 msgid "Surfaces"
 msgstr ""
 
-#: modules/producer-profiles/profiles/painting.php:22
+#: modules/producer-profiles/profiles/painting.php:23
 msgid "Framing"
 msgstr ""
 
-#: modules/producer-profiles/profiles/painting.php:25
-#: modules/producer-profiles/profiles/visual-arts.php:34
+#: modules/producer-profiles/profiles/painting.php:26
+#: modules/producer-profiles/profiles/visual-arts.php:35
 msgid "Work"
 msgstr ""
 
-#: modules/producer-profiles/profiles/painting.php:25
-#: modules/producer-profiles/profiles/visual-arts.php:34
+#: modules/producer-profiles/profiles/painting.php:26
+#: modules/producer-profiles/profiles/visual-arts.php:35
 msgid "Works"
 msgstr ""
 
-#: modules/producer-profiles/profiles/painting.php:28
+#: modules/producer-profiles/profiles/painting.php:29
 msgid "Painted by"
 msgstr ""
 
-#: modules/producer-profiles/profiles/painting.php:33
+#: modules/producer-profiles/profiles/painting.php:34
 #: modules/producer-profiles/profiles/pottery.php:30
-#: modules/producer-profiles/profiles/visual-arts.php:62
+#: modules/producer-profiles/profiles/visual-arts.php:63
 msgid "Also showing"
 msgstr ""
 
-#: modules/producer-profiles/profiles/painting.php:33
-#: modules/producer-profiles/profiles/visual-arts.php:62
+#: modules/producer-profiles/profiles/painting.php:34
+#: modules/producer-profiles/profiles/visual-arts.php:63
 msgid "Another artist exhibiting alongside you."
 msgstr ""
 
-#: modules/producer-profiles/profiles/painting.php:39
-#: modules/producer-profiles/profiles/visual-arts.php:68
+#: modules/producer-profiles/profiles/painting.php:40
+#: modules/producer-profiles/profiles/visual-arts.php:69
 msgid "Where the work is made, and where you can see it in person."
 msgstr ""
 
@@ -4971,61 +4975,61 @@ msgstr ""
 msgid "Printed shirts, totes and posters, priced by substrate, ink and color count."
 msgstr ""
 
-#: modules/producer-profiles/profiles/screen-printing.php:22
+#: modules/producer-profiles/profiles/screen-printing.php:23
 msgid "Substrate"
 msgstr ""
 
-#: modules/producer-profiles/profiles/screen-printing.php:22
+#: modules/producer-profiles/profiles/screen-printing.php:23
 msgid "Substrates"
 msgstr ""
 
-#: modules/producer-profiles/profiles/screen-printing.php:23
+#: modules/producer-profiles/profiles/screen-printing.php:24
 msgid "Ink"
 msgstr ""
 
-#: modules/producer-profiles/profiles/screen-printing.php:23
+#: modules/producer-profiles/profiles/screen-printing.php:24
 msgid "Inks"
 msgstr ""
 
-#: modules/producer-profiles/profiles/screen-printing.php:24
+#: modules/producer-profiles/profiles/screen-printing.php:25
 msgid "Colors"
 msgstr ""
 
-#: modules/producer-profiles/profiles/screen-printing.php:36
+#: modules/producer-profiles/profiles/screen-printing.php:37
 msgid "Printed by"
 msgstr ""
 
-#: modules/producer-profiles/profiles/screen-printing.php:37
+#: modules/producer-profiles/profiles/screen-printing.php:38
 msgid "Print shop name"
 msgstr ""
 
-#: modules/producer-profiles/profiles/screen-printing.php:40
+#: modules/producer-profiles/profiles/screen-printing.php:41
 msgid "Blank Supplier"
 msgstr ""
 
-#: modules/producer-profiles/profiles/screen-printing.php:40
+#: modules/producer-profiles/profiles/screen-printing.php:41
 msgid "Who supplied the blanks. Falls back to the post title on the front end if left empty."
 msgstr ""
 
-#: modules/producer-profiles/profiles/screen-printing.php:41
+#: modules/producer-profiles/profiles/screen-printing.php:42
 msgid "The story behind this blank or supplier."
 msgstr ""
 
-#: modules/producer-profiles/profiles/screen-printing.php:42
 #: modules/producer-profiles/profiles/screen-printing.php:43
-#: modules/producer-profiles/profiles/visual-arts.php:60
+#: modules/producer-profiles/profiles/screen-printing.php:44
+#: modules/producer-profiles/profiles/visual-arts.php:61
 msgid "Printing Notes"
 msgstr ""
 
-#: modules/producer-profiles/profiles/screen-printing.php:42
+#: modules/producer-profiles/profiles/screen-printing.php:43
 msgid "Inks, mesh, cure — how it was printed."
 msgstr ""
 
-#: modules/producer-profiles/profiles/screen-printing.php:48
+#: modules/producer-profiles/profiles/screen-printing.php:49
 msgid "The Print Shop"
 msgstr ""
 
-#: modules/producer-profiles/profiles/screen-printing.php:49
+#: modules/producer-profiles/profiles/screen-printing.php:50
 msgid "Where the screens are burned and the work is printed."
 msgstr ""
 
@@ -5093,44 +5097,44 @@ msgstr ""
 msgid "Photography, prints, illustration and graphic design from one studio."
 msgstr ""
 
-#: modules/producer-profiles/profiles/visual-arts.php:34
+#: modules/producer-profiles/profiles/visual-arts.php:35
 msgid "Portfolio"
 msgstr ""
 
-#: modules/producer-profiles/profiles/visual-arts.php:39
+#: modules/producer-profiles/profiles/visual-arts.php:40
 msgid "Project"
 msgstr ""
 
-#: modules/producer-profiles/profiles/visual-arts.php:40
 #: modules/producer-profiles/profiles/visual-arts.php:41
+#: modules/producer-profiles/profiles/visual-arts.php:42
 msgid "Projects"
 msgstr ""
 
-#: modules/producer-profiles/profiles/visual-arts.php:42
+#: modules/producer-profiles/profiles/visual-arts.php:43
 msgid "Start a project"
 msgstr ""
 
-#: modules/producer-profiles/profiles/visual-arts.php:58
+#: modules/producer-profiles/profiles/visual-arts.php:59
 msgid "Printer or Supplier"
 msgstr ""
 
-#: modules/producer-profiles/profiles/visual-arts.php:58
+#: modules/producer-profiles/profiles/visual-arts.php:59
 msgid "Who printed it, or who made the paper. Falls back to the post title on the front end if left empty."
 msgstr ""
 
-#: modules/producer-profiles/profiles/visual-arts.php:59
+#: modules/producer-profiles/profiles/visual-arts.php:60
 msgid "Why you work with them."
 msgstr ""
 
-#: modules/producer-profiles/profiles/visual-arts.php:60
+#: modules/producer-profiles/profiles/visual-arts.php:61
 msgid "Paper, inks, process — how the print is made."
 msgstr ""
 
-#: modules/producer-profiles/profiles/visual-arts.php:61
+#: modules/producer-profiles/profiles/visual-arts.php:62
 msgid "About This Work"
 msgstr ""
 
-#: modules/producer-profiles/profiles/visual-arts.php:61
+#: modules/producer-profiles/profiles/visual-arts.php:62
 msgid "Shown on the work’s page. Free-form."
 msgstr ""
 

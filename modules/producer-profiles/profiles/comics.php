@@ -26,6 +26,7 @@ defined( 'ABSPATH' ) || exit;
 return [
 	'label'           => __( 'Comics & Graphic Novels', 'producerkit' ),
 	'description'     => __( 'Graphic novels, single issues, minis and zines, plus prints and original pages.', 'producerkit' ),
+	'whole_pictures'  => true,
 	'taxonomies'      => [ 'pkit_material', 'pkit_finish', 'pkit_component' ],
 	'names'           => [
 		'pkit_material'  => [ __( 'Printing', 'producerkit' ), __( 'Printing', 'producerkit' ) ],

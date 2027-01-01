@@ -15,7 +15,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 return [
-	'source_hash' => 'a97f8474b0983a11b3a034494e789df479f82cc89d649f16f9755812bedb1fd8',
+	'source_hash' => '3eb47b7ff600dfcf4ee86770fd7de519e4264cc6648dd9ed01c39b7370dc04e1',
 	'html'        => <<<'PKITGUIDE'
 <h1>Getting Started with ProducerKit</h1>
 <p>Welcome! This guide walks you through setting up your website's tools — your {{place_lower}} status, availability board, events, and more. You don't need to know how to code. Everything here happens through the WordPress admin.</p>
@@ -177,6 +177,7 @@ Milling Notes and the other reading Baking Notes.</p>
 <li><strong>Product Grid</strong>: Shows everything you make in a grid of photos, with a price and status under each.
 <ul>
 <li>Add the block, and it fills in from your catalog. Each photo comes from the item's <strong>Featured image</strong>.</li>
+<li>Photos are cropped to a square, or shown whole if yours is a trade where the picture is the work, such as painting or comics. To switch, click any photo in the grid and choose <strong>Whole picture</strong> or <strong>Default</strong> under <strong>Styles</strong> in the block settings. One click changes them all.</li>
 <li>Unlike the Availability Board, it includes items with no current status, so past work and one-offs stay on show. An item with no price or status simply leaves that line out.</li>
 <li>To show one type only, open <strong>Filters</strong> in the block settings.</li>
 <li>To drop the price or the status from every item, click it in the grid and delete it.</li>
