@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2027-01-01T21:15:58+00:00\n"
+"POT-Creation-Date: 2027-01-01T22:47:46+00:00\n"
 "Project-Id-Version: ProducerKit 2.12.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -195,14 +195,14 @@ msgstr ""
 
 #: blocks/commission-form/render.php:120
 #: modules/event-manager/includes/render-helpers.php:201
-#: assets/js/editor-block-controls.js:371
+#: assets/js/editor-block-controls.js:547
 msgid "Your name"
 msgstr ""
 
 #: blocks/commission-form/render.php:125
 #: modules/event-manager/includes/admin-rsvps.php:128
 #: modules/event-manager/includes/render-helpers.php:213
-#: assets/js/editor-block-controls.js:374
+#: assets/js/editor-block-controls.js:550
 #: blocks/commission-form/index.js:36
 msgid "Email"
 msgstr ""
@@ -1489,8 +1489,7 @@ msgstr ""
 #: modules/event-manager/includes/render-helpers.php:78
 #: modules/pre-order/includes/admin-orders.php:55
 #: modules/pre-order/includes/order-response.php:217
-#: blocks/event-card/index.js:247
-#: blocks/event-list/index.js:339
+#: assets/js/editor-block-controls.js:396
 msgid "Cancelled"
 msgstr ""
 
@@ -3208,33 +3207,33 @@ msgid "RSVP for %s"
 msgstr ""
 
 #: modules/event-manager/includes/render-helpers.php:213
-#: assets/js/editor-block-controls.js:375
+#: assets/js/editor-block-controls.js:551
 msgid "Email (optional)"
 msgstr ""
 
 #: modules/event-manager/includes/render-helpers.php:228
 #: modules/woocommerce/includes/admin-make-list.php:348
-#: assets/js/editor-block-controls.js:380
+#: assets/js/editor-block-controls.js:556
 msgid "How many"
 msgstr ""
 
 #: modules/event-manager/includes/render-helpers.php:267
-#: assets/js/editor-block-controls.js:399
+#: assets/js/editor-block-controls.js:575
 msgid "We’ll send a confirmation and a link to cancel."
 msgstr ""
 
 #: modules/event-manager/includes/render-helpers.php:268
-#: assets/js/editor-block-controls.js:403
+#: assets/js/editor-block-controls.js:579
 msgid "Leave your email for a confirmation and a link to cancel."
 msgstr ""
 
 #: modules/event-manager/includes/render-helpers.php:280
-#: assets/js/editor-block-controls.js:359
+#: assets/js/editor-block-controls.js:535
 msgid "This event is full!"
 msgstr ""
 
 #: modules/event-manager/includes/render-helpers.php:284
-#: assets/js/editor-block-controls.js:365
+#: assets/js/editor-block-controls.js:541
 msgid "RSVPs are closed."
 msgstr ""
 
@@ -6883,12 +6882,12 @@ msgid "List"
 msgstr ""
 
 #: blocks/availability-board/index.js:526
-#: blocks/event-list/index.js:480
+#: blocks/event-list/index.js:317
 msgid "All types"
 msgstr ""
 
 #: blocks/availability-board/index.js:533
-#: blocks/event-list/index.js:502
+#: blocks/event-list/index.js:339
 msgid "Empty state message"
 msgstr ""
 
@@ -6897,7 +6896,7 @@ msgid "Default Visibility"
 msgstr ""
 
 #: blocks/availability-board/index.js:572
-#: blocks/event-list/index.js:513
+#: blocks/event-list/index.js:350
 #: blocks/open-closed-banner/index.js:445
 msgid "Display Options"
 msgstr ""
@@ -6979,19 +6978,19 @@ msgstr ""
 msgid "Event data unavailable."
 msgstr ""
 
-#: blocks/event-card/index.js:384
+#: blocks/event-card/index.js:215
 msgid "Event Settings"
 msgstr ""
 
-#: blocks/event-card/index.js:394
+#: blocks/event-card/index.js:225
 msgid "Show image"
 msgstr ""
 
-#: blocks/event-card/index.js:401
+#: blocks/event-card/index.js:232
 msgid "Show RSVP form"
 msgstr ""
 
-#: blocks/event-card/index.js:408
+#: blocks/event-card/index.js:239
 msgid "Show location"
 msgstr ""
 
@@ -7003,35 +7002,35 @@ msgstr ""
 msgid "Event List"
 msgstr ""
 
-#: blocks/event-list/index.js:458
+#: blocks/event-list/index.js:295
 msgid "Event List Settings"
 msgstr ""
 
-#: blocks/event-list/index.js:462
+#: blocks/event-list/index.js:299
 msgid "Events to show"
 msgstr ""
 
-#: blocks/event-list/index.js:471
+#: blocks/event-list/index.js:308
 msgid "Show past events"
 msgstr ""
 
-#: blocks/event-list/index.js:479
+#: blocks/event-list/index.js:316
 msgid "Event type"
 msgstr ""
 
-#: blocks/event-list/index.js:490
+#: blocks/event-list/index.js:327
 msgid "Show event type filters"
 msgstr ""
 
-#: blocks/event-list/index.js:517
+#: blocks/event-list/index.js:354
 msgid "Show event images"
 msgstr ""
 
-#: blocks/event-list/index.js:524
+#: blocks/event-list/index.js:361
 msgid "Show RSVP forms"
 msgstr ""
 
-#: blocks/event-list/index.js:531
+#: blocks/event-list/index.js:368
 msgid "Show location details"
 msgstr ""
 

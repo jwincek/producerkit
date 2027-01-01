@@ -126,7 +126,7 @@ const test = base.extend( {
 			/**
 			 * Publish something.
 			 *
-			 * @param {string} what 'events', 'products', 'locations', 'sources' or 'pages'.
+			 * @param {string} what 'events', 'products', 'pages' and so on, as its address has it.
 			 * @param {Object} post Its title, meta and so on.
 			 */
 			publish: ( what, post ) =>

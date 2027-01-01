@@ -69,6 +69,6 @@
     },
     "editorScript": "file:./index.js",
     "render": "file:./render.php",
-    "style": [ "file:./style.css", "pkit-rsvp", "pkit-shared" ],
+    "style": [ "file:./style.css", "producerkit-event-card-style", "pkit-rsvp", "pkit-shared" ],
     "viewScriptModule": "file:./view.js"
 }

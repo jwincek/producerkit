@@ -329,9 +329,185 @@
 		} );
 	}
 
+	// A small picture beside an address or a cost, as the page has it.
+	const icon = ( emoji ) =>
+		el( 'span', { className: 'pkit-icon', 'aria-hidden': 'true' }, emoji );
+
 	/**
-	 * What an event's RSVP area will look like, for the two blocks that show
-	 * one. The words come from the server, so they are the ones visitors see.
+	 * One event, as the Event Card and the Event List show it. The page's half
+	 * is render_event_card() in modules/event-manager/includes/render-helpers.php.
+	 *
+	 * @param {Object}  event         From the REST API.
+	 * @param {Object}  show          What the block is set to show.
+	 * @param {boolean} show.image
+	 * @param {boolean} show.location
+	 * @param {boolean} show.rsvp
+	 * @return {Object} An element.
+	 */
+	function eventPreview( event, show ) {
+		const rsvp = event.rsvp;
+
+		return el(
+			'article',
+			{
+				key: event.id,
+				className:
+					'pkit-event-card' +
+					( event.cancelled ? ' pkit-event-card--cancelled' : '' ),
+			},
+			// Image.
+			show.image && event.thumbnail_url
+				? el(
+						'div',
+						{ className: 'pkit-event-card__image' },
+						el( 'img', {
+							src: event.thumbnail_url,
+							alt: '',
+							loading: 'lazy',
+						} )
+				  )
+				: null,
+
+			// Body.
+			el(
+				'div',
+				{ className: 'pkit-event-card__body' },
+
+				// Header.
+				el(
+					'div',
+					{ className: 'pkit-event-card__header' },
+					event.event_types && event.event_types[ 0 ]
+						? el(
+								'span',
+								{
+									className: 'pkit-event-card__type-badge',
+								},
+								event.event_types[ 0 ]
+						  )
+						: null,
+					event.cancelled
+						? el(
+								'span',
+								{
+									className:
+										'pkit-event-card__cancelled-badge',
+								},
+								__( 'Cancelled', 'producerkit' )
+						  )
+						: null
+				),
+
+				// Title.
+				el(
+					'h3',
+					{ className: 'pkit-event-card__title' },
+					el( 'span', null, event.title )
+				),
+
+				// Date & time.
+				event.when.date
+					? el(
+							'p',
+							{
+								className: 'pkit-event-card__datetime',
+							},
+							el(
+								'span',
+								{
+									className: 'pkit-event-card__date',
+								},
+								event.when.date
+							),
+							event.when.time
+								? el(
+										'span',
+										{
+											className: 'pkit-event-card__time',
+										},
+										event.when.time
+								  )
+								: null
+					  )
+					: null,
+
+				// Location.
+				show.location && event.location
+					? el(
+							'p',
+							{
+								className: 'pkit-event-card__location',
+							},
+							icon( '\uD83D\uDCCD' ),
+							' ',
+							event.location.title,
+							event.location.address
+								? el(
+										'span',
+										{
+											className:
+												'pkit-event-card__address',
+										},
+										' \u2014 ' + event.location.address
+								  )
+								: null
+					  )
+					: null,
+
+				// Excerpt.
+				event.excerpt
+					? el(
+							'p',
+							{
+								className: 'pkit-event-card__excerpt',
+							},
+							event.excerpt
+					  )
+					: null,
+
+				// Details.
+				event.cost_note || event.what_to_bring
+					? el(
+							'div',
+							{
+								className: 'pkit-event-card__details',
+							},
+							event.cost_note
+								? el(
+										'span',
+										{
+											className: 'pkit-event-card__cost',
+										},
+										icon( '\uD83D\uDCB8' ),
+										' ',
+										event.cost_note
+								  )
+								: null,
+							event.what_to_bring
+								? el(
+										'span',
+										{
+											className: 'pkit-event-card__bring',
+										},
+										icon( '\uD83E\uDDFA' ),
+										' ',
+										event.what_to_bring
+								  )
+								: null
+					  )
+					: null,
+
+				// RSVP form, which can't be used here.
+				show.rsvp && rsvp && rsvp.enabled && ! event.cancelled
+					? rsvpPreview( rsvp )
+					: null
+			)
+		);
+	}
+
+	/**
+	 * What an event's RSVP area will look like. The words come from the
+	 * server, so they are the ones visitors see.
 	 *
 	 * @param {Object} rsvp An event's rsvp, from the REST API.
 	 * @return {Object} An element. Nothing in it can be used.
@@ -417,13 +593,9 @@
 		);
 	}
 
-	// A small picture beside an address or a cost, as the page has it.
-	const icon = ( emoji ) =>
-		el( 'span', { className: 'pkit-icon', 'aria-hidden': 'true' }, emoji );
-
 	window.pkitBlockControls = {
+		eventPreview,
 		icon,
-		rsvpPreview,
 		subjectOf,
 		whyMissing,
 		SubjectControl,

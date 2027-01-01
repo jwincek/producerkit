@@ -185,10 +185,7 @@
 				);
 			}
 
-			// Live preview — mirrors render_event_card() structure.
-			const dt = ev.when;
-			const rsvp = ev.rsvp;
-
+			// Live preview.
 			return el(
 				Fragment,
 				null,
@@ -196,177 +193,11 @@
 				el(
 					'div',
 					blockProps,
-					el(
-						'article',
-						{
-							className:
-								'pkit-event-card' +
-								( ev.cancelled
-									? ' pkit-event-card--cancelled'
-									: '' ),
-						},
-						// Image.
-						showImage && ev.thumbnail_url
-							? el(
-									'div',
-									{ className: 'pkit-event-card__image' },
-									el( 'img', {
-										src: ev.thumbnail_url,
-										alt: '',
-										loading: 'lazy',
-									} )
-							  )
-							: null,
-
-						// Body.
-						el(
-							'div',
-							{ className: 'pkit-event-card__body' },
-
-							// Header.
-							el(
-								'div',
-								{ className: 'pkit-event-card__header' },
-								ev.event_types && ev.event_types[ 0 ]
-									? el(
-											'span',
-											{
-												className:
-													'pkit-event-card__type-badge',
-											},
-											ev.event_types[ 0 ]
-									  )
-									: null,
-								ev.cancelled
-									? el(
-											'span',
-											{
-												className:
-													'pkit-event-card__cancelled-badge',
-											},
-											__( 'Cancelled', 'producerkit' )
-									  )
-									: null
-							),
-
-							// Title.
-							el(
-								'h3',
-								{ className: 'pkit-event-card__title' },
-								el( 'span', null, ev.title )
-							),
-
-							// Date & time.
-							dt.date
-								? el(
-										'p',
-										{
-											className:
-												'pkit-event-card__datetime',
-										},
-										el(
-											'span',
-											{
-												className:
-													'pkit-event-card__date',
-											},
-											dt.date
-										),
-										dt.time
-											? el(
-													'span',
-													{
-														className:
-															'pkit-event-card__time',
-													},
-													dt.time
-											  )
-											: null
-								  )
-								: null,
-
-							// Location.
-							showLocation && ev.location
-								? el(
-										'p',
-										{
-											className:
-												'pkit-event-card__location',
-										},
-										controls.icon( '\uD83D\uDCCD' ),
-										' ',
-										ev.location.title,
-										ev.location.address
-											? el(
-													'span',
-													{
-														className:
-															'pkit-event-card__address',
-													},
-													' \u2014 ' +
-														ev.location.address
-											  )
-											: null
-								  )
-								: null,
-
-							// Excerpt.
-							ev.excerpt
-								? el(
-										'p',
-										{
-											className:
-												'pkit-event-card__excerpt',
-										},
-										ev.excerpt
-								  )
-								: null,
-
-							// Details.
-							ev.cost_note || ev.what_to_bring
-								? el(
-										'div',
-										{
-											className:
-												'pkit-event-card__details',
-										},
-										ev.cost_note
-											? el(
-													'span',
-													{
-														className:
-															'pkit-event-card__cost',
-													},
-													controls.icon(
-														'\uD83D\uDCB8'
-													),
-													' ',
-													ev.cost_note
-											  )
-											: null,
-										ev.what_to_bring
-											? el(
-													'span',
-													{
-														className:
-															'pkit-event-card__bring',
-													},
-													controls.icon(
-														'\uD83E\uDDFA'
-													),
-													' ',
-													ev.what_to_bring
-											  )
-											: null
-								  )
-								: null,
-
-							// RSVP summary (preview only — form is disabled in editor).
-							showRsvp && rsvp && rsvp.enabled && ! ev.cancelled
-								? controls.rsvpPreview( rsvp )
-								: null
-						)
-					)
+					controls.eventPreview( ev, {
+						image: showImage,
+						location: showLocation,
+						rsvp: showRsvp,
+					} )
 				)
 			);
 

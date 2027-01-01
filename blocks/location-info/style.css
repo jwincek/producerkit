@@ -84,11 +84,6 @@ a.pkit-location-info__venmo {
     .pkit-location-info { border-color: CanvasText; }
 
     .pkit-location-info__venmo { border-color: LinkText; color: LinkText; }
-
-    .pkit-location-info__status {
-        forced-color-adjust: none;
-        border: 1px solid CanvasText;
-    }
 }
 
 /* ── Payment options ── */

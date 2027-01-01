@@ -1,9 +1,8 @@
 /**
- * Event Card — standalone styles.
+ * One event: the Event Card block, and each event in the Event List.
  *
- * These rules cover the event card component when used outside
- * the event-list block. When both blocks load on the same page,
- * WordPress deduplicates identical selectors.
+ * The list's block.json asks for this file by name, so there is no copy of it
+ * there. The RSVP form is in assets/css/rsvp.css.
  */
 
 /* ── Wrapper ──────────────────────────────────── */
