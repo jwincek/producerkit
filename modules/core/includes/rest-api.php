@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace ProducerKit\Core\REST;
 
 use ProducerKit\Core\Availability;
-use ProducerKit\Core\Locations;
 use ProducerKit\Core\Requests;
 
 defined( 'ABSPATH' ) || exit;
@@ -175,30 +174,6 @@ function register_routes(): void {
 			],
 		]
 	);
-
-	/* ── Open or closed (quick toggle) ───── */
-
-	// PATCH /producerkit/v1/locations/(?P<id>\d+)/toggle
-	register_rest_route(
-		$namespace,
-		'/locations/(?P<id>\d+)/toggle',
-		[
-			'methods'             => \WP_REST_Server::EDITABLE,
-			'callback'            => __NAMESPACE__ . '\\toggle_location_open',
-			'permission_callback' => fn () => current_user_can( 'edit_posts' ),
-			'args'                => [
-				'id'      => [
-					'type'              => 'integer',
-					'required'          => true,
-					'sanitize_callback' => 'absint',
-				],
-				'is_open' => [
-					'type'     => 'boolean',
-					'required' => true,
-				],
-			],
-		]
-	);
 }
 
 /* ───────────────────────────────────────────────
@@ -334,26 +309,6 @@ function get_event_details( \WP_REST_Request $request ): \WP_REST_Response {
 			],
 			'location' => $location,
 			'products' => $products,
-		],
-		200
-	);
-}
-
-function toggle_location_open( \WP_REST_Request $request ): \WP_REST_Response {
-	$location_id = $request->get_param( 'id' );
-	$is_open     = $request->get_param( 'is_open' );
-
-	$post = get_post( $location_id );
-	if ( ! $post || $post->post_type !== 'pkit_location' ) {
-		return new \WP_REST_Response( [ 'message' => 'Location not found.' ], 404 );
-	}
-
-	update_post_meta( $location_id, '_pkit_is_open', $is_open );
-
-	return new \WP_REST_Response(
-		[
-			'id'      => $location_id,
-			'is_open' => Locations\is_open( $location_id ),
 		],
 		200
 	);

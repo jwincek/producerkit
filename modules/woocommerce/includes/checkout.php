@@ -119,12 +119,9 @@ function commission_title( array $commission ): string {
 /**
  * Read a price string that is safe to charge, or null if it is not.
  *
- * Deliberately NOT parse_price(). That takes the first run of digits it finds,
- * which is right for schema.org markup where a wrong number is cosmetic, and
- * wrong for money:
- *
- *   "2 for $5"   -> 2.00      undercharges by 60%
- *   "$1,200.00"  -> 1.00      undercharges by a factor of 1200
+ * Deliberately NOT parse_price(). That makes its best guess, which is right
+ * for describing a price and for sorting by it, and wrong for money: it reads
+ * "$40–$95" as 40.00, and "2 for $5" as 5.00 for one.
  *
  * The rule here is that the string must contain **exactly one** number. That
  * is what separates the two shapes: in "$6.50/loaf" the number is the price

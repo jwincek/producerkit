@@ -20,6 +20,121 @@ use ProducerKit\Core\EventTimes;
 defined( 'ABSPATH' ) || exit;
 
 /* ───────────────────────────────────────────────
+ * Sorting
+ * ─────────────────────────────────────────────── */
+
+/** The columns that sort by a stored detail, and which one. */
+const SORTED_BY = [
+	'pkit_event_date' => '_pkit_start_datetime',
+	'pkit_loc_type'   => '_pkit_location_type',
+];
+
+/**
+ * Query arguments that sort by a stored detail and keep what hasn't got it.
+ *
+ * Naming the detail as `meta_key` leaves out every item without one, and an
+ * item saved with only a title has none. Those come first going up and last
+ * coming down, by title, so that each is on one page of a long list.
+ *
+ * @param string $order ASC or DESC.
+ * @return array{meta_query: array<int|string, mixed>, orderby: array<string, string>}
+ */
+function sorted_by( string $key, string $order ): array {
+	return [
+		'meta_query' => [
+			'relation'  => 'OR',
+			// Sorting reads this one. WordPress joins it to the detail
+			// itself, so it holds the value where there is one.
+			'pkit_sort' => [
+				'key'     => $key,
+				'compare' => 'NOT EXISTS',
+			],
+			[
+				'key'     => $key,
+				'compare' => 'EXISTS',
+			],
+		],
+		'orderby'    => [
+			'pkit_sort' => $order,
+			'title'     => 'ASC',
+			'ID'        => 'ASC',
+		],
+	];
+}
+
+/**
+ * Every product in order of the price shown for it, those without one first
+ * going up and last coming down.
+ *
+ * Worked out here because the database can't: a price is typed as text, where
+ * "$120" comes before "$45", or belongs to the shop and isn't stored at all.
+ *
+ * @param string $order ASC or DESC.
+ * @return int[]
+ */
+function products_by_price( string $order ): array {
+	$ids = get_posts(
+		[
+			'post_type'   => 'pkit_product',
+			'post_status' => array_keys( get_post_stati() ),
+			'numberposts' => -1,
+			'orderby'     => 'title',
+			'order'       => 'ASC',
+			'fields'      => 'ids',
+		]
+	);
+	update_meta_cache( 'post', $ids );
+
+	$amounts = [];
+	foreach ( $ids as $id ) {
+		$amounts[ $id ] = \ProducerKit\Core\Shop\amount( $id ) ?? -1.0;
+	}
+
+	// Sorting keeps equals as they were, which is by title.
+	$down = 'ASC' !== strtoupper( $order );
+	usort( $ids, static fn ( int $a, int $b ): int => $down ? $amounts[ $b ] <=> $amounts[ $a ] : $amounts[ $a ] <=> $amounts[ $b ] );
+
+	return $ids;
+}
+
+add_action( 'pre_get_posts', __NAMESPACE__ . '\\sort_list' );
+
+/**
+ * Sort a list by the column asked for. Events open in date order.
+ */
+function sort_list( \WP_Query $query ): void {
+	if ( ! is_admin() || ! $query->is_main_query() ) {
+		return;
+	}
+
+	$column = $query->get( 'orderby' );
+	$order  = (string) $query->get( 'order' );
+
+	if ( ! $column && 'pkit_event' === $query->get( 'post_type' ) ) {
+		$column = 'pkit_event_date';
+		$order  = 'ASC';
+	}
+
+	if ( 'pkit_price' === $column ) {
+		$ids  = products_by_price( $order );
+		$only = array_map( 'intval', (array) $query->get( 'post__in' ) );
+
+		$query->set( 'post__in', $only ? array_values( array_intersect( $ids, $only ) ) ?: [ 0 ] : $ids );
+		$query->set( 'orderby', 'post__in' );
+		return;
+	}
+
+	if ( ! is_string( $column ) || ! isset( SORTED_BY[ $column ] ) ) {
+		return;
+	}
+
+	$sorted = sorted_by( SORTED_BY[ $column ], $order );
+
+	$query->set( 'orderby', $sorted['orderby'] );
+	$query->set( 'meta_query', array_filter( [ $query->get( 'meta_query' ), $sorted['meta_query'] ] ) );
+}
+
+/* ───────────────────────────────────────────────
  * Product columns
  * ─────────────────────────────────────────────── */
 
@@ -104,19 +219,6 @@ add_filter(
 	function ( array $columns ): array {
 		$columns['pkit_price'] = 'pkit_price';
 		return $columns;
-	}
-);
-
-add_action(
-	'pre_get_posts',
-	function ( \WP_Query $query ): void {
-		if ( ! is_admin() || ! $query->is_main_query() ) {
-			return;
-		}
-		if ( $query->get( 'orderby' ) === 'pkit_price' ) {
-			$query->set( 'meta_key', '_pkit_price' );
-			$query->set( 'orderby', 'meta_value' );
-		}
 	}
 );
 
@@ -228,36 +330,6 @@ add_filter(
 	}
 );
 
-add_action(
-	'pre_get_posts',
-	function ( \WP_Query $query ): void {
-		if ( ! is_admin() || ! $query->is_main_query() ) {
-			return;
-		}
-		if ( $query->get( 'orderby' ) === 'pkit_event_date' ) {
-			$query->set( 'meta_key', '_pkit_start_datetime' );
-			$query->set( 'orderby', 'meta_value' );
-		}
-	}
-);
-
-// Default sort events by start date ascending.
-add_action(
-	'pre_get_posts',
-	function ( \WP_Query $query ): void {
-		if (
-		is_admin()
-		&& $query->is_main_query()
-		&& $query->get( 'post_type' ) === 'pkit_event'
-		&& ! $query->get( 'orderby' )
-		) {
-			$query->set( 'meta_key', '_pkit_start_datetime' );
-			$query->set( 'orderby', 'meta_value' );
-			$query->set( 'order', 'ASC' );
-		}
-	}
-);
-
 /* ───────────────────────────────────────────────
  * Location columns
  * ─────────────────────────────────────────────── */
@@ -313,18 +385,5 @@ add_filter(
 	function ( array $columns ): array {
 		$columns['pkit_loc_type'] = 'pkit_loc_type';
 		return $columns;
-	}
-);
-
-add_action(
-	'pre_get_posts',
-	function ( \WP_Query $query ): void {
-		if ( ! is_admin() || ! $query->is_main_query() ) {
-			return;
-		}
-		if ( $query->get( 'orderby' ) === 'pkit_loc_type' ) {
-			$query->set( 'meta_key', '_pkit_location_type' );
-			$query->set( 'orderby', 'meta_value' );
-		}
 	}
 );

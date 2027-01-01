@@ -386,7 +386,7 @@ All blocks follow WCAG 2.1 AA:
 
 ## REST API Endpoints
 
-All under `producerkit/v1`. 30 custom endpoints plus standard WP REST for each CPT.
+All under `producerkit/v1`. 29 custom endpoints plus standard WP REST for each CPT.
 
 ### Core
 | Method | Endpoint | Auth | Purpose |
@@ -396,7 +396,6 @@ All under `producerkit/v1`. 30 custom endpoints plus standard WP REST for each C
 | DELETE | `/availability/{id}` | Editor+ | Delete a status row |
 | GET | `/products/{id}/sources` | Public | Sources linked to a product |
 | GET | `/events/{id}/details` | Public | Event + location + products |
-| PATCH | `/locations/{id}/toggle` | Editor+ | Toggle open/closed |
 
 ### WooCommerce (optional)
 | Method | Endpoint | Auth | Purpose |

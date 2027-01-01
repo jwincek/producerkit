@@ -18,6 +18,8 @@ namespace ProducerKit\Core\Shop;
 
 use ProducerKit\Core\Availability;
 
+use function ProducerKit\Core\StructuredData\parse_price;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -74,6 +76,16 @@ function price_parts( int $product_id ): array {
 		'price' => '' !== $price ? $price : trim( (string) get_post_meta( $product_id, '_pkit_price', true ) ),
 		'unit'  => trim( (string) get_post_meta( $product_id, '_pkit_unit', true ) ),
 	];
+}
+
+/**
+ * What the price shown comes to, for putting products in order of it. From
+ * the lowest, where the shop has several, and null where there is no number.
+ */
+function amount( int $product_id ): ?float {
+	$amount = listing( $product_id )['low'] ?? parse_price( price_parts( $product_id )['price'] );
+
+	return null === $amount ? null : (float) $amount;
 }
 
 /**
