@@ -23,15 +23,17 @@ update_option( 'show_avatars', '0' );
 
 // No tour of the editor, and no choice of patterns, in front of what a test is
 // looking for.
-update_user_meta(
-	1,
-	$GLOBALS['wpdb']->get_blog_prefix() . 'persisted_preferences',
-	[
-		'core/edit-post' => [ 'welcomeGuide' => false ],
-		'core'           => [ 'enableChoosePatternModal' => false ],
-		'_modified'      => gmdate( 'c' ),
-	]
-);
+foreach ( get_users( [ 'fields' => 'ID' ] ) as $pkit_e2e_user ) {
+	update_user_meta(
+		(int) $pkit_e2e_user,
+		$GLOBALS['wpdb']->get_blog_prefix() . 'persisted_preferences',
+		[
+			'core/edit-post' => [ 'welcomeGuide' => false ],
+			'core'           => [ 'enableChoosePatternModal' => false ],
+			'_modified'      => gmdate( 'c' ),
+		]
+	);
+}
 
 update_option( \ProducerKit\ProducerProfiles\Profiles\OPTION, [ 'visual-arts' ] );
 

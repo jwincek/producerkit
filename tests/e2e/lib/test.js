@@ -49,9 +49,13 @@ async function watch( context, wrong ) {
 	context.on( 'weberror', ( error ) =>
 		wrong.push( error.error().stack || String( error.error() ) )
 	);
-	context.on( 'response', ( response ) => {
+	context.on( 'response', async ( response ) => {
 		if ( response.status() >= 500 ) {
-			wrong.push( `${ response.status() } from ${ response.url() }` );
+			const what = `${ response.status() } from ${ response.url() }`;
+			const at = wrong.push( what ) - 1;
+			// What it said, unless the page is gone by now.
+			const said = await response.text().catch( () => '' );
+			wrong[ at ] = `${ what }: ${ said.slice( 0, 300 ) }`;
 		}
 	} );
 }
