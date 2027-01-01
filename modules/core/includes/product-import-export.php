@@ -2,16 +2,17 @@
 /**
  * Product CSV Import / Export.
  *
- * Export: downloads a CSV of all published products with all fields.
+ * Export: downloads a CSV of all published and draft products.
  * Import: uploads a CSV, previews the data, and creates/updates products.
  *
  * CSV columns:
- *   title, excerpt, price, unit, production_notes, product_types, seasons, sources, featured_image_url
+ *   title, status, excerpt, price, unit, production_notes, product_types, seasons, sources, featured_image_url
  *
  * - product_types and seasons are pipe-separated: "Produce|Bread"
  * - sources are pipe-separated source post titles (matched by name)
  * - featured_image_url is optional; if provided, the image is sideloaded
- * - If a product with the same title already exists, it is updated
+ * - If a product with the same title already exists, it is updated. A column
+ *   the file does not have is left as it is, and so is the status
  */
 
 declare(strict_types=1);
@@ -24,12 +25,25 @@ add_action( 'admin_menu', __NAMESPACE__ . '\\register_page' );
 add_action( 'admin_init', __NAMESPACE__ . '\\handle_export' );
 add_action( 'admin_init', __NAMESPACE__ . '\\handle_import' );
 
+/**
+ * Capability required to import or export products.
+ *
+ * Not edit_posts. That is Contributor, who may neither publish a product nor
+ * touch somebody else's, and an import does both to the whole catalog at once.
+ * The export holds everybody's drafts.
+ */
+function manage_cap(): string {
+	$type = get_post_type_object( 'pkit_product' );
+
+	return null === $type ? 'do_not_allow' : (string) $type->cap->edit_others_posts;
+}
+
 function register_page(): void {
 	add_submenu_page(
 		'producerkit',
 		__( 'Import / Export Products', 'producerkit' ),
 		__( 'Product Import', 'producerkit' ),
-		'edit_posts',
+		manage_cap(),
 		'producerkit-product-io',
 		__NAMESPACE__ . '\\render_page',
 	);
@@ -45,7 +59,7 @@ function handle_export(): void {
 	if (
 		! isset( $_GET['pkit_export_products'] )
 		|| ! wp_verify_nonce( $nonce, 'pkit_export_products' )
-		|| ! current_user_can( 'edit_posts' )
+		|| ! current_user_can( manage_cap() )
 	) {
 		return;
 	}
@@ -148,7 +162,7 @@ function handle_import(): void {
 	if (
 		! isset( $_POST['pkit_import_products'] )
 		|| ! wp_verify_nonce( $nonce, 'pkit_import_products' )
-		|| ! current_user_can( 'edit_posts' )
+		|| ! current_user_can( manage_cap() )
 	) {
 		return;
 	}
@@ -233,7 +247,38 @@ function parse_csv( string $filepath ): array {
 }
 
 /**
+ * The status a row is saved with.
+ *
+ * A product already here is published only by a row that asks for it. Most
+ * sheets come from somebody changing prices, and a column they left out says
+ * nothing about the draft it happens to match.
+ *
+ * @param string $asked What the status column says, or '' without one.
+ * @return string|null Null when the word is not one we know.
+ */
+function row_status( string $asked, ?\WP_Post $existing ): ?string {
+	$status = strtolower( trim( $asked ) );
+	$now    = null === $existing ? '' : $existing->post_status;
+
+	if ( '' === $status ) {
+		$status = '' !== $now ? $now : 'publish';
+	} elseif ( $status !== $now && ! in_array( $status, [ 'publish', 'draft', 'pending' ], true ) ) {
+		return null;
+	}
+
+	// As in the editor: without the right to publish, it goes for review.
+	if ( 'publish' === $status && 'publish' !== $now && ! current_user_can( get_post_type_object( 'pkit_product' )->cap->publish_posts ) ) {
+		return 'pending';
+	}
+
+	return $status;
+}
+
+/**
  * Import parsed CSV rows as products.
+ *
+ * Each row is checked against the person importing, because a site can have
+ * roles that open the screen without being able to edit every product.
  *
  * @param array<array<string,string>> $rows
  * @return array{created:int,updated:int,errors:string[]}
@@ -272,7 +317,8 @@ function import_rows( array $rows ): array {
 			[
 				'post_type'              => 'pkit_product',
 				'title'                  => $title,
-				'post_status'            => 'all',
+				// Not one in the trash, which was deleted on purpose.
+				'post_status'            => 'any',
 				'posts_per_page'         => 1,
 				'no_found_rows'          => true,
 				'update_post_term_cache' => false,
@@ -282,17 +328,35 @@ function import_rows( array $rows ): array {
 			]
 		);
 		$existing    = $title_query->posts[0] ?? null;
-		$post_status = sanitize_text_field( $row['status'] ?? 'publish' );
-		if ( ! in_array( $post_status, [ 'publish', 'draft', 'pending' ], true ) ) {
-			$post_status = 'publish';
+
+		if ( $existing && ! current_user_can( 'edit_post', $existing->ID ) ) {
+			/* translators: %1$d: CSV row number, %2$s: product title. */
+			$errors[] = sprintf( __( 'Row %1$d: you can’t edit "%2$s", so it was left as it is.', 'producerkit' ), $line, $title );
+			continue;
+		}
+
+		$asked       = sanitize_text_field( $row['status'] ?? '' );
+		$post_status = row_status( $asked, $existing );
+		if ( null === $post_status ) {
+			if ( $existing ) {
+				$post_status = $existing->post_status;
+				/* translators: %1$d: CSV row number, %2$s: what the status column says, %3$s: product title. */
+				$errors[] = sprintf( __( 'Row %1$d: the status "%2$s" isn’t publish, draft or pending, so the status of "%3$s" was left as it is.', 'producerkit' ), $line, $asked, $title );
+			} else {
+				$post_status = 'draft';
+				/* translators: %1$d: CSV row number, %2$s: what the status column says, %3$s: product title. */
+				$errors[] = sprintf( __( 'Row %1$d: the status "%2$s" isn’t publish, draft or pending, so "%3$s" was saved as a draft.', 'producerkit' ), $line, $asked, $title );
+			}
 		}
 
 		$post_data = [
-			'post_title'   => $title,
-			'post_type'    => 'pkit_product',
-			'post_status'  => $post_status,
-			'post_excerpt' => sanitize_textarea_field( $row['excerpt'] ?? '' ),
+			'post_title'  => $title,
+			'post_type'   => 'pkit_product',
+			'post_status' => $post_status,
 		];
+		if ( isset( $row['excerpt'] ) ) {
+			$post_data['post_excerpt'] = sanitize_textarea_field( $row['excerpt'] );
+		}
 
 		if ( $existing ) {
 			$post_data['ID'] = $existing->ID;
@@ -443,7 +507,7 @@ function render_page(): void {
 			<!-- ── Import ── -->
 			<div class="pkit-product-io__panel">
 				<h2><?php esc_html_e( 'Import', 'producerkit' ); ?></h2>
-				<p><?php esc_html_e( 'Upload a CSV to create or update products in bulk. Products are matched by title — if a product with the same name exists, it will be updated.', 'producerkit' ); ?></p>
+				<p><?php esc_html_e( 'Upload a CSV to create or update products in bulk. Products are matched by title — if a product with the same name exists, it will be updated. Leave a column out to keep what each product already has.', 'producerkit' ); ?></p>
 
 				<form method="post" enctype="multipart/form-data">
 					<?php wp_nonce_field( 'pkit_import_products' ); ?>

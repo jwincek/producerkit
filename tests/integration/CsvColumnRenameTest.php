@@ -18,6 +18,12 @@ use function ProducerKit\Core\ProductIO\import_rows;
 
 class CsvColumnRenameTest extends WP_UnitTestCase {
 
+	public function set_up(): void {
+		parent::set_up();
+		// An import checks every row against whoever is importing.
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
+	}
+
 	/**
 	 * Turn a CSV string into the row shape import_rows() expects.
 	 *
@@ -44,7 +50,7 @@ class CsvColumnRenameTest extends WP_UnitTestCase {
 			"Old Header Row,publish,4.00,bunch,\"Heirloom variety, cold-hardy.\"\n"
 		);
 
-		$result = import_rows( $rows, false );
+		$result = import_rows( $rows );
 
 		$this->assertSame( 1, $result['created'] );
 		$this->assertSame( [], $result['errors'] );
@@ -66,7 +72,7 @@ class CsvColumnRenameTest extends WP_UnitTestCase {
 			"New Header Row,publish,4.00,bunch,\"Stone-ground, slow and cool.\"\n"
 		);
 
-		$result = import_rows( $rows, false );
+		$result = import_rows( $rows );
 
 		$this->assertSame( 1, $result['created'] );
 
@@ -87,7 +93,7 @@ class CsvColumnRenameTest extends WP_UnitTestCase {
 			"Both Headers Row,publish,current,legacy\n"
 		);
 
-		import_rows( $rows, false );
+		import_rows( $rows );
 
 		$post = get_page_by_path( 'both-headers-row', OBJECT, 'pkit_product' );
 		$this->assertNotNull( $post );

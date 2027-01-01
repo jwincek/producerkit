@@ -15,7 +15,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 return [
-	'source_hash' => 'a357c15e38823b72a92cccb54ff823a386cbcdcc5e835e47f9e1a9675230ee28',
+	'source_hash' => '5d708e1cd55243894b576849d731ac5d266557fc3d8b38600f35237ed7525526',
 	'html'        => <<<'PKITGUIDE'
 <h1>Getting Started with ProducerKit</h1>
 <p>Welcome! This guide walks you through setting up your website's tools — your {{place_lower}} status, availability board, events, and more. You don't need to know how to code. Everything here happens through the WordPress admin.</p>
@@ -123,7 +123,7 @@ Milling Notes and the other reading Baking Notes.</p>
 </ol>
 <p>Repeat for each product. Don't worry about getting them all in at once — you can add more throughout the season.</p>
 <p><strong>Tip</strong>: The Products list table shows price and availability status at a glance. You can sort by price.</p>
-<p><strong>Bulk import</strong>: If you have many products to add at once, go to <strong>ProducerKit → Product Import</strong>. You can download a CSV template (or export your existing products), edit it in a spreadsheet, and upload it to create or update products in bulk. The format reference on the page explains every column.</p>
+<p><strong>Bulk import</strong>: If you have many products to add at once, go to <strong>ProducerKit → Product Import</strong>. You can download a CSV template (or export your existing products), edit it in a spreadsheet, and upload it to create or update products in bulk. The format reference on the page explains every column. Leave a column out and products you already have keep what's there, so a sheet of titles and prices changes only the prices. This needs an Editor or Administrator account.</p>
 <hr>
 <h2>Step 4: Update Weekly Availability</h2>
 <p>This is the task you'll do most often — probably every Saturday morning.</p>

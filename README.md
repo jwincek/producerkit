@@ -455,7 +455,9 @@ The weekly availability update page shows product thumbnails, prices, and a "Cop
 
 ### Product Import / Export
 
-CSV import and export under **ProducerKit → Product Import**. Export downloads all products with every field. Import creates or updates products matched by title, handles pipe-separated taxonomy terms, resolves source links by title, and optionally sideloads featured images from URLs. A collapsible format reference documents every column.
+CSV import and export under **ProducerKit → Product Import**. Export downloads every published and draft product. Import creates or updates products matched by title, handles pipe-separated taxonomy terms, resolves source links by title, and optionally sideloads featured images from URLs. A collapsible format reference documents every column.
+
+Both ask for `ProductIO\manage_cap()`, the product type's `edit_others_posts` (Editor), and each row is checked against the person importing: a product they can't edit is skipped, and without the right to publish a row goes in as pending. On a product that exists, a missing `status` or `excerpt` column changes nothing. One in the trash is not matched, so a row with its title makes a new product.
 
 ## Automation
 

@@ -138,7 +138,7 @@ Repeat for each product. Don't worry about getting them all in at once — you c
 
 **Tip**: The Products list table shows price and availability status at a glance. You can sort by price.
 
-**Bulk import**: If you have many products to add at once, go to **ProducerKit → Product Import**. You can download a CSV template (or export your existing products), edit it in a spreadsheet, and upload it to create or update products in bulk. The format reference on the page explains every column.
+**Bulk import**: If you have many products to add at once, go to **ProducerKit → Product Import**. You can download a CSV template (or export your existing products), edit it in a spreadsheet, and upload it to create or update products in bulk. The format reference on the page explains every column. Leave a column out and products you already have keep what's there, so a sheet of titles and prices changes only the prices. This needs an Editor or Administrator account.
 
 ---
 
