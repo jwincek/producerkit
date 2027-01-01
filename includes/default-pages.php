@@ -86,17 +86,7 @@ function sells_from_a_stand(): bool {
  * Whether any of the site's trades says yes to one of a profile's questions.
  */
 function any_trade( string $flag ): bool {
-	if ( ! \ProducerKit\is_module_active( 'producer-profiles' ) ) {
-		return false;
-	}
-
-	foreach ( Profiles\active_profiles() as $profile ) {
-		if ( ! empty( $profile[ $flag ] ) ) {
-			return true;
-		}
-	}
-
-	return false;
+	return \ProducerKit\is_module_active( 'producer-profiles' ) && Profiles\any( $flag );
 }
 
 /**

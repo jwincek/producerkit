@@ -15,6 +15,7 @@ defined( 'ABSPATH' ) || exit;
 return [
 	'label'           => __( 'Painting & Drawing', 'producerkit' ),
 	'description'     => __( 'Original work on canvas and paper, plus prints and commissions.', 'producerkit' ),
+	'whole_pictures'  => true,
 	'taxonomies'      => [ 'pkit_material', 'pkit_finish', 'pkit_component' ],
 	'names'           => [
 		'pkit_material'  => [ __( 'Medium', 'producerkit' ), __( 'Media', 'producerkit' ) ],

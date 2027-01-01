@@ -23,6 +23,12 @@ const VARIATION = 'producerkit/product-grid';
 /** The pattern. The editor stores the name with whatever it inserts. */
 const PATTERN = 'producerkit/product-grid-section';
 
+/**
+ * The look that shows all of a picture. Stored in post content, as the class
+ * `is-style-pkit-whole-picture`, so it cannot be renamed.
+ */
+const WHOLE_PICTURE = 'pkit-whole-picture';
+
 /** How many products are on a page of the grid, and how wide each is at least. */
 const PER_PAGE  = 12;
 const MIN_WIDTH = '16rem';
@@ -59,6 +65,23 @@ function attributes( int $per_page = PER_PAGE ): array {
 }
 
 /**
+ * Whether a new grid starts out showing all of each picture.
+ *
+ * A square crop is tidy, and costs a loaf or a mug nothing. It cuts the edges
+ * off a print, and the title off a book cover.
+ */
+function starts_whole(): bool {
+	/**
+	 * Filters whether new product grids show all of each picture.
+	 *
+	 * Either way, an owner can switch a grid over in the editor.
+	 *
+	 * @param bool $whole False for a square crop.
+	 */
+	return (bool) apply_filters( 'pkit_whole_pictures', false );
+}
+
+/**
  * What goes inside it, as [ name, attributes, inner blocks ].
  *
  * The shape is the editor's own for a block template.
@@ -69,16 +92,19 @@ function attributes( int $per_page = PER_PAGE ): array {
  * @return array<int, array{0: string, 1: array<string, mixed>, 2: array}>
  */
 function inner_blocks( bool $paged = true, string $min_width = MIN_WIDTH ): array {
+	// The space is square in both looks, so the names under the pictures line up.
+	$picture = [
+		'isLink'      => true,
+		'aspectRatio' => '1',
+		'sizeSlug'    => 'large',
+	];
+
+	if ( starts_whole() ) {
+		$picture['className'] = 'is-style-' . WHOLE_PICTURE;
+	}
+
 	$card = [
-		[
-			'core/post-featured-image',
-			[
-				'isLink'      => true,
-				'aspectRatio' => '1',
-				'sizeSlug'    => 'large',
-			],
-			[],
-		],
+		[ 'core/post-featured-image', $picture, [] ],
 		[
 			'core/post-title',
 			[
@@ -241,6 +267,66 @@ function label(): string {
 function pattern_title(): string {
 	/* translators: %s: what this trade calls its catalog, e.g. "Portfolio". */
 	return sprintf( __( '%s section', 'producerkit' ), label() );
+}
+
+add_action( 'init', __NAMESPACE__ . '\\register_look' );
+
+/**
+ * Offer "Whole picture" beside the default look of a featured image.
+ *
+ * It is a block style, so the editor already has the switch for it, with a
+ * preview. It belongs to WordPress's picture block rather than to the grid,
+ * because that is what somebody clicks on when it is the picture they mean.
+ */
+function register_look(): void {
+	register_block_style(
+		'core/post-featured-image',
+		[
+			'name'         => WHOLE_PICTURE,
+			'label'        => __( 'Whole picture', 'producerkit' ),
+			// Loads it in the editor.
+			'style_handle' => WHOLE_PICTURE,
+		]
+	);
+}
+
+add_filter( 'render_block_core/post-featured-image', __NAMESPACE__ . '\\finish_look', 10, 2 );
+
+/**
+ * Give a picture shown whole its rules, and tell them its shape.
+ *
+ * WordPress loads a block style's file too, but starts watching for the block
+ * as it prints the head. A block theme has drawn the whole page by then.
+ *
+ * The shape is for phones, where a picture takes its own height. A browser
+ * ignores the real one while `sizes` is "auto", which WordPress makes it on
+ * any picture further down the page.
+ *
+ * @param array<string, mixed> $block
+ */
+function finish_look( string $html, array $block ): string {
+	if ( '' === $html || ! str_contains( (string) ( $block['attrs']['className'] ?? '' ), 'is-style-' . WHOLE_PICTURE ) ) {
+		return $html;
+	}
+
+	wp_enqueue_style( WHOLE_PICTURE );
+
+	$picture = new \WP_HTML_Tag_Processor( $html );
+
+	// A height somebody typed in is the height they want, on a phone too.
+	if ( ! empty( $block['attrs']['height'] ) || ! $picture->next_tag( 'img' ) ) {
+		return $html;
+	}
+
+	$width  = (int) $picture->get_attribute( 'width' );
+	$height = (int) $picture->get_attribute( 'height' );
+
+	if ( $width > 0 && $height > 0 ) {
+		$style = rtrim( (string) $picture->get_attribute( 'style' ), '; ' );
+		$picture->set_attribute( 'style', ltrim( "{$style};--pkit-shape:{$width}/{$height}", ';' ) );
+	}
+
+	return $picture->get_updated_html();
 }
 
 // After the post types, which the title is worded from.

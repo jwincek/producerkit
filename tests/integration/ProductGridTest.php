@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 use ProducerKit\Core\Availability;
 use ProducerKit\Core\ProductFields;
+use ProducerKit\Core\ProductGrid;
 
 final class ProductGridTest extends WP_UnitTestCase {
 
@@ -224,5 +225,37 @@ final class ProductGridTest extends WP_UnitTestCase {
 
 		$this->assertNotNull( $source );
 		$this->assertSame( [ 'postId', 'postType' ], $source->uses_context );
+	}
+
+	/**
+	 * WordPress's own list of looks for a picture, so that anybody can switch
+	 * a grid between the two without a setting of ours.
+	 */
+	public function test_a_picture_can_be_shown_whole(): void {
+		$look = \WP_Block_Styles_Registry::get_instance()->get_registered( 'core/post-featured-image', 'pkit-whole-picture' );
+
+		$this->assertSame( 'Whole picture', $look['label'] );
+		$this->assertTrue( wp_style_is( $look['style_handle'], 'registered' ) );
+		$this->assertFileExists( (string) wp_styles()->get_data( $look['style_handle'], 'path' ) );
+
+		$heron = $this->product( 'Heron Linocut', '$45' );
+		set_post_thumbnail( $heron, self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg', $heron ) );
+
+		// Its rules are asked for as it is drawn. A block theme draws the page
+		// before WordPress starts looking for block styles to load.
+		wp_dequeue_style( $look['style_handle'] );
+		do_blocks( ProductGrid\page_markup() );
+		$this->assertFalse( wp_style_is( $look['style_handle'], 'enqueued' ), 'A square grid has no use for them.' );
+
+		add_filter( 'pkit_whole_pictures', '__return_true' );
+		$html = do_blocks( ProductGrid\page_markup() );
+		$this->assertTrue( wp_style_is( $look['style_handle'], 'enqueued' ) );
+		$this->assertMatchesRegularExpression( '~<figure[^>]*\bis-style-pkit-whole-picture\b[^>]*>\s*<a [^>]*>\s*<img ~', $html );
+
+		// What a phone goes by, where each picture has a row to itself.
+		$img = new \WP_HTML_Tag_Processor( $html );
+		$this->assertTrue( $img->next_tag( 'img' ) );
+		$this->assertStringEndsWith( "--pkit-shape:{$img->get_attribute( 'width' )}/{$img->get_attribute( 'height' )}", (string) $img->get_attribute( 'style' ) );
+		$this->assertStringContainsString( 'object-fit:cover', (string) $img->get_attribute( 'style' ), 'What WordPress wrote is kept.' );
 	}
 }

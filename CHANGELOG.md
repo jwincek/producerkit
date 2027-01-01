@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Whole picture**, a look for the photos in the Product Grid. The grid crops
+  every photo to a square, which cuts the edges off artwork. With this one you
+  see all of each picture in its own shape, and the names and prices under a
+  row still line up. On a phone, where each picture has a row to itself, it
+  takes its own height. Visual Arts Studio, Painting & Drawing, Comics, Screen
+  Printing and Author start with it on new pages, sections and grids. Every
+  other trade starts with squares. To change a grid you already have, click any
+  photo in it and choose **Whole picture** or **Default** under **Styles**. It
+  works on any Featured Image block. A plugin can set the starting look with
+  `pkit_whole_pictures`.
+
 ### Fixed
 
 - **The pre-order form offers only what's for sale.** A finished commission or

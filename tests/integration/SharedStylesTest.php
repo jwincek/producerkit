@@ -130,6 +130,9 @@ final class SharedStylesTest extends WP_UnitTestCase {
 	/**
 	 * A misspelled setting is not an error to a browser. The line is dropped,
 	 * and the block quietly loses a border.
+	 *
+	 * A picture's own shape is not a setting. It is written on each picture, so
+	 * it is looked for where it is written instead.
 	 */
 	public function test_every_setting_used_is_defined_and_the_other_way_round(): void {
 		$used = [];
@@ -137,12 +140,44 @@ final class SharedStylesTest extends WP_UnitTestCase {
 			preg_match_all( '/var\(\s*(--pkit-[a-z-]+)/', $css, $found );
 			$used = array_merge( $used, $found[1] );
 		}
-		$used    = array_unique( $used );
+
+		$written = [ '--pkit-shape' => 'modules/core/includes/product-grid.php' ];
+		foreach ( $written as $name => $file ) {
+			$this->assertContains( $name, $used );
+			$this->assertStringContainsString( "$name:", (string) file_get_contents( $this->root() . "/$file" ) );
+		}
+
+		$used    = array_diff( array_unique( $used ), array_keys( $written ) );
 		$defined = array_keys( $this->settings() );
 		sort( $used );
 		sort( $defined );
 
 		$this->assertSame( $defined, $used );
+	}
+
+	/**
+	 * Each file is named twice: where to fetch it, and where to read it from when
+	 * WordPress prints it into the page. Only one of them is used on any page, so
+	 * a slip in the other waits for a site that is set up differently.
+	 *
+	 * @dataProvider shared_files
+	 */
+	public function test_a_shared_file_is_the_same_one_fetched_or_printed( string $handle ): void {
+		$style = wp_styles()->query( $handle );
+		$path  = (string) $style->extra['path'];
+
+		$this->assertFileExists( $path );
+		$this->assertStringEndsWith( '/assets/css/' . basename( $path ), (string) $style->src );
+	}
+
+	/** @return array<string, array{string}> */
+	public static function shared_files(): array {
+		return [
+			'shared'        => [ 'pkit-shared' ],
+			'single'        => [ 'pkit-single' ],
+			'rsvp'          => [ 'pkit-rsvp' ],
+			'whole picture' => [ 'pkit-whole-picture' ],
+		];
 	}
 
 	/* ── Readable ────────────────────────────────────────────── */

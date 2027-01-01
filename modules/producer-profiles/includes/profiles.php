@@ -122,6 +122,9 @@ function get( string $slug ): ?array {
 			// Needs to see things before quoting, such as a logo to work from.
 			// It decides whether the starter request form takes files.
 			'takes_files'     => false,
+			// A picture of the work is the work, as with a print or a book
+			// cover, so new product grids don't crop it.
+			'whole_pictures'  => false,
 		]
 	);
 
@@ -163,6 +166,13 @@ function active_slugs(): array {
  */
 function active_profiles(): array {
 	return array_values( array_filter( array_map( __NAMESPACE__ . '\\get', active_slugs() ) ) );
+}
+
+/**
+ * Whether any of the site's trades says yes to one of a profile's questions.
+ */
+function any( string $question ): bool {
+	return [] !== array_filter( array_column( active_profiles(), $question ) );
 }
 
 /**

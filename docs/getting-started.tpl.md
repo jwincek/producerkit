@@ -188,6 +188,7 @@ You can also build a page yourself. Go to any page in the editor (or create a ne
 
 - **Product Grid**: Shows everything you make in a grid of photos, with a price and status under each.
   - Add the block, and it fills in from your catalog. Each photo comes from the item's **Featured image**.
+  - Photos are cropped to a square, or shown whole if yours is a trade where the picture is the work, such as painting or comics. To switch, click any photo in the grid and choose **Whole picture** or **Default** under **Styles** in the block settings. One click changes them all.
   - Unlike the Availability Board, it includes items with no current status, so past work and one-offs stay on show. An item with no price or status simply leaves that line out.
   - To show one type only, open **Filters** in the block settings.
   - To drop the price or the status from every item, click it in the grid and delete it.

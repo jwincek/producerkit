@@ -260,12 +260,14 @@ function register_shared_styles(): void {
 	wp_register_style( 'pkit-shared', plugins_url( 'assets/css/shared.css', __FILE__ ), [], VERSION );
 	wp_register_style( 'pkit-single', plugins_url( 'assets/css/single.css', __FILE__ ), [ 'pkit-shared' ], VERSION );
 	wp_register_style( 'pkit-rsvp', plugins_url( 'assets/css/rsvp.css', __FILE__ ), [ 'pkit-shared' ], VERSION );
+	wp_register_style( 'pkit-whole-picture', plugins_url( 'assets/css/whole-picture.css', __FILE__ ), [], VERSION );
 
 	// Small stylesheets with a known path are printed into the page rather than
 	// fetched, as WordPress already does for each block's own.
 	wp_style_add_data( 'pkit-shared', 'path', PLUGIN_DIR . '/assets/css/shared.css' );
 	wp_style_add_data( 'pkit-single', 'path', PLUGIN_DIR . '/assets/css/single.css' );
 	wp_style_add_data( 'pkit-rsvp', 'path', PLUGIN_DIR . '/assets/css/rsvp.css' );
+	wp_style_add_data( 'pkit-whole-picture', 'path', PLUGIN_DIR . '/assets/css/whole-picture.css' );
 
 	Styles\apply();
 }
