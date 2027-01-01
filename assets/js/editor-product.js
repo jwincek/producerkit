@@ -139,6 +139,7 @@
 		return el(
 			PluginDocumentSettingPanel,
 			{
+				className: 'pkit-panel',
 				name: 'pkit-product-details',
 				title: __( 'Product Details', 'producerkit' ),
 				initialOpen: true,
@@ -146,6 +147,8 @@
 			},
 
 			el( TextControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
 				label: __( 'Price', 'producerkit' ),
 				value: meta._pkit_price || '',
 				onChange( val ) {
@@ -165,6 +168,8 @@
 			} ),
 
 			el( SelectControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
 				label: __( 'Unit of Sale', 'producerkit' ),
 				value: isCustom ? '__custom' : currentUnit,
 				options: COMMON_UNITS,
@@ -181,6 +186,8 @@
 
 			isCustom
 				? el( TextControl, {
+						__nextHasNoMarginBottom: true,
+						__next40pxDefaultSize: true,
 						label: __( 'Custom Unit', 'producerkit' ),
 						value: currentUnit,
 						onChange( val ) {
@@ -191,6 +198,7 @@
 				: null,
 
 			el( TextareaControl, {
+				__nextHasNoMarginBottom: true,
 				label: fieldText(
 					'_pkit_production_notes',
 					'label',
@@ -288,6 +296,7 @@
 		return el(
 			PluginDocumentSettingPanel,
 			{
+				className: 'pkit-panel',
 				name: 'pkit-product-sources',
 				title: __( 'Sources', 'producerkit' ),
 				initialOpen: false,
@@ -296,10 +305,7 @@
 
 			el(
 				'p',
-				{
-					className: 'components-base-control__help',
-					style: { marginTop: 0 },
-				},
+				{ className: 'components-base-control__help' },
 				__(
 					'Link this product to grain origins or partner farms.',
 					'producerkit'
@@ -310,22 +316,13 @@
 			linkedSources.length > 0
 				? el(
 						'div',
-						{ style: { marginBottom: '12px' } },
+						null,
 						linkedSources.map( function ( source ) {
 							return el(
 								'div',
 								{
 									key: source.id,
-									style: {
-										display: 'flex',
-										justifyContent: 'space-between',
-										alignItems: 'center',
-										padding: '6px 8px',
-										background: '#f0fdf4',
-										borderRadius: '4px',
-										marginBottom: '4px',
-										fontSize: '13px',
-									},
+									className: 'pkit-panel__item',
 								},
 								el(
 									'span',
@@ -334,7 +331,7 @@
 										__( '(untitled)', 'producerkit' )
 								),
 								el( Button, {
-									isSmall: true,
+									size: 'compact',
 									isDestructive: true,
 									icon: 'no-alt',
 									label: __( 'Remove', 'producerkit' ),
@@ -350,6 +347,10 @@
 			// Add source dropdown.
 			availableSources.length > 0
 				? el( SelectControl, {
+						__nextHasNoMarginBottom: true,
+						__next40pxDefaultSize: true,
+						label: __( 'Add a source', 'producerkit' ),
+						hideLabelFromVision: true,
 						value: '',
 						options: [
 							{
@@ -375,13 +376,7 @@
 				: sourceIds.length === 0
 				? el(
 						'p',
-						{
-							style: {
-								color: '#6b7280',
-								fontStyle: 'italic',
-								fontSize: '13px',
-							},
-						},
+						{ className: 'components-base-control__help' },
 						__(
 							'No sources created yet. Add them under Sources in the sidebar.',
 							'producerkit'
@@ -422,7 +417,7 @@
 		}, [] );
 
 		const removeEditorPanel =
-			useDispatch( 'core/edit-post' ).removeEditorPanel;
+			useDispatch( 'core/editor' ).removeEditorPanel;
 
 		useEffect(
 			function () {
@@ -450,7 +445,7 @@
 			{
 				name: 'pkit-product-trade-fields',
 				title: __( 'Trade Details', 'producerkit' ),
-				className: 'pkit-product-trade-fields',
+				className: 'pkit-panel pkit-product-trade-fields',
 			},
 			taxonomies.map( function ( tax ) {
 				return el( TradeField, { key: tax.slug, taxonomy: tax } );
@@ -506,6 +501,8 @@
 			.filter( Boolean );
 
 		return el( FormTokenField, {
+			__nextHasNoMarginBottom: true,
+			__next40pxDefaultSize: true,
 			label: taxonomy.name,
 			value: values,
 			suggestions: Object.keys( byName ),
@@ -523,7 +520,6 @@
 				setAssigned( ids );
 			},
 			__experimentalExpandOnFocus: true,
-			__next40pxDefaultSize: true,
 		} );
 	}
 
@@ -668,7 +664,7 @@
 
 		return el(
 			'div',
-			{ className: 'pkit-shop-create' },
+			{ className: 'pkit-shop-create pkit-panel__stack' },
 			el( 'hr' ),
 			el(
 				'p',
@@ -679,6 +675,8 @@
 				)
 			),
 			el( ComboboxControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
 				label: __( 'Copy sizes and prices from', 'producerkit' ),
 				value: from,
 				options: withChosen( shop.options, first ),
@@ -688,13 +686,11 @@
 					'A shop product you have already set up. Leave it empty to start with one price.',
 					'producerkit'
 				),
-				__next40pxDefaultSize: true,
-				__nextHasNoMarginBottom: true,
 			} ),
 			_problem[ 0 ]
 				? el(
 						'div',
-						{ style: { marginTop: '12px' } },
+						null,
 						el(
 							Notice,
 							{ status: 'error', isDismissible: false },
@@ -706,7 +702,6 @@
 				Button,
 				{
 					variant: 'secondary',
-					style: { marginTop: '12px' },
 					onClick: create,
 					isBusy: _busy[ 0 ],
 					disabled: _busy[ 0 ] || ! post.isSaved,
@@ -795,12 +790,15 @@
 		return el(
 			PluginDocumentSettingPanel,
 			{
+				className: 'pkit-panel',
 				name: 'pkit-product-shop',
 				title: __( 'Online Shop', 'producerkit' ),
 				initialOpen: true,
 				icon: 'cart',
 			},
 			el( ComboboxControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
 				label: __( 'Sold as', 'producerkit' ),
 				value: linkedId ? String( linkedId ) : null,
 				options: withChosen(
@@ -820,13 +818,11 @@
 					'Choose a published WooCommerce product to show its price here, with a button to buy it.',
 					'producerkit'
 				),
-				__next40pxDefaultSize: true,
-				__nextHasNoMarginBottom: true,
 			} ),
 			linkedId && _created[ 0 ]
 				? el(
 						'div',
-						{ style: { margin: '12px 0' } },
+						null,
 						el(
 							Notice,
 							{ status: 'success', isDismissible: false },
@@ -896,6 +892,8 @@
 
 		const children = [
 			el( SelectControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
 				key: 'mode',
 				label: __( 'When a customer pre-orders this', 'producerkit' ),
 				value: mode,
@@ -958,6 +956,8 @@
 		if ( mode === 'deposit' ) {
 			children.push(
 				el( SelectControl, {
+					__nextHasNoMarginBottom: true,
+					__next40pxDefaultSize: true,
 					key: 'kind',
 					label: __( 'Deposit is', 'producerkit' ),
 					value: kind,
@@ -985,6 +985,8 @@
 
 			children.push(
 				el( TextControl, {
+					__nextHasNoMarginBottom: true,
+					__next40pxDefaultSize: true,
 					key: 'value',
 					label:
 						kind === 'percent'
@@ -1017,6 +1019,7 @@
 		return el(
 			PluginDocumentSettingPanel,
 			{
+				className: 'pkit-panel',
 				name: 'pkit-product-payment',
 				title: __( 'Pre-Order Payment', 'producerkit' ),
 				initialOpen: false,

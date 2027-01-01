@@ -199,6 +199,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   through the REST API or an AI agent, and the next quote sent from the requests
   screen wiped it.
 
+- **The settings beside an event, location, product or source fit.** On WordPress
+  7.2 they ran into each other, and the time an event starts went off the side.
+  A location's closing times and the buttons that remove a day went off it on
+  every version, and the days were too narrow to read. Each day now takes two
+  lines, and everything is evenly spaced.
+
+- Screen readers can tell the settings in those panels apart. A start date and an
+  end date were both read out as "Date", and only the first day in a schedule had
+  any labels.
+
 - The Stand Hours Schedule has the line around it that it was meant to have.
   Its rounded corners were cutting it off.
 

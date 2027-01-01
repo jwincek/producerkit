@@ -101,6 +101,7 @@
 		return el(
 			PluginDocumentSettingPanel,
 			{
+				className: 'pkit-panel',
 				name: 'pkit-source-details',
 				title: __( 'Source Details', 'producerkit' ),
 				initialOpen: true,
@@ -108,6 +109,8 @@
 			},
 
 			el( TextControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
 				label: fieldText(
 					'_pkit_source_name',
 					'label',
@@ -128,6 +131,8 @@
 			} ),
 
 			el( TextControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
 				label: fieldText(
 					'_pkit_source_location',
 					'label',
@@ -165,6 +170,7 @@
 		return el(
 			PluginDocumentSettingPanel,
 			{
+				className: 'pkit-panel',
 				name: 'pkit-source-provenance',
 				title: __( 'Provenance', 'producerkit' ),
 				initialOpen: false,
@@ -172,6 +178,7 @@
 			},
 
 			el( TextareaControl, {
+				__nextHasNoMarginBottom: true,
 				label: fieldText(
 					'_pkit_source_history',
 					'label',
@@ -193,6 +200,7 @@
 			} ),
 
 			el( TextareaControl, {
+				__nextHasNoMarginBottom: true,
 				label: fieldText(
 					'_pkit_source_processing_notes',
 					'label',

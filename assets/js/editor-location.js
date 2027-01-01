@@ -48,6 +48,7 @@
 		return el(
 			PluginDocumentSettingPanel,
 			{
+				className: 'pkit-panel',
 				name: 'pkit-location-details',
 				title: __( 'Location Details', 'producerkit' ),
 				initialOpen: true,
@@ -55,6 +56,8 @@
 			},
 
 			el( SelectControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
 				label: __( 'Location Type', 'producerkit' ),
 				value: meta._pkit_location_type || 'stand',
 				options: [
@@ -80,6 +83,8 @@
 			} ),
 
 			el( TextControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
 				label: __( 'Address', 'producerkit' ),
 				value: meta._pkit_address || '',
 				onChange( val ) {
@@ -96,6 +101,8 @@
 			} ),
 
 			el( TextControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
 				label: __( 'Hours', 'producerkit' ),
 				value: meta._pkit_hours || '',
 				onChange( val ) {
@@ -112,6 +119,8 @@
 			} ),
 
 			el( TextControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
 				label: __( 'Venmo Handle', 'producerkit' ),
 				value: meta._pkit_venmo_handle || '',
 				onChange( val ) {
@@ -126,8 +135,10 @@
 
 			el(
 				'div',
-				{ style: { display: 'flex', gap: '8px' } },
+				{ className: 'pkit-panel__row' },
 				el( TextControl, {
+					__nextHasNoMarginBottom: true,
+					__next40pxDefaultSize: true,
 					label: __( 'Latitude', 'producerkit' ),
 					type: 'number',
 					step: 'any',
@@ -135,9 +146,10 @@
 					onChange( val ) {
 						updateMeta( '_pkit_lat', parseFloat( val ) || 0 );
 					},
-					style: { flex: 1 },
 				} ),
 				el( TextControl, {
+					__nextHasNoMarginBottom: true,
+					__next40pxDefaultSize: true,
 					label: __( 'Longitude', 'producerkit' ),
 					type: 'number',
 					step: 'any',
@@ -145,11 +157,11 @@
 					onChange( val ) {
 						updateMeta( '_pkit_lng', parseFloat( val ) || 0 );
 					},
-					style: { flex: 1 },
 				} )
 			),
 
 			el( ToggleControl, {
+				__nextHasNoMarginBottom: true,
 				label: __( 'Currently Open', 'producerkit' ),
 				checked: !! meta._pkit_is_open,
 				onChange( val ) {
@@ -163,6 +175,8 @@
 
 			meta._pkit_status_message !== undefined
 				? el( TextControl, {
+						__nextHasNoMarginBottom: true,
+						__next40pxDefaultSize: true,
 						label: __( 'Status Message', 'producerkit' ),
 						value: meta._pkit_status_message || '',
 						onChange( val ) {
@@ -279,6 +293,7 @@
 		return el(
 			PluginDocumentSettingPanel,
 			{
+				className: 'pkit-panel',
 				name: 'pkit-stand-schedule',
 				title: __( 'Schedule & Season', 'producerkit' ),
 				initialOpen: false,
@@ -287,50 +302,43 @@
 
 			// Season dates.
 			el(
-				'p',
-				{ style: { fontWeight: 600, marginBottom: '4px' } },
-				__( 'Season Dates', 'producerkit' )
-			),
-			el(
-				'p',
-				{
-					className: 'components-base-control__help',
-					style: { marginTop: 0, marginBottom: '8px' },
-				},
-				__( 'Leave blank if open year-round.', 'producerkit' )
-			),
-
-			el(
-				'div',
-				{
-					style: {
-						display: 'flex',
-						gap: '8px',
-						marginBottom: '16px',
-					},
-				},
-				el( TextControl, {
-					label: __( 'Start', 'producerkit' ),
-					type: 'date',
-					value: seasonStart,
-					onChange( val ) {
-						updateMeta( '_pkit_season_start', val );
-					},
-					style: { flex: 1 },
-				} ),
-				el( TextControl, {
-					label: __( 'End', 'producerkit' ),
-					type: 'date',
-					value: seasonEnd,
-					onChange( val ) {
-						updateMeta( '_pkit_season_end', val );
-					},
-					style: { flex: 1 },
-				} )
+				'fieldset',
+				{ className: 'pkit-panel__group' },
+				el( 'legend', null, __( 'Season Dates', 'producerkit' ) ),
+				el(
+					'p',
+					{ className: 'components-base-control__help' },
+					__( 'Leave blank if open year-round.', 'producerkit' )
+				),
+				el(
+					'div',
+					{ className: 'pkit-panel__row' },
+					el( TextControl, {
+						__nextHasNoMarginBottom: true,
+						__next40pxDefaultSize: true,
+						label: __( 'Start', 'producerkit' ),
+						type: 'date',
+						value: seasonStart,
+						onChange( val ) {
+							updateMeta( '_pkit_season_start', val );
+						},
+					} ),
+					el( TextControl, {
+						__nextHasNoMarginBottom: true,
+						__next40pxDefaultSize: true,
+						label: __( 'End', 'producerkit' ),
+						type: 'date',
+						value: seasonEnd,
+						onChange( val ) {
+							updateMeta( '_pkit_season_end', val );
+						},
+					} )
+				)
 			),
 
 			// Auto-toggle.
 			el( ToggleControl, {
+				__nextHasNoMarginBottom: true,
 				label: __( 'Auto-toggle from schedule', 'producerkit' ),
 				checked: !! meta._pkit_auto_toggle,
 				onChange( val ) {
@@ -344,170 +352,144 @@
 
 			// Weekly schedule entries.
 			el(
-				'p',
-				{
-					style: {
-						fontWeight: 600,
-						marginBottom: '4px',
-						marginTop: '12px',
-					},
-				},
-				__( 'Weekly Schedule', 'producerkit' )
-			),
+				'fieldset',
+				{ className: 'pkit-panel__group' },
+				el( 'legend', null, __( 'Weekly Schedule', 'producerkit' ) ),
 
-			schedule.length === 0
-				? el(
-						'p',
-						{
-							style: {
-								color: '#6b7280',
-								fontStyle: 'italic',
-								fontSize: '13px',
+				schedule.length === 0
+					? el(
+							'p',
+							{ className: 'components-base-control__help' },
+							__(
+								'No schedule set. Add a day below.',
+								'producerkit'
+							)
+					  )
+					: null,
+
+				schedule.map( function ( entry, i ) {
+					// Two lines: a day, two times and a button do not fit on one.
+					return el(
+						'div',
+						{ key: i, className: 'pkit-panel__card' },
+						el(
+							'div',
+							{ className: 'pkit-panel__row' },
+							el( SelectControl, {
+								__nextHasNoMarginBottom: true,
+								__next40pxDefaultSize: true,
+								label: __( 'Day', 'producerkit' ),
+								hideLabelFromVision: true,
+								value: entry.day,
+								options: DAY_LABELS.map( function ( label, d ) {
+									return { label, value: d };
+								} ),
+								onChange( val ) {
+									updateDay( i, 'day', val );
+								},
+							} ),
+							el( Button, {
+								isDestructive: true,
+								size: 'compact',
+								icon: 'no-alt',
+								label: __( 'Remove', 'producerkit' ),
+								onClick() {
+									removeDay( i );
+								},
+							} )
+						),
+						el(
+							'div',
+							{ className: 'pkit-panel__row' },
+							el( TextControl, {
+								__nextHasNoMarginBottom: true,
+								__next40pxDefaultSize: true,
+								label: __( 'Open', 'producerkit' ),
+								type: 'time',
+								value: entry.open || '09:00',
+								onChange( val ) {
+									updateDay( i, 'open', val );
+								},
+							} ),
+							el( TextControl, {
+								__nextHasNoMarginBottom: true,
+								__next40pxDefaultSize: true,
+								label: __( 'Close', 'producerkit' ),
+								type: 'time',
+								value: entry.close || '16:00',
+								onChange( val ) {
+									updateDay( i, 'close', val );
+								},
+							} )
+						)
+					);
+				} ),
+
+				schedule.length < 7
+					? el(
+							Button,
+							{
+								variant: 'secondary',
+								size: 'compact',
+								icon: 'plus-alt2',
+								onClick: addDay,
 							},
-						},
-						__( 'No schedule set. Add a day below.', 'producerkit' )
-				  )
-				: null,
-
-			schedule.map( function ( entry, i ) {
-				return el(
-					'div',
-					{
-						key: i,
-						style: {
-							display: 'flex',
-							gap: '6px',
-							alignItems: 'flex-end',
-							marginBottom: '8px',
-							padding: '8px',
-							background: '#f9fafb',
-							borderRadius: '4px',
-						},
-					},
-					el( SelectControl, {
-						label: i === 0 ? __( 'Day', 'producerkit' ) : '',
-						value: entry.day,
-						options: DAY_LABELS.map( function ( label, d ) {
-							return { label, value: d };
-						} ),
-						onChange( val ) {
-							updateDay( i, 'day', val );
-						},
-						style: { flex: 2 },
-						__nextHasNoMarginBottom: true,
-					} ),
-					el( TextControl, {
-						label: i === 0 ? __( 'Open', 'producerkit' ) : '',
-						type: 'time',
-						value: entry.open || '09:00',
-						onChange( val ) {
-							updateDay( i, 'open', val );
-						},
-						style: { flex: 1 },
-					} ),
-					el( TextControl, {
-						label: i === 0 ? __( 'Close', 'producerkit' ) : '',
-						type: 'time',
-						value: entry.close || '16:00',
-						onChange( val ) {
-							updateDay( i, 'close', val );
-						},
-						style: { flex: 1 },
-					} ),
-					el( Button, {
-						isDestructive: true,
-						isSmall: true,
-						icon: 'no-alt',
-						label: __( 'Remove', 'producerkit' ),
-						onClick() {
-							removeDay( i );
-						},
-						style: { marginBottom: '8px' },
-					} )
-				);
-			} ),
-
-			schedule.length < 7
-				? el(
-						Button,
-						{
-							variant: 'secondary',
-							isSmall: true,
-							icon: 'plus-alt2',
-							onClick: addDay,
-							style: { marginTop: '4px' },
-						},
-						__( 'Add Day', 'producerkit' )
-				  )
-				: null,
+							__( 'Add Day', 'producerkit' )
+					  )
+					: null
+			),
 
 			// Pickup blackout dates (holidays, closures).
 			el(
-				'p',
-				{
-					style: {
-						fontWeight: 600,
-						marginBottom: '4px',
-						marginTop: '16px',
-					},
-				},
-				__( 'Closed Dates', 'producerkit' )
-			),
-			el(
-				'p',
-				{
-					className: 'components-base-control__help',
-					style: { marginTop: 0, marginBottom: '8px' },
-				},
-				__(
-					'Specific dates with no pickups — holidays, closures. Pre-orders for these dates are refused.',
-					'producerkit'
-				)
-			),
+				'fieldset',
+				{ className: 'pkit-panel__group' },
+				el( 'legend', null, __( 'Closed Dates', 'producerkit' ) ),
+				el(
+					'p',
+					{ className: 'components-base-control__help' },
+					__(
+						'Specific dates with no pickups — holidays, closures. Pre-orders for these dates are refused.',
+						'producerkit'
+					)
+				),
 
-			blackouts.map( function ( date, i ) {
-				return el(
-					'div',
+				blackouts.map( function ( date, i ) {
+					return el(
+						'div',
+						{ key: 'b' + i, className: 'pkit-panel__row' },
+						el( TextControl, {
+							__nextHasNoMarginBottom: true,
+							__next40pxDefaultSize: true,
+							label: __( 'Closed date', 'producerkit' ),
+							hideLabelFromVision: true,
+							type: 'date',
+							value: date,
+							onChange( val ) {
+								updateBlackout( i, val );
+							},
+						} ),
+						el( Button, {
+							isDestructive: true,
+							size: 'compact',
+							icon: 'no-alt',
+							label: __( 'Remove', 'producerkit' ),
+							onClick() {
+								removeBlackout( i );
+							},
+						} )
+					);
+				} ),
+
+				el(
+					Button,
 					{
-						key: 'b' + i,
-						style: {
-							display: 'flex',
-							gap: '6px',
-							alignItems: 'center',
-							marginBottom: '6px',
-						},
+						variant: 'secondary',
+						size: 'compact',
+						icon: 'plus-alt2',
+						onClick: addBlackout,
 					},
-					el( TextControl, {
-						type: 'date',
-						value: date,
-						onChange( val ) {
-							updateBlackout( i, val );
-						},
-						style: { flex: 1 },
-						__nextHasNoMarginBottom: true,
-					} ),
-					el( Button, {
-						isDestructive: true,
-						isSmall: true,
-						icon: 'no-alt',
-						label: __( 'Remove', 'producerkit' ),
-						onClick() {
-							removeBlackout( i );
-						},
-					} )
-				);
-			} ),
-
-			el(
-				Button,
-				{
-					variant: 'secondary',
-					isSmall: true,
-					icon: 'plus-alt2',
-					onClick: addBlackout,
-					style: { marginTop: '4px' },
-				},
-				__( 'Add Closed Date', 'producerkit' )
+					__( 'Add Closed Date', 'producerkit' )
+				)
 			)
 		);
 
@@ -725,6 +707,7 @@
 		return el(
 			PluginDocumentSettingPanel,
 			{
+				className: 'pkit-panel',
 				name: 'pkit-payment-options',
 				title: __( 'Payment Options', 'producerkit' ),
 				initialOpen: false,
@@ -733,10 +716,7 @@
 
 			el(
 				'p',
-				{
-					className: 'components-base-control__help',
-					style: { marginTop: 0 },
-				},
+				{ className: 'components-base-control__help' },
 				__(
 					'Links (Venmo, Cash App, PayPal, custom) and accepted-payment badges (cash, SNAP/EBT, …) shown on the front end. The legacy Venmo Handle field still works if this list is empty.',
 					'producerkit'
@@ -746,13 +726,7 @@
 			methods.length === 0
 				? el(
 						'p',
-						{
-							style: {
-								color: '#6b7280',
-								fontStyle: 'italic',
-								fontSize: '13px',
-							},
-						},
+						{ className: 'components-base-control__help' },
 						__(
 							'No payment options set. Add one below.',
 							'producerkit'
@@ -769,8 +743,10 @@
 			methods.length === 0 && donors.length > 0
 				? el(
 						'div',
-						{ style: { marginBottom: '12px' } },
+						null,
 						el( SelectControl, {
+							__nextHasNoMarginBottom: true,
+							__next40pxDefaultSize: true,
 							label: __(
 								'Copy from another location',
 								'producerkit'
@@ -809,25 +785,13 @@
 				const kind = paymentKind( entry.type );
 				return el(
 					'div',
-					{
-						key: i,
-						style: {
-							marginBottom: '8px',
-							padding: '8px',
-							background: '#f9fafb',
-							borderRadius: '4px',
-						},
-					},
+					{ key: i, className: 'pkit-panel__card' },
 					el(
 						'div',
-						{
-							style: {
-								display: 'flex',
-								gap: '6px',
-								alignItems: 'flex-end',
-							},
-						},
+						{ className: 'pkit-panel__row' },
 						el( SelectControl, {
+							__nextHasNoMarginBottom: true,
+							__next40pxDefaultSize: true,
 							label: __( 'Method', 'producerkit' ),
 							value: entry.type,
 							options: PAYMENT_TYPES.map( function ( t ) {
@@ -836,22 +800,21 @@
 							onChange( val ) {
 								updateMethod( i, 'type', val );
 							},
-							style: { flex: 2 },
-							__nextHasNoMarginBottom: true,
 						} ),
 						el( Button, {
 							isDestructive: true,
-							isSmall: true,
+							size: 'compact',
 							icon: 'no-alt',
 							label: __( 'Remove', 'producerkit' ),
 							onClick() {
 								removeMethod( i );
 							},
-							style: { marginBottom: '2px' },
 						} )
 					),
 					kind === 'handle'
 						? el( TextControl, {
+								__nextHasNoMarginBottom: true,
+								__next40pxDefaultSize: true,
 								label: __( 'Handle', 'producerkit' ),
 								value: entry.value || '',
 								onChange( val ) {
@@ -870,6 +833,8 @@
 						: null,
 					kind === 'url'
 						? el( TextControl, {
+								__nextHasNoMarginBottom: true,
+								__next40pxDefaultSize: true,
 								label: __( 'URL', 'producerkit' ),
 								type: 'url',
 								value: entry.value || '',
@@ -883,6 +848,8 @@
 						  } )
 						: null,
 					el( TextControl, {
+						__nextHasNoMarginBottom: true,
+						__next40pxDefaultSize: true,
 						label: __( 'Display label (optional)', 'producerkit' ),
 						value: entry.label || '',
 						onChange( val ) {
@@ -897,10 +864,9 @@
 				Button,
 				{
 					variant: 'secondary',
-					isSmall: true,
+					size: 'compact',
 					icon: 'plus-alt2',
 					onClick: addMethod,
-					style: { marginTop: '4px' },
 				},
 				__( 'Add Payment Option', 'producerkit' )
 			)
