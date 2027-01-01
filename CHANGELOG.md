@@ -23,8 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Tested with WooCommerce 11.4. Every change is now checked against the real
-  WooCommerce, versions 8.2 and 11.4, and on WordPress 6.9 and 7.2.
+- Tested with WooCommerce 11.4 and PHP 8.6. Every change is now checked
+  against the real WooCommerce, versions 8.2 and 11.4, on WordPress 6.9 and
+  7.2, and on PHP 8.1 and 8.6.
 
 ## [2.12.0] - 2027-01-01
 

@@ -48,7 +48,7 @@ jobs:
             php: '8.1'
           - also: ' (newest WordPress)'
             wp: '7.2'
-            php: '8.4'
+            php: '8.6'
 
     services:
       mysql:
@@ -111,7 +111,7 @@ jobs:
           - which: newest
             wp: '7.2'
             wc: '11.4.2'
-            php: '8.4'
+            php: '8.6'
 
     services:
       mysql:
