@@ -1,0 +1,110 @@
+/*
+ * The settings panels beside the editor, for products, events, locations and
+ * sources.
+ *
+ * WordPress 7.2 stopped putting space under each control and leaves it to
+ * whatever holds them, so the space is ours to give. Every control in these
+ * panels asks for no margin of its own, which makes 6.9 look the same.
+ *
+ * Nothing here reaches the site or the content being edited.
+ */
+
+.pkit-panel > p,
+.pkit-panel__stack > *,
+.pkit-panel__group > *,
+.pkit-panel__card > * {
+	margin-top: 0;
+	margin-bottom: 0;
+}
+
+.pkit-panel > .components-panel__body-title ~ * + *,
+.pkit-panel__stack > * + * {
+	margin-top: 16px;
+}
+
+.pkit-panel__group > * + *,
+.pkit-panel__card > * + * {
+	margin-top: 8px;
+}
+
+/* What a panel or a group is for, in the same voice as a control's own help. */
+.pkit-panel > .components-base-control__help,
+.pkit-panel__group > .components-base-control__help {
+	font-size: 12px;
+	opacity: 0.75;
+}
+
+/*
+ * A few controls that belong together, under one heading. A fieldset grows to
+ * fit what is in it, past the edge of the sidebar, unless it is told not to.
+ */
+.pkit-panel__group {
+	min-width: 0;
+	padding: 0;
+	border: 0;
+}
+
+.pkit-panel__group > legend {
+	padding: 0;
+	font-weight: 600;
+}
+
+/*
+ * Controls side by side. A date and a time refuse to shrink below their own
+ * width unless they are told they may, and go to a second line when there is
+ * not enough room for both to be read.
+ */
+.pkit-panel__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 8px;
+}
+
+.pkit-panel__row > .components-base-control {
+	flex: 1 1 100px;
+	min-width: 0;
+}
+
+/* A time is as wide as half a card, once the padding is out of its way. */
+.pkit-panel__row .components-text-control__input[type="date"],
+.pkit-panel__row .components-text-control__input[type="time"] {
+	padding-inline: 8px 6px;
+}
+
+/* 32px, centered on the 40px control beside it. */
+.pkit-panel__row > .components-button {
+	flex: none;
+	margin-bottom: 4px;
+}
+
+/* One entry in a list the owner adds to: a day, a payment option, a product. */
+.pkit-panel__card,
+.pkit-panel__item {
+	padding: 8px;
+	border-radius: 2px;
+	background: color-mix(in srgb, currentcolor 5%, transparent);
+}
+
+.pkit-panel__item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding-block: 4px;
+}
+
+.pkit-panel__item > span {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.pkit-panel__item + .pkit-panel__item {
+	margin-top: 4px;
+}
+
+.pkit-panel__dates {
+	margin-block: 4px;
+	padding-left: 18px;
+	list-style: disc;
+}

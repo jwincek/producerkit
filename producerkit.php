@@ -512,6 +512,13 @@ add_action(
 			// the domain registry resolves this to WP_LANG_DIR/plugins, which
 			// is where WordPress.org delivers them.
 			wp_set_script_translations( $handle, 'producerkit' );
+
+			wp_enqueue_style(
+				'pkit-editor-panels',
+				plugins_url( 'assets/css/editor-panels.css', __FILE__ ),
+				[ 'wp-components' ],
+				(string) filemtime( PLUGIN_DIR . '/assets/css/editor-panels.css' ),
+			);
 		}
 	}
 );

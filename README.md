@@ -34,6 +34,8 @@ producerkit/
 ├── assets/css/
 │   ├── shared.css                     # Every color, corner, line and space the blocks use
 │   ├── single.css                     # Details on product, source, location, event pages
+│   ├── rsvp.css                       # The RSVP form, on a card or an event's own page
+│   ├── editor-panels.css              # Spacing of the settings panels beside the editor
 │   └── styles/                        # One file per style: settings from shared.css, no rules
 ├── assets/js/
 │   ├── store.js                       # Shared Interactivity store (one namespace)
@@ -42,6 +44,7 @@ producerkit/
 │   ├── editor-location.js             # Location CPT sidebar panels
 │   ├── editor-product.js              # Product CPT sidebar panels
 │   ├── editor-product-grid.js         # Product Grid: a Query Loop variation
+│   ├── editor-source.js               # Source CPT sidebar panels
 │   └── editor-event.js                # Event CPT sidebar panels
 ├── modules/
 │   ├── core/                          # Always loaded
@@ -297,7 +300,7 @@ Email notifications to the site admin for key farm events. All notifications are
 
 ### Sidebar Panels
 
-Each CPT has custom sidebar panels using `PluginDocumentSettingPanel` with `useEntityProp`:
+Each CPT has custom sidebar panels using `PluginDocumentSettingPanel` with `useEntityProp`. Give a new panel `className: 'pkit-panel'` and every control in it `__nextHasNoMarginBottom` (and `__next40pxDefaultSize`, where it has one): `assets/css/editor-panels.css` does the spacing, because WordPress 7.2 no longer does. `pkit-panel__row` puts controls side by side without running off the edge, and `pkit-panel__group` is a `fieldset` for controls that share a heading.
 
 **Location** — Location Details (type, address, hours, Venmo, coordinates, open toggle, status message) + Schedule & Season (date pickers, auto-toggle, visual weekly schedule builder)
 

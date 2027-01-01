@@ -145,6 +145,7 @@
 		return el(
 			PluginDocumentSettingPanel,
 			{
+				className: 'pkit-panel',
 				name: 'pkit-event-details',
 				title: __( 'Event Details', 'producerkit' ),
 				initialOpen: true,
@@ -157,7 +158,6 @@
 						{
 							status: 'warning',
 							isDismissible: false,
-							style: { marginBottom: '12px' },
 						},
 						__(
 							'Set a start date before publishing.',
@@ -168,92 +168,87 @@
 
 			// Start date/time.
 			el(
-				'p',
-				{ style: { fontWeight: 600, marginBottom: '4px' } },
-				__( 'Start', 'producerkit' )
-			),
-			el(
-				'div',
-				{
-					style: {
-						display: 'flex',
-						gap: '8px',
-						marginBottom: '12px',
-					},
-				},
-				el( TextControl, {
-					label: __( 'Date', 'producerkit' ),
-					type: 'date',
-					value: start.date,
-					onChange( val ) {
-						updateMeta(
-							'_pkit_start_datetime',
-							joinDatetime( val, start.time, '00:00' )
-						);
-					},
-					style: { flex: 1 },
-				} ),
-				el( TextControl, {
-					label: __( 'Time', 'producerkit' ),
-					type: 'time',
-					value: start.time,
-					onChange( val ) {
-						updateMeta(
-							'_pkit_start_datetime',
-							joinDatetime( start.date, val, '00:00' )
-						);
-					},
-					style: { flex: 1 },
-				} )
+				'fieldset',
+				{ className: 'pkit-panel__group' },
+				el( 'legend', null, __( 'Start', 'producerkit' ) ),
+				el(
+					'div',
+					{ className: 'pkit-panel__row' },
+					el( TextControl, {
+						__nextHasNoMarginBottom: true,
+						__next40pxDefaultSize: true,
+						label: __( 'Date', 'producerkit' ),
+						type: 'date',
+						value: start.date,
+						onChange( val ) {
+							updateMeta(
+								'_pkit_start_datetime',
+								joinDatetime( val, start.time, '00:00' )
+							);
+						},
+					} ),
+					el( TextControl, {
+						__nextHasNoMarginBottom: true,
+						__next40pxDefaultSize: true,
+						label: __( 'Time', 'producerkit' ),
+						type: 'time',
+						value: start.time,
+						onChange( val ) {
+							updateMeta(
+								'_pkit_start_datetime',
+								joinDatetime( start.date, val, '00:00' )
+							);
+						},
+					} )
+				)
 			),
 
 			// End date/time.
 			el(
-				'p',
-				{ style: { fontWeight: 600, marginBottom: '4px' } },
-				__( 'End', 'producerkit' )
-			),
-			el(
-				'div',
-				{
-					style: {
-						display: 'flex',
-						gap: '8px',
-						marginBottom: '12px',
-					},
-				},
-				el( TextControl, {
-					label: __( 'Date', 'producerkit' ),
-					type: 'date',
-					value: end.date || start.date, // Default to same day.
-					onChange( val ) {
-						updateMeta(
-							'_pkit_end_datetime',
-							joinDatetime( val, end.time, '23:59' )
-						);
-					},
-					style: { flex: 1 },
-				} ),
-				el( TextControl, {
-					label: __( 'Time', 'producerkit' ),
-					type: 'time',
-					value: end.time,
-					onChange( val ) {
-						updateMeta(
-							'_pkit_end_datetime',
-							joinDatetime( end.date || start.date, val, '23:59' )
-						);
-					},
-					style: { flex: 1 },
-				} )
-			),
-
-			el(
-				'p',
-				{ className: 'components-base-control__help' },
-				__(
-					'For a show that runs for days or weeks, choose its closing day. It stays under Upcoming until then.',
-					'producerkit'
+				'fieldset',
+				{ className: 'pkit-panel__group' },
+				el( 'legend', null, __( 'End', 'producerkit' ) ),
+				el(
+					'div',
+					{ className: 'pkit-panel__row' },
+					el( TextControl, {
+						__nextHasNoMarginBottom: true,
+						__next40pxDefaultSize: true,
+						label: __( 'Date', 'producerkit' ),
+						type: 'date',
+						value: end.date || start.date, // Default to same day.
+						onChange( val ) {
+							updateMeta(
+								'_pkit_end_datetime',
+								joinDatetime( val, end.time, '23:59' )
+							);
+						},
+					} ),
+					el( TextControl, {
+						__nextHasNoMarginBottom: true,
+						__next40pxDefaultSize: true,
+						label: __( 'Time', 'producerkit' ),
+						type: 'time',
+						value: end.time,
+						onChange( val ) {
+							updateMeta(
+								'_pkit_end_datetime',
+								joinDatetime(
+									end.date || start.date,
+									val,
+									'23:59'
+								)
+							);
+						},
+					} )
+				),
+				el(
+					'p',
+					{ className: 'components-base-control__help' },
+					__(
+						'For a show that runs for days or weeks, choose its closing day. It stays under Upcoming until then.',
+						'producerkit'
+					)
 				)
 			),
 
@@ -263,7 +258,6 @@
 						{
 							status: 'warning',
 							isDismissible: false,
-							style: { marginBottom: '12px' },
 						},
 						__(
 							'The end is not after the start, so it will not be shown. Set it later, or clear its date.',
@@ -274,6 +268,8 @@
 
 			// Location.
 			el( SelectControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
 				label: __( 'Location', 'producerkit' ),
 				value: meta._pkit_event_location_id || 0,
 				options: locationOptions,
@@ -288,6 +284,8 @@
 
 			// Donation link.
 			el( TextControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
 				label: __( 'Donation / Payment Link', 'producerkit' ),
 				value: meta._pkit_donation_link || '',
 				onChange( val ) {
@@ -333,6 +331,7 @@
 		return el(
 			PluginDocumentSettingPanel,
 			{
+				className: 'pkit-panel',
 				name: 'pkit-event-rsvp',
 				title: __( 'RSVP Settings', 'producerkit' ),
 				initialOpen: false,
@@ -340,6 +339,7 @@
 			},
 
 			el( ToggleControl, {
+				__nextHasNoMarginBottom: true,
 				label: __( 'Enable RSVPs', 'producerkit' ),
 				checked: rsvpEnabled,
 				onChange( val ) {
@@ -356,6 +356,8 @@
 						wp.element.Fragment,
 						null,
 						el( RangeControl, {
+							__nextHasNoMarginBottom: true,
+							__next40pxDefaultSize: true,
 							label: __( 'RSVP Cap', 'producerkit' ),
 							value: meta._pkit_rsvp_cap || 0,
 							onChange( val ) {
@@ -370,6 +372,8 @@
 						} ),
 
 						el( TextControl, {
+							__nextHasNoMarginBottom: true,
+							__next40pxDefaultSize: true,
 							label: __( 'Button Label', 'producerkit' ),
 							value: meta._pkit_rsvp_label || '',
 							onChange( val ) {
@@ -383,6 +387,7 @@
 						} ),
 
 						el( ToggleControl, {
+							__nextHasNoMarginBottom: true,
 							label: __( 'Require an Email', 'producerkit' ),
 							checked: !! meta._pkit_rsvp_email_required,
 							onChange( val ) {
@@ -395,6 +400,7 @@
 						} ),
 
 						el( ToggleControl, {
+							__nextHasNoMarginBottom: true,
 							label: __( 'Manually Close RSVPs', 'producerkit' ),
 							checked: !! meta._pkit_rsvp_closed,
 							onChange( val ) {
@@ -438,6 +444,7 @@
 		return el(
 			PluginDocumentSettingPanel,
 			{
+				className: 'pkit-panel',
 				name: 'pkit-event-info',
 				title: __( 'Event Info', 'producerkit' ),
 				initialOpen: false,
@@ -445,6 +452,8 @@
 			},
 
 			el( TextControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
 				label: __( 'Cost / Donation Note', 'producerkit' ),
 				value: meta._pkit_cost_note || '',
 				onChange( val ) {
@@ -458,6 +467,8 @@
 			} ),
 
 			el( TextControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
 				label: __( 'What to Bring', 'producerkit' ),
 				value: meta._pkit_what_to_bring || '',
 				onChange( val ) {
@@ -474,6 +485,7 @@
 			} ),
 
 			el( ToggleControl, {
+				__nextHasNoMarginBottom: true,
 				label: __( 'Event Cancelled', 'producerkit' ),
 				checked: !! meta._pkit_cancelled,
 				onChange( val ) {
@@ -576,6 +588,7 @@
 		return el(
 			PluginDocumentSettingPanel,
 			{
+				className: 'pkit-panel',
 				name: 'pkit-event-featured-products',
 				title: __( 'Featured Products', 'producerkit' ),
 				initialOpen: false,
@@ -584,10 +597,7 @@
 
 			el(
 				'p',
-				{
-					className: 'components-base-control__help',
-					style: { marginTop: 0 },
-				},
+				{ className: 'components-base-control__help' },
 				__(
 					'What you are bringing to this one. Shown on the event in the API, so a booth listing can name the three things worth the trip.',
 					'producerkit'
@@ -597,22 +607,13 @@
 			featuredProducts.length > 0
 				? el(
 						'div',
-						{ style: { marginBottom: '12px' } },
+						null,
 						featuredProducts.map( function ( product ) {
 							return el(
 								'div',
 								{
 									key: product.id,
-									style: {
-										display: 'flex',
-										justifyContent: 'space-between',
-										alignItems: 'center',
-										padding: '6px 8px',
-										background: '#f0fdf4',
-										borderRadius: '4px',
-										marginBottom: '4px',
-										fontSize: '13px',
-									},
+									className: 'pkit-panel__item',
 								},
 								el(
 									'span',
@@ -621,7 +622,7 @@
 										__( '(untitled)', 'producerkit' )
 								),
 								el( Button, {
-									isSmall: true,
+									size: 'compact',
 									isDestructive: true,
 									icon: 'no-alt',
 									label: __( 'Remove', 'producerkit' ),
@@ -642,6 +643,10 @@
 
 			available.length > 0
 				? el( SelectControl, {
+						__nextHasNoMarginBottom: true,
+						__next40pxDefaultSize: true,
+						label: __( 'Add a product', 'producerkit' ),
+						hideLabelFromVision: true,
 						value: '',
 						options: [
 							{
@@ -826,6 +831,8 @@
 
 		const children = [
 			el( SelectControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
 				key: 'pattern',
 				label: __( 'Repeats', 'producerkit' ),
 				value: pattern,
@@ -893,6 +900,8 @@
 		if ( advanced || pattern === 'custom' ) {
 			children.push(
 				el( TextControl, {
+					__nextHasNoMarginBottom: true,
+					__next40pxDefaultSize: true,
 					key: 'raw',
 					label: __( 'Recurrence rule', 'producerkit' ),
 					value: rule,
@@ -929,14 +938,11 @@
 			children.push(
 				el(
 					'div',
-					{
-						key: 'dates',
-						style: { marginTop: '8px', fontSize: '12px' },
-					},
+					{ key: 'dates' },
 					el( 'strong', null, __( 'Next dates', 'producerkit' ) ),
 					el(
 						'ul',
-						{ style: { margin: '4px 0 0', paddingLeft: '18px' } },
+						{ className: 'pkit-panel__dates' },
 						preview.dates.map( function ( d ) {
 							return el( 'li', { key: d.iso }, d.label );
 						} )
@@ -944,7 +950,7 @@
 					preview.more
 						? el(
 								'p',
-								{ style: { opacity: 0.7, margin: '4px 0 0' } },
+								{ className: 'components-base-control__help' },
 								__(
 									'…and more. Dates are created about a year ahead and topped up daily.',
 									'producerkit'
@@ -964,6 +970,7 @@
 		return el(
 			PluginDocumentSettingPanel,
 			{
+				className: 'pkit-panel',
 				name: 'pkit-event-recurrence',
 				title: __( 'Recurrence', 'producerkit' ),
 				initialOpen: false,
@@ -1012,6 +1019,8 @@
 
 		const children = [
 			el( TextControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
 				key: 'also',
 				label: fieldText(
 					'_pkit_also_appearing',
@@ -1043,6 +1052,8 @@
 			} ),
 
 			el( TextControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
 				key: 'doors',
 				label: fieldText(
 					'_pkit_doors_datetime',
@@ -1084,6 +1095,8 @@
 
 		children.push(
 			el( TextControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
 				key: 'age',
 				label: fieldText(
 					'_pkit_age_restriction',
@@ -1106,6 +1119,8 @@
 			} ),
 
 			el( TextControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
 				key: 'tickets',
 				label: fieldText(
 					'_pkit_ticket_url',
@@ -1138,6 +1153,7 @@
 		return el(
 			PluginDocumentSettingPanel,
 			{
+				className: 'pkit-panel',
 				name: 'pkit-event-who-and-when',
 				title: __( 'Who and When', 'producerkit' ),
 				initialOpen: false,
