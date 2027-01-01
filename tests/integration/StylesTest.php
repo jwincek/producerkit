@@ -97,8 +97,80 @@ final class StylesTest extends WP_UnitTestCase {
 			$this->assertSame( [], array_diff_key( $changed, $standard ), "{$style} sets something no block reads." );
 			$this->assertSame( [], array_intersect_assoc( $changed, $standard ), "{$style} repeats the standard look." );
 			$this->assertSame( [], preg_grep( '/(line|background|text|mark|halo|hover)$/', array_keys( $changed ) ), "{$style} sets a color." );
+			unset( $changed['--pkit-badge-ink'] ); // The test below has this one.
 			$this->assertDoesNotMatchRegularExpression( '/#[0-9a-f]{3}|\brgb|\bhsl|color|gradient/i', implode( ' ', $changed ), $style );
 		}
+	}
+
+	/**
+	 * A badge's text color is chosen for its own background. Take one away and
+	 * leave the other, and "Sold out" is dark red on a dark page.
+	 */
+	public function test_a_style_changes_all_of_a_badge_or_none_of_it(): void {
+		$plain = [
+			'--pkit-badge-fill' => 'none',
+			'--pkit-badge-ink'  => 'currentcolor',
+			'--pkit-badge-dot'  => '""',
+		];
+
+		foreach ( array_diff( array_keys( Styles\all() ), [ Styles\STANDARD ] ) as $style ) {
+			$changed = array_intersect_key( $this->settings_in( $this->file( "styles/{$style}.css" ) ), $plain );
+			$this->assertContains( $changed, [ [], $plain ], $style );
+		}
+
+		$this->assertSame( array_values( $plain ), array_values( array_intersect_key( $this->settings_in( Styles\css( 'gallery' ) ), $plain ) ) );
+	}
+
+	/** Every badge that is filled in gives up its color with the fill, and has a dot to take its place. */
+	public function test_every_badge_can_be_a_dot_and_words(): void {
+		$badges = [];
+
+		foreach ( [ ...glob( dirname( __DIR__, 2 ) . '/blocks/*/style.css' ), ...glob( dirname( __DIR__, 2 ) . '/assets/css/*.css' ) ] as $path ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A file of the plugin's own.
+			preg_match_all( '/([^{}]+)\{([^{}]*)\}/', Styles\without_comments( (string) file_get_contents( $path ) ), $rules, PREG_SET_ORDER );
+
+			foreach ( $rules as [ , $selector, $rule ] ) {
+				// A notice across the page is not a badge.
+				if ( ':root' === trim( $selector ) || str_contains( $selector, '__alert' ) || ! preg_match( '/background: [^;]*-(?:background|text)\b/', $rule ) ) {
+					continue;
+				}
+
+				$this->assertMatchesRegularExpression( '/background: var\(--pkit-badge-fill, /', $rule, $selector );
+				$this->assertMatchesRegularExpression( '/[^-]color: var\(--pkit-badge-ink, /', $rule, $selector );
+				$this->assertMatchesRegularExpression( '/--_pkit-mark: var\(--pkit-[a-z]+-mark\);/', $rule, $selector );
+				$badges[] = preg_replace( '/--[a-z_]+$/', '', trim( $selector ) );
+			}
+		}
+
+		$this->assertGreaterThan( 10, count( $badges ) );
+		$this->assertSame( 1, preg_match( '/:is\(([^)]*)\)::before\s*\{\s*content: var\(--pkit-badge-dot, none\)/', $this->file( 'shared.css' ), $dotted ) );
+		$this->assertSame( [], array_diff( $badges, explode( ', ', $dotted[1] ) ) );
+	}
+
+	/**
+	 * Without its box, a card's words start at its edge. That's wrong once an
+	 * owner gives it a background, so those blocks get the box back.
+	 */
+	public function test_a_block_with_a_background_of_its_own_has_its_box(): void {
+		$this->assertSame( 1, preg_match( '/:is\(([^)]*)\):is\(\.has-background, \[style\*="border"\]\)\s*\{\s*--pkit-box: 1;/', $this->file( 'shared.css' ), $boxed ) );
+		$boxed = explode( ', ', $boxed[1] );
+		$drawn = 0;
+
+		foreach ( glob( dirname( __DIR__, 2 ) . '/blocks/*/style.css' ) as $path ) {
+			$type = WP_Block_Type_Registry::get_instance()->get_registered( 'producerkit/' . basename( dirname( $path ) ) );
+
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A file of the plugin's own.
+			if ( empty( $type->supports['color']['background'] ) || ! str_contains( (string) file_get_contents( $path ), '--pkit-box' ) ) {
+				continue;
+			}
+
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A file of the plugin's own.
+			$this->assertSame( 1, preg_match( "/'class'\s*=>\s*'(pkit-[a-z-]+)/", (string) file_get_contents( dirname( $path ) . '/render.php' ), $outer ), $path );
+			$this->assertContains( ".{$outer[1]}", $boxed );
+			++$drawn;
+		}
+
+		$this->assertSame( count( $boxed ), $drawn );
 	}
 
 	/**
@@ -127,11 +199,13 @@ final class StylesTest extends WP_UnitTestCase {
 	}
 
 	public function test_the_chosen_style_is_printed_after_the_settings_it_changes(): void {
-		update_option( Styles\OPTION, 'professional' );
-		$added = $this->register();
+		foreach ( [ 'professional', 'gallery' ] as $style ) {
+			update_option( Styles\OPTION, $style );
+			$added = $this->register();
 
-		$this->assertSame( $this->file( 'styles/professional.css' ), $added );
-		$this->assertStringNotContainsString( '/*', $added );
+			$this->assertSame( $this->file( "styles/{$style}.css" ), $added );
+			$this->assertStringNotContainsString( '/*', $added );
+		}
 
 		// Everything asks for this one by name, a product's page included.
 		$this->assertContains( 'pkit-shared', wp_styles()->registered['pkit-single']->deps );

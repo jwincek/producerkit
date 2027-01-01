@@ -23,7 +23,7 @@
 }
 
 .pkit-commission-form__field label {
-	font-weight: 600;
+	font-weight: var(--pkit-strong-weight, 600);
 }
 
 .pkit-commission-form__field input,
@@ -48,7 +48,7 @@
  */
 .pkit-commission-form__hp {
 	position: absolute !important;
-	left: -9999px !important;
+	inset-inline-start: -9999px !important;
 	width: 1px;
 	height: 1px;
 	overflow: hidden;

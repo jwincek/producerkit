@@ -65,7 +65,7 @@ $section_label = sprintf(
 	<?php if ( empty( $by_day ) ) : ?>
 		<?php if ( $hours_fallback ) : ?>
 			<p class="pkit-stand-schedule__fallback">
-				<span aria-hidden="true">🕐</span>
+				<span class="pkit-icon" aria-hidden="true">🕐</span>
 				<span class="screen-reader-text"><?php esc_html_e( 'Hours:', 'producerkit' ); ?> </span>
 				<?php echo esc_html( $hours_fallback ); ?>
 			</p>

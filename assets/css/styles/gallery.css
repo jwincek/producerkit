@@ -1,0 +1,26 @@
+/**
+ * Gallery: no boxes, thin lines and open space, so the work is what you see.
+ *
+ * Only settings from shared.css belong here, as in professional.css.
+ */
+
+:root {
+	--pkit-radius: 0;
+	--pkit-radius-small: 0;
+	--pkit-radius-badge: 0;
+	--pkit-radius-pill: 0;
+	--pkit-hover-shadow: none;
+	--pkit-space: 1.5;
+	--pkit-box: 0;
+	--pkit-tag: 0;
+	--pkit-picture: 1.7;
+	--pkit-rule: 1px;
+	--pkit-label-case: uppercase;
+	--pkit-label-spacing: 0.14em;
+	--pkit-label-weight: 400;
+	--pkit-strong-weight: 500;
+	--pkit-icon-filter: grayscale(1);
+	--pkit-badge-fill: none;
+	--pkit-badge-ink: currentcolor;
+	--pkit-badge-dot: "";
+}

@@ -5,8 +5,9 @@
 .pkit-location-info {
     box-sizing: border-box;
     border: 1px solid var(--pkit-line);
+    border-width: 1px calc(1px * var(--pkit-box)) calc(1px * var(--pkit-box));
     border-radius: var(--pkit-radius);
-    padding: calc(1.25rem * var(--pkit-space));
+    padding: calc(1.25rem * var(--pkit-space)) calc(1.25rem * var(--pkit-space) * var(--pkit-box));
 }
 
 .pkit-location-info__loading {
@@ -47,7 +48,7 @@ a.pkit-location-info__venmo {
     display: inline-block;
     margin-top: 0.75rem;
     font-size: 0.85rem;
-    font-weight: 600;
+    font-weight: var(--pkit-strong-weight, 600);
     color: inherit;
     text-decoration: none;
     padding: 0.4rem 0.85rem;
@@ -135,7 +136,8 @@ a.pkit-location-info__payment-link {
 }
 
 .pkit-location-info__payment-badge {
-    border: 1px solid var(--pkit-line);
+    border: calc(1px * var(--pkit-tag)) solid var(--pkit-line);
+    padding-inline: calc(0.625rem * var(--pkit-tag));
 }
 
 /* ── Payment QR ── */
@@ -178,4 +180,10 @@ a.pkit-location-info__payment-link {
     margin-left: 0.5rem;
     font-size: 0.8125rem;
     white-space: nowrap;
+}
+
+/* A theme's link color is chosen for the theme's background, not for one set
+   on this block. */
+.pkit-location-info.has-text-color .pkit-location-info__directions {
+    color: inherit;
 }

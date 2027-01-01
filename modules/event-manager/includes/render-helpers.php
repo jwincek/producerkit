@@ -101,7 +101,7 @@ function render_event_card( array $event, bool $show_image, bool $show_rsvp, boo
 
 			<?php if ( $show_location && $event['location'] ) : ?>
 				<p class="pkit-event-card__location">
-					<span class="pkit-event-card__icon" aria-hidden="true">📍</span>
+					<span class="pkit-event-card__icon pkit-icon" aria-hidden="true">📍</span>
 					<span class="screen-reader-text"><?php esc_html_e( 'Location:', 'producerkit' ); ?> </span>
 					<?php echo esc_html( $event['location']['title'] ); ?>
 					<?php if ( $event['location']['address'] ) : ?>
@@ -118,14 +118,14 @@ function render_event_card( array $event, bool $show_image, bool $show_rsvp, boo
 				<div class="pkit-event-card__details">
 					<?php if ( $event['cost_note'] ) : ?>
 						<span class="pkit-event-card__cost">
-							<span aria-hidden="true">💸</span>
+							<span class="pkit-icon" aria-hidden="true">💸</span>
 							<span class="screen-reader-text"><?php esc_html_e( 'Cost:', 'producerkit' ); ?> </span>
 							<?php echo esc_html( $event['cost_note'] ); ?>
 						</span>
 					<?php endif; ?>
 					<?php if ( $event['what_to_bring'] ) : ?>
 						<span class="pkit-event-card__bring">
-							<span aria-hidden="true">🧺</span>
+							<span class="pkit-icon" aria-hidden="true">🧺</span>
 							<span class="screen-reader-text"><?php esc_html_e( 'What to bring:', 'producerkit' ); ?> </span>
 							<?php echo esc_html( $event['what_to_bring'] ); ?>
 						</span>

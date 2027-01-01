@@ -41,6 +41,18 @@
 	   never gets too small for a thumb. */
 	--pkit-space: 1;
 
+	/* The box round a card: 1 draws it, and 0 leaves only the line along the
+	   top, with the words starting at the edge of the page. A block given a
+	   background or border of its own gets its box back, further down. */
+	--pkit-box: 1;
+
+	/* The same for a small tag such as "Workshop": 1 is outlined, 0 is words. */
+	--pkit-tag: 1;
+
+	/* Pictures in cards. 1 is as drawn, and more is larger, up to about a
+	   third of the card. */
+	--pkit-picture: 1;
+
 	/* The line under a heading, and above the details on a page. */
 	--pkit-rule: 2px;
 
@@ -50,6 +62,19 @@
 	--pkit-label-spacing: initial;
 	--pkit-label-weight: initial;
 	--pkit-note-style: initial;
+
+	/* What stands out from the words round it: a price, a date, a button. */
+	--pkit-strong-weight: initial;
+
+	/* The small pictures beside an address or a cost. */
+	--pkit-icon-filter: none;
+
+	/* Status badges, as words with a dot beside them. Set all three or none:
+	   `none`, `currentcolor` and `""`. Each color below is only readable as a
+	   pair, so one without the other could be lost on the page behind it. */
+	--pkit-badge-fill: initial;
+	--pkit-badge-ink: initial;
+	--pkit-badge-dot: initial;
 
 	/* Status badges. They carry meaning, so these are fixed, and each is a
 	   text color on its own background: readable wherever it lands. */
@@ -68,8 +93,22 @@
 	   words: no red or green reads on every theme. */
 	--pkit-good-mark: #16a34a;
 	--pkit-good-halo: color-mix(in srgb, #16a34a 45%, transparent);
+	--pkit-info-mark: #2563eb;
+	--pkit-warn-mark: #d97706;
 	--pkit-bad-mark: #dc2626;
 	--pkit-bad-halo: color-mix(in srgb, #dc2626 40%, transparent);
+	--pkit-neutral-mark: #6b7280;
+}
+
+/* ── A box of its own ──────────────────────────── */
+
+/*
+ * A background needs room between its edge and the words, and a border needs
+ * all four sides. So a block that someone has given either one is drawn with
+ * its box, in any style.
+ */
+:is(.pkit-avail-board, .pkit-event-card-wrapper, .pkit-event-list, .pkit-location-info, .pkit-product-card, .pkit-stand-banner, .pkit-stand-schedule):is(.has-background, [style*="border"]) {
+	--pkit-box: 1;
 }
 
 /* ── Hidden is hidden ──────────────────────────── */
@@ -92,34 +131,39 @@
 	font-weight: var(--pkit-label-weight, 600);
 	text-transform: var(--pkit-label-case, uppercase);
 	letter-spacing: var(--pkit-label-spacing, 0.04em);
-	padding: 0.2rem 0.5rem;
+	padding: 0.2rem calc(0.5rem * var(--pkit-tag));
 	border-radius: var(--pkit-radius-badge);
 	white-space: nowrap;
 }
 
 .pkit-availability-badge--abundant {
-	background: var(--pkit-good-background);
-	color: var(--pkit-good-text);
+	--_pkit-mark: var(--pkit-good-mark);
+	background: var(--pkit-badge-fill, var(--pkit-good-background));
+	color: var(--pkit-badge-ink, var(--pkit-good-text));
 }
 
 .pkit-availability-badge--available {
-	background: var(--pkit-info-background);
-	color: var(--pkit-info-text);
+	--_pkit-mark: var(--pkit-info-mark);
+	background: var(--pkit-badge-fill, var(--pkit-info-background));
+	color: var(--pkit-badge-ink, var(--pkit-info-text));
 }
 
 .pkit-availability-badge--limited {
-	background: var(--pkit-warn-background);
-	color: var(--pkit-warn-text);
+	--_pkit-mark: var(--pkit-warn-mark);
+	background: var(--pkit-badge-fill, var(--pkit-warn-background));
+	color: var(--pkit-badge-ink, var(--pkit-warn-text));
 }
 
 .pkit-availability-badge--sold_out {
-	background: var(--pkit-bad-background);
-	color: var(--pkit-bad-text);
+	--_pkit-mark: var(--pkit-bad-mark);
+	background: var(--pkit-badge-fill, var(--pkit-bad-background));
+	color: var(--pkit-badge-ink, var(--pkit-bad-text));
 }
 
 .pkit-availability-badge--unavailable {
-	background: var(--pkit-neutral-background);
-	color: var(--pkit-neutral-text);
+	--_pkit-mark: var(--pkit-neutral-mark);
+	background: var(--pkit-badge-fill, var(--pkit-neutral-background));
+	color: var(--pkit-badge-ink, var(--pkit-neutral-text));
 }
 
 /* ── Open and closed ───────────────────────────── */
@@ -130,18 +174,38 @@
 	font-weight: var(--pkit-label-weight, 700);
 	text-transform: var(--pkit-label-case, uppercase);
 	letter-spacing: var(--pkit-label-spacing, 0.05em);
-	padding: 0.2rem 0.6rem;
+	padding: 0.2rem calc(0.6rem * var(--pkit-tag));
 	border-radius: var(--pkit-radius-pill);
 }
 
 .pkit-location-info__status--open {
-	background: var(--pkit-good-background);
-	color: var(--pkit-good-text);
+	--_pkit-mark: var(--pkit-good-mark);
+	background: var(--pkit-badge-fill, var(--pkit-good-background));
+	color: var(--pkit-badge-ink, var(--pkit-good-text));
 }
 
 .pkit-location-info__status--closed {
-	background: var(--pkit-bad-background);
-	color: var(--pkit-bad-text);
+	--_pkit-mark: var(--pkit-bad-mark);
+	background: var(--pkit-badge-fill, var(--pkit-bad-background));
+	color: var(--pkit-badge-ink, var(--pkit-bad-text));
+}
+
+/* ── A dot beside a badge's words ──────────────── */
+
+/* Every badge that is filled in says which mark it stands for, next to its
+   own colors. There is no dot unless a style asks for one. */
+:is(.pkit-availability-badge, .pkit-avail-board__swatch, .pkit-event-card__cancelled-badge, .pkit-location-info__status, .pkit-preorder-form__product-status, .pkit-stand-schedule__today-badge, .pkit-stocked-item__flag)::before {
+	content: var(--pkit-badge-dot, none);
+	display: inline-block;
+	width: 0.5rem;
+	height: 0.5rem;
+	margin-inline-end: 0.35rem;
+	border-radius: 50%;
+	background: var(--_pkit-mark);
+}
+
+.pkit-icon {
+	filter: var(--pkit-icon-filter);
 }
 
 /* ── Form fields ───────────────────────────────── */
@@ -169,10 +233,11 @@
 }
 
 /* Fields for bots to fill in. Out of sight, and not display: none, which some
-   of them know to skip. */
+   of them know to skip. Off the side the page starts from: a browser scrolls
+   to whatever is past the other one, and the page opens blank. */
 .pkit-unseen {
 	position: absolute !important;
-	left: -9999px !important;
+	inset-inline-start: -9999px !important;
 	width: 1px;
 	height: 1px;
 	overflow: hidden;
@@ -191,5 +256,13 @@
 	.pkit-location-info__status {
 		forced-color-adjust: none;
 		border: 1px solid CanvasText;
+	}
+
+	/* These keep their own colors here, so they need both of them. */
+	:is(.pkit-availability-badge, .pkit-avail-board__swatch, .pkit-event-card__cancelled-badge, .pkit-location-info__status, .pkit-stand-schedule__today-badge) {
+		--pkit-tag: 1;
+		--pkit-badge-fill: initial;
+		--pkit-badge-ink: initial;
+		--pkit-badge-dot: initial;
 	}
 }

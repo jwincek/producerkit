@@ -219,7 +219,7 @@ $section_label = sprintf(
 
 		<?php if ( $show_address && $address ) : ?>
 			<p class="pkit-stand-banner__address">
-				<span class="pkit-stand-banner__icon" aria-hidden="true">📍</span>
+				<span class="pkit-stand-banner__icon pkit-icon" aria-hidden="true">📍</span>
 				<span class="screen-reader-text"><?php esc_html_e( 'Address:', 'producerkit' ); ?> </span>
 				<?php echo esc_html( $address ); ?>
 			</p>
@@ -227,7 +227,7 @@ $section_label = sprintf(
 
 		<?php if ( $show_hours && $hours ) : ?>
 			<p class="pkit-stand-banner__hours">
-				<span class="pkit-stand-banner__icon" aria-hidden="true">🕐</span>
+				<span class="pkit-stand-banner__icon pkit-icon" aria-hidden="true">🕐</span>
 				<span class="screen-reader-text"><?php esc_html_e( 'Hours:', 'producerkit' ); ?> </span>
 				<?php echo esc_html( $hours ); ?>
 			</p>
@@ -238,7 +238,7 @@ $section_label = sprintf(
 				href="<?php echo esc_url( $pay_link['url'] ); ?>"
 				target="_blank"
 				rel="noopener noreferrer">
-				<span class="pkit-stand-banner__icon" aria-hidden="true">💸</span>
+				<span class="pkit-stand-banner__icon pkit-icon" aria-hidden="true">💸</span>
 				<?php
 				if ( in_array( $pay_link['type'], [ 'venmo', 'cashapp', 'paypal' ], true ) ) {
 					printf(

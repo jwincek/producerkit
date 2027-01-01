@@ -79,7 +79,7 @@ ProducerKit gives small farms, makers, beekeepers and market gardeners a complet
 = Built for the modern block editor =
 
 * **Pages to start from** — tick the pages you want, such as a portfolio, a calendar or a request form, and they are created as drafts with their blocks in place.
-* **A style for the whole site** — choose the standard look or Professional, with square corners, thin lines and closer spacing, from previews on the dashboard. Colors and fonts stay your theme's.
+* **A style for the whole site** — choose the standard look, Professional, with square corners, thin lines and closer spacing, or Gallery, with no boxes, larger pictures and open space, from previews on the dashboard. Colors and fonts stay your theme's.
 * Eleven blocks under a dedicated category, server-rendered with live front-end updates via the WordPress Interactivity API.
 * **Blocks that follow the page** — put a product card, badge, event card or location block in a template or a Query Loop, and it shows each item in turn. Anywhere else, location blocks show your main location without being told.
 * REST API endpoints for products, sources, taxonomies, availability, locations, stand status, events, RSVPs, pre-orders and commissions.

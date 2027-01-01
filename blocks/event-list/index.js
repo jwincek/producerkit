@@ -376,7 +376,8 @@
 							? el(
 									'p',
 									{ className: 'pkit-event-card__location' },
-									'\uD83D\uDCCD ',
+									controls.icon( '\uD83D\uDCCD' ),
+									' ',
 									ev.location.title,
 									ev.location.address
 										? el(
@@ -412,7 +413,9 @@
 													className:
 														'pkit-event-card__cost',
 												},
-												'\uD83D\uDCB8 ' + ev.cost_note
+												controls.icon( '\uD83D\uDCB8' ),
+												' ',
+												ev.cost_note
 										  )
 										: null,
 									ev.what_to_bring
@@ -422,8 +425,9 @@
 													className:
 														'pkit-event-card__bring',
 												},
-												'\uD83E\uDDFA ' +
-													ev.what_to_bring
+												controls.icon( '\uD83E\uDDFA' ),
+												' ',
+												ev.what_to_bring
 										  )
 										: null
 							  )

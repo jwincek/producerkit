@@ -7,8 +7,9 @@
     display: flex;
     gap: calc(1.25rem * var(--pkit-space));
     border: 1px solid var(--pkit-line);
+    border-width: 1px calc(1px * var(--pkit-box)) calc(1px * var(--pkit-box));
     border-radius: var(--pkit-radius);
-    padding: calc(1rem * var(--pkit-space));
+    padding: calc(1rem * var(--pkit-space)) calc(1rem * var(--pkit-space) * var(--pkit-box));
 }
 
 .pkit-product-card__loading {
@@ -19,7 +20,7 @@
 }
 
 .pkit-product-card__image {
-    flex: 0 0 140px;
+    flex: 0 0 clamp(140px, 35%, 140px * var(--pkit-picture));
 }
 
 .pkit-product-card__image img {
@@ -67,7 +68,7 @@
 }
 
 .pkit-product-card__price {
-    font-weight: 600;
+    font-weight: var(--pkit-strong-weight, 600);
 }
 
 .pkit-product-card__unit {
@@ -76,15 +77,15 @@
 
 .pkit-product-card__seasons {
     display: flex;
-    gap: 0.375rem;
+    gap: calc(0.875rem - 0.5rem * var(--pkit-tag));
     margin-top: calc(0.5rem * var(--pkit-space));
 }
 
 .pkit-product-card__season-badge {
     font-size: 0.7rem;
-    padding: 0.15rem 0.5rem;
+    padding: 0.15rem calc(0.5rem * var(--pkit-tag));
     border-radius: var(--pkit-radius-pill);
-    border: 1px solid var(--pkit-line-strong);
+    border: calc(1px * var(--pkit-tag)) solid var(--pkit-line-strong);
     text-transform: var(--pkit-label-case, inherit);
     letter-spacing: var(--pkit-label-spacing, inherit);
 }
@@ -136,6 +137,12 @@
 
 .pkit-product-card__source {
     margin-top: 0.25rem;
+}
+
+/* A theme's link color is chosen for the theme's background, not for one set
+   on this block. */
+.pkit-product-card.has-text-color .pkit-product-card__source a {
+    color: inherit;
 }
 
 .pkit-product-card__source-location {
