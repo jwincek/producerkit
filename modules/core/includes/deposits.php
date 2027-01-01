@@ -175,8 +175,8 @@ function describe( array $policy ): string {
  * Format an amount for display.
  *
  * Defers to WooCommerce when it is present so the store's own currency and
- * separators are used, and falls back to a plain two-decimal figure when it is
- * not — deposits are declared on products whether or not a store exists.
+ * separators are used, and falls back to the sign and two decimals when it is
+ * not — a quote names a price whether or not a store exists.
  */
 function money( float $amount ): string {
 	if ( function_exists( 'wc_price' ) ) {
@@ -191,5 +191,23 @@ function money( float $amount ): string {
 		);
 	}
 
-	return number_format_i18n( $amount, 2 );
+	return currency_symbol() . number_format_i18n( $amount, 2 );
+}
+
+/**
+ * The currency's sign: the store's, or a dollar sign when there is no store.
+ */
+function currency_symbol(): string {
+	if ( function_exists( 'get_woocommerce_currency_symbol' ) ) {
+		$symbol = (string) get_woocommerce_currency_symbol();
+	} else {
+		/**
+		 * Filters the currency symbol shown with prices when WooCommerce is not active.
+		 *
+		 * @param string $symbol Defaults to a dollar sign.
+		 */
+		$symbol = (string) apply_filters( 'pkit_currency_symbol', '$' );
+	}
+
+	return html_entity_decode( $symbol, ENT_QUOTES, 'UTF-8' );
 }

@@ -113,7 +113,7 @@ function render_page(): void {
 		]
 	);
 	$base  = admin_url( 'admin.php?page=producerkit-commissions' );
-	$money = html_entity_decode( get_woocommerce_currency_symbol_safe() );
+	$money = Deposits\currency_symbol();
 	?>
 	<div class="wrap">
 		<h1><?php echo esc_html( Vocabulary\plural() ); ?></h1>
@@ -233,7 +233,7 @@ function render_page(): void {
 						</td>
 						<td>
 							<?php if ( null !== ( $c['quoted_price'] ?? null ) ) : ?>
-								<strong><?php echo esc_html( $money . number_format( (float) $c['quoted_price'], 2 ) ); ?></strong>
+								<strong><?php echo esc_html( Deposits\money( (float) $c['quoted_price'] ) ); ?></strong>
 								<?php if ( ! empty( $c['estimated_date'] ) ) : ?>
 									<br><span style="color:#646970;font-size:12px;"><?php echo esc_html( QuoteResponse\estimated_date( $c ) ); ?></span>
 								<?php endif; ?>
@@ -649,22 +649,6 @@ function render_payment( array $commission ): void {
 }
 
 /**
- * The currency symbol, without requiring WooCommerce.
- */
-function get_woocommerce_currency_symbol_safe(): string {
-	if ( function_exists( 'get_woocommerce_currency_symbol' ) ) {
-		return (string) get_woocommerce_currency_symbol();
-	}
-
-	/**
-	 * Filters the currency symbol shown beside quoted prices.
-	 *
-	 * @param string $symbol Defaults to a dollar sign.
-	 */
-	return (string) apply_filters( 'pkit_currency_symbol', '$' );
-}
-
-/**
  * Inline handler. Talks to the same REST routes a client would, so the
  * transition table is the single authority on what is allowed.
  */
@@ -672,7 +656,7 @@ function render_script(): void {
 	$config = [
 		'root'  => esc_url_raw( rest_url( 'producerkit/v1/commissions' ) ),
 		'nonce' => wp_create_nonce( 'wp_rest' ),
-		'money' => html_entity_decode( get_woocommerce_currency_symbol_safe() ),
+		'money' => Deposits\currency_symbol(),
 		'i18n'  => [
 			'needPrice' => __( 'Enter a price before sending the quote.', 'producerkit' ),
 			'saving'    => __( 'Saving…', 'producerkit' ),

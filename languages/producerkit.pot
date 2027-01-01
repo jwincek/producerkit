@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2027-01-01T00:12:20+00:00\n"
-"Project-Id-Version: ProducerKit 2.10.0\n"
+"POT-Creation-Date: 2027-01-01T00:35:37+00:00\n"
+"Project-Id-Version: ProducerKit 2.11.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -1650,47 +1650,47 @@ msgstr ""
 msgid "Not asked for online:"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:677
+#: modules/commissions/includes/admin-commissions.php:661
 msgid "Enter a price before sending the quote."
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:678
+#: modules/commissions/includes/admin-commissions.php:662
 #: blocks/stand-toggle/index.js:277
 msgid "Saving…"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:679
+#: modules/commissions/includes/admin-commissions.php:663
 #: modules/producer-profiles/includes/admin-settings.php:144
 msgid "Saved."
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:680
+#: modules/commissions/includes/admin-commissions.php:664
 msgid "Could not save:"
 msgstr ""
 
 #. translators: %s: amount of money.
-#: modules/commissions/includes/admin-commissions.php:682
+#: modules/commissions/includes/admin-commissions.php:666
 #, php-format
 msgid "%s when they accept"
 msgstr ""
 
 #. translators: %s: amount of money.
-#: modules/commissions/includes/admin-commissions.php:684
+#: modules/commissions/includes/admin-commissions.php:668
 #, php-format
 msgid "%s when the piece is finished"
 msgstr ""
 
 #. translators: 1: amount of money, 2: amount of money.
-#: modules/commissions/includes/admin-commissions.php:686
+#: modules/commissions/includes/admin-commissions.php:670
 #, php-format
 msgid "%1$s when they accept, %2$s when the piece is finished"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:687
+#: modules/commissions/includes/admin-commissions.php:671
 msgid "That is more than the price."
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:688
+#: modules/commissions/includes/admin-commissions.php:672
 msgid "Delete the files sent with this request? They cannot be brought back."
 msgstr ""
 
