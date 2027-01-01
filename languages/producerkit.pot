@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2027-01-01T04:37:55+00:00\n"
+"POT-Creation-Date: 2027-01-01T04:52:27+00:00\n"
 "Project-Id-Version: ProducerKit 2.11.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -719,7 +719,7 @@ msgid "Off"
 msgstr ""
 
 #: includes/admin-dashboard.php:350
-#: modules/core/includes/product-import-export.php:473
+#: modules/core/includes/product-import-export.php:537
 msgid "Required"
 msgstr ""
 
@@ -2704,46 +2704,64 @@ msgstr ""
 msgid "shop"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:30
+#: modules/core/includes/product-import-export.php:44
 msgid "Import / Export Products"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:31
+#: modules/core/includes/product-import-export.php:45
 msgid "Product Import"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:170
+#: modules/core/includes/product-import-export.php:184
 msgid "No file uploaded or upload error."
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:182
+#: modules/core/includes/product-import-export.php:196
 msgid "CSV file is empty or could not be parsed."
 msgstr ""
 
 #. translators: %d: CSV row number.
-#: modules/core/includes/product-import-export.php:265
+#: modules/core/includes/product-import-export.php:310
 #, php-format
 msgid "Row %d: missing title, skipped."
 msgstr ""
 
+#. translators: %1$d: CSV row number, %2$s: product title.
+#: modules/core/includes/product-import-export.php:334
+#, php-format
+msgid "Row %1$d: you can’t edit \"%2$s\", so it was left as it is."
+msgstr ""
+
+#. translators: %1$d: CSV row number, %2$s: what the status column says, %3$s: product title.
+#: modules/core/includes/product-import-export.php:344
+#, php-format
+msgid "Row %1$d: the status \"%2$s\" isn’t publish, draft or pending, so the status of \"%3$s\" was left as it is."
+msgstr ""
+
+#. translators: %1$d: CSV row number, %2$s: what the status column says, %3$s: product title.
+#: modules/core/includes/product-import-export.php:348
+#, php-format
+msgid "Row %1$d: the status \"%2$s\" isn’t publish, draft or pending, so \"%3$s\" was saved as a draft."
+msgstr ""
+
 #. translators: %1$d: CSV row number, %2$s: product title, %3$s: error message.
-#: modules/core/includes/product-import-export.php:302
+#: modules/core/includes/product-import-export.php:366
 #, php-format
 msgid "Row %1$d: failed to update \"%2$s\" — %3$s"
 msgstr ""
 
 #. translators: %1$d: CSV row number, %2$s: product title, %3$s: error message.
-#: modules/core/includes/product-import-export.php:310
+#: modules/core/includes/product-import-export.php:374
 #, php-format
 msgid "Row %1$d: failed to create \"%2$s\" — %3$s"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:390
+#: modules/core/includes/product-import-export.php:454
 msgid "Product Import / Export"
 msgstr ""
 
 #. translators: %d: number of products created.
-#: modules/core/includes/product-import-export.php:399
+#: modules/core/includes/product-import-export.php:463
 #, php-format
 msgid "%d product created"
 msgid_plural "%d products created"
@@ -2751,85 +2769,85 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of products updated.
-#: modules/core/includes/product-import-export.php:403
+#: modules/core/includes/product-import-export.php:467
 #, php-format
 msgid "%d product updated"
 msgid_plural "%d products updated"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/core/includes/product-import-export.php:405
+#: modules/core/includes/product-import-export.php:469
 msgid "No changes made."
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:411
+#: modules/core/includes/product-import-export.php:475
 msgid "Some rows had issues:"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:424
+#: modules/core/includes/product-import-export.php:488
 msgid "Export"
 msgstr ""
 
 #. translators: %d: number of published products.
-#: modules/core/includes/product-import-export.php:429
+#: modules/core/includes/product-import-export.php:493
 #, php-format
 msgid "Download all %d products as a CSV file. Use this as a backup or as a template for bulk edits."
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:439
+#: modules/core/includes/product-import-export.php:503
 #: modules/event-manager/includes/admin-rsvps.php:108
 msgid "Download CSV"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:445
+#: modules/core/includes/product-import-export.php:509
 msgid "Import"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:446
-msgid "Upload a CSV to create or update products in bulk. Products are matched by title — if a product with the same name exists, it will be updated."
+#: modules/core/includes/product-import-export.php:510
+msgid "Upload a CSV to create or update products in bulk. Products are matched by title — if a product with the same name exists, it will be updated. Leave a column out to keep what each product already has."
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:458
+#: modules/core/includes/product-import-export.php:522
 msgid "Upload & Import"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:465
+#: modules/core/includes/product-import-export.php:529
 msgid "CSV format reference"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:468
+#: modules/core/includes/product-import-export.php:532
 msgid "The CSV should have these columns (in any order):"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:472
+#: modules/core/includes/product-import-export.php:536
 msgid "Column"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:474
+#: modules/core/includes/product-import-export.php:538
 msgid "Example"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:478
+#: modules/core/includes/product-import-export.php:542
 msgid "Yes"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:479
-#: modules/core/includes/product-import-export.php:480
-#: modules/core/includes/product-import-export.php:481
-#: modules/core/includes/product-import-export.php:482
-#: modules/core/includes/product-import-export.php:483
-#: modules/core/includes/product-import-export.php:484
-#: modules/core/includes/product-import-export.php:485
-#: modules/core/includes/product-import-export.php:486
-#: modules/core/includes/product-import-export.php:487
+#: modules/core/includes/product-import-export.php:543
+#: modules/core/includes/product-import-export.php:544
+#: modules/core/includes/product-import-export.php:545
+#: modules/core/includes/product-import-export.php:546
+#: modules/core/includes/product-import-export.php:547
+#: modules/core/includes/product-import-export.php:548
+#: modules/core/includes/product-import-export.php:549
+#: modules/core/includes/product-import-export.php:550
+#: modules/core/includes/product-import-export.php:551
 msgid "No"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:491
+#: modules/core/includes/product-import-export.php:555
 msgid "Use pipes (|) to separate multiple values in product_types, seasons, and sources."
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:493
+#: modules/core/includes/product-import-export.php:557
 msgid "Tip: export your existing products first to see the format, then edit the CSV and re-import."
 msgstr ""
 

@@ -16,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   requests and guest lists already did. A site can change it with the
   `pkit_preorder_manage_cap` filter. Taking a payment on an order still needs
   Editor either way.
+- **Only Editors and above import and export products.** The Product Import
+  screen also asked only for `edit_posts`. A Contributor could use it to publish
+  products, change ones that weren't theirs, and download everybody's drafts.
+  Each row is now checked as well: a product you can't edit is skipped, and
+  someone who can't publish sends it for review.
 
 ### Added
 
@@ -43,6 +48,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **An import changes only what's in the spreadsheet.** A sheet with no `status`
+  column published every draft and private product it matched, and one with no
+  `excerpt` column cleared that text. Both are now left as they are. "Draft"
+  with a capital letter published too, and so did any word the import didn't
+  know. Capitals no longer matter, and an unknown word leaves a product as it
+  is, or saves a new one as a draft, and tells you.
+- **An import doesn't bring back deleted products.** A row with the same title as
+  one in the trash restored it. It now makes a new product.
 - **The pre-order form offers only what's for sale.** A finished commission or
   a picture with no price was listed like anything else, and could be ordered.
   Something with no price is now left out, unless it's marked available,
