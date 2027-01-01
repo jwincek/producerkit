@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Forms and filters work in every theme.** In a theme without WordPress's own
+  menu block, RSVPs, pre-orders, the filters on the Event List and the
+  Availability Board, and the banner's updates did nothing at all. They relied
+  on that menu to load something they need, and now ask for it themselves.
 - **One payment, one order.** Asking for the same payment twice at the same
   moment, from two tabs or by two people, made two WooCommerce orders. Both
   could be paid, and the request knew about only one, so a customer could pay

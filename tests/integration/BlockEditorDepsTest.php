@@ -126,4 +126,30 @@ final class BlockEditorDepsTest extends WP_UnitTestCase {
 			"{$block_name} builds a query string by hand."
 		);
 	}
+
+	/**
+	 * The same for what runs on the page. A block's view script imports the
+	 * Interactivity API by name, and the browser only knows that name if the
+	 * script said it needs it. Most themes have a menu that says so too, which
+	 * is how this went unnoticed: without one, no button in any block worked.
+	 *
+	 * @dataProvider blocks
+	 */
+	public function test_the_page_can_find_what_a_view_script_imports( string $block_name ): void {
+		$type = WP_Block_Type_Registry::get_instance()->get_registered( $block_name );
+		$ids  = (array) $type->view_script_module_ids;
+
+		if ( ! $ids ) {
+			$this->assertFileDoesNotExist( dirname( __DIR__, 2 ) . '/blocks/' . basename( $block_name ) . '/view.asset.php' );
+			return;
+		}
+
+		foreach ( $ids as $id ) {
+			wp_enqueue_script_module( $id );
+			$map = get_echo( [ wp_script_modules(), 'print_import_map' ] );
+			wp_dequeue_script_module( $id );
+
+			$this->assertStringContainsString( '"@wordpress/interactivity"', $map, "{$block_name} does nothing in a theme without a menu." );
+		}
+	}
 }

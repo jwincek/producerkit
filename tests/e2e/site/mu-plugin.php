@@ -52,3 +52,14 @@ add_filter(
 	'pkit_client_ip',
 	static fn ( string $ip ): string => sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_E2E_VISITOR'] ?? '' ) ) ?: $ip
 );
+
+/**
+ * Show a page in the plain theme when its address ends in `?plain`. Only that
+ * page, because other tests are using the site at the same time.
+ */
+// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- It chooses how a made-up page looks.
+if ( isset( $_GET['plain'] ) ) {
+	foreach ( [ 'template', 'stylesheet' ] as $pkit_e2e_part ) {
+		add_filter( 'pre_option_' . $pkit_e2e_part, static fn (): string => 'plain-theme' );
+	}
+}

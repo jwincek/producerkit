@@ -96,6 +96,9 @@ server error. The run fails if PHP logged anything at all.
   changes, and leave the seeded ones as they are.
 - Each test is a visitor of its own, so the limits on how often one visitor can
   send a form don't add up across tests.
+- Add `?plain` to an address to see the page in a theme with no blocks of its
+  own (`site/plain-theme`). In WordPress's themes the menu loads things our
+  blocks need, which hides it when they forget to ask.
 - Don't use Playwright's fake clock. WordPress's own script stops working
   under it.
 
