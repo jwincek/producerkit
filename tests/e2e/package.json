@@ -1,0 +1,15 @@
+{
+	"name": "producerkit-e2e",
+	"description": "ProducerKit's browser tests. Kept apart from the plugin's own package.json, so that running them needs one package and not a thousand.",
+	"private": true,
+	"scripts": {
+		"test": "playwright test",
+		"report": "playwright show-report"
+	},
+	"devDependencies": {
+		"@playwright/test": "1.62.1"
+	},
+	"engines": {
+		"node": ">=20"
+	}
+}

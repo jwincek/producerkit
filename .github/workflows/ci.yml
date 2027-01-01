@@ -149,6 +149,84 @@ jobs:
       - name: WooCommerce suite
         run: composer test:wc
 
+  browser:
+    name: Browser (${{ matrix.which }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - which: Chromium
+            browser: chromium
+            wp: '7.2'
+            php: '8.6'
+          - which: Firefox
+            browser: firefox
+            wp: '7.2'
+            php: '8.6'
+          # The engine inside Safari.
+          - which: WebKit
+            browser: webkit
+            wp: '7.2'
+            php: '8.6'
+          - which: oldest WordPress
+            browser: chromium
+            wp: '6.9'
+            php: '8.1'
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/e2e/package-lock.json
+
+      - name: Install Playwright
+        working-directory: tests/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps --only-shell ${{ matrix.browser }}
+
+      - name: Install WordPress
+        run: bin/install-e2e-site.sh wordpress_e2e root root 127.0.0.1:3306 ${{ matrix.wp }}
+
+      - name: Browser suite
+        working-directory: tests/e2e
+        run: npx playwright test --project=${{ matrix.browser }}
+
+      # Pictures, and a step-by-step recording, of whatever failed.
+      - name: Keep the report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-report-${{ matrix.browser }}-${{ matrix.wp }}
+          path: tests/e2e/playwright-report
+          retention-days: 7
+
   validate-config:
     name: Contract Validator
     runs-on: ubuntu-latest

@@ -28,3 +28,8 @@ wp-content/uploads/
 
 # Testing
 .phpunit.result.cache
+
+# Browser tests (tests/e2e)
+/tests/e2e/node_modules/
+/tests/e2e/results/
+/tests/e2e/playwright-report/
