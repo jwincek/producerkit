@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace ProducerKit\Tests\Integration;
 
+use ProducerKit\Core\Csv;
 use WP_UnitTestCase;
 
 use function ProducerKit\Core\ProductIO\import_rows;
@@ -30,7 +31,10 @@ class CsvColumnRenameTest extends WP_UnitTestCase {
 	 * @return array<int, array<string, string>>
 	 */
 	private function rows_from( string $csv ): array {
-		$lines  = array_map( 'str_getcsv', explode( "\n", trim( $csv ) ) );
+		$lines  = array_map(
+			static fn ( string $line ): array => str_getcsv( $line, Csv\DELIMITER, Csv\ENCLOSURE, Csv\ESCAPE ),
+			explode( "\n", trim( $csv ) )
+		);
 		$header = array_shift( $lines );
 		$rows   = [];
 

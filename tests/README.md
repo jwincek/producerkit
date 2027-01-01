@@ -20,6 +20,9 @@ Three suites, the first two mirroring the plugin's module layout:
 `composer test` runs the first two. CI runs all three, on the oldest and the
 newest versions the plugin supports.
 
+A PHP deprecation notice fails a test, wherever it comes from. PHP gives years
+of notice before taking something away, and only the newest PHP mentions it.
+
 Put a test of this plugin's own rules in the integration suite. Put it in
 `tests/wc` when it depends on how WooCommerce behaves.
 
