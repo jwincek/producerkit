@@ -18,9 +18,10 @@ defined( 'ABSPATH' ) || exit;
 /**
  * One payment, ready to show.
  *
- * @param array|null $half From Checkout\standing().
+ * @param array|null $half  From Checkout\standing().
+ * @param bool       $taxed Whether the shop's tax applies to it at all.
  */
-function show( ?array $half ): ?array {
+function show( ?array $half, bool $taxed = true ): ?array {
 	if ( null === $half ) {
 		return null;
 	}
@@ -31,7 +32,7 @@ function show( ?array $half ): ?array {
 		'status'    => $half['status'],
 		// Once there is an order, its total is what is really charged, tax
 		// included.
-		'amount'    => $order ? order_total( $order ) : before_tax( $half['amount'] ),
+		'amount'    => $order ? order_total( $order ) : before_tax( $half['amount'], $taxed ),
 		'pay_url'   => $order && $order->needs_payment() ? (string) $order->get_checkout_payment_url() : '',
 		'in_person' => $half['in_person'],
 		'shop_url'  => $order ? (string) $order->get_edit_order_url() : '',
@@ -47,10 +48,10 @@ function show( ?array $half ): ?array {
  * @param array|null $standing From Checkout\standing().
  * @return array{now: ?array, later: ?array}|null Null when that leaves nothing to say.
  */
-function both( ?array $standing, bool $called_off ): ?array {
+function both( ?array $standing, bool $called_off, bool $taxed = true ): ?array {
 	$parts = [
-		'now'   => show( $standing['now'] ?? null ),
-		'later' => show( $standing['later'] ?? null ),
+		'now'   => show( $standing['now'] ?? null, $taxed ),
+		'later' => show( $standing['later'] ?? null, $taxed ),
 	];
 
 	if ( $called_off ) {
@@ -74,8 +75,12 @@ function order_total( \WC_Order $order ): string {
 /**
  * An amount there is no order for yet, saying so when tax will be added to it.
  */
-function before_tax( float $amount ): string {
-	return trim( Deposits\money( $amount ) . ' ' . tax_note() );
+function before_tax( float $amount, bool $taxed = true ): string {
+	return trim( Deposits\money( $amount ) . ' ' . ( $taxed ? tax_note() : '' ) );
+}
+
+function charges_tax(): bool {
+	return function_exists( 'wc_tax_enabled' ) && wc_tax_enabled();
 }
 
 /** "(ex. tax)" where the shop adds tax to the prices it shows, or ''. */

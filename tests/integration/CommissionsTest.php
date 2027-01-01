@@ -344,6 +344,33 @@ final class CommissionsTest extends WP_UnitTestCase {
 		}
 	}
 
+	/** A quote is taxed as the shop taxes things, until somebody says it is not. */
+	public function test_a_quote_is_taxed_unless_it_says_not(): void {
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
+		$c    = $this->submit();
+		$rest = static function ( array $more ) use ( $c ): WP_REST_Response {
+			$request = new WP_REST_Request( 'POST', "/producerkit/v1/commissions/{$c['id']}/quote" );
+			$request->set_header( 'Content-Type', 'application/json' );
+			$request->set_body( wp_json_encode( [ 'price' => 200 ] + $more ) );
+			return rest_do_request( $request );
+		};
+
+		$this->assertTrue( Store\to_public( Store\get( $c['id'] ) )['charge_tax'] );
+		$this->assertFalse( $rest( [ 'charge_tax' => false ] )->get_data()['charge_tax'] );
+		$this->assertFalse( Store\to_public( Store\get( $c['id'] ) )['charge_tax'] );
+		$this->assertTrue( $rest( [] )->get_data()['charge_tax'] );
+		$this->assertSame( 400, $rest( [ 'charge_tax' => 'apples' ] )->get_status() );
+
+		$agent = static fn ( array $more ): array => wp_get_ability( 'producerkit/send-commission-quote' )->execute(
+			[
+				'id'    => $c['id'],
+				'price' => 200,
+			] + $more
+		);
+		$this->assertFalse( $agent( [ 'charge_tax' => false ] )['commission']['charge_tax'] );
+		$this->assertTrue( $agent( [] )['commission']['charge_tax'] );
+	}
+
 	/** An agent says what it wants up front, or says nothing and gets it all. */
 	public function test_an_agent_can_ask_for_a_deposit(): void {
 		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );

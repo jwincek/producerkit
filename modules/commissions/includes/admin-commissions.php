@@ -238,6 +238,7 @@ function render_page(): void {
 									<br><span style="color:#646970;font-size:12px;"><?php echo esc_html( QuoteResponse\estimated_date( $c ) ); ?></span>
 								<?php endif; ?>
 								<?php
+								render_untaxed( $c );
 								render_terms( $c );
 								render_payment( $c );
 								render_agreed( $c );
@@ -406,6 +407,13 @@ function render_quote_form( array $commission, string $money ): void {
 				value="<?php echo esc_attr( (string) ( $commission['quoted_price'] ?? '' ) ); ?>">
 		</span>
 
+		<?php if ( shop_charges_tax() ) : ?>
+			<label style="grid-column:1/-1;">
+				<input type="checkbox" class="pkit-charge-tax" <?php checked( Store\charges_tax( $commission ) ); ?>>
+				<?php esc_html_e( 'Charge sales tax', 'producerkit' ); ?>
+			</label>
+		<?php endif; ?>
+
 		<label for="pkit-deposit-<?php echo esc_attr( (string) $id ); ?>"><?php esc_html_e( 'Up front', 'producerkit' ); ?></label>
 		<span>
 			<input type="number" step="any" min="0" class="pkit-deposit" style="width:7em;"
@@ -543,6 +551,24 @@ function usual_deposit( array $commission ): array {
 		'value' => $same ? $percent : $now,
 		'kind'  => $same ? 'percent' : 'fixed',
 	];
+}
+
+/**
+ * Whether quotes are paid for in a shop that charges tax, so that there is a
+ * choice to make.
+ */
+function shop_charges_tax(): bool {
+	return function_exists( '\\ProducerKit\\WooCommerce\\PaymentView\\charges_tax' )
+		&& \ProducerKit\WooCommerce\PaymentView\charges_tax();
+}
+
+/**
+ * Say so when a quote was sent without tax, which its price alone does not show.
+ */
+function render_untaxed( array $commission ): void {
+	if ( shop_charges_tax() && ! Store\charges_tax( $commission ) ) {
+		printf( '<br><span style="color:#646970;font-size:12px;">%s</span>', esc_html__( 'No sales tax', 'producerkit' ) );
+	}
 }
 
 /**
@@ -750,6 +776,11 @@ function render_script(): void {
 					usage_rights: row.querySelector( '.pkit-usage' ).value,
 					maker_note: row.querySelector( '.pkit-note' ).value
 				};
+				// Only there in a shop that charges tax.
+				var tax = row.querySelector( '.pkit-charge-tax' );
+				if ( tax ) {
+					quote.charge_tax = tax.checked;
+				}
 				var deposit = row.querySelector( '.pkit-deposit' ).value;
 				if ( '' !== deposit ) {
 					quote.deposit = deposit;

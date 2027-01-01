@@ -116,6 +116,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   can't cancel is a seat that stays taken, so there is a switch for it under
   **RSVP Settings**, off until you turn it on.
 
+- **Quotes without sales tax.** Every quote paid for through WooCommerce was taxed
+  at the shop's standard rate. Not every job is taxed, so in a shop that charges
+  tax each quote now has a **Charge sales tax** box. Untick it and the customer
+  pays exactly what the quote says, deposit and balance alike. It is ticked to
+  start with, for every quote, and it can also be set through the REST API or by
+  an AI agent.
+
 ### Changed
 
 - Every box on the RSVP form has its name above it. The party size was a bare "1".

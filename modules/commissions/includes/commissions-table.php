@@ -30,7 +30,7 @@ use ProducerKit\Core\Requests;
 defined( 'ABSPATH' ) || exit;
 
 /** Schema version; bumped to trigger the self-heal below. */
-const DB_VERSION = '1.3.0';
+const DB_VERSION = '1.4.0';
 
 /** Max commission requests from one IP per hour. */
 const RATE_LIMIT_PER_IP = 3;
@@ -124,6 +124,7 @@ function schema_sql( string $table ): string {
         status         VARCHAR(20)     NOT NULL DEFAULT 'new',
         quoted_price   DECIMAL(10,2)   DEFAULT NULL,
         quoted_deposit DECIMAL(10,2)   DEFAULT NULL,
+        charge_tax     TINYINT(1)      NOT NULL DEFAULT 1,
         estimated_date DATE            DEFAULT NULL,
         scope          TEXT            DEFAULT NULL,
         revisions      SMALLINT UNSIGNED DEFAULT NULL,
@@ -610,11 +611,12 @@ function count_by_status(): array {
  *                                 is accepted, leaving the rest until the piece is
  *                                 finished. Null for all of it, 0 for none.
  * @param string     $deposit_kind 'percent' or 'fixed', as Deposits\split_line() takes it.
- * @param array{scope?: string, revisions?: int|null, usage_rights?: string} $terms
+ * @param array{scope?: string, revisions?: int|null, usage_rights?: string, charge_tax?: bool} $terms
  *                                 What the price covers: what they get, how many
  *                                 rounds of changes, and what they may do with it.
  *                                 Any left out is not mentioned, which is not the
- *                                 same as 0 rounds.
+ *                                 same as 0 rounds. And whether the shop's sales
+ *                                 tax applies to it, which it does unless this is false.
  * @return array|\WP_Error The updated commission, including quote_token.
  */
 function send_quote( int $id, float $price, string $estimated_date = '', string $maker_note = '', ?float $deposit = null, string $deposit_kind = 'percent', array $terms = [] ): array|\WP_Error {
@@ -660,6 +662,7 @@ function send_quote( int $id, float $price, string $estimated_date = '', string 
 			'status'         => 'quoted',
 			'quoted_price'   => number_format( $price, 2, '.', '' ),
 			'quoted_deposit' => null === $deposit ? null : number_format( $deposit, 2, '.', '' ),
+			'charge_tax'     => (int) charges_tax( $terms ),
 			'estimated_date' => '' !== $estimated_date ? $estimated_date : null,
 			'scope'          => sanitize_textarea_field( $terms['scope'] ?? '' ),
 			'revisions'      => $revisions,
@@ -669,7 +672,7 @@ function send_quote( int $id, float $price, string $estimated_date = '', string 
 			'quote_expires'  => $expires,
 		],
 		[ 'id' => $id ],
-		[ '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s' ],
+		[ '%s', '%s', '%s', '%d', '%s', '%s', '%d', '%s', '%s', '%s', '%s' ],
 		[ '%d' ]
 	);
 
@@ -687,6 +690,19 @@ function send_quote( int $id, float $price, string $estimated_date = '', string 
 	do_action( 'pkit_commission_quoted', $fresh );
 
 	return $fresh;
+}
+
+/**
+ * Whether the shop's sales tax applies to a quote.
+ *
+ * Not every job is taxed. Which ones are depends on where the maker sells, and
+ * sometimes on who is buying, so it is theirs to say. It makes no difference
+ * in a shop that charges no tax, or where there is no shop.
+ *
+ * @param array $commission A row, or what to_public() makes of one.
+ */
+function charges_tax( array $commission ): bool {
+	return (bool) (int) ( $commission['charge_tax'] ?? 1 );
 }
 
 /**
@@ -905,6 +921,7 @@ function to_public( array $row, bool $with_quote_token = false ): array {
 		'status',
 		'quoted_price',
 		'quoted_deposit',
+		'charge_tax',
 		'estimated_date',
 		'scope',
 		'revisions',
@@ -934,6 +951,7 @@ function to_public( array $row, bool $with_quote_token = false ): array {
 	$row['scope']        = (string) ( $row['scope'] ?? '' );
 	$row['usage_rights'] = (string) ( $row['usage_rights'] ?? '' );
 	$row['revisions']    = isset( $row['revisions'] ) ? (int) $row['revisions'] : null;
+	$row['charge_tax']   = charges_tax( $row );
 
 	foreach ( [ 'quoted_price', 'quoted_deposit' ] as $money ) {
 		if ( isset( $row[ $money ] ) ) {
