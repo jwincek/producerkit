@@ -15,7 +15,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 return [
-	'source_hash' => 'd65330531b354470c6012c47ba41b5d8791ce33aa2f5aa208c59c3edd1b00816',
+	'source_hash' => 'b63d4e27f4b75ea9bc5245b6909131743b09deda7ec737074d604b428f8e2cbd',
 	'html'        => <<<'PKITGUIDE'
 <h1>Getting Started with ProducerKit</h1>
 <p>Welcome! This guide walks you through setting up your website's tools — your {{place_lower}} status, availability board, events, and more. You don't need to know how to code. Everything here happens through the WordPress admin.</p>
@@ -123,7 +123,7 @@ Milling Notes and the other reading Baking Notes.</p>
 </ol>
 <p>Repeat for each product. Don't worry about getting them all in at once — you can add more throughout the season.</p>
 <p><strong>Tip</strong>: The Products list table shows price and availability status at a glance. You can sort by price.</p>
-<p><strong>Bulk import</strong>: If you have many products to add at once, go to <strong>ProducerKit → Product Import</strong>. You can download a CSV template (or export your existing products), edit it in a spreadsheet, and upload it to create or update products in bulk. The format reference on the page explains every column. Leave a column out and products you already have keep what's there, so a sheet of titles and prices changes only the prices. This needs an Editor or Administrator account.</p>
+<p><strong>Bulk import</strong>: If you have many products to add at once, go to <strong>ProducerKit → Product Import</strong>. Export your existing products to get a CSV file, or make one with the columns listed on the page, edit it in a spreadsheet, and upload it to create or update products in bulk. The export is for editing, not a backup: it leaves out the full description and the details your trade adds. Leave a column out and products you already have keep what's there, so a sheet of titles and prices changes only the prices. This needs an Editor or Administrator account.</p>
 <hr>
 <h2>Step 4: Update Weekly Availability</h2>
 <p>This is the task you'll do most often — probably every Saturday morning.</p>
