@@ -93,6 +93,12 @@ function register_routes(): void {
 					'default'           => 'percent',
 					'validate_callback' => 'rest_validate_request_arg',
 				],
+				// Left out, the shop's sales tax applies as usual.
+				'charge_tax'   => [
+					'type'              => 'boolean',
+					'default'           => true,
+					'validate_callback' => 'rest_validate_request_arg',
+				],
 				'scope'        => [
 					'type'              => 'string',
 					'validate_callback' => 'rest_validate_request_arg',
@@ -280,6 +286,7 @@ function quote( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 		'scope'        => (string) $request->get_param( 'scope' ),
 		'revisions'    => null === $rounds ? null : (int) $rounds,
 		'usage_rights' => (string) $request->get_param( 'usage_rights' ),
+		'charge_tax'   => (bool) $request->get_param( 'charge_tax' ),
 	];
 	$result  = Store\send_quote(
 		(int) $request->get_param( 'id' ),

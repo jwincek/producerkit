@@ -71,6 +71,9 @@ function product_for_commission( int $commission_id ): int|\WP_Error {
 	$product->set_sold_individually( true );
 	$product->set_virtual( false );
 	$product->set_stock_status( 'instock' );
+	// The order's own line says so too. This is for WooCommerce's Recalculate
+	// button, which forgets what the line said and asks the product.
+	$product->set_tax_status( Commissions\charges_tax( $commission ) ? 'taxable' : 'none' );
 	// Deliberately not the customer's description: it is their words about a
 	// private commission, and a product post is the wrong place to keep them.
 	// The admin queue is where the maker reads the request.
@@ -289,17 +292,19 @@ function line_name( array $line, float $due_now, float $full ): string {
  * it comes out here and WooCommerce puts it back. Leaving it in would charge a
  * British customer VAT twice.
  *
- * @param float            $shown   The amount as the customer was told it.
- * @param \WC_Product|null $product The shop's product, where there is one. Naming
- *                                  it on the line is what takes it out of stock.
+ * @param float            $shown     The amount as the customer was told it.
+ * @param \WC_Product|null $product   The shop's product, where there is one. Naming
+ *                                    it on the line is what takes it out of stock.
+ * @param string|null      $tax_class How it is taxed, or null to go by the product.
  */
-function order_line( string $name, int $qty, float $shown, ?\WC_Product $product = null, string $tax_class = '' ): \WC_Order_Item_Product {
+function order_line( string $name, int $qty, float $shown, ?\WC_Product $product = null, ?string $tax_class = null ): \WC_Order_Item_Product {
 	$item = new \WC_Order_Item_Product();
 
 	if ( $product ) {
 		$item->set_product( $product );
-		$tax_class = tax_class( $product );
 	}
+
+	$tax_class ??= $product ? tax_class( $product ) : '';
 
 	$item->set_name( $name );
 	$item->set_quantity( $qty );
@@ -374,7 +379,7 @@ function create_order( string $type, int $id, array $args ): array|\WP_Error {
 			continue;
 		}
 
-		$order->add_item( order_line( line_name( $line, $due_now, $full ), $qty, $due_now, $product ?: null ) );
+		$order->add_item( order_line( line_name( $line, $due_now, $full ), $qty, $due_now, $product ?: null, $line['tax_class'] ?? null ) );
 	}
 
 	if ( 0 === $charged ) {
@@ -473,10 +478,16 @@ function checkout_for_commission( int $commission_id ): array|\WP_Error {
 					'price'         => (float) $commission['quoted_price'],
 					'due_now'       => \ProducerKit\Commissions\Payments\split_price( $commission )['now'],
 					'agreed'        => true,
+					'tax_class'     => quoted_tax_class( $commission ),
 				],
 			],
 		]
 	);
+}
+
+/** How a quote is taxed: not at all when it says so, or else as its product is. */
+function quoted_tax_class( array $commission ): ?string {
+	return Commissions\charges_tax( $commission ) ? null : UNTAXED;
 }
 
 /**
@@ -813,7 +824,7 @@ function commission_balance_lines( int $commission_id, float $amount ): array|\W
 	$commission = (array) Commissions\get( $commission_id );
 	$name       = balance_name( commission_title( $commission ), $amount, (float) $commission['quoted_price'] );
 
-	return [ order_line( $name, 1, $amount, wc_get_product( $product_id ) ?: null ) ];
+	return [ order_line( $name, 1, $amount, wc_get_product( $product_id ) ?: null, quoted_tax_class( $commission ) ) ];
 }
 
 /**

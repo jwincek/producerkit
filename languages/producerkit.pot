@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Jerome Wincek
+# Copyright (C) 2027 Jerome Wincek
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-31T23:54:34+00:00\n"
+"POT-Creation-Date: 2027-01-01T00:12:20+00:00\n"
 "Project-Id-Version: ProducerKit 2.10.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -308,7 +308,7 @@ msgstr ""
 #: blocks/stand-hours-schedule/render.php:127
 #: blocks/stand-status-banner/render.php:65
 #: includes/admin-dashboard.php:160
-#: modules/commissions/includes/admin-commissions.php:262
+#: modules/commissions/includes/admin-commissions.php:263
 #: modules/core/includes/single-content.php:340
 #: blocks/location-info/index.js:199
 #: blocks/stand-hours-schedule/index.js:308
@@ -1412,46 +1412,46 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
-#: modules/commissions/includes/abilities.php:82
+#: modules/commissions/includes/abilities.php:83
 #: modules/commissions/includes/vocabulary.php:42
 #: modules/commissions/includes/vocabulary.php:43
 #: producerkit.php:116
 msgid "Commissions"
 msgstr ""
 
-#: modules/commissions/includes/abilities.php:83
+#: modules/commissions/includes/abilities.php:84
 msgid "Abilities for reading commission requests and moving them through quoting and making."
 msgstr ""
 
-#: modules/commissions/includes/abilities.php:101
+#: modules/commissions/includes/abilities.php:102
 msgid "List Commissions"
 msgstr ""
 
-#: modules/commissions/includes/abilities.php:102
+#: modules/commissions/includes/abilities.php:103
 msgid "Retrieve commission requests, optionally filtered by status (new, quoted, accepted, in_progress, complete, declined, cancelled). Use this to answer questions like which requests are still waiting on a quote. Staff only."
 msgstr ""
 
-#: modules/commissions/includes/abilities.php:149
+#: modules/commissions/includes/abilities.php:150
 msgid "Count Commissions by Status"
 msgstr ""
 
-#: modules/commissions/includes/abilities.php:150
+#: modules/commissions/includes/abilities.php:151
 msgid "How many commission requests sit at each status. One grouped query, so this is the cheap way to ask how much work is waiting rather than listing everything. Staff only."
 msgstr ""
 
-#: modules/commissions/includes/abilities.php:186
+#: modules/commissions/includes/abilities.php:187
 msgid "Send Commission Quote"
 msgstr ""
 
-#: modules/commissions/includes/abilities.php:187
+#: modules/commissions/includes/abilities.php:188
 msgid "Quote a price for a commission and email the customer a link to accept or decline. Also used to revise a quote, or reissue one after the 30-day link has expired. Staff only."
 msgstr ""
 
-#: modules/commissions/includes/abilities.php:283
+#: modules/commissions/includes/abilities.php:289
 msgid "Update Commission Status"
 msgstr ""
 
-#: modules/commissions/includes/abilities.php:284
+#: modules/commissions/includes/abilities.php:290
 msgid "Move a commission along: accepted, in_progress, complete, declined or cancelled. The transition table is enforced, so an illegal move is refused with a reason rather than applied. Quoting is not available here — it needs a price, so use Send Commission Quote. Staff only."
 msgstr ""
 
@@ -1532,19 +1532,19 @@ msgid "Needed by %s"
 msgstr ""
 
 #. translators: %d: number of commissions.
-#: modules/commissions/includes/admin-commissions.php:280
+#: modules/commissions/includes/admin-commissions.php:281
 #, php-format
 msgid "%d item"
 msgid_plural "%d items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/commissions/includes/admin-commissions.php:369
+#: modules/commissions/includes/admin-commissions.php:370
 msgid "Delete files"
 msgstr ""
 
 #. translators: %d: number of days.
-#: modules/commissions/includes/admin-commissions.php:376
+#: modules/commissions/includes/admin-commissions.php:377
 #, php-format
 msgid "Deleted %d day after this is finished or goes quiet"
 msgid_plural "Deleted %d days after this is finished or goes quiet"
@@ -1552,137 +1552,145 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: currency symbol.
-#: modules/commissions/includes/admin-commissions.php:400
+#: modules/commissions/includes/admin-commissions.php:401
 #, php-format
 msgid "Price (%s)"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:409
+#: modules/commissions/includes/admin-commissions.php:413
+msgid "Charge sales tax"
+msgstr ""
+
+#: modules/commissions/includes/admin-commissions.php:417
 msgid "Up front"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:415
+#: modules/commissions/includes/admin-commissions.php:423
 msgid "Up front, as a percentage or an amount"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:422
+#: modules/commissions/includes/admin-commissions.php:430
 #: modules/commissions/includes/quote-response.php:207
 #: modules/notifications/includes/commission-notifications.php:111
 msgid "Estimated ready"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:435
+#: modules/commissions/includes/admin-commissions.php:443
 msgid "Re-quote"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:436
+#: modules/commissions/includes/admin-commissions.php:444
 msgid "Send quote"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:454
+#: modules/commissions/includes/admin-commissions.php:462
 msgid "What the price covers (optional)"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:457
+#: modules/commissions/includes/admin-commissions.php:465
 #: modules/commissions/includes/quote-response.php:242
 msgid "What is included"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:459
+#: modules/commissions/includes/admin-commissions.php:467
 msgid "What they get, how many, and in what form."
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:462
+#: modules/commissions/includes/admin-commissions.php:470
 msgid "Rounds of changes"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:467
+#: modules/commissions/includes/admin-commissions.php:475
 #: modules/commissions/includes/quote-response.php:244
 msgid "How it can be used"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:469
+#: modules/commissions/includes/admin-commissions.php:477
 msgid "For example: on your website and menus, but not on things you sell."
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:472
+#: modules/commissions/includes/admin-commissions.php:480
 msgid "Note to them"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:506
+#: modules/commissions/includes/admin-commissions.php:514
 #: modules/event-manager/includes/rsvp-response.php:117
 msgid "Your note"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:513
+#: modules/commissions/includes/admin-commissions.php:521
 msgid "What the price covers"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:563
+#: modules/commissions/includes/admin-commissions.php:570
+msgid "No sales tax"
+msgstr ""
+
+#: modules/commissions/includes/admin-commissions.php:589
 #, php-format
 msgid "%s up front"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:564
+#: modules/commissions/includes/admin-commissions.php:590
 msgid "Nothing up front"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:593
+#: modules/commissions/includes/admin-commissions.php:619
 msgid "due when finished"
 msgstr ""
 
 #. translators: 1: amount of money, 2: how it stands, such as "not paid" or "paid online".
-#: modules/commissions/includes/admin-commissions.php:600
+#: modules/commissions/includes/admin-commissions.php:626
 #, php-format
 msgid "Payment of %1$s: %2$s"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:613
+#: modules/commissions/includes/admin-commissions.php:639
 #: modules/pre-order/includes/admin-orders.php:171
 msgid "Not asked for online:"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:651
+#: modules/commissions/includes/admin-commissions.php:677
 msgid "Enter a price before sending the quote."
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:652
+#: modules/commissions/includes/admin-commissions.php:678
 #: blocks/stand-toggle/index.js:277
 msgid "Saving…"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:653
+#: modules/commissions/includes/admin-commissions.php:679
 #: modules/producer-profiles/includes/admin-settings.php:144
 msgid "Saved."
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:654
+#: modules/commissions/includes/admin-commissions.php:680
 msgid "Could not save:"
 msgstr ""
 
 #. translators: %s: amount of money.
-#: modules/commissions/includes/admin-commissions.php:656
+#: modules/commissions/includes/admin-commissions.php:682
 #, php-format
 msgid "%s when they accept"
 msgstr ""
 
 #. translators: %s: amount of money.
-#: modules/commissions/includes/admin-commissions.php:658
+#: modules/commissions/includes/admin-commissions.php:684
 #, php-format
 msgid "%s when the piece is finished"
 msgstr ""
 
 #. translators: 1: amount of money, 2: amount of money.
-#: modules/commissions/includes/admin-commissions.php:660
+#: modules/commissions/includes/admin-commissions.php:686
 #, php-format
 msgid "%1$s when they accept, %2$s when the piece is finished"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:661
+#: modules/commissions/includes/admin-commissions.php:687
 msgid "That is more than the price."
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:662
+#: modules/commissions/includes/admin-commissions.php:688
 msgid "Delete the files sent with this request? They cannot be brought back."
 msgstr ""
 
@@ -1690,125 +1698,125 @@ msgstr ""
 msgid "ProducerKit request form"
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:213
+#: modules/commissions/includes/commissions-table.php:214
 msgid "Under $50"
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:214
+#: modules/commissions/includes/commissions-table.php:215
 msgid "$50 – $100"
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:215
+#: modules/commissions/includes/commissions-table.php:216
 msgid "$100 – $200"
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:216
+#: modules/commissions/includes/commissions-table.php:217
 msgid "$200 – $500"
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:217
+#: modules/commissions/includes/commissions-table.php:218
 msgid "$500+"
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:218
+#: modules/commissions/includes/commissions-table.php:219
 msgid "No preference"
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:267
+#: modules/commissions/includes/commissions-table.php:268
 #: modules/event-manager/includes/rsvp-table.php:177
 #: modules/pre-order/includes/orders-table.php:384
 msgid "Please provide your name."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:274
+#: modules/commissions/includes/commissions-table.php:275
 msgid "Please provide an email address so we can send you a quote."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:279
+#: modules/commissions/includes/commissions-table.php:280
 msgid "Please describe what you would like made."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:282
+#: modules/commissions/includes/commissions-table.php:283
 msgid "That description is too long. Please shorten it."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:287
+#: modules/commissions/includes/commissions-table.php:288
 msgid "That deadline is not a valid date."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:320
+#: modules/commissions/includes/commissions-table.php:321
 msgid "Too many requests from this connection. Please try again later."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:369
+#: modules/commissions/includes/commissions-table.php:370
 msgid "Could not save the request."
 msgstr ""
 
 #. translators: %s: what the customer typed.
-#: modules/commissions/includes/commissions-table.php:422
+#: modules/commissions/includes/commissions-table.php:423
 #, php-format
 msgid "“%s” does not look like a link. Put one web address on each line."
 msgstr ""
 
 #. translators: %d: number of links.
-#: modules/commissions/includes/commissions-table.php:435
+#: modules/commissions/includes/commissions-table.php:436
 #, php-format
 msgid "You can add %d link."
 msgid_plural "You can add up to %d links."
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/commissions/includes/commissions-table.php:625
-#: modules/commissions/includes/commissions-table.php:749
-#: modules/commissions/includes/rest-extensions.php:235
-#: modules/commissions/includes/rest-extensions.php:338
+#: modules/commissions/includes/commissions-table.php:627
+#: modules/commissions/includes/commissions-table.php:765
+#: modules/commissions/includes/rest-extensions.php:241
+#: modules/commissions/includes/rest-extensions.php:345
 #: modules/woocommerce/includes/checkout.php:42
-#: modules/woocommerce/includes/checkout.php:453
-#: modules/woocommerce/includes/commission-payments.php:240
+#: modules/woocommerce/includes/checkout.php:458
+#: modules/woocommerce/includes/commission-payments.php:241
 msgid "Commission not found."
 msgstr ""
 
 #. translators: %s: current commission status.
-#: modules/commissions/includes/commissions-table.php:632
+#: modules/commissions/includes/commissions-table.php:634
 #, php-format
 msgid "A commission that is %s cannot be quoted."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:637
+#: modules/commissions/includes/commissions-table.php:639
 msgid "A quote needs a price greater than zero."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:646
+#: modules/commissions/includes/commissions-table.php:648
 msgid "That estimated date is not a valid date."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:651
+#: modules/commissions/includes/commissions-table.php:653
 msgid "Rounds of changes has to be between 0 and 99."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:677
+#: modules/commissions/includes/commissions-table.php:680
 msgid "Could not save the quote."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:705
+#: modules/commissions/includes/commissions-table.php:721
 msgid "What you ask for up front has to be between nothing and the full price."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:732
+#: modules/commissions/includes/commissions-table.php:748
 msgid "Unknown commission status."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:743
+#: modules/commissions/includes/commissions-table.php:759
 msgid "Send a quote with a price rather than setting the status directly."
 msgstr ""
 
 #. translators: 1: current status, 2: requested status.
-#: modules/commissions/includes/commissions-table.php:761
+#: modules/commissions/includes/commissions-table.php:777
 #, php-format
 msgid "A commission cannot go from %1$s to %2$s."
 msgstr ""
 
-#: modules/commissions/includes/commissions-table.php:784
+#: modules/commissions/includes/commissions-table.php:800
 msgid "Could not update the commission."
 msgstr ""
 
@@ -2066,7 +2074,7 @@ msgstr ""
 msgid "That file is no longer here."
 msgstr ""
 
-#: modules/commissions/includes/rest-extensions.php:252
+#: modules/commissions/includes/rest-extensions.php:258
 msgid "That quote link is no longer valid. Please ask for a new one."
 msgstr ""
 
@@ -5520,128 +5528,128 @@ msgid "This commission has no quoted price to charge."
 msgstr ""
 
 #: modules/woocommerce/includes/checkout.php:60
-#: modules/woocommerce/includes/checkout.php:340
-#: modules/woocommerce/includes/checkout.php:702
+#: modules/woocommerce/includes/checkout.php:345
+#: modules/woocommerce/includes/checkout.php:713
 msgid "WooCommerce is not available."
 msgstr ""
 
 #. translators: 1: this trade's word for a commission, 2: request id.
-#: modules/woocommerce/includes/checkout.php:80
+#: modules/woocommerce/includes/checkout.php:83
 #, php-format
 msgid "%1$s #%2$d — agreed at the quoted price."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:88
+#: modules/woocommerce/includes/checkout.php:91
 msgid "Could not create the product."
 msgstr ""
 
 #. translators: 1: this trade's word for a commission, 2: customer name.
-#: modules/woocommerce/includes/checkout.php:103
+#: modules/woocommerce/includes/checkout.php:106
 #, php-format
 msgid "%1$s for %2$s"
 msgstr ""
 
 #. translators: %s: product name.
-#: modules/woocommerce/includes/checkout.php:213
+#: modules/woocommerce/includes/checkout.php:216
 #, php-format
 msgid "“%s” does not have one clear price, so it could not be paid for online. Give it a price like “4.00”."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:247
+#: modules/woocommerce/includes/checkout.php:250
 msgid "That order has no items to charge for."
 msgstr ""
 
 #. translators: 1: product name, 2: full line amount.
-#: modules/woocommerce/includes/checkout.php:275
+#: modules/woocommerce/includes/checkout.php:278
 #, php-format
 msgid "Deposit — %1$s (of %2$s)"
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:385
+#: modules/woocommerce/includes/checkout.php:390
 msgid "Nothing on this order is payable up front, so no payment is needed."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:396
+#: modules/woocommerce/includes/checkout.php:401
 msgid "Awaiting payment for a ProducerKit request."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:412
+#: modules/woocommerce/includes/checkout.php:417
 msgid "Could not link this order to its ProducerKit request."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:417
+#: modules/woocommerce/includes/checkout.php:422
 msgid "Could not link the order to this request, so it was cancelled rather than left unpayable. Please try again."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:505
+#: modules/woocommerce/includes/checkout.php:516
 msgid "WooCommerce has no online payment method switched on."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:538
+#: modules/woocommerce/includes/checkout.php:549
 msgid "That pre-order does not exist."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:687
+#: modules/woocommerce/includes/checkout.php:698
 msgid "There is no balance outstanding on this."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:691
+#: modules/woocommerce/includes/checkout.php:702
 msgid "The balance on this has already been paid, or is on its way."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:727
+#: modules/woocommerce/includes/checkout.php:738
 msgid "Awaiting the balance on a ProducerKit request."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:735
+#: modules/woocommerce/includes/checkout.php:746
 msgid "Could not link this balance order to its request."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:740
+#: modules/woocommerce/includes/checkout.php:751
 msgid "Could not link the balance order to this request, so it was cancelled rather than left unpayable. Please try again."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:768
+#: modules/woocommerce/includes/checkout.php:779
 msgid "Balance due at pickup"
 msgstr ""
 
 #. translators: 1: product name, 2: full line amount.
-#: modules/woocommerce/includes/checkout.php:791
+#: modules/woocommerce/includes/checkout.php:802
 #, php-format
 msgid "Balance — %1$s (of %2$s)"
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:837
+#: modules/woocommerce/includes/checkout.php:848
 msgid "There is nothing outstanding on this."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:841
+#: modules/woocommerce/includes/checkout.php:852
 msgid "That has already been paid."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:849
+#: modules/woocommerce/includes/checkout.php:860
 msgid "Could not record that payment. Please reload and try again."
 msgstr ""
 
-#: modules/woocommerce/includes/checkout.php:853
+#: modules/woocommerce/includes/checkout.php:864
 msgid "Paid in person instead."
 msgstr ""
 
-#: modules/woocommerce/includes/commission-payments.php:136
+#: modules/woocommerce/includes/commission-payments.php:137
 msgid "The piece was finished first, so the full price is due instead."
 msgstr ""
 
-#: modules/woocommerce/includes/commission-payments.php:146
+#: modules/woocommerce/includes/commission-payments.php:147
 msgid "The request was cancelled."
 msgstr ""
 
 #. translators: %d: order number.
-#: modules/woocommerce/includes/commission-payments.php:177
+#: modules/woocommerce/includes/commission-payments.php:178
 #, php-format
 msgid "The rest was paid with order %d, which is the one to finish when the piece is sent."
 msgstr ""
 
-#: modules/woocommerce/includes/commission-payments.php:256
+#: modules/woocommerce/includes/commission-payments.php:257
 #: modules/woocommerce/includes/preorder-payments.php:331
 msgid "Payment recorded."
 msgstr ""
@@ -5861,20 +5869,20 @@ msgstr ""
 msgid "%1$s: %2$d of %3$d"
 msgstr ""
 
-#: modules/woocommerce/includes/payment-view.php:98
+#: modules/woocommerce/includes/payment-view.php:103
 #, php-format
 msgid "Payment link sent to %s."
 msgstr ""
 
-#: modules/woocommerce/includes/payment-view.php:99
+#: modules/woocommerce/includes/payment-view.php:104
 msgid "No email was sent, so please pass this link on yourself:"
 msgstr ""
 
-#: modules/woocommerce/includes/payment-view.php:106
+#: modules/woocommerce/includes/payment-view.php:111
 msgid "That has changed since this page was loaded. Please reload it."
 msgstr ""
 
-#: modules/woocommerce/includes/payment-view.php:111
+#: modules/woocommerce/includes/payment-view.php:116
 msgid "That payment is already on its way, so there is no link to send."
 msgstr ""
 

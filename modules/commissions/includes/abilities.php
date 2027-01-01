@@ -59,6 +59,7 @@ const COMMISSION_SCHEMA = [
 		'status'         => [ 'type' => 'string' ],
 		'quoted_price'   => [ 'type' => [ 'number', 'null' ] ],
 		'quoted_deposit' => [ 'type' => [ 'number', 'null' ] ],
+		'charge_tax'     => [ 'type' => 'boolean' ],
 		'estimated_date' => [ 'type' => [ 'string', 'null' ] ],
 		'scope'          => [ 'type' => 'string' ],
 		'revisions'      => [ 'type' => [ 'integer', 'null' ] ],
@@ -194,7 +195,7 @@ add_action(
 						(string) ( $input['maker_note'] ?? '' ),
 						isset( $input['deposit'] ) ? (float) $input['deposit'] : null,
 						(string) ( $input['deposit_kind'] ?? 'percent' ),
-						array_intersect_key( $input, array_flip( [ 'scope', 'revisions', 'usage_rights' ] ) )
+						array_intersect_key( $input, array_flip( [ 'scope', 'revisions', 'usage_rights', 'charge_tax' ] ) )
 					);
 
 					if ( is_wp_error( $result ) ) {
@@ -235,6 +236,11 @@ add_action(
 							'type'        => 'string',
 							'description' => 'Whether deposit is a percentage of the price (percent, the default) or an amount of money (fixed).',
 							'enum'        => [ 'percent', 'fixed' ],
+						],
+						'charge_tax'     => [
+							'type'        => 'boolean',
+							'description' => 'Whether the shop\'s sales tax applies to this job. Leave it out unless staff have said that the job is not taxed. A revised quote does not keep the last answer, so say false again.',
+							'default'     => true,
 						],
 						'estimated_date' => [
 							'type'        => 'string',

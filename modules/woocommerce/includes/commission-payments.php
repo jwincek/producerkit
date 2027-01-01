@@ -53,12 +53,13 @@ listen();
  */
 function state( mixed $state, array $commission ): mixed {
 	$status = (string) ( $commission['status'] ?? '' );
-	$price  = PaymentView\before_tax( (float) ( $commission['quoted_price'] ?? 0 ) );
+	$taxed  = Store\charges_tax( $commission );
+	$price  = PaymentView\before_tax( (float) ( $commission['quoted_price'] ?? 0 ), $taxed );
 
 	// Not agreed yet, so there is no order. Say what accepting would ask for.
 	if ( 'quoted' === $status ) {
 		$asked = array_map(
-			static fn ( float $amount ): ?array => $amount > 0 ? [ 'amount' => PaymentView\before_tax( $amount ) ] : null,
+			static fn ( float $amount ): ?array => $amount > 0 ? [ 'amount' => PaymentView\before_tax( $amount, $taxed ) ] : null,
 			Payments\split_price( $commission )
 		);
 
@@ -66,7 +67,7 @@ function state( mixed $state, array $commission ): mixed {
 	}
 
 	$standing = Checkout\standing( TYPE, (int) ( $commission['id'] ?? 0 ) );
-	$parts    = PaymentView\both( $standing, 'cancelled' === $status );
+	$parts    = PaymentView\both( $standing, 'cancelled' === $status, $taxed );
 
 	return null === $parts ? $state : $parts + [
 		'price'   => $price,

@@ -273,6 +273,75 @@ final class CommissionPaymentsTest extends WP_UnitTestCase {
 		];
 	}
 
+	/** Not every job is taxed. Then the quote, both payments and the price are one sum. */
+	private function quoted_untaxed( ?float $deposit = null ): array {
+		$quote = Store\send_quote( $this->quoted()['id'], 185.0, '', '', $deposit, 'percent', [ 'charge_tax' => false ] );
+		$this->assertIsArray( $quote );
+
+		return $quote;
+	}
+
+	/** @dataProvider tax_display */
+	public function test_an_untaxed_quote_charges_what_it_says_and_no_more( string $display ): void {
+		update_option( 'woocommerce_calc_taxes', 'yes' );
+		update_option( 'woocommerce_tax_display_shop', $display );
+		$quote = $this->quoted_untaxed( 40.0 );
+		$this->assertSame( '$185.00', Payments\price( $quote ) );
+		$this->assertStringContainsString( 'pay a deposit of $74.00 online. The other $111.00 is due', $this->mail_to( 'dana@example.com' ) );
+		$this->assertStringNotContainsString( 'tax', $this->mail_to( 'dana@example.com' ) );
+
+		$c = Store\set_status( $quote['id'], 'accepted', true );
+		$this->assertSame( 74.0, (float) $this->only_shop_order()->get_total() );
+		$this->assertSame( 'Please pay a deposit of $74.00 online. The other $111.00 is due when the piece is finished.', Payments\sentence( $c ) );
+
+		$this->only_shop_order()->payment_complete();
+		$c = Store\set_status( $c['id'], 'complete' );
+		$this->assertSame( 111.0, (float) end( WC_Order::$all )->get_total() );
+		$this->assertSame( '$185.00', Payments\price( $c ) );
+	}
+
+	public static function tax_display(): array {
+		return [
+			'a shop with tax in its prices' => [ 'incl' ],
+			'a shop that adds it on top'    => [ 'excl' ],
+		];
+	}
+
+	public function test_an_untaxed_quote_for_the_full_price(): void {
+		update_option( 'woocommerce_calc_taxes', 'yes' );
+		Store\set_status( $this->quoted_untaxed()['id'], 'accepted', true );
+
+		$this->assertSame( 185.0, (float) $this->only_shop_order()->get_total() );
+	}
+
+	/** Each quote replaces the last one whole, and this is no different. */
+	public function test_quoting_again_is_taxed_unless_it_says_not(): void {
+		update_option( 'woocommerce_calc_taxes', 'yes' );
+		$again = Store\send_quote( $this->quoted_untaxed()['id'], 185.0 );
+
+		$this->assertTrue( $again['charge_tax'] );
+		Store\set_status( $again['id'], 'accepted', true );
+		$this->assertSame( 222.0, (float) $this->only_shop_order()->get_total() );
+	}
+
+	public function test_the_choice_is_offered_only_where_the_shop_charges_tax(): void {
+		$form = static fn ( array $c ): string => get_echo( 'ProducerKit\\Commissions\\Admin\\render_quote_form', [ $c, '$' ] );
+		$note = static fn ( array $c ): string => get_echo( 'ProducerKit\\Commissions\\Admin\\render_untaxed', [ $c ] );
+		$box  = '/class="pkit-charge-tax"\s+checked/';
+
+		$taxed = $this->quoted();
+		$free  = $this->quoted_untaxed();
+		$this->assertStringNotContainsString( 'pkit-charge-tax', $form( $taxed ) );
+		$this->assertSame( '', $note( $free ) );
+
+		update_option( 'woocommerce_calc_taxes', 'yes' );
+		$this->assertMatchesRegularExpression( $box, $form( $taxed ) );
+		$this->assertSame( '', $note( $taxed ) );
+		$this->assertStringContainsString( 'class="pkit-charge-tax"', $form( $free ) );
+		$this->assertDoesNotMatchRegularExpression( $box, $form( $free ), 'It starts from what the last quote said.' );
+		$this->assertStringContainsString( 'No sales tax', $note( $free ) );
+	}
+
 	public function test_cash_on_delivery_is_not_a_way_to_start_the_work(): void {
 		$this->accepted();
 		set_query_var( 'order-pay', (string) $this->only_shop_order()->get_id() );

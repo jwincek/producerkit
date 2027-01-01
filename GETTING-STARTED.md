@@ -33,6 +33,8 @@ The customer goes on to the payment page as they order, and gets the link by ema
 
 **Quotes**: when you send a quote, **Up front** says how much of the price you want when it's accepted. Put 100% for the full price, 50% for half, 0 for nothing until the piece is finished, or choose an amount instead of a percentage. The line below shows what that comes to, and the customer sees the same terms before they accept.
 
+If your WooCommerce shop charges tax, each quote has a **Charge sales tax** box. Untick it for a job that isn't taxed, and the customer pays exactly what the quote says. Which jobs are taxed depends on where you sell, so ask your state or an accountant.
+
 Open **What the price covers** to add what is included, how many rounds of changes, how the work can be used, and a note. All of it is optional. The customer sees it before accepting, and it stays on the request for both of you.
 
 With **WooCommerce Settlement** switched on, somebody who accepts goes on to pay that amount, and gets the link by email too. Paying moves the request to **In progress**. When you press **Complete**, they are emailed a link for the rest. What they have paid is on the same screen where you send quotes, with the same two buttons. If the customer said yes on the phone, press **Accepted** yourself, then **Email payment link**. Without WooCommerce, the customer is told the terms and that you will be in touch about payment.
