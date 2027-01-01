@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **The pre-order form offers only what's for sale.** A finished commission or
+  a picture with no price was listed like anything else, and could be ordered.
+  Something with no price is now left out, unless it's marked available,
+  limited or abundant. An order sent straight to the site is refused too, with
+  the code `not_for_sale`. A price in words, such as "market price", still
+  counts as a price.
+- **What sold out today is off the pre-order form today.** An "available" from
+  an earlier week stayed in force there. The form now goes by the newest entry
+  for the place orders are collected from, so a shop that runs out doesn't take
+  something off your own form. The **Update Availability** screen had it the
+  other way round, and could show an old "sold out" as current.
+- **Samples are marked in words.** "(Sample)" was added to a title as a small
+  colored label, which came out as code wherever a title is printed as plain
+  text: **Where to find it** on a product's page, the Fresh Sheet, pre-order
+  and RSVP pages, and emails.
+- The welcome message and the guide called choosing a trade "one dropdown". It
+  is a list to tick, and you can tick more than one.
+
 ## [2.11.0] - 2026-12-31
 
 ### Security

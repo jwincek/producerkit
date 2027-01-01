@@ -192,4 +192,21 @@ class AvailabilityOneRuleTest extends WP_UnitTestCase {
 			array_keys( $this->board( $this->stand ) )
 		);
 	}
+
+	/**
+	 * The weekly screen shows what is current beside each product, and starts
+	 * its controls from that. It showed last week's "sold out" instead.
+	 */
+	public function test_the_weekly_screen_starts_from_todays_statement(): void {
+		$honey = $this->product( 'Honey' );
+		$this->say( $honey, 0, 'sold_out', '-7 days' );
+		$this->say( $honey, 0, 'available' );
+
+		ob_start();
+		\ProducerKit\AvailabilityBoard\Admin\render_page();
+		$screen = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'data-original="available"', $screen );
+		$this->assertStringNotContainsString( 'data-original="sold_out"', $screen );
+	}
 }

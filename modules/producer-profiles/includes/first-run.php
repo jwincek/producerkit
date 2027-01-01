@@ -10,7 +10,7 @@
  * is where the plugin started.
  *
  * So a beekeeper installs it, creates a Farm Stand with Growing / Baking
- * Notes, and never learns that one dropdown would have made it an Apiary with
+ * Notes, and never learns that one tick would have made it an Apiary with
  * Hive Notes. Nothing is broken. They just quietly get somebody else's words,
  * and the longer they go the more work a switch means re-reading.
  *
@@ -154,7 +154,7 @@ function render(): void {
 		<p style="max-width:44em;">
 			<?php
 			esc_html_e(
-				'It is one dropdown, it takes a moment, and it is easier now than after you have typed a season’s worth of products.',
+				'Tick what you make on the next screen, more than one if you like. It takes a moment, and it is easier now than after you have typed a season’s worth of products.',
 				'producerkit'
 			);
 			?>

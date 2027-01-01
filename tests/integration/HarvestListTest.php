@@ -26,6 +26,7 @@ final class HarvestListTest extends WP_UnitTestCase {
 				'post_type'   => 'pkit_product',
 				'post_status' => 'publish',
 				'post_title'  => 'Kale',
+				'meta_input'  => [ '_pkit_price' => '$4' ],
 			]
 		);
 		update_post_meta( $this->kale, '_pkit_unit', 'bunch' );
@@ -34,6 +35,7 @@ final class HarvestListTest extends WP_UnitTestCase {
 				'post_type'   => 'pkit_product',
 				'post_status' => 'publish',
 				'post_title'  => 'Bread',
+				'meta_input'  => [ '_pkit_price' => '$4' ],
 			]
 		);
 		$this->location = self::factory()->post->create(

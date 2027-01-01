@@ -25,7 +25,7 @@ inside the **ProducerKit** menu.
 
 **QR code**: in the Location Info block's settings, turn on **Show payment QR code**. Visitors scan it to open your first payment link — and if you print the page, the code enlarges for stand signage.
 
-**Pre-orders**: add the **Pre-Order Form** block to a page. Visitors pick products and a pickup date and pay when they collect. Manage orders under **ProducerKit → Pre-Orders**: confirm them, mark them ready (the customer gets an email if they left one), and mark them picked up. Sold-out products are hidden from the form automatically. Pickup dates respect the location's weekly schedule and season, and you can block specific dates (holidays, closures) under **Schedule & Season → Closed Dates** when editing the location.
+**Pre-orders**: add the **Pre-Order Form** block to a page. Visitors pick products and a pickup date and pay when they collect. Manage orders under **ProducerKit → Pre-Orders**: confirm them, mark them ready (the customer gets an email if they left one), and mark them picked up. Sold-out products are hidden from the form automatically. So is anything with no price, unless you've marked it available, limited or abundant, so finished work you only want to show isn't offered. Pickup dates respect the location's weekly schedule and season, and you can block specific dates (holidays, closures) under **Schedule & Season → Closed Dates** when editing the location.
 
 **Taking money up front**: by default a pre-order is a reservation and nothing is charged. If you use WooCommerce, you can mark a product to take a **deposit** or the **full price** when someone orders it. First go to **ProducerKit** and press **Switch on** beside **WooCommerce Settlement** in the **Modules** table; it starts off. WooCommerce also needs an online payment method switched on, under **WooCommerce → Settings → Payments**. Cash on delivery doesn't count. Then open the **Pre-Order Payment** panel when editing that product, and give it one clear price, like "$40". A $50 deposit on a nucleus colony takes $100 for two and leaves $300 for pickup; anything else in the same order still asks for nothing.
 
@@ -61,11 +61,11 @@ A product with sizes is left off the pre-order form, because the form has no way
 
 ## Step 1: Choose Your Trade
 
-Do this before anything else. It is one dropdown, and it decides what the rest
-of the plugin calls things.
+Do this before anything else. It is a short list to tick, and it decides what
+the rest of the plugin calls things.
 
 1. Go to **ProducerKit → Producer Profile**.
-2. Pick the **producer profile** that matches what you make — Farm, Bakery,
+2. Tick what you make, more than one if you like — Farm, Bakery,
    Beekeeping, Pottery, Woodworking, Jewelry, Leather, Fiber Arts, Metalwork,
    Screen Printing, Painting & Drawing, Visual Arts Studio, Taxidermy, Author,
    Comics, Musician, or General.

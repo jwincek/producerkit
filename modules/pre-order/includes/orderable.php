@@ -17,13 +17,33 @@ use ProducerKit\PreOrder\Payments;
 
 defined( 'ABSPATH' ) || exit;
 
+/** Statuses that say there is none to be had. */
+const GONE = [ 'sold_out', 'unavailable' ];
+
+/**
+ * Whether anything says this is for sale: a price, or a place on the board.
+ *
+ * A catalog doubles as a portfolio, so it also holds finished commissions and
+ * pictures that sold years ago. They have neither. A price in words, such as
+ * "market price", is still a price.
+ *
+ * @param string ...$statuses Current availability, '' where none is set.
+ */
+function is_for_sale( string $price, string ...$statuses ): bool {
+	return '' !== $price || array_diff( $statuses, [ '', ...GONE ] );
+}
+
 /**
  * Published products the form can offer, by title.
  *
  * @param bool $only_available Leave out what is sold out or unavailable.
+ * @param int  $location_id    Where it is collected, so that a shop running
+ *                             out doesn't take it off the studio's form. With
+ *                             0, or nothing said about that place, the newest
+ *                             word from anywhere decides.
  * @return array<int, array{id: int, title: string, price: string, unit: string, status: string, terms: string}>
  */
-function products( bool $only_available = true ): array {
+function products( bool $only_available = true, int $location_id = 0 ): array {
 	$products = get_posts(
 		[
 			'post_type'    => 'pkit_product',
@@ -39,12 +59,13 @@ function products( bool $only_available = true ): array {
 		return [];
 	}
 
-	// Current availability status per product (0 = any location).
+	// The row that speaks for each product. Older ones stay in the table. What
+	// is said about this place is read last, so it replaces what is said about
+	// any other.
 	$status_by_product = [];
-	foreach ( Availability\get_all_current() as $row ) {
-		$pid = (int) $row->product_id;
-		if ( ! isset( $status_by_product[ $pid ] ) ) {
-			$status_by_product[ $pid ] = (string) $row->status;
+	foreach ( array_unique( [ 0, $location_id ] ) as $place ) {
+		foreach ( Availability\winners( Availability\get_all_current( $place ) ) as $row ) {
+			$status_by_product[ (int) $row->product_id ] = (string) $row->status;
 		}
 	}
 
@@ -57,11 +78,15 @@ function products( bool $only_available = true ): array {
 		}
 
 		$status = $status_by_product[ $product->ID ] ?? ( null !== $shop && $shop['sold_out'] ? 'sold_out' : '' );
-		if ( $only_available && in_array( $status, [ 'sold_out', 'unavailable' ], true ) ) {
+		if ( $only_available && in_array( $status, GONE, true ) ) {
 			continue;
 		}
 
 		$price_parts = Shop\price_parts( $product->ID );
+		if ( ! is_for_sale( $price_parts['price'], $status ) ) {
+			continue;
+		}
+
 		$orderable[] = [
 			'id'     => $product->ID,
 			'title'  => $product->post_title,

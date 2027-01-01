@@ -115,7 +115,10 @@
 										'Sold-out products are hidden.',
 										'producerkit'
 								  )
-								: __( 'All products are shown.', 'producerkit' )
+								: __(
+										'Sold-out products are shown too.',
+										'producerkit'
+								  )
 						),
 					} )
 				)

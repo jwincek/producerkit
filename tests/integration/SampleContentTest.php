@@ -299,4 +299,50 @@ final class SampleContentTest extends WP_UnitTestCase {
 		\ProducerKit\Core\Taxonomies\register();
 		unset( $GLOBALS['current_screen'] );
 	}
+
+	/**
+	 * Most places escape a title before printing it, and so they should. A mark
+	 * made of HTML came out as code on the page.
+	 */
+	public function test_a_samples_mark_reads_as_words_wherever_its_title_goes(): void {
+		$this->load_as( 'visual-arts' );
+		add_filter( 'the_title', 'ProducerKit\\SampleData\\Markers\\mark_title', 10, 2 );
+
+		$place = $this->samples( 'pkit_location' )[0];
+		$this->assertSame( $place->post_title . ' (Sample)', get_the_title( $place ) );
+
+		$work = $this->samples( 'pkit_product' )[0];
+		Availability\upsert(
+			[
+				'product_id'     => $work->ID,
+				'location_id'    => $place->ID,
+				'status'         => 'available',
+				'effective_date' => current_time( 'Y-m-d' ),
+			]
+		);
+		$this->go_to( (string) get_permalink( $work ) );
+		the_post();
+		$page = apply_filters( 'the_content', get_the_content() );
+
+		$this->assertStringContainsString( 'Where to find it', $page );
+		$this->assertStringContainsString( $place->post_title . ' (Sample)', $page );
+		$this->assertStringNotContainsString( '&lt;', $page );
+	}
+
+	public function test_a_title_that_says_sample_is_not_marked_twice(): void {
+		$this->load_as( 'farm' );
+		add_filter( 'the_title', 'ProducerKit\\SampleData\\Markers\\mark_title', 10, 2 );
+
+		foreach ( $this->samples( 'pkit_location' ) as $place ) {
+			$this->assertSame( 1, substr_count( get_the_title( $place ), '(Sample)' ) );
+		}
+
+		$own = self::factory()->post->create_and_get(
+			[
+				'post_type'  => 'pkit_product',
+				'post_title' => 'Heron Linocut',
+			]
+		);
+		$this->assertSame( 'Heron Linocut', get_the_title( $own ), 'Only samples are marked.' );
+	}
 }

@@ -205,4 +205,102 @@ final class PreOrdersTest extends WP_UnitTestCase {
 		$status->set_body_params( [ 'status' => 'confirmed' ] );
 		$this->assertSame( 200, rest_do_request( $status )->get_status() );
 	}
+
+	/**
+	 * A catalog doubles as a portfolio, so it holds finished work nobody can
+	 * buy. What says otherwise is a price, or a word on the board.
+	 *
+	 * @dataProvider signs_of_being_for_sale
+	 */
+	public function test_only_what_is_for_sale_can_be_ordered( string $price, string $status, bool $for_sale ): void {
+		update_post_meta( $this->product, '_pkit_price', $price );
+
+		if ( '' !== $status ) {
+			$this->put_on_the_board( $status );
+		}
+
+		// Showing everything offers what has run out, not what was never for sale.
+		foreach ( [ true, false ] as $only_available ) {
+			$offered = array_column( \ProducerKit\PreOrder\Orderable\products( $only_available ), 'id' );
+			$this->assertSame( $for_sale, in_array( $this->product, $offered, true ) );
+		}
+
+		$order = create_order( $this->valid_order() );
+
+		if ( $for_sale ) {
+			$this->assertNotWPError( $order );
+			return;
+		}
+
+		$this->assertWPError( $order );
+		$this->assertSame( 'not_for_sale', $order->get_error_code() );
+		$this->assertStringContainsString( 'Kale', $order->get_error_message() );
+	}
+
+	/**
+	 * Last week's row is still in the table, and "available" comes before
+	 * "sold out" in the alphabet.
+	 */
+	public function test_what_sold_out_today_is_not_offered_because_of_last_week(): void {
+		$this->put_on_the_board( 'available', '-7 days' );
+		$this->assertCount( 1, \ProducerKit\PreOrder\Orderable\products() );
+
+		$this->put_on_the_board( 'sold_out' );
+		$this->assertSame( [], \ProducerKit\PreOrder\Orderable\products() );
+	}
+
+	/**
+	 * A shop that has run out says nothing about what is left at the studio,
+	 * which is where this is collected.
+	 */
+	public function test_the_form_goes_by_the_place_it_is_collected_from(): void {
+		$place = static function ( string $type ): int {
+			$id = self::factory()->post->create( [ 'post_type' => 'pkit_location' ] );
+			update_post_meta( $id, '_pkit_location_type', $type );
+			return $id;
+		};
+		$studio = $place( 'stand' );
+		$shop   = $place( 'retailer' );
+		$form   = static fn ( int $at ): string => do_blocks( '<!-- wp:producerkit/preorder-form {"locationId":' . $at . '} /-->' );
+
+		// Nobody has said the studio still has one, so it has gone.
+		$this->put_on_the_board( 'sold_out', 'now', $shop );
+		$this->assertStringNotContainsString( 'Kale', $form( $studio ) );
+
+		$this->put_on_the_board( 'available', '-7 days', $studio );
+		$this->assertStringContainsString( 'Kale', $form( $studio ) );
+		$this->assertStringNotContainsString( 'Kale', $form( $shop ) );
+
+		// With no price, the studio's word is what says it is for sale.
+		update_post_meta( $this->product, '_pkit_price', '' );
+		$this->assertStringContainsString( 'Kale', $form( $studio ) );
+		$this->assertNotWPError( create_order( $this->valid_order( [ 'location_id' => $studio ] ) ) );
+
+		$this->put_on_the_board( 'sold_out', 'now', $studio );
+		$this->assertStringNotContainsString( 'Kale', $form( $studio ) );
+	}
+
+	private function put_on_the_board( string $status, string $when = 'now', int $location = 0 ): void {
+		\ProducerKit\Core\Availability\upsert(
+			[
+				'product_id'     => $this->product,
+				'location_id'    => $location,
+				'status'         => $status,
+				'effective_date' => current_datetime()->modify( $when )->format( 'Y-m-d' ),
+			]
+		);
+	}
+
+	public static function signs_of_being_for_sale(): array {
+		return [
+			'a price'                        => [ '$4', '', true ],
+			'a price in words'               => [ 'market price', '', true ],
+			'on the board, no price'         => [ '', 'available', true ],
+			'a few left, no price'           => [ '', 'limited', true ],
+			'neither'                        => [ '', '', false ],
+			'only spaces for a price'        => [ '  ', '', false ],
+			'no price, and it has gone'      => [ '', 'sold_out', false ],
+			'no price, and marked not to be' => [ '', 'unavailable', false ],
+		];
+	}
 }

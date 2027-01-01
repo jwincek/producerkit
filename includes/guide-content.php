@@ -15,7 +15,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 return [
-	'source_hash' => 'bc3108f6d9f8b8ed4462f8c9742169a7ac7f1d5fdc3bbe03daffc010cc094f4f',
+	'source_hash' => 'a97f8474b0983a11b3a034494e789df479f82cc89d649f16f9755812bedb1fd8',
 	'html'        => <<<'PKITGUIDE'
 <h1>Getting Started with ProducerKit</h1>
 <p>Welcome! This guide walks you through setting up your website's tools — your {{place_lower}} status, availability board, events, and more. You don't need to know how to code. Everything here happens through the WordPress admin.</p>
@@ -31,7 +31,7 @@ inside the <strong>ProducerKit</strong> menu.</p>
 <h2>Payments, QR Codes, and Pre-Orders</h2>
 <p><strong>Payment options</strong>: edit a Location and open the <strong>Payment Options</strong> panel in the sidebar. Add links (Venmo, Cash App, PayPal, or a custom payment URL) and badges for other accepted payments (cash, check, SNAP/EBT, market vouchers). They appear in the Location Info block, your {{place_lower}} banner, and the location's page. With more than one location, the panel offers to copy the list from one you have already set up, so you do not type it twice.</p>
 <p><strong>QR code</strong>: in the Location Info block's settings, turn on <strong>Show payment QR code</strong>. Visitors scan it to open your first payment link — and if you print the page, the code enlarges for stand signage.</p>
-<p><strong>Pre-orders</strong>: add the <strong>Pre-Order Form</strong> block to a page. Visitors pick products and a pickup date and pay when they collect. Manage orders under <strong>ProducerKit → Pre-Orders</strong>: confirm them, mark them ready (the customer gets an email if they left one), and mark them picked up. Sold-out products are hidden from the form automatically. Pickup dates respect the location's weekly schedule and season, and you can block specific dates (holidays, closures) under <strong>Schedule &amp; Season → Closed Dates</strong> when editing the location.</p>
+<p><strong>Pre-orders</strong>: add the <strong>Pre-Order Form</strong> block to a page. Visitors pick products and a pickup date and pay when they collect. Manage orders under <strong>ProducerKit → Pre-Orders</strong>: confirm them, mark them ready (the customer gets an email if they left one), and mark them picked up. Sold-out products are hidden from the form automatically. So is anything with no price, unless you've marked it available, limited or abundant, so finished work you only want to show isn't offered. Pickup dates respect the location's weekly schedule and season, and you can block specific dates (holidays, closures) under <strong>Schedule &amp; Season → Closed Dates</strong> when editing the location.</p>
 <p><strong>Taking money up front</strong>: by default a pre-order is a reservation and nothing is charged. If you use WooCommerce, you can mark a product to take a <strong>deposit</strong> or the <strong>full price</strong> when someone orders it. First go to <strong>ProducerKit</strong> and press <strong>Switch on</strong> beside <strong>WooCommerce Settlement</strong> in the <strong>Modules</strong> table; it starts off. WooCommerce also needs an online payment method switched on, under <strong>WooCommerce → Settings → Payments</strong>. Cash on delivery doesn't count. Then open the <strong>Pre-Order Payment</strong> panel when editing that product, and give it one clear price, like &quot;$40&quot;. A $50 deposit on a nucleus colony takes $100 for two and leaves $300 for pickup; anything else in the same order still asks for nothing.</p>
 <p>The customer goes on to the payment page as they order, and gets the link by email too. Paying confirms the order. Until then it says &quot;not paid&quot; under <strong>ProducerKit → Pre-Orders</strong> and stays off the harvest list, unless you confirm it yourself. The balance is yours to collect either way: press <strong>Email payment link</strong>, or take it at the table and press <strong>Paid in person</strong>. If somebody cancels after paying, you get an email. Nothing is refunded for you; do that in WooCommerce.</p>
 <p><strong>Quotes</strong>: when you send a quote, <strong>Up front</strong> says how much of the price you want when it's accepted. Put 100% for the full price, 50% for half, 0 for nothing until the piece is finished, or choose an amount instead of a percentage. The line below shows what that comes to, and the customer sees the same terms before they accept.</p>
@@ -49,11 +49,11 @@ inside the <strong>ProducerKit</strong> menu.</p>
 <p><strong>Fresh Sheet</strong>: under <strong>ProducerKit → Fresh Sheet</strong>, print a one-pager of today's availability with prices, your hours, payment options, and a payment QR code — the morning sign for your {{place_lower}}.</p>
 <hr>
 <h2>Step 1: Choose Your Trade</h2>
-<p>Do this before anything else. It is one dropdown, and it decides what the rest
-of the plugin calls things.</p>
+<p>Do this before anything else. It is a short list to tick, and it decides what
+the rest of the plugin calls things.</p>
 <ol>
 <li>Go to <strong>ProducerKit → Producer Profile</strong>.</li>
-<li>Pick the <strong>producer profile</strong> that matches what you make — Farm, Bakery,
+<li>Tick what you make, more than one if you like — Farm, Bakery,
 Beekeeping, Pottery, Woodworking, Jewelry, Leather, Fiber Arts, Metalwork,
 Screen Printing, Painting &amp; Drawing, Visual Arts Studio, Taxidermy, Author,
 Comics, Musician, or General.</li>

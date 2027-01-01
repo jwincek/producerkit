@@ -283,13 +283,14 @@ function preorders_need(): ?array {
 		return $module;
 	}
 
-	if ( Orderable\products() ) {
+	// The form on a new page is collected from the producer's own place.
+	if ( Orderable\products( true, Locations\main_id() ) ) {
 		return null;
 	}
 
 	if ( (int) ( wp_count_posts( 'pkit_product' )->publish ?? 0 ) > 0 ) {
 		return [
-			'text'   => __( 'Nothing you have published can be pre-ordered. The form leaves out anything sold out, and anything your online shop sells in sizes.', 'producerkit' ),
+			'text'   => __( 'Nothing you have published can be pre-ordered. The form leaves out anything sold out, anything with no price that isn’t marked available, and anything your online shop sells in sizes.', 'producerkit' ),
 			'url'    => '',
 			'action' => '',
 		];
