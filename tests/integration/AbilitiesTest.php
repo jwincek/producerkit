@@ -108,6 +108,18 @@ final class AbilitiesTest extends WP_UnitTestCase {
 		}
 	}
 
+	/**
+	 * These return or change a customer's name, email and phone. Contributor
+	 * holds edit_posts, which is too low a bar for that; each module has its
+	 * own manage capability, Editor by default.
+	 */
+	public function test_abilities_holding_customer_details_refuse_contributors(): void {
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'contributor' ] ) );
+		foreach ( array_diff( self::STAFF_ONLY, [ 'producerkit/update-availability', 'producerkit/toggle-stand-status' ] ) as $name ) {
+			$this->assertNotTrue( wp_get_ability( $name )->check_permissions(), "{$name} allowed a contributor" );
+		}
+	}
+
 	public function test_staff_abilities_allow_editors(): void {
 		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
 		foreach ( self::STAFF_ONLY as $name ) {

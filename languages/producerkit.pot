@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2027-01-01T03:21:31+00:00\n"
+"POT-Creation-Date: 2027-01-01T04:18:06+00:00\n"
 "Project-Id-Version: ProducerKit 2.11.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -139,7 +139,7 @@ msgstr ""
 
 #: blocks/availability-board/render.php:300
 #: modules/commissions/includes/admin-commissions.php:124
-#: modules/pre-order/includes/admin-orders.php:260
+#: modules/pre-order/includes/admin-orders.php:262
 msgid "All"
 msgstr ""
 
@@ -700,7 +700,7 @@ msgstr ""
 #: modules/commissions/includes/admin-commissions.php:176
 #: modules/core/includes/admin-columns.php:273
 #: modules/core/includes/single-content.php:337
-#: modules/pre-order/includes/admin-orders.php:288
+#: modules/pre-order/includes/admin-orders.php:290
 #: modules/pre-order/includes/order-response.php:139
 msgid "Status"
 msgstr ""
@@ -1520,8 +1520,8 @@ msgstr ""
 
 #: modules/commissions/includes/admin-commissions.php:178
 #: modules/event-manager/includes/admin-rsvps.php:137
-#: modules/pre-order/includes/admin-orders.php:289
-#: modules/woocommerce/includes/admin-make-list.php:246
+#: modules/pre-order/includes/admin-orders.php:291
+#: modules/woocommerce/includes/admin-make-list.php:248
 msgid "Actions"
 msgstr ""
 
@@ -1724,7 +1724,7 @@ msgstr ""
 
 #: modules/commissions/includes/commissions-table.php:268
 #: modules/event-manager/includes/rsvp-table.php:177
-#: modules/pre-order/includes/orders-table.php:395
+#: modules/pre-order/includes/orders-table.php:413
 msgid "Please provide your name."
 msgstr ""
 
@@ -1959,7 +1959,7 @@ msgstr ""
 #: modules/commissions/includes/quote-response.php:206
 #: modules/core/includes/single-content.php:368
 #: modules/core/includes/single-content.php:598
-#: modules/pre-order/includes/admin-orders.php:286
+#: modules/pre-order/includes/admin-orders.php:288
 #: modules/pre-order/includes/order-response.php:143
 msgid "Payment"
 msgstr ""
@@ -2159,7 +2159,7 @@ msgstr ""
 #: modules/core/includes/meta-labels.php:49
 #: modules/core/includes/post-types.php:243
 #: modules/core/includes/single-content.php:515
-#: modules/pre-order/includes/admin-orders.php:284
+#: modules/pre-order/includes/admin-orders.php:286
 #: assets/js/editor-block-controls.js:72
 #: assets/js/editor-event.js:273
 #: assets/js/editor-source.js:139
@@ -3112,7 +3112,7 @@ msgid "Email (optional)"
 msgstr ""
 
 #: modules/event-manager/includes/render-helpers.php:228
-#: modules/woocommerce/includes/admin-make-list.php:346
+#: modules/woocommerce/includes/admin-make-list.php:348
 #: assets/js/editor-block-controls.js:380
 msgid "How many"
 msgstr ""
@@ -3654,7 +3654,7 @@ msgstr ""
 
 #: modules/pre-order/includes/admin-orders.php:25
 #: modules/pre-order/includes/admin-orders.php:26
-#: modules/pre-order/includes/admin-orders.php:250
+#: modules/pre-order/includes/admin-orders.php:252
 #: producerkit.php:115
 msgid "Pre-Orders"
 msgstr ""
@@ -3677,8 +3677,8 @@ msgid "Picked up"
 msgstr ""
 
 #: modules/pre-order/includes/admin-orders.php:69
-#: modules/pre-order/includes/admin-orders.php:252
-#: modules/woocommerce/includes/admin-make-list.php:221
+#: modules/pre-order/includes/admin-orders.php:254
+#: modules/woocommerce/includes/admin-make-list.php:223
 msgid "Harvest List"
 msgstr ""
 
@@ -3713,13 +3713,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: modules/pre-order/includes/admin-orders.php:129
-#: modules/woocommerce/includes/admin-make-list.php:244
-#: modules/woocommerce/includes/admin-make-list.php:265
+#: modules/woocommerce/includes/admin-make-list.php:246
+#: modules/woocommerce/includes/admin-make-list.php:267
 msgid "Quantity"
 msgstr ""
 
 #: modules/pre-order/includes/admin-orders.php:130
-#: modules/woocommerce/includes/admin-make-list.php:245
+#: modules/woocommerce/includes/admin-make-list.php:247
 msgid "Orders"
 msgstr ""
 
@@ -3733,30 +3733,30 @@ msgstr ""
 msgid "Not included, as they have no set price: %s"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:281
+#: modules/pre-order/includes/admin-orders.php:283
 #: modules/pre-order/includes/order-response.php:125
 msgid "Pickup"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:282
+#: modules/pre-order/includes/admin-orders.php:284
 msgid "Customer"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:283
+#: modules/pre-order/includes/admin-orders.php:285
 msgid "Items"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:294
+#: modules/pre-order/includes/admin-orders.php:296
 msgid "No pre-orders yet."
 msgstr ""
 
 #. translators: 1: quantity, 2: product title, 3: unit.
-#: modules/pre-order/includes/admin-orders.php:313
+#: modules/pre-order/includes/admin-orders.php:315
 #, php-format
 msgid "%1$d × %2$s %3$s"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:353
+#: modules/pre-order/includes/admin-orders.php:355
 msgid "Could not update the pre-order."
 msgstr ""
 
@@ -3831,79 +3831,79 @@ msgstr ""
 msgid "ProducerKit pre-order form"
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:172
-#: modules/pre-order/includes/orders-table.php:237
+#: modules/pre-order/includes/orders-table.php:190
+#: modules/pre-order/includes/orders-table.php:255
 msgid "Please choose at least one product."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:175
+#: modules/pre-order/includes/orders-table.php:193
 msgid "Too many product lines in one order."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:188
+#: modules/pre-order/includes/orders-table.php:206
 msgid "One of the selected products is unavailable."
 msgstr ""
 
 #. translators: %s: product name.
-#: modules/pre-order/includes/orders-table.php:197
+#: modules/pre-order/includes/orders-table.php:215
 #, php-format
 msgid "“%s” comes in more than one option, so please choose one in the online shop."
 msgstr ""
 
 #. translators: %s: product name.
-#: modules/pre-order/includes/orders-table.php:216
+#: modules/pre-order/includes/orders-table.php:234
 #, php-format
 msgid "“%s” isn’t for sale."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:326
+#: modules/pre-order/includes/orders-table.php:344
 msgid "Please choose a pickup date within the next month."
 msgstr ""
 
 #. translators: %s: comma-separated list of weekday names.
-#: modules/pre-order/includes/orders-table.php:338
+#: modules/pre-order/includes/orders-table.php:356
 #, php-format
 msgid "That day isn't a pickup day. Pickups are available on: %s."
 msgstr ""
 
 #. translators: 1: season start date, 2: season end date.
-#: modules/pre-order/includes/orders-table.php:352
+#: modules/pre-order/includes/orders-table.php:370
 #, php-format
 msgid "That date is outside our season (%1$s – %2$s)."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:360
+#: modules/pre-order/includes/orders-table.php:378
 msgid "We're closed that day — please choose another date."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:402
+#: modules/pre-order/includes/orders-table.php:420
 msgid "Pickup location not found."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:422
+#: modules/pre-order/includes/orders-table.php:440
 msgid "Please add your email address. We need it to send your receipt and payment link."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:439
+#: modules/pre-order/includes/orders-table.php:457
 msgid "Too many pre-orders from this connection. Please try again later."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:472
+#: modules/pre-order/includes/orders-table.php:490
 msgid "Could not save the pre-order."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:542
-#: modules/pre-order/includes/orders-table.php:568
-#: modules/pre-order/includes/rest-extensions.php:184
-#: modules/woocommerce/includes/preorder-payments.php:321
+#: modules/pre-order/includes/orders-table.php:560
+#: modules/pre-order/includes/orders-table.php:586
+#: modules/pre-order/includes/rest-extensions.php:185
+#: modules/woocommerce/includes/preorder-payments.php:323
 msgid "Pre-order not found."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:545
+#: modules/pre-order/includes/orders-table.php:563
 msgid "This pre-order can no longer be cancelled online."
 msgstr ""
 
-#: modules/pre-order/includes/orders-table.php:563
+#: modules/pre-order/includes/orders-table.php:581
 msgid "Unknown pre-order status."
 msgstr ""
 
@@ -3937,15 +3937,15 @@ msgstr ""
 msgid "%s each"
 msgstr ""
 
-#: modules/pre-order/includes/rest-extensions.php:173
+#: modules/pre-order/includes/rest-extensions.php:174
 msgid "Pre-order received! We'll have it ready for pickup."
 msgstr ""
 
-#: modules/pre-order/includes/rest-extensions.php:195
+#: modules/pre-order/includes/rest-extensions.php:196
 msgid "Pre-order cancelled."
 msgstr ""
 
-#: modules/pre-order/includes/rest-extensions.php:227
+#: modules/pre-order/includes/rest-extensions.php:228
 msgid "Status updated."
 msgstr ""
 
@@ -5290,7 +5290,7 @@ msgid "order #%s, since deleted"
 msgstr ""
 
 #: modules/woocommerce/includes/admin-editions.php:212
-#: modules/woocommerce/includes/admin-make-list.php:304
+#: modules/woocommerce/includes/admin-make-list.php:306
 msgid "Print certificate"
 msgid_plural "Print certificates"
 msgstr[0] ""
@@ -5358,51 +5358,51 @@ msgstr ""
 msgid "Ready to send:"
 msgstr ""
 
-#: modules/woocommerce/includes/admin-make-list.php:219
+#: modules/woocommerce/includes/admin-make-list.php:221
 msgid "Pre-orders for pickup are on a list of their own:"
 msgstr ""
 
-#: modules/woocommerce/includes/admin-make-list.php:242
+#: modules/woocommerce/includes/admin-make-list.php:244
 msgid "Picture"
 msgstr ""
 
-#: modules/woocommerce/includes/admin-make-list.php:243
+#: modules/woocommerce/includes/admin-make-list.php:245
 msgid "Item"
 msgstr ""
 
-#: modules/woocommerce/includes/admin-make-list.php:261
+#: modules/woocommerce/includes/admin-make-list.php:263
 msgid "Leave off this list"
 msgstr ""
 
 #. translators: %s: a date.
-#: modules/woocommerce/includes/admin-make-list.php:274
+#: modules/woocommerce/includes/admin-make-list.php:276
 #, php-format
 msgid "Waiting since %s"
 msgstr ""
 
 #. translators: %s: order number.
-#: modules/woocommerce/includes/admin-make-list.php:321
+#: modules/woocommerce/includes/admin-make-list.php:323
 #, php-format
 msgid "#%s"
 msgstr ""
 
 #. translators: %s: number of items.
-#: modules/woocommerce/includes/admin-make-list.php:375
+#: modules/woocommerce/includes/admin-make-list.php:377
 #, php-format
 msgid "Not counting %s item in an order that is on hold until it’s paid:"
 msgid_plural "Not counting %s items in orders that are on hold until they’re paid:"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/woocommerce/includes/admin-make-list.php:392
+#: modules/woocommerce/includes/admin-make-list.php:394
 msgid "Left off this list"
 msgstr ""
 
-#: modules/woocommerce/includes/admin-make-list.php:393
+#: modules/woocommerce/includes/admin-make-list.php:395
 msgid "Orders for these are still in WooCommerce. They are not counted here."
 msgstr ""
 
-#: modules/woocommerce/includes/admin-make-list.php:398
+#: modules/woocommerce/includes/admin-make-list.php:400
 msgid "Put back"
 msgstr ""
 
@@ -5660,7 +5660,7 @@ msgid "The rest was paid with order %d, which is the one to finish when the piec
 msgstr ""
 
 #: modules/woocommerce/includes/commission-payments.php:257
-#: modules/woocommerce/includes/preorder-payments.php:331
+#: modules/woocommerce/includes/preorder-payments.php:333
 msgid "Payment recorded."
 msgstr ""
 

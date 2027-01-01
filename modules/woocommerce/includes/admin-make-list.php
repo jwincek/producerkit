@@ -210,7 +210,9 @@ function render(): void {
 
 /** Pre-orders are for pickup, on their own list by date. */
 function render_harvest_link(): void {
-	if ( ! function_exists( '\ProducerKit\PreOrder\Orders\get_harvest_list' ) || ! \ProducerKit\PreOrder\Orders\get_harvest_list() ) {
+	if ( ! function_exists( '\ProducerKit\PreOrder\Orders\get_harvest_list' )
+		|| ! current_user_can( \ProducerKit\PreOrder\Orders\manage_cap() )
+		|| ! \ProducerKit\PreOrder\Orders\get_harvest_list() ) {
 		return;
 	}
 

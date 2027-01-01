@@ -24,7 +24,7 @@ add_action(
 			'producerkit',
 			__( 'Pre-Orders', 'producerkit' ),
 			__( 'Pre-Orders', 'producerkit' ),
-			'edit_posts',
+			Orders\manage_cap(),
 			'producerkit-preorders',
 			__NAMESPACE__ . '\\render_page',
 		);
@@ -194,6 +194,8 @@ function render_payment( array $order ): void {
 	}
 
 	$which = PaymentParts\outstanding( $state );
+	// The page already asks for Orders\manage_cap(); taking money also needs
+	// Editor, as PreorderPayments\can_act() does.
 	if ( '' === $which || 'cancelled' === $order['status'] || ! current_user_can( 'edit_others_posts' ) ) {
 		return;
 	}
@@ -204,7 +206,7 @@ function render_payment( array $order ): void {
 }
 
 function render_page(): void {
-	if ( ! current_user_can( 'edit_posts' ) ) {
+	if ( ! current_user_can( Orders\manage_cap() ) ) {
 		return;
 	}
 

@@ -193,6 +193,42 @@ final class PreOrdersTest extends WP_UnitTestCase {
 		$this->assertSame( 401, rest_do_request( $status )->get_status() );
 	}
 
+	/**
+	 * A pre-order is a customer's name, email and phone. edit_posts is
+	 * Contributor, too low a bar for that, as it is for commissions and RSVPs.
+	 */
+	public function test_management_requires_more_than_contributor(): void {
+		$cap = \ProducerKit\PreOrder\Orders\manage_cap();
+
+		$this->assertFalse( user_can( self::factory()->user->create( [ 'role' => 'contributor' ] ), $cap ) );
+		$this->assertTrue( user_can( self::factory()->user->create( [ 'role' => 'editor' ] ), $cap ) );
+	}
+
+	public function test_rest_staff_routes_refuse_contributor(): void {
+		$order = create_order( $this->valid_order() );
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'contributor' ] ) );
+
+		$this->assertSame( 403, rest_do_request( new WP_REST_Request( 'GET', '/producerkit/v1/preorders' ) )->get_status() );
+		$this->assertSame( 403, rest_do_request( new WP_REST_Request( 'GET', '/producerkit/v1/preorders/harvest' ) )->get_status() );
+
+		$status = new WP_REST_Request( 'POST', "/producerkit/v1/preorders/{$order['id']}/status" );
+		$status->set_body_params( [ 'status' => 'confirmed' ] );
+		$this->assertSame( 403, rest_do_request( $status )->get_status() );
+		$this->assertSame( 'pending', \ProducerKit\PreOrder\Orders\get_order( $order['id'] )['status'] );
+	}
+
+	/**
+	 * A site can widen or narrow who manages pre-orders, as it can for
+	 * commissions and RSVPs.
+	 */
+	public function test_the_capability_can_be_filtered(): void {
+		$contributor = self::factory()->user->create( [ 'role' => 'contributor' ] );
+		add_filter( 'pkit_preorder_manage_cap', static fn (): string => 'edit_posts' );
+		wp_set_current_user( $contributor );
+
+		$this->assertSame( 200, rest_do_request( new WP_REST_Request( 'GET', '/producerkit/v1/preorders' ) )->get_status() );
+	}
+
 	public function test_rest_staff_routes_allow_editor(): void {
 		$order = create_order( $this->valid_order() );
 		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
