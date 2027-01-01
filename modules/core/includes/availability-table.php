@@ -257,6 +257,27 @@ function get_public( int $product_id = 0, int $location_id = 0 ): array {
 }
 
 /**
+ * The newest word on each product for somebody standing at one place: what is
+ * said about that place, and where nothing is, what is said anywhere. So a
+ * shop running out doesn't take a print off the studio's list, and an original
+ * that sold on the shop's wall does come off it.
+ *
+ * @return array<int, string> Product ID => status.
+ */
+function said_at( int $location_id ): array {
+	$said = [];
+
+	// The place is read last, so it replaces the others.
+	foreach ( array_unique( [ 0, $location_id ] ) as $place ) {
+		foreach ( winners( get_all_current( $place ) ) as $row ) {
+			$said[ (int) $row->product_id ] = (string) $row->status;
+		}
+	}
+
+	return $said;
+}
+
+/**
  * What is said about every published product now: one row for each place, or
  * the one that counts at a location.
  *

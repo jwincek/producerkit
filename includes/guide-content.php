@@ -15,7 +15,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 return [
-	'source_hash' => 'd6c8b38cd403c6afd29ae2af911718d994ced9ae5d2fc4da1c2340c40eb5c54e',
+	'source_hash' => 'd1f2dce41f0bb45e8444cec1d8b1a369805c037834939461f0f8709aaa23418c',
 	'html'        => <<<'PKITGUIDE'
 <h1>Getting Started with ProducerKit</h1>
 <p>Welcome! This guide walks you through setting up your website's tools — your {{place_lower}} status, availability board, events, and more. You don't need to know how to code. Everything here happens through the WordPress admin.</p>
@@ -46,7 +46,7 @@ inside the <strong>ProducerKit</strong> menu.</p>
 <p>A product with sizes is left off the pre-order form, because the form has no way to ask which one.</p>
 <p><strong>Making what you've sold online</strong>: <strong>ProducerKit → Make List</strong> adds up your paid WooCommerce orders by product and size, so you can make a whole batch at once. If you print for a living it's called the <strong>Print List</strong>. Enter how many you've done and press <strong>Mark as made</strong>; the oldest orders are filled first. They stay in a second table until you mark the order <strong>Completed</strong> in WooCommerce, which is also what takes it off the page. If one is spoiled, press <strong>Make again</strong>. For something you never make to order, such as an original, press <strong>Leave off this list</strong>.</p>
 <p><strong>Harvest list</strong>: on the Pre-Orders screen, click <strong>Harvest List</strong> for per-pickup-date totals of everything to have ready — print it and take it to the field.</p>
-<p><strong>Fresh Sheet</strong>: under <strong>ProducerKit → Fresh Sheet</strong>, print a one-pager of today's availability with prices, your hours, payment options, and a payment QR code — the morning sign for your {{place_lower}}.</p>
+<p><strong>Price Sheet</strong>: under <strong>ProducerKit → Price Sheet</strong>, print what's for sale with prices, your hours, payment options, and a payment QR code — the sign for your {{place_lower}}. If you sell from a stand, it lists what you've marked available today. For any other trade, it also lists everything with a price until it's sold out.</p>
 <hr>
 <h2>Step 1: Choose Your Trade</h2>
 <p>Do this before anything else. It is a short list to tick, and it decides what

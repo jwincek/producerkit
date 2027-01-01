@@ -58,7 +58,7 @@ ProducerKit gives small farms, makers, beekeepers and market gardeners a complet
 
 = Print and search =
 
-* **Fresh Sheet** — a print-ready one-pager of today's availability with prices, hours, payment options, and a payment QR code. Print it each morning and tape it up where you sell.
+* **Price Sheet** — a print-ready list of what's for sale with prices, hours, payment options, and a payment QR code. Tape it up at the stand each morning, or put it on your table at a fair.
 * **Structured data** — products emit schema.org Product/Offer markup (price and live availability) and locations emit LocalBusiness (address, coordinates, opening hours, accepted payments), helping farms surface in local search.
 * **Get directions** — a one-tap directions link on the location card, built from the location's coordinates or address.
 

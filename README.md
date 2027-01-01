@@ -112,6 +112,7 @@ producerkit/
 │   │   └── includes/
 │   │       ├── rest-extensions.php    # /board endpoint with grouped data
 │   │       ├── admin-quick-entry.php  # Batch availability update page
+│   │       ├── price-sheet.php        # What's for sale at one place, to print
 │   │       └── abilities.php          # Board abilities
 │   └── event-manager/
 │       ├── bootstrap.php

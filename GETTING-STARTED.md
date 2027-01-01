@@ -55,7 +55,7 @@ A product with sizes is left off the pre-order form, because the form has no way
 
 **Harvest list**: on the Pre-Orders screen, click **Harvest List** for per-pickup-date totals of everything to have ready — print it and take it to the field.
 
-**Fresh Sheet**: under **ProducerKit → Fresh Sheet**, print a one-pager of today's availability with prices, your hours, payment options, and a payment QR code — the morning sign for your farm stand.
+**Price Sheet**: under **ProducerKit → Price Sheet**, print what's for sale with prices, your hours, payment options, and a payment QR code — the sign for your farm stand. If you sell from a stand, it lists what you've marked available today. For any other trade, it also lists everything with a price until it's sold out.
 
 ---
 

@@ -332,6 +332,24 @@ final class PreOrdersTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'Kale', $form( $studio ) );
 	}
 
+	public function test_what_sold_out_in_the_shop_is_offered_only_if_you_say_there_is_more(): void {
+		$titles = static fn (): array => array_column( \ProducerKit\PreOrder\Orderable\products(), 'title' );
+		$this->assertSame( [ 'Kale' ], $titles() );
+
+		add_filter(
+			'pkit_shop_listing',
+			static fn (): array => [
+				'has_options' => false,
+				'sold_out'    => true,
+				'price'       => '$4.00',
+			]
+		);
+		$this->assertSame( [], $titles() );
+
+		$this->put_on_the_board( 'limited' );
+		$this->assertSame( [ 'Kale' ], $titles() );
+	}
+
 	private function put_on_the_board( string $status, string $when = 'now', int $location = 0 ): void {
 		\ProducerKit\Core\Availability\upsert(
 			[

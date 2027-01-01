@@ -42,6 +42,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Products sort by price, not by spelling.** "$120" came before "$45". The
   column now goes by what each price comes to, and by the shop's price for a
   product sold there, which is the one it shows.
+- The printed sheet of what's for sale opens on your own place. It used to open
+  on the first in the alphabet, which could be a shop that had none of it. It
+  also no longer shows the title of any other post whose number is put in its
+  address.
 - **Search engines are told the right price for a product over $999.** "$1,200"
   was described as $1.00, "2 for $5" as $2.00 and "$.50" as $50.00. What
   customers saw and paid was always right.
@@ -71,6 +75,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The Fresh Sheet is now the Price Sheet, and suits every trade.** It listed
+  only what was marked available that day, which is how a stand works. A maker
+  who prices a piece once and sells it until it's gone had a nearly empty page.
+  Unless you sell from a stand, it now also lists everything with a price that
+  hasn't sold, by title under each type. A shop's sheet still lists only what
+  is marked available there. Prices now line up down the right-hand side, with
+  "Limited" and your quantity note beside the name, and every printed page has
+  a margin. The screen is at `producerkit-price-sheet`, and its styles begin
+  with `pkit-price-sheet`.
 - **"Stand" is now "location", or the place's own name.** Most trades don't
   have a stand. The top bar says "Mark as closed" under each place's name, and
   Farm Stand stays as a type of location. The saved names changed with it, and
