@@ -15,7 +15,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 return [
-	'source_hash' => '3eb47b7ff600dfcf4ee86770fd7de519e4264cc6648dd9ed01c39b7370dc04e1',
+	'source_hash' => 'a357c15e38823b72a92cccb54ff823a386cbcdcc5e835e47f9e1a9675230ee28',
 	'html'        => <<<'PKITGUIDE'
 <h1>Getting Started with ProducerKit</h1>
 <p>Welcome! This guide walks you through setting up your website's tools — your {{place_lower}} status, availability board, events, and more. You don't need to know how to code. Everything here happens through the WordPress admin.</p>
@@ -183,6 +183,7 @@ Milling Notes and the other reading Baking Notes.</p>
 <li>To drop the price or the status from every item, click it in the grid and delete it.</li>
 </ul>
 </li>
+<li><strong>A button to your request form</strong>, such as &quot;Start a project&quot;, is at the end of the page if you made it from the dashboard. It shows on your site once a page with your <strong>Request Form</strong> is published, and finds that page by itself. To add it to another page, look under <strong>Patterns → ProducerKit</strong>. You can change what it says.</li>
 <li><strong>For part of a page</strong>, such as your front page, open the inserter's <strong>Patterns</strong> tab and choose <strong>ProducerKit</strong>. The section there has a heading, your six newest items, and a link to the full page once you have published one.</li>
 </ul>
 <h3>Events Page</h3>
@@ -208,7 +209,11 @@ Milling Notes and the other reading Baking Notes.</p>
 <h3>Taking orders</h3>
 <ul>
 <li><strong>Pre-Order Form</strong>: Visitors reserve products for a pickup date. See <em>Payments, QR Codes, and Pre-Orders</em> above.</li>
-<li><strong>Request Form</strong>: For things you make to order — a commission, an inquiry about bulk honey, a special order. Visitors describe what they want, you quote a price and a date, and they accept or decline from a link in their email. They can add links, and photos or PDFs if you switch on <strong>Let them send files</strong> in the block's settings. Needs the Commissions module. The form and its emails use your trade's own word for the job, so nobody is asked to &quot;commission a piece&quot; of honey.</li>
+<li><strong>Request Form</strong>: For things you make to order — a commission, an inquiry about bulk honey, a special order. Visitors describe what they want, you quote a price and a date, and they accept or decline from a link in their email. They can add links, and photos or PDFs if you switch on <strong>Let them send files</strong> in the block's settings. Needs the Commissions module. The form and its emails use your trade's own word for the job, so nobody is asked to &quot;commission a piece&quot; of honey.
+<ul>
+<li><strong>To show a finished piece</strong>, press <strong>Add to</strong> your catalog, such as <strong>Add to Portfolio</strong>, beside the completed request. It starts a draft with the type and material filled in, and leaves out the customer's name, what they wrote, their files and the price. Add your pictures and a title, and ask the customer before you publish it. You'll see the button if yours is a trade where a request ends in a piece of work, rather than an order of bread or a booking.</li>
+</ul>
+</li>
 </ul>
 <hr>
 <h2>Step 6: Create Your First Event</h2>

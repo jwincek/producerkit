@@ -20,6 +20,7 @@ defined( 'ABSPATH' ) || exit;
 return [
 	'label'           => __( 'Musician', 'producerkit' ),
 	'description'     => __( 'Records, tapes and merch for a band or solo artist, with shows as events.', 'producerkit' ),
+	'request_is_work' => false,
 	'taxonomies'      => [ 'pkit_material', 'pkit_finish', 'pkit_component' ],
 	// "Merch" is what a band calls the table; "Catalog" is what everyone else
 	// calls it. Only the sidebar word changes — it is still a Product on the

@@ -19,6 +19,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   photo in it and choose **Whole picture** or **Default** under **Styles**. It
   works on any Featured Image block. A plugin can set the starting look with
   `pkit_whole_pictures`.
+- **Add to Portfolio**, beside a completed request. It starts a draft with the
+  type and material filled in, ready for your pictures. The customer's name,
+  what they wrote, their files and the price are left out, and the editor
+  reminds you to ask them before you publish. The button uses your trade's word,
+  such as "Add to Mounts". Farms, bakeries, beekeepers, musicians and authors
+  don't see it, because their requests are for more of what they sell, or for
+  their time.
+- **A button from your portfolio to your request form**, saying what your trade
+  says, such as "Start a project". It is at the end of a new catalog page, and
+  there is a pattern for a page you already have. It finds the page your form
+  is on, and isn't shown until that page is published.
 
 ### Fixed
 

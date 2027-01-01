@@ -33,6 +33,7 @@ require_once __DIR__ . '/includes/shop.php';
 require_once __DIR__ . '/includes/product-fields.php';
 require_once __DIR__ . '/includes/block-subject.php';
 require_once __DIR__ . '/includes/product-grid.php';
+require_once __DIR__ . '/includes/request-link.php';
 require_once __DIR__ . '/includes/rest-api.php';
 require_once __DIR__ . '/includes/abilities.php';
 require_once __DIR__ . '/includes/structured-data.php';

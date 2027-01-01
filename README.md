@@ -59,6 +59,7 @@ producerkit/
 │   │       ├── block-subject.php      # Which product, event or location a block shows
 │   │       ├── product-fields.php     # Price and status as a block bindings source
 │   │       ├── product-grid.php       # The Product Grid as a template, a page and a pattern
+│   │       ├── request-link.php       # A button that goes to the request form, wherever it is
 │   │       ├── rest-api.php           # REST routes under producerkit/v1
 │   │       ├── abilities.php          # WP 6.9+ Abilities API
 │   │       ├── single-content.php     # CPT single page meta display
@@ -78,6 +79,7 @@ producerkit/
 │   │       ├── commissions-table.php  # Table, status machine, lifecycle
 │   │       ├── request-files.php      # What customers send: checks, storage, cleanup
 │   │       ├── payments.php           # What is owed, asked through a filter
+│   │       ├── portfolio.php          # From a finished request to a draft in the catalog
 │   │       ├── quote-response.php     # The page a customer's links open
 │   │       ├── rest-extensions.php    # Public submit + tokenized decisions
 │   │       └── admin-commissions.php  # Request queue + quote form
@@ -216,6 +218,8 @@ Kept as its own table rather than folded into pre-orders, because at submission 
 - **Terms in money.** A quote can ask for part of its price up front. The form takes a percentage or an amount, and `quoted_deposit` stores what it came to, because that is what the customer agrees to. Null means the whole price, and 0 means nothing until the piece is finished.
 - **Taxed, or not.** In a shop that charges tax, each quote has a **Charge sales tax** box, ticked to start with. `charge_tax` keeps the answer. Without it the quote shows the price alone, and the order's line is marked untaxed, and so is the hidden product, because WooCommerce's **Recalculate** button forgets the line and asks the product. The plugin doesn't say which jobs are taxed: that depends on where the maker sells.
 
+- **Finished work can be shown.** `Commissions\Portfolio` starts a draft in the catalog from a completed request and keeps its ID in `product_id`. The draft gets the type and the material, which came from the maker's own lists, and nothing the customer wrote, sent or paid. The editor says to ask them first for as long as it is unpublished. A profile that sets `'request_is_work' => false` isn't offered the button, because its requests are for more of what it sells, or for its time.
+
 Managed under **ProducerKit → Commissions**: the request queue with a status filter, an inline quote form, and one-click moves along the machine. The **Commission Request Form** block puts the public form on any page — its type and material dropdowns come from your producer profile, so a woodworker's customers pick a Wood Species and a beekeeper's pick a Floral Source with no configuration.
 
 No WooCommerce required. This module takes no money itself. It asks where a payment stands through `pkit_commission_payment`, and the WooCommerce module answers; `Commissions\Payments` is the only thing that reads the answer. Without one, an accepted commission is one the maker arranges payment for directly.
@@ -333,11 +337,13 @@ The block has to list `postId` and `postType` under `usesContext`. In the editor
 
 Not a block of its own: a variation of core's Query Loop (`producerkit/product-grid`), so filtering, ordering, pagination and per-part styling come from core. What core cannot supply is the price and the status, because `core/post-meta` refuses keys that start with an underscore and a status is a table row rather than meta. `modules/core/includes/product-fields.php` registers a block bindings source, `producerkit/product`, with two fields, `price` and `status`. A paragraph or heading bound to one of them prints nothing when the product has no value for it.
 
-The grid is described once, as a block template in `modules/core/includes/product-grid.php`. The editor script is handed that template, and `to_markup()` writes it out as post content for the catalog page and for the section pattern (`producerkit/product-grid-section`). `to_markup()` supplies the HTML for the four static blocks it uses, so adding another kind of static block means adding its HTML there.
+The grid is described once, as a block template in `modules/core/includes/product-grid.php`. The editor script is handed that template, and `to_markup()` writes it out as post content for the catalog page and for the section pattern (`producerkit/product-grid-section`). `to_markup()` supplies the HTML for the static blocks it uses, so adding another kind of static block means adding its HTML there.
 
 **Whole picture** (`pkit-whole-picture`) is a block style on `core/post-featured-image`, so the editor already has the switch. Its rules are in `assets/css/whole-picture.css`. A new grid starts with it when `pkit_whole_pictures` returns true, which it does for a profile that sets `'whole_pictures' => true`. `finish_look()` enqueues the file as the picture is drawn, because a block theme draws the page before WordPress starts watching for block styles to load.
 
 The editor preview reads the same values from `pkit_display`, a REST field on `pkit_product` that appears in the `edit` context only.
+
+A new catalog page ends with a button to the request form, and `producerkit/request-button` is the same thing as a pattern. It is core's Button with its `url` bound to `producerkit/request-page`, in `modules/core/includes/request-link.php`. That looks for a published page with the form on it each time the button is drawn, and takes the button out when there isn't one. Only the link is bound, so the words are the owner's to change.
 
 ### Page Checklist
 
@@ -376,7 +382,7 @@ All blocks follow WCAG 2.1 AA:
 
 ## REST API Endpoints
 
-All under `producerkit/v1`. 29 custom endpoints plus standard WP REST for each CPT.
+All under `producerkit/v1`. 30 custom endpoints plus standard WP REST for each CPT.
 
 ### Core
 | Method | Endpoint | Auth | Purpose |
@@ -404,6 +410,7 @@ All under `producerkit/v1`. 29 custom endpoints plus standard WP REST for each C
 | POST | `/commissions/{id}/quote` | Editor+ | Send a quote, with an optional `deposit` and `deposit_kind` (`percent` or `fixed`), `charge_tax` (true unless you say not), `scope`, `revisions`, `usage_rights` and `maker_note` |
 | POST | `/commissions/{id}/status` | Editor+ | Move the status on |
 | DELETE | `/commissions/{id}/files` | Editor+ | Delete the files sent with it |
+| POST | `/commissions/{id}/product` | Editor+ | Start a draft in the catalog from a finished one, or find the one already started |
 | POST | `/commissions/{id}/payment` | Editor+ | Email the payment link, or record payment in person (WooCommerce module) |
 
 The token routes are POST rather than GET so a link preview or a mail client prefetching the URL cannot accept a quote on the customer's behalf.

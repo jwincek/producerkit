@@ -15,12 +15,14 @@ namespace ProducerKit\Commissions\Admin;
 
 use ProducerKit\Commissions\Files;
 use ProducerKit\Commissions\Payments;
+use ProducerKit\Commissions\Portfolio;
 use ProducerKit\Commissions\QuoteResponse;
 use ProducerKit\Commissions\Store;
 use ProducerKit\Commissions\Vocabulary;
 use ProducerKit\Core\Deposits;
 use ProducerKit\Core\LocalTime;
 use ProducerKit\Core\PaymentParts;
+use ProducerKit\Core\ProductGrid;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -169,6 +171,17 @@ function render_page(): void {
 				?>
 			</p></div>
 		<?php else : ?>
+			<?php if ( array_filter( $list['commissions'], __NAMESPACE__ . '\\can_add_to_portfolio' ) ) : ?>
+				<p class="description" style="clear:both;margin-bottom:1em;">
+					<?php
+					printf(
+						/* translators: %s: what the button says, e.g. "Add to Portfolio". */
+						esc_html__( '“%s” starts a draft for you to add pictures to. The customer’s name and what they wrote are left out.', 'producerkit' ),
+						esc_html( add_label() )
+					);
+					?>
+				</p>
+			<?php endif; ?>
 			<table class="wp-list-table widefat striped">
 				<thead>
 					<tr>
@@ -262,6 +275,8 @@ function render_page(): void {
 							<?php if ( ! $onward && 'new' !== $status ) : ?>
 								<span style="color:#646970;"><?php esc_html_e( 'Closed', 'producerkit' ); ?></span>
 							<?php endif; ?>
+
+							<?php render_portfolio( $c ); ?>
 						</td>
 					</tr>
 				<?php endforeach; ?>
@@ -648,6 +663,76 @@ function render_payment( array $commission ): void {
 	<?php
 }
 
+/** What the button says: "Add to Portfolio", "Add to Mounts". */
+function add_label(): string {
+	/* translators: %s: what this trade calls its catalog, e.g. "Portfolio". */
+	return sprintf( __( 'Add to %s', 'producerkit' ), ProductGrid\label() );
+}
+
+/**
+ * A finished piece can go in the catalog, or already has.
+ */
+function render_portfolio( array $commission ): void {
+	if ( 'complete' !== $commission['status'] ) {
+		return;
+	}
+
+	$work = Portfolio\work( $commission );
+
+	if ( null !== $work ) {
+		$url   = current_user_can( 'edit_post', $work->ID ) ? (string) get_edit_post_link( $work ) : '';
+		$title = get_the_title( $work );
+		$label = '' !== $title ? $title : __( '(no title)', 'producerkit' );
+		$state = get_post_status_object( (string) get_post_status( $work ) );
+		?>
+		<p style="margin:.5em 0 0;">
+			<?php
+			echo esc_html(
+				sprintf(
+					/* translators: %s: what this trade calls its catalog, e.g. "Portfolio". */
+					__( 'In your %s:', 'producerkit' ),
+					ProductGrid\label()
+				)
+			) . ' ';
+
+			if ( '' !== $url ) {
+				printf( '<a href="%s">%s</a>', esc_url( $url ), esc_html( $label ) );
+			} else {
+				echo esc_html( $label );
+			}
+
+			if ( $state && 'publish' !== $state->name ) {
+				echo ' (' . esc_html( $state->label ) . ')';
+			}
+			?>
+		</p>
+		<?php
+		return;
+	}
+
+	if ( ! can_add_to_portfolio( $commission ) ) {
+		return;
+	}
+	?>
+	<p style="margin:.5em 0 0;">
+		<button type="button" class="button pkit-add-work">
+			<?php echo esc_html( add_label() ); ?>
+		</button>
+	</p>
+	<?php
+}
+
+/**
+ * Whether a request has the button above: it is finished, nothing has been
+ * started from it, and this person may.
+ */
+function can_add_to_portfolio( array $commission ): bool {
+	return 'complete' === $commission['status']
+		&& Portfolio\makes_work()
+		&& Portfolio\may_add()
+		&& null === Portfolio\work( $commission );
+}
+
 /**
  * Inline handler. Talks to the same REST routes a client would, so the
  * transition table is the single authority on what is allowed.
@@ -683,7 +768,7 @@ function render_script(): void {
 			out.style.color = isError ? '#d63638' : '#2271b1';
 		}
 
-		function post( url, body, done, method ) {
+		function post( url, body, done, method, failed ) {
 			say( cfg.i18n.saving, false );
 			fetch( url, {
 				method: method || 'POST',
@@ -699,12 +784,16 @@ function render_script(): void {
 				.then( function ( res ) {
 					if ( ! res.ok ) {
 						say( cfg.i18n.failed + ' ' + ( res.data && res.data.message ? res.data.message : '' ), true );
+						if ( failed ) { failed(); }
 						return;
 					}
 					say( cfg.i18n.saved, false );
-					done();
+					done( res.data );
 				} )
-				.catch( function () { say( cfg.i18n.failed, true ); } );
+				.catch( function () {
+					say( cfg.i18n.failed, true );
+					if ( failed ) { failed(); }
+				} );
 		}
 
 		// What the two boxes come to, so a slip shows before the customer sees it.
@@ -779,6 +868,17 @@ function render_script(): void {
 				post( cfg.root + '/' + id + '/files', {}, function () {
 					window.location.reload();
 				}, 'DELETE' );
+			}
+
+			if ( e.target.classList.contains( 'pkit-add-work' ) ) {
+				// Pressed twice, it would start two drafts.
+				var button = e.target;
+				button.disabled = true;
+				post( cfg.root + '/' + id + '/product', {}, function ( work ) {
+					window.location.href = work.edit_url;
+				}, 'POST', function () {
+					button.disabled = false;
+				} );
 			}
 
 			if ( e.target.classList.contains( 'pkit-set-status' ) ) {

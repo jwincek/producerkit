@@ -14,6 +14,7 @@ defined( 'ABSPATH' ) || exit;
 return [
 	'label'           => __( 'Author', 'producerkit' ),
 	'description'     => __( 'Self-published and small-press books, sold at readings and by post.', 'producerkit' ),
+	'request_is_work' => false,
 	'whole_pictures'  => true,
 	'taxonomies'      => [ 'pkit_material', 'pkit_finish', 'pkit_component' ],
 	'names'           => [

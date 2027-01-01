@@ -15,6 +15,7 @@ defined( 'ABSPATH' ) || exit;
 return [
 	'label'           => __( 'Bakery', 'producerkit' ),
 	'description'     => __( 'Bread and pastry, graded by flour and method.', 'producerkit' ),
+	'request_is_work' => false,
 	'from_a_stand'    => true,
 	'taxonomies'      => [ 'pkit_material', 'pkit_finish', 'pkit_component' ],
 	'names'           => [
