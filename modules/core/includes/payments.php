@@ -4,7 +4,7 @@
  *
  * A location can accept any number of payment methods, stored as a JSON
  * array in the `_pkit_payment_methods` meta (same JSON-in-string pattern
- * as the stand schedule). Each entry is {type, value, label}:
+ * as the opening hours). Each entry is {type, value, label}:
  *
  *   - type:  a key from method_types() — venmo, cashapp, paypal,
  *            link, cash, check, snap_ebt, market_voucher
@@ -29,7 +29,7 @@ const MAX_METHODS = 10;
  * Registry of supported payment method types.
  *
  * kind: 'handle' (username → URL), 'url' (raw link), or 'badge'
- * (accepted-at-the-stand marker with no link — cash, SNAP/EBT, …).
+ * (accepted-in-person marker with no link — cash, SNAP/EBT, …).
  *
  * @return array<string, array{label: string, kind: string, url?: string}>
  */

@@ -1,6 +1,6 @@
 {
     "name": "jwincek/producerkit",
-    "description": "Products, sales locations, real-time availability, stand status, and events for small farms and farm stands.",
+    "description": "Products, sales locations, real-time availability, opening hours, and events for small independent producers.",
     "type": "wordpress-plugin",
     "license": "GPL-2.0-or-later",
     "authors": [

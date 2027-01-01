@@ -18,8 +18,8 @@ final class AbilitiesTest extends WP_UnitTestCase {
 		'producerkit/get-availability',
 		'producerkit/update-availability',
 		'producerkit/list-locations',
-		'producerkit/toggle-stand-status',
-		'producerkit/get-stand-info',
+		'producerkit/set-location-status',
+		'producerkit/get-location-info',
 		'producerkit/get-board',
 		'producerkit/list-upcoming-events',
 		'producerkit/rsvp-to-event',
@@ -38,7 +38,7 @@ final class AbilitiesTest extends WP_UnitTestCase {
 	/** Staff-only abilities that must refuse anonymous callers. */
 	private const STAFF_ONLY = [
 		'producerkit/update-availability',
-		'producerkit/toggle-stand-status',
+		'producerkit/set-location-status',
 		'producerkit/list-preorders',
 		'producerkit/update-preorder-status',
 		'producerkit/get-harvest-list',
@@ -115,7 +115,7 @@ final class AbilitiesTest extends WP_UnitTestCase {
 	 */
 	public function test_abilities_holding_customer_details_refuse_contributors(): void {
 		wp_set_current_user( self::factory()->user->create( [ 'role' => 'contributor' ] ) );
-		foreach ( array_diff( self::STAFF_ONLY, [ 'producerkit/update-availability', 'producerkit/toggle-stand-status' ] ) as $name ) {
+		foreach ( array_diff( self::STAFF_ONLY, [ 'producerkit/update-availability', 'producerkit/set-location-status' ] ) as $name ) {
 			$this->assertNotTrue( wp_get_ability( $name )->check_permissions(), "{$name} allowed a contributor" );
 		}
 	}

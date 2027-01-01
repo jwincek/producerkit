@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2027-01-01T19:55:57+00:00\n"
+"POT-Creation-Date: 2027-01-01T20:29:30+00:00\n"
 "Project-Id-Version: ProducerKit 2.12.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -19,7 +19,7 @@ msgstr ""
 #: producerkit.php:411
 #: includes/admin-dashboard.php:34
 #: includes/admin-dashboard.php:35
-#: includes/admin-dashboard.php:147
+#: includes/admin-dashboard.php:141
 #: modules/core/includes/admin-producer-field.php:33
 #: modules/core/includes/product-grid.php:338
 msgid "ProducerKit"
@@ -123,7 +123,7 @@ msgid "Show these"
 msgstr ""
 
 #: blocks/availability-board/render.php:289
-#: includes/admin-dashboard.php:310
+#: includes/admin-dashboard.php:304
 #: modules/availability-board/includes/admin-quick-entry.php:116
 #: modules/core/includes/admin-columns.php:272
 #: modules/core/includes/single-content.php:154
@@ -298,27 +298,29 @@ msgstr ""
 
 #: blocks/location-info/render.php:58
 #: modules/core/includes/single-content.php:340
-#: modules/stand-status/includes/rest-extensions.php:220
-#: blocks/location-info/index.js:198
-#: blocks/stand-status-banner/index.js:130
+#: modules/location-status/includes/rest-extensions.php:210
+#: blocks/location-info/index.js:199
+#: blocks/open-closed-banner/index.js:131
+#: blocks/open-closed-switch/index.js:296
 msgid "Open Now"
 msgstr ""
 
 #: blocks/location-info/render.php:58
-#: blocks/stand-hours-schedule/render.php:124
-#: includes/admin-dashboard.php:162
+#: blocks/opening-hours/render.php:124
+#: includes/admin-dashboard.php:156
 #: modules/commissions/includes/admin-commissions.php:276
 #: modules/core/includes/single-content.php:340
-#: modules/stand-status/includes/rest-extensions.php:220
-#: blocks/location-info/index.js:199
-#: blocks/stand-hours-schedule/index.js:310
-#: blocks/stand-status-banner/index.js:131
-#: blocks/stand-toggle/index.js:303
+#: modules/location-status/includes/rest-extensions.php:210
+#: blocks/location-info/index.js:200
+#: blocks/open-closed-banner/index.js:132
+#: blocks/open-closed-switch/index.js:297
+#: blocks/open-closed-switch/index.js:315
+#: blocks/opening-hours/index.js:311
 msgid "Closed"
 msgstr ""
 
 #: blocks/location-info/render.php:71
-#: blocks/stand-status-banner/render.php:177
+#: blocks/open-closed-banner/render.php:177
 msgid "Address:"
 msgstr ""
 
@@ -328,7 +330,7 @@ msgstr ""
 
 #: blocks/location-info/render.php:86
 #: blocks/location-info/render.php:123
-#: blocks/stand-status-banner/render.php:212
+#: blocks/open-closed-banner/render.php:212
 #: modules/core/includes/single-content.php:390
 #: modules/core/includes/single-content.php:583
 #: modules/core/includes/single-content.php:602
@@ -337,8 +339,8 @@ msgid "(opens in a new tab)"
 msgstr ""
 
 #: blocks/location-info/render.php:93
-#: blocks/stand-hours-schedule/render.php:69
-#: blocks/stand-status-banner/render.php:185
+#: blocks/open-closed-banner/render.php:185
+#: blocks/opening-hours/render.php:69
 msgid "Hours:"
 msgstr ""
 
@@ -366,6 +368,119 @@ msgstr ""
 #: modules/availability-board/includes/fresh-sheet.php:177
 #, php-format
 msgid "Scan to pay with %s"
+msgstr ""
+
+#. translators: %1$s: season start date, %2$s: season end date.
+#. translators: 1: season start date, 2: season end date.
+#: blocks/open-closed-banner/render.php:64
+#: blocks/open-closed-banner/index.js:301
+#, js-format,php-format
+msgid "Our season runs %1$s – %2$s. See you then!"
+msgstr ""
+
+#. translators: %1$s: season start date, %2$s: season end date.
+#. translators: 1: season start date, 2: season end date.
+#: blocks/open-closed-banner/render.php:73
+#: includes/admin-dashboard.php:186
+#: blocks/open-closed-banner/index.js:323
+#, js-format,php-format
+msgid "Season: %1$s – %2$s"
+msgstr ""
+
+#. translators: %s: name of a location.
+#: blocks/open-closed-banner/render.php:100
+#, php-format
+msgid "%s — Open or Closed"
+msgstr ""
+
+#. translators: 1: payment service name, 2: account handle.
+#: blocks/open-closed-banner/render.php:200
+#: blocks/open-closed-banner/index.js:397
+#, js-format,php-format
+msgid "Pay with %1$s (@%2$s)"
+msgstr ""
+
+#. translators: %s: payment method label.
+#: blocks/open-closed-banner/render.php:207
+#: blocks/open-closed-banner/index.js:406
+#, js-format,php-format
+msgid "Pay online: %s"
+msgstr ""
+
+#: blocks/opening-hours/render.php:42
+#: modules/location-status/includes/rest-extensions.php:286
+#: assets/js/editor-location.js:185
+#: blocks/opening-hours/index.js:28
+msgid "Sunday"
+msgstr ""
+
+#: blocks/opening-hours/render.php:43
+#: modules/location-status/includes/rest-extensions.php:287
+#: assets/js/editor-location.js:186
+#: blocks/opening-hours/index.js:29
+msgid "Monday"
+msgstr ""
+
+#: blocks/opening-hours/render.php:44
+#: modules/location-status/includes/rest-extensions.php:288
+#: assets/js/editor-location.js:187
+#: blocks/opening-hours/index.js:30
+msgid "Tuesday"
+msgstr ""
+
+#: blocks/opening-hours/render.php:45
+#: modules/location-status/includes/rest-extensions.php:289
+#: assets/js/editor-location.js:188
+#: blocks/opening-hours/index.js:31
+msgid "Wednesday"
+msgstr ""
+
+#: blocks/opening-hours/render.php:46
+#: modules/location-status/includes/rest-extensions.php:290
+#: assets/js/editor-location.js:189
+#: blocks/opening-hours/index.js:32
+msgid "Thursday"
+msgstr ""
+
+#: blocks/opening-hours/render.php:47
+#: modules/location-status/includes/rest-extensions.php:291
+#: assets/js/editor-location.js:190
+#: blocks/opening-hours/index.js:33
+msgid "Friday"
+msgstr ""
+
+#: blocks/opening-hours/render.php:48
+#: modules/location-status/includes/rest-extensions.php:292
+#: assets/js/editor-location.js:191
+#: blocks/opening-hours/index.js:34
+msgid "Saturday"
+msgstr ""
+
+#. translators: %s = location name
+#: blocks/opening-hours/render.php:59
+#, php-format
+msgid "%s — Weekly Schedule"
+msgstr ""
+
+#: blocks/opening-hours/render.php:74
+#: blocks/opening-hours/index.js:242
+msgid "No schedule set yet."
+msgstr ""
+
+#: blocks/opening-hours/render.php:84
+#: assets/js/editor-location.js:366
+msgid "Day"
+msgstr ""
+
+#: blocks/opening-hours/render.php:85
+#: modules/core/includes/single-content.php:361
+#: assets/js/editor-location.js:91
+msgid "Hours"
+msgstr ""
+
+#: blocks/opening-hours/render.php:109
+#: blocks/opening-hours/index.js:299
+msgid "Today"
 msgstr ""
 
 #: blocks/preorder-form/render.php:75
@@ -459,119 +574,6 @@ msgstr ""
 msgid "Sourced from:"
 msgstr ""
 
-#: blocks/stand-hours-schedule/render.php:42
-#: modules/stand-status/includes/rest-extensions.php:296
-#: assets/js/editor-location.js:200
-#: blocks/stand-hours-schedule/index.js:28
-msgid "Sunday"
-msgstr ""
-
-#: blocks/stand-hours-schedule/render.php:43
-#: modules/stand-status/includes/rest-extensions.php:297
-#: assets/js/editor-location.js:201
-#: blocks/stand-hours-schedule/index.js:29
-msgid "Monday"
-msgstr ""
-
-#: blocks/stand-hours-schedule/render.php:44
-#: modules/stand-status/includes/rest-extensions.php:298
-#: assets/js/editor-location.js:202
-#: blocks/stand-hours-schedule/index.js:30
-msgid "Tuesday"
-msgstr ""
-
-#: blocks/stand-hours-schedule/render.php:45
-#: modules/stand-status/includes/rest-extensions.php:299
-#: assets/js/editor-location.js:203
-#: blocks/stand-hours-schedule/index.js:31
-msgid "Wednesday"
-msgstr ""
-
-#: blocks/stand-hours-schedule/render.php:46
-#: modules/stand-status/includes/rest-extensions.php:300
-#: assets/js/editor-location.js:204
-#: blocks/stand-hours-schedule/index.js:32
-msgid "Thursday"
-msgstr ""
-
-#: blocks/stand-hours-schedule/render.php:47
-#: modules/stand-status/includes/rest-extensions.php:301
-#: assets/js/editor-location.js:205
-#: blocks/stand-hours-schedule/index.js:33
-msgid "Friday"
-msgstr ""
-
-#: blocks/stand-hours-schedule/render.php:48
-#: modules/stand-status/includes/rest-extensions.php:302
-#: assets/js/editor-location.js:206
-#: blocks/stand-hours-schedule/index.js:34
-msgid "Saturday"
-msgstr ""
-
-#. translators: %s = location name
-#: blocks/stand-hours-schedule/render.php:59
-#, php-format
-msgid "%s — Weekly Schedule"
-msgstr ""
-
-#: blocks/stand-hours-schedule/render.php:74
-#: blocks/stand-hours-schedule/index.js:241
-msgid "No schedule set yet."
-msgstr ""
-
-#: blocks/stand-hours-schedule/render.php:84
-#: assets/js/editor-location.js:381
-msgid "Day"
-msgstr ""
-
-#: blocks/stand-hours-schedule/render.php:85
-#: modules/core/includes/single-content.php:361
-#: assets/js/editor-location.js:106
-msgid "Hours"
-msgstr ""
-
-#: blocks/stand-hours-schedule/render.php:109
-#: blocks/stand-hours-schedule/index.js:298
-msgid "Today"
-msgstr ""
-
-#. translators: %1$s: season start date, %2$s: season end date.
-#. translators: 1: season start date, 2: season end date.
-#: blocks/stand-status-banner/render.php:64
-#: blocks/stand-status-banner/index.js:291
-#, js-format,php-format
-msgid "Our season runs %1$s – %2$s. See you then!"
-msgstr ""
-
-#. translators: %1$s: season start date, %2$s: season end date.
-#. translators: 1: season start date, 2: season end date.
-#: blocks/stand-status-banner/render.php:73
-#: includes/admin-dashboard.php:192
-#: blocks/stand-status-banner/index.js:313
-#, js-format,php-format
-msgid "Season: %1$s – %2$s"
-msgstr ""
-
-#. translators: %s = stand name
-#: blocks/stand-status-banner/render.php:100
-#, php-format
-msgid "%s — Farm Stand Status"
-msgstr ""
-
-#. translators: 1: payment service name, 2: account handle.
-#: blocks/stand-status-banner/render.php:200
-#: blocks/stand-status-banner/index.js:381
-#, js-format,php-format
-msgid "Pay with %1$s (@%2$s)"
-msgstr ""
-
-#. translators: %s: payment method label.
-#: blocks/stand-status-banner/render.php:207
-#: blocks/stand-status-banner/index.js:390
-#, js-format,php-format
-msgid "Pay online: %s"
-msgstr ""
-
 #: includes/admin-dashboard.php:53
 msgid "ProducerKit Dashboard"
 msgstr ""
@@ -606,42 +608,44 @@ msgstr ""
 msgid "Events"
 msgstr ""
 
-#: includes/admin-dashboard.php:161
-#: assets/js/editor-location.js:407
-#: blocks/stand-toggle/index.js:302
+#: includes/admin-dashboard.php:155
+#: assets/js/editor-location.js:392
+#: blocks/open-closed-switch/index.js:314
 msgid "Open"
 msgstr ""
 
 #. translators: %s: human-readable time since the last update (e.g. "5 mins").
-#: includes/admin-dashboard.php:183
-#: modules/stand-status/includes/rest-extensions.php:228
+#: includes/admin-dashboard.php:177
+#: modules/location-status/includes/rest-extensions.php:218
 #, php-format
 msgid "Updated %s ago"
 msgstr ""
 
-#: includes/admin-dashboard.php:201
-msgid "Edit Stand"
+#: includes/admin-dashboard.php:195
+#: modules/core/includes/post-types.php:245
+#: modules/location-status/includes/admin-bar.php:149
+msgid "Edit Location"
 msgstr ""
 
-#: includes/admin-dashboard.php:208
+#: includes/admin-dashboard.php:202
 msgid "Content"
 msgstr ""
 
-#: includes/admin-dashboard.php:218
+#: includes/admin-dashboard.php:212
 msgid "drafts"
 msgstr ""
 
-#: includes/admin-dashboard.php:223
+#: includes/admin-dashboard.php:217
 #: includes/default-pages.php:772
 #: modules/core/includes/payment-parts.php:164
 msgid "View"
 msgstr ""
 
-#: includes/admin-dashboard.php:224
+#: includes/admin-dashboard.php:218
 msgid "Add New"
 msgstr ""
 
-#: includes/admin-dashboard.php:234
+#: includes/admin-dashboard.php:228
 #: modules/availability-board/includes/admin-quick-entry.php:25
 #: modules/core/includes/admin-columns.php:35
 #: modules/core/includes/product-fields.php:48
@@ -649,33 +653,33 @@ msgstr ""
 msgid "Availability"
 msgstr ""
 
-#: includes/admin-dashboard.php:252
+#: includes/admin-dashboard.php:246
 msgid "Needs Attention"
 msgstr ""
 
-#: includes/admin-dashboard.php:274
+#: includes/admin-dashboard.php:268
 msgid "Modules"
 msgstr ""
 
-#: includes/admin-dashboard.php:291
+#: includes/admin-dashboard.php:285
 #, php-format
 msgid "%s is switched off. Nothing was deleted — switching it back on restores everything."
 msgstr ""
 
-#: includes/admin-dashboard.php:293
+#: includes/admin-dashboard.php:287
 #, php-format
 msgid "%s is switched on."
 msgstr ""
 
-#: includes/admin-dashboard.php:302
+#: includes/admin-dashboard.php:296
 msgid "Switching a module off hides its screens and stops its features. It never deletes anything, and switching it back on restores everything."
 msgstr ""
 
-#: includes/admin-dashboard.php:308
+#: includes/admin-dashboard.php:302
 msgid "Module"
 msgstr ""
 
-#: includes/admin-dashboard.php:309
+#: includes/admin-dashboard.php:303
 #: includes/default-pages.php:686
 #: modules/availability-board/includes/admin-quick-entry.php:117
 #: modules/commissions/includes/admin-commissions.php:189
@@ -686,30 +690,30 @@ msgstr ""
 msgid "Status"
 msgstr ""
 
-#: includes/admin-dashboard.php:311
+#: includes/admin-dashboard.php:305
 #: includes/default-pages.php:687
 msgid "Action"
 msgstr ""
 
-#: includes/admin-dashboard.php:344
+#: includes/admin-dashboard.php:338
 msgid "Active"
 msgstr ""
 
-#: includes/admin-dashboard.php:345
+#: includes/admin-dashboard.php:339
 msgid "Off"
 msgstr ""
 
-#: includes/admin-dashboard.php:352
+#: includes/admin-dashboard.php:346
 #: modules/core/includes/product-import-export.php:539
 msgid "Required"
 msgstr ""
 
-#: includes/admin-dashboard.php:353
+#: includes/admin-dashboard.php:347
 msgid "Optional"
 msgstr ""
 
 #. translators: %s: what the module is currently holding.
-#: includes/admin-dashboard.php:370
+#: includes/admin-dashboard.php:364
 #, php-format
 msgid ""
 "Switch this off?\n"
@@ -719,151 +723,151 @@ msgid ""
 "Nothing is deleted, and switching it back on restores everything."
 msgstr ""
 
-#: includes/admin-dashboard.php:384
+#: includes/admin-dashboard.php:378
 msgid "Switch off"
 msgstr ""
 
-#: includes/admin-dashboard.php:385
+#: includes/admin-dashboard.php:379
 msgid "Switch on"
 msgstr ""
 
-#: includes/admin-dashboard.php:398
+#: includes/admin-dashboard.php:392
 msgid "Platform"
 msgstr ""
 
 #. translators: %s: WordPress version number.
-#: includes/admin-dashboard.php:403
+#: includes/admin-dashboard.php:397
 #, php-format
 msgid "WordPress %s"
 msgstr ""
 
 #. translators: %s: PHP version number.
-#: includes/admin-dashboard.php:409
+#: includes/admin-dashboard.php:403
 #, php-format
 msgid "PHP %s"
 msgstr ""
 
-#: includes/admin-dashboard.php:413
+#: includes/admin-dashboard.php:407
 msgid "Interactivity API:"
 msgstr ""
 
-#: includes/admin-dashboard.php:415
-#: includes/admin-dashboard.php:423
+#: includes/admin-dashboard.php:409
+#: includes/admin-dashboard.php:417
 #: modules/core/includes/availability-table.php:121
 #: blocks/availability-board/index.js:43
 #: blocks/product-card/index.js:44
 msgid "Available"
 msgstr ""
 
-#: includes/admin-dashboard.php:419
+#: includes/admin-dashboard.php:413
 msgid "Abilities API:"
 msgstr ""
 
-#: includes/admin-dashboard.php:424
+#: includes/admin-dashboard.php:418
 msgid "Not available (requires WP 6.9+)"
 msgstr ""
 
-#: includes/admin-dashboard.php:468
+#: includes/admin-dashboard.php:462
 msgid "No pages yet"
 msgstr ""
 
-#: includes/admin-dashboard.php:469
+#: includes/admin-dashboard.php:463
 msgid "Visitors see your work, events and forms on the pages you choose."
 msgstr ""
 
-#: includes/admin-dashboard.php:472
+#: includes/admin-dashboard.php:466
 msgid "Choose pages"
 msgstr ""
 
 #. translators: %d: number of products without a featured photo.
-#: includes/admin-dashboard.php:496
+#: includes/admin-dashboard.php:490
 #, php-format
 msgid "%d product without a photo"
 msgid_plural "%d products without photos"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:497
+#: includes/admin-dashboard.php:491
 msgid "Products look better on the availability board with images."
 msgstr ""
 
-#: includes/admin-dashboard.php:500
-#: includes/admin-dashboard.php:526
+#: includes/admin-dashboard.php:494
+#: includes/admin-dashboard.php:520
 msgid "View Products"
 msgstr ""
 
 #. translators: %d: number of products without a price.
-#: includes/admin-dashboard.php:522
+#: includes/admin-dashboard.php:516
 #, php-format
 msgid "%d product without a price"
 msgid_plural "%d products without prices"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:523
+#: includes/admin-dashboard.php:517
 msgid "Visitors see the price on the availability board and product pages."
 msgstr ""
 
 #. translators: %d: number of events without a start date.
-#: includes/admin-dashboard.php:541
+#: includes/admin-dashboard.php:535
 #, php-format
 msgid "%d event without a start date"
 msgid_plural "%d events without start dates"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:542
+#: includes/admin-dashboard.php:536
 msgid "Events need a start date to appear in the event list."
 msgstr ""
 
-#: includes/admin-dashboard.php:545
+#: includes/admin-dashboard.php:539
 msgid "View Events"
 msgstr ""
 
 #. translators: %d: number of locations without an address.
-#: includes/admin-dashboard.php:560
+#: includes/admin-dashboard.php:554
 #, php-format
 msgid "%d location without an address"
 msgid_plural "%d locations without addresses"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:561
-msgid "The address shows on location cards and the stand banner."
+#: includes/admin-dashboard.php:555
+msgid "The address shows on location cards and the open or closed banner."
 msgstr ""
 
-#: includes/admin-dashboard.php:564
+#: includes/admin-dashboard.php:558
 msgid "View Locations"
 msgstr ""
 
 #. translators: %d: number of products with availability over a week old.
-#: includes/admin-dashboard.php:582
+#: includes/admin-dashboard.php:576
 #, php-format
 msgid "%d product with availability over a week old"
 msgid_plural "%d products with availability over a week old"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:583
+#: includes/admin-dashboard.php:577
 msgid "Consider refreshing the availability board."
 msgstr ""
 
-#: includes/admin-dashboard.php:586
-#: includes/admin-dashboard.php:601
+#: includes/admin-dashboard.php:580
+#: includes/admin-dashboard.php:595
 #: modules/availability-board/includes/admin-quick-entry.php:24
 #: modules/availability-board/includes/admin-quick-entry.php:78
 msgid "Update Availability"
 msgstr ""
 
 #. translators: %d: number of products not on the availability board.
-#: includes/admin-dashboard.php:597
+#: includes/admin-dashboard.php:591
 #, php-format
 msgid "%d product not on the availability board"
 msgid_plural "%d products not on the availability board"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:598
+#: includes/admin-dashboard.php:592
 msgid "These products won't show up for visitors until you set their status."
 msgstr ""
 
@@ -1157,7 +1161,7 @@ msgid "Remove all sample products, locations, events, and availability entries."
 msgstr ""
 
 #: includes/sample-data.php:77
-msgid "Publish example products, a stand location, events, and availability entries so you can see how the blocks look with content. These are published, so visitors can see them until you remove them."
+msgid "Publish example products, a location, events, and availability entries so you can see how the blocks look with content. These are published, so visitors can see them until you remove them."
 msgstr ""
 
 #: includes/sample-data.php:93
@@ -1183,8 +1187,8 @@ msgid "A sample %s, so you can see how the board and the blocks look with someth
 msgstr ""
 
 #: includes/sample-data.php:373
+#: modules/core/includes/locations.php:103
 #: modules/producer-profiles/profiles/farm.php:39
-#: assets/js/editor-location.js:65
 msgid "Farm Stand"
 msgstr ""
 
@@ -1403,7 +1407,7 @@ msgid "We accept"
 msgstr ""
 
 #: modules/availability-board/includes/rest-extensions.php:246
-#: assets/js/editor-location.js:77
+#: modules/core/includes/locations.php:108
 msgid "Other"
 msgstr ""
 
@@ -1658,7 +1662,7 @@ msgid "Add to %s"
 msgstr ""
 
 #: modules/commissions/includes/admin-commissions.php:685
-#: assets/js/editor-location.js:623
+#: assets/js/editor-location.js:608
 msgid "(no title)"
 msgstr ""
 
@@ -1673,7 +1677,7 @@ msgid "Enter a price before sending the quote."
 msgstr ""
 
 #: modules/commissions/includes/admin-commissions.php:747
-#: blocks/stand-toggle/index.js:335
+#: blocks/open-closed-switch/index.js:350
 msgid "Saving…"
 msgstr ""
 
@@ -2136,7 +2140,7 @@ msgid "Farm Locations"
 msgstr ""
 
 #: modules/core/includes/abilities.php:63
-msgid "Abilities for managing sales locations — stand, market, on-farm."
+msgid "Abilities for managing sales locations — stand, studio, market and so on."
 msgstr ""
 
 #: modules/core/includes/abilities.php:93
@@ -2191,6 +2195,8 @@ msgstr ""
 #: assets/js/editor-block-controls.js:72
 #: assets/js/editor-event.js:273
 #: assets/js/editor-source.js:139
+#: blocks/open-closed-banner/index.js:432
+#: blocks/open-closed-switch/index.js:233
 msgid "Location"
 msgstr ""
 
@@ -2207,7 +2213,7 @@ msgstr ""
 
 #: modules/core/includes/admin-columns.php:274
 #: modules/core/includes/single-content.php:354
-#: assets/js/editor-location.js:88
+#: assets/js/editor-location.js:73
 msgid "Address"
 msgstr ""
 
@@ -2278,6 +2284,22 @@ msgstr ""
 #. translators: Date of an event with its year, such as "Saturday, January 9, 2027". See https://www.php.net/manual/datetime.format.php.
 #: modules/core/includes/event-times.php:238
 msgid "l, F j, Y"
+msgstr ""
+
+#: modules/core/includes/locations.php:104
+msgid "Studio or Workshop"
+msgstr ""
+
+#: modules/core/includes/locations.php:105
+msgid "Farmers Market"
+msgstr ""
+
+#: modules/core/includes/locations.php:106
+msgid "On-Farm"
+msgstr ""
+
+#: modules/core/includes/locations.php:107
+msgid "Retailer"
 msgstr ""
 
 #: modules/core/includes/meta-labels.php:45
@@ -2458,37 +2480,37 @@ msgid "That did not work. Please reload the page and try again."
 msgstr ""
 
 #: modules/core/includes/payments.php:39
-#: assets/js/editor-location.js:540
+#: assets/js/editor-location.js:525
 msgid "Venmo"
 msgstr ""
 
 #: modules/core/includes/payments.php:44
-#: assets/js/editor-location.js:543
+#: assets/js/editor-location.js:528
 msgid "Cash App"
 msgstr ""
 
 #: modules/core/includes/payments.php:49
-#: assets/js/editor-location.js:548
+#: assets/js/editor-location.js:533
 msgid "PayPal"
 msgstr ""
 
 #: modules/core/includes/payments.php:54
-#: assets/js/editor-location.js:553
+#: assets/js/editor-location.js:538
 msgid "Payment Link"
 msgstr ""
 
 #: modules/core/includes/payments.php:58
-#: assets/js/editor-location.js:556
+#: assets/js/editor-location.js:541
 msgid "Cash"
 msgstr ""
 
 #: modules/core/includes/payments.php:62
-#: assets/js/editor-location.js:557
+#: assets/js/editor-location.js:542
 msgid "Check"
 msgstr ""
 
 #: modules/core/includes/payments.php:66
-#: assets/js/editor-location.js:560
+#: assets/js/editor-location.js:545
 msgid "SNAP/EBT"
 msgstr ""
 
@@ -2592,10 +2614,6 @@ msgstr ""
 
 #: modules/core/includes/post-types.php:244
 msgid "Add New Location"
-msgstr ""
-
-#: modules/core/includes/post-types.php:245
-msgid "Edit Location"
 msgstr ""
 
 #: modules/core/includes/post-types.php:246
@@ -3392,6 +3410,96 @@ msgstr ""
 msgid "Edited — the series will not overwrite it"
 msgstr ""
 
+#: modules/location-status/includes/abilities.php:27
+msgid "Set Location Status"
+msgstr ""
+
+#: modules/location-status/includes/abilities.php:28
+msgid "Open or close a location and optionally set a status message. Records a timestamp of the change. The answer says whether it is open now, which a weekly schedule or season can overrule."
+msgstr ""
+
+#: modules/location-status/includes/abilities.php:95
+msgid "Get Location Info"
+msgstr ""
+
+#: modules/location-status/includes/abilities.php:96
+msgid "Retrieve the current status, schedule, season dates, address, hours, and Venmo handle for a location."
+msgstr ""
+
+#: modules/location-status/includes/admin-bar.php:128
+msgid "Status message"
+msgstr ""
+
+#: modules/location-status/includes/admin-bar.php:129
+msgid "Status message…"
+msgstr ""
+
+#: modules/location-status/includes/admin-bar.php:131
+#: modules/location-status/includes/admin-bar.php:298
+#: modules/producer-profiles/includes/admin-settings.php:271
+msgid "Save"
+msgstr ""
+
+#. translators: %s: name of a location.
+#: modules/location-status/includes/admin-bar.php:288
+#, php-format
+msgid "%s: open"
+msgstr ""
+
+#. translators: %s: name of a location.
+#: modules/location-status/includes/admin-bar.php:290
+#, php-format
+msgid "%s: closed"
+msgstr ""
+
+#: modules/location-status/includes/admin-bar.php:291
+msgid "Mark as open"
+msgstr ""
+
+#: modules/location-status/includes/admin-bar.php:292
+msgid "Mark as closed"
+msgstr ""
+
+#. translators: %1$d: number of open locations, %2$d: total number of locations.
+#: modules/location-status/includes/admin-bar.php:294
+#, php-format
+msgid "Locations (%1$d/%2$d open)"
+msgstr ""
+
+#: modules/location-status/includes/admin-bar.php:295
+msgid "Updating…"
+msgstr ""
+
+#: modules/location-status/includes/admin-bar.php:296
+msgid "Its schedule or season decides this"
+msgstr ""
+
+#: modules/location-status/includes/admin-bar.php:297
+msgid "Not updated. Reload and try again."
+msgstr ""
+
+#: modules/location-status/includes/admin-bar.php:299
+msgid "Not saved"
+msgstr ""
+
+#. translators: %s: day and time the location next opens.
+#: modules/location-status/includes/rest-extensions.php:213
+#, php-format
+msgid "Next open: %s"
+msgstr ""
+
+#. translators: %s: opening time (e.g. "9:00 AM").
+#: modules/location-status/includes/rest-extensions.php:329
+#, php-format
+msgid "Today at %s"
+msgstr ""
+
+#. translators: %s: opening time (e.g. "9:00 AM").
+#: modules/location-status/includes/rest-extensions.php:333
+#, php-format
+msgid "Tomorrow at %s"
+msgstr ""
+
 #: modules/notifications/includes/commission-notifications.php:94
 #: modules/producer-profiles/includes/profiles.php:43
 msgid "Material"
@@ -4107,12 +4215,6 @@ msgstr ""
 msgid "Only matters once the site practices more than one trade."
 msgstr ""
 
-#: modules/producer-profiles/includes/admin-settings.php:271
-#: modules/stand-status/includes/admin-bar.php:154
-#: modules/stand-status/includes/admin-bar.php:319
-msgid "Save"
-msgstr ""
-
 #: modules/producer-profiles/includes/first-run.php:142
 msgid "What do you make?"
 msgstr ""
@@ -4278,7 +4380,7 @@ msgid "Flours"
 msgstr ""
 
 #: modules/producer-profiles/profiles/bakery.php:23
-#: assets/js/editor-location.js:795
+#: assets/js/editor-location.js:780
 msgid "Method"
 msgstr ""
 
@@ -5253,95 +5355,6 @@ msgstr ""
 msgid "Where the timber is milled and the work is made."
 msgstr ""
 
-#: modules/stand-status/includes/abilities.php:27
-msgid "Toggle Stand Status"
-msgstr ""
-
-#: modules/stand-status/includes/abilities.php:28
-msgid "Open or close the farm stand and optionally set a status message. Records a timestamp of the change. The answer says whether it is open now, which a weekly schedule or season can overrule."
-msgstr ""
-
-#: modules/stand-status/includes/abilities.php:95
-msgid "Get Stand Info"
-msgstr ""
-
-#: modules/stand-status/includes/abilities.php:96
-msgid "Retrieve the current status, schedule, season dates, address, hours, and Venmo handle for a stand location."
-msgstr ""
-
-#: modules/stand-status/includes/admin-bar.php:81
-#: modules/stand-status/includes/admin-bar.php:310
-msgid "Stand Open"
-msgstr ""
-
-#: modules/stand-status/includes/admin-bar.php:81
-#: modules/stand-status/includes/admin-bar.php:311
-msgid "Stand Closed"
-msgstr ""
-
-#. translators: %1$d: number of open stands, %2$d: total number of stands.
-#: modules/stand-status/includes/admin-bar.php:89
-#: modules/stand-status/includes/admin-bar.php:315
-#, php-format
-msgid "Stands (%1$d/%2$d open)"
-msgstr ""
-
-#: modules/stand-status/includes/admin-bar.php:135
-#: modules/stand-status/includes/admin-bar.php:313
-msgid "Close the Stand"
-msgstr ""
-
-#: modules/stand-status/includes/admin-bar.php:136
-#: modules/stand-status/includes/admin-bar.php:312
-msgid "Open the Stand"
-msgstr ""
-
-#: modules/stand-status/includes/admin-bar.php:151
-msgid "Status message"
-msgstr ""
-
-#: modules/stand-status/includes/admin-bar.php:152
-msgid "Status message…"
-msgstr ""
-
-#: modules/stand-status/includes/admin-bar.php:172
-msgid "Edit Stand Settings"
-msgstr ""
-
-#: modules/stand-status/includes/admin-bar.php:316
-msgid "Updating…"
-msgstr ""
-
-#: modules/stand-status/includes/admin-bar.php:317
-msgid "Its schedule or season decides this"
-msgstr ""
-
-#: modules/stand-status/includes/admin-bar.php:318
-msgid "Not updated. Reload and try again."
-msgstr ""
-
-#: modules/stand-status/includes/admin-bar.php:320
-msgid "Not saved"
-msgstr ""
-
-#. translators: %s: day and time the stand next opens.
-#: modules/stand-status/includes/rest-extensions.php:223
-#, php-format
-msgid "Next open: %s"
-msgstr ""
-
-#. translators: %s: opening time (e.g. "9:00 AM").
-#: modules/stand-status/includes/rest-extensions.php:339
-#, php-format
-msgid "Today at %s"
-msgstr ""
-
-#. translators: %s: opening time (e.g. "9:00 AM").
-#: modules/stand-status/includes/rest-extensions.php:343
-#, php-format
-msgid "Tomorrow at %s"
-msgstr ""
-
 #: modules/woocommerce/bootstrap.php:65
 msgid "The WooCommerce module is enabled but WooCommerce is not active, so requests settle directly (cash, Venmo, or an invoice you send). Everything else works as normal."
 msgstr ""
@@ -6038,7 +6051,7 @@ msgid "Producer Profiles"
 msgstr ""
 
 #: producerkit.php:111
-msgid "Stand Status"
+msgid "Location Status"
 msgstr ""
 
 #: producerkit.php:112
@@ -6099,6 +6112,7 @@ msgid "Shows this event once it is published and has a date."
 msgstr ""
 
 #: assets/js/editor-block-controls.js:73
+#: blocks/open-closed-switch/index.js:161
 msgid "This location"
 msgstr ""
 
@@ -6162,12 +6176,12 @@ msgid "Set a start date before publishing."
 msgstr ""
 
 #: assets/js/editor-event.js:173
-#: assets/js/editor-location.js:319
+#: assets/js/editor-location.js:304
 msgid "Start"
 msgstr ""
 
 #: assets/js/editor-event.js:210
-#: assets/js/editor-location.js:329
+#: assets/js/editor-location.js:314
 msgid "End"
 msgstr ""
 
@@ -6288,9 +6302,9 @@ msgid "What you are bringing to this one. Shown on the event in the API, so a bo
 msgstr ""
 
 #: assets/js/editor-event.js:628
-#: assets/js/editor-location.js:395
-#: assets/js/editor-location.js:475
-#: assets/js/editor-location.js:808
+#: assets/js/editor-location.js:380
+#: assets/js/editor-location.js:460
+#: assets/js/editor-location.js:793
 #: assets/js/editor-product.js:337
 msgid "Remove"
 msgstr ""
@@ -6395,180 +6409,168 @@ msgstr ""
 msgid "Location Type"
 msgstr ""
 
-#: assets/js/editor-location.js:69
-msgid "Farmers Market"
-msgstr ""
-
-#: assets/js/editor-location.js:72
-msgid "On-Farm"
-msgstr ""
-
-#: assets/js/editor-location.js:74
-msgid "Retailer"
-msgstr ""
-
-#: assets/js/editor-location.js:82
+#: assets/js/editor-location.js:67
 msgid "What kind of location is this?"
 msgstr ""
 
-#: assets/js/editor-location.js:93
+#: assets/js/editor-location.js:78
 msgid "123 Farm Road, Yourtown, ST 00000"
 msgstr ""
 
-#: assets/js/editor-location.js:97
+#: assets/js/editor-location.js:82
 msgid "Full street address shown to visitors."
 msgstr ""
 
-#: assets/js/editor-location.js:111
+#: assets/js/editor-location.js:96
 msgid "Saturdays 1:00 – 4:00 PM, May – December"
 msgstr ""
 
-#: assets/js/editor-location.js:115
+#: assets/js/editor-location.js:100
 msgid "Displayed on the front end. Free-form text."
 msgstr ""
 
-#: assets/js/editor-location.js:124
+#: assets/js/editor-location.js:109
 msgid "Venmo Handle"
 msgstr ""
 
-#: assets/js/editor-location.js:129
-#: assets/js/editor-location.js:827
+#: assets/js/editor-location.js:114
+#: assets/js/editor-location.js:812
 msgid "examplefarm"
 msgstr ""
 
-#: assets/js/editor-location.js:130
+#: assets/js/editor-location.js:115
 msgid "Without the @. Used to generate the Venmo payment link."
 msgstr ""
 
-#: assets/js/editor-location.js:142
+#: assets/js/editor-location.js:127
 msgid "Latitude"
 msgstr ""
 
-#: assets/js/editor-location.js:153
+#: assets/js/editor-location.js:138
 msgid "Longitude"
 msgstr ""
 
-#: assets/js/editor-location.js:165
+#: assets/js/editor-location.js:150
 msgid "Currently Open"
 msgstr ""
 
-#: assets/js/editor-location.js:170
+#: assets/js/editor-location.js:155
 msgid "Toggle this location open or closed right now."
 msgstr ""
 
-#: assets/js/editor-location.js:180
+#: assets/js/editor-location.js:165
 msgid "Status Message"
 msgstr ""
 
-#: assets/js/editor-location.js:185
+#: assets/js/editor-location.js:170
 msgid "Back at 2 PM"
 msgstr ""
 
-#: assets/js/editor-location.js:186
+#: assets/js/editor-location.js:171
 msgid "Optional message shown alongside open/closed status."
 msgstr ""
 
-#: assets/js/editor-location.js:298
+#: assets/js/editor-location.js:283
 msgid "Schedule & Season"
 msgstr ""
 
-#: assets/js/editor-location.js:307
+#: assets/js/editor-location.js:292
 msgid "Season Dates"
 msgstr ""
 
-#: assets/js/editor-location.js:311
+#: assets/js/editor-location.js:296
 msgid "Leave blank if open year-round."
 msgstr ""
 
-#: assets/js/editor-location.js:342
+#: assets/js/editor-location.js:327
 msgid "Auto-toggle from schedule"
 msgstr ""
 
-#: assets/js/editor-location.js:347
+#: assets/js/editor-location.js:332
 msgid "Automatically open/close based on the weekly schedule below."
 msgstr ""
 
-#: assets/js/editor-location.js:357
+#: assets/js/editor-location.js:342
 msgid "Weekly Schedule"
 msgstr ""
 
-#: assets/js/editor-location.js:363
+#: assets/js/editor-location.js:348
 msgid "No schedule set. Add a day below."
 msgstr ""
 
-#: assets/js/editor-location.js:417
+#: assets/js/editor-location.js:402
 msgid "Close"
 msgstr ""
 
-#: assets/js/editor-location.js:437
+#: assets/js/editor-location.js:422
 msgid "Add Day"
 msgstr ""
 
-#: assets/js/editor-location.js:446
+#: assets/js/editor-location.js:431
 msgid "Closed Dates"
 msgstr ""
 
-#: assets/js/editor-location.js:450
+#: assets/js/editor-location.js:435
 msgid "Specific dates with no pickups — holidays, closures. Pre-orders for these dates are refused."
 msgstr ""
 
-#: assets/js/editor-location.js:463
+#: assets/js/editor-location.js:448
 msgid "Closed date"
 msgstr ""
 
-#: assets/js/editor-location.js:491
+#: assets/js/editor-location.js:476
 msgid "Add Closed Date"
 msgstr ""
 
-#: assets/js/editor-location.js:565
+#: assets/js/editor-location.js:550
 msgid "Market Vouchers (WIC/Sr FMNP)"
 msgstr ""
 
-#: assets/js/editor-location.js:712
+#: assets/js/editor-location.js:697
 msgid "Payment Options"
 msgstr ""
 
-#: assets/js/editor-location.js:720
+#: assets/js/editor-location.js:705
 msgid "Links (Venmo, Cash App, PayPal, custom) and accepted-payment badges (cash, SNAP/EBT, …) shown on the front end. The legacy Venmo Handle field still works if this list is empty."
 msgstr ""
 
-#: assets/js/editor-location.js:730
+#: assets/js/editor-location.js:715
 msgid "No payment options set. Add one below."
 msgstr ""
 
-#: assets/js/editor-location.js:750
+#: assets/js/editor-location.js:735
 msgid "Copy from another location"
 msgstr ""
 
-#: assets/js/editor-location.js:758
+#: assets/js/editor-location.js:743
 msgid "Choose a location…"
 msgstr ""
 
-#: assets/js/editor-location.js:776
+#: assets/js/editor-location.js:761
 msgid "Copies its payment options here so you can edit them. It does not keep the two in step afterwards."
 msgstr ""
 
-#: assets/js/editor-location.js:818
+#: assets/js/editor-location.js:803
 msgid "Handle"
 msgstr ""
 
-#: assets/js/editor-location.js:828
+#: assets/js/editor-location.js:813
 msgid "Username without the @ or $."
 msgstr ""
 
-#: assets/js/editor-location.js:838
+#: assets/js/editor-location.js:823
 msgid "URL"
 msgstr ""
 
-#: assets/js/editor-location.js:844
+#: assets/js/editor-location.js:829
 msgid "https://squareup.com/…"
 msgstr ""
 
-#: assets/js/editor-location.js:853
+#: assets/js/editor-location.js:838
 msgid "Display label (optional)"
 msgstr ""
 
-#: assets/js/editor-location.js:871
+#: assets/js/editor-location.js:856
 msgid "Add Payment Option"
 msgstr ""
 
@@ -6863,7 +6865,7 @@ msgid "Board Settings"
 msgstr ""
 
 #: blocks/availability-board/index.js:494
-#: blocks/stand-status-banner/index.js:433
+#: blocks/open-closed-banner/index.js:449
 msgid "Layout"
 msgstr ""
 
@@ -6891,7 +6893,7 @@ msgstr ""
 
 #: blocks/availability-board/index.js:572
 #: blocks/event-list/index.js:513
-#: blocks/stand-status-banner/index.js:429
+#: blocks/open-closed-banner/index.js:445
 msgid "Display Options"
 msgstr ""
 
@@ -7028,16 +7030,16 @@ msgstr ""
 msgid "Show location details"
 msgstr ""
 
-#: blocks/location-info/index.js:84
+#: blocks/location-info/index.js:85
 msgid "Could not load location data."
 msgstr ""
 
-#: blocks/location-info/index.js:117
-#: blocks/location-info/index.js:154
+#: blocks/location-info/index.js:118
+#: blocks/location-info/index.js:155
 msgid "Location Info"
 msgstr ""
 
-#: blocks/location-info/index.js:159
+#: blocks/location-info/index.js:160
 msgid "Location data unavailable."
 msgstr ""
 
@@ -7066,7 +7068,126 @@ msgid "Show payment QR code"
 msgstr ""
 
 #: blocks/location-info/index.js:379
-msgid "A scannable code for the first payment link — handy for signage at the stand."
+msgid "A scannable code for the first payment link — handy for a sign on the counter."
+msgstr ""
+
+#: blocks/open-closed-banner/index.js:111
+msgid "Could not load this location."
+msgstr ""
+
+#: blocks/open-closed-banner/index.js:165
+#: blocks/open-closed-banner/index.js:202
+msgid "Open or Closed Banner"
+msgstr ""
+
+#: blocks/open-closed-banner/index.js:185
+#: blocks/open-closed-switch/index.js:267
+msgid "Loading…"
+msgstr ""
+
+#: blocks/open-closed-banner/index.js:207
+msgid "This location can’t be shown. Check that it’s still published."
+msgstr ""
+
+#: blocks/open-closed-banner/index.js:453
+msgid "Full Banner"
+msgstr ""
+
+#: blocks/open-closed-banner/index.js:457
+msgid "Compact Strip"
+msgstr ""
+
+#: blocks/open-closed-banner/index.js:461
+msgid "Card"
+msgstr ""
+
+#: blocks/open-closed-banner/index.js:470
+msgid "Show address"
+msgstr ""
+
+#: blocks/open-closed-banner/index.js:477
+msgid "Show hours"
+msgstr ""
+
+#: blocks/open-closed-banner/index.js:484
+msgid "Show payment link"
+msgstr ""
+
+#: blocks/open-closed-banner/index.js:491
+msgid "Show season dates"
+msgstr ""
+
+#: blocks/open-closed-banner/index.js:501
+msgid "Live Updates"
+msgstr ""
+
+#: blocks/open-closed-banner/index.js:505
+msgid "Auto-refresh status (polls every 60s)"
+msgstr ""
+
+#: blocks/open-closed-switch/index.js:170
+msgid "Saved, but still open: its weekly schedule decides."
+msgstr ""
+
+#: blocks/open-closed-switch/index.js:174
+msgid "Saved, but still closed: its weekly schedule or season decides."
+msgstr ""
+
+#. translators: %s: name of a location.
+#: blocks/open-closed-switch/index.js:187
+#, js-format
+msgid "%s is now open."
+msgstr ""
+
+#. translators: %s: name of a location.
+#: blocks/open-closed-switch/index.js:195
+#, js-format
+msgid "%s is now closed."
+msgstr ""
+
+#: blocks/open-closed-switch/index.js:210
+msgid "That wasn’t saved. Reload the page and try again."
+msgstr ""
+
+#: blocks/open-closed-switch/index.js:253
+msgid "Open/Closed Switch"
+msgstr ""
+
+#: blocks/open-closed-switch/index.js:273
+msgid "Couldn’t read whether this location is open. Check that it’s published, then reload the page."
+msgstr ""
+
+#: blocks/open-closed-switch/index.js:322
+msgid "Status message (optional)"
+msgstr ""
+
+#: blocks/open-closed-switch/index.js:330
+msgid "e.g. \"Back at 2 PM\" or \"Sold out for today\""
+msgstr ""
+
+#: blocks/open-closed-switch/index.js:351
+msgid "Update"
+msgstr ""
+
+#: blocks/opening-hours/index.js:132
+msgid "Could not load schedule data."
+msgstr ""
+
+#: blocks/opening-hours/index.js:163
+#: blocks/opening-hours/index.js:200
+msgid "Opening Hours"
+msgstr ""
+
+#: blocks/opening-hours/index.js:205
+msgid "Schedule data unavailable."
+msgstr ""
+
+#: blocks/opening-hours/index.js:331
+msgid "Schedule Settings"
+msgstr ""
+
+#: blocks/opening-hours/index.js:341
+msgid "Highlight today"
 msgstr ""
 
 #: blocks/preorder-form/index.js:54
@@ -7096,7 +7217,7 @@ msgstr ""
 #. translators: 1: pickup location name, 2: a sentence about whether sold-out products are shown.
 #: blocks/preorder-form/index.js:108
 #, js-format
-msgid "Visitors pick products and a pickup date, then pay at the stand. Pickup location: %1$s. %2$s The full form renders on the front end and needs the Pre-Orders module enabled."
+msgid "Visitors pick products and a pickup date, then pay when they collect. Pickup location: %1$s. %2$s The full form renders on the front end and needs the Pre-Orders module enabled."
 msgstr ""
 
 #: blocks/preorder-form/index.js:114
@@ -7134,139 +7255,6 @@ msgstr ""
 
 #: blocks/product-card/index.js:558
 msgid "Show source / grain info"
-msgstr ""
-
-#: blocks/stand-hours-schedule/index.js:131
-msgid "Could not load schedule data."
-msgstr ""
-
-#: blocks/stand-hours-schedule/index.js:162
-#: blocks/stand-hours-schedule/index.js:199
-msgid "Stand Hours Schedule"
-msgstr ""
-
-#: blocks/stand-hours-schedule/index.js:204
-msgid "Schedule data unavailable."
-msgstr ""
-
-#: blocks/stand-hours-schedule/index.js:330
-msgid "Schedule Settings"
-msgstr ""
-
-#: blocks/stand-hours-schedule/index.js:340
-msgid "Highlight today"
-msgstr ""
-
-#: blocks/stand-status-banner/index.js:110
-msgid "Could not load stand data."
-msgstr ""
-
-#: blocks/stand-status-banner/index.js:164
-#: blocks/stand-status-banner/index.js:201
-msgid "Stand Status Banner"
-msgstr ""
-
-#: blocks/stand-status-banner/index.js:206
-msgid "Stand data unavailable. Check that this location is still published."
-msgstr ""
-
-#: blocks/stand-status-banner/index.js:416
-#: blocks/stand-toggle/index.js:220
-msgid "Stand Selection"
-msgstr ""
-
-#: blocks/stand-status-banner/index.js:437
-msgid "Full Banner"
-msgstr ""
-
-#: blocks/stand-status-banner/index.js:441
-msgid "Compact Strip"
-msgstr ""
-
-#: blocks/stand-status-banner/index.js:445
-msgid "Card"
-msgstr ""
-
-#: blocks/stand-status-banner/index.js:454
-msgid "Show address"
-msgstr ""
-
-#: blocks/stand-status-banner/index.js:461
-msgid "Show hours"
-msgstr ""
-
-#: blocks/stand-status-banner/index.js:468
-msgid "Show payment link"
-msgstr ""
-
-#: blocks/stand-status-banner/index.js:475
-msgid "Show season dates"
-msgstr ""
-
-#: blocks/stand-status-banner/index.js:485
-msgid "Live Updates"
-msgstr ""
-
-#: blocks/stand-status-banner/index.js:489
-msgid "Auto-refresh status (polls every 60s)"
-msgstr ""
-
-#: blocks/stand-toggle/index.js:167
-msgid "Saved, but still open: its weekly schedule decides."
-msgstr ""
-
-#: blocks/stand-toggle/index.js:171
-msgid "Saved, but still closed: its weekly schedule or season decides."
-msgstr ""
-
-#. translators: %s: OPEN or CLOSED.
-#: blocks/stand-toggle/index.js:183
-#, js-format
-msgid "Stand is now %s."
-msgstr ""
-
-#: blocks/stand-toggle/index.js:185
-msgid "OPEN"
-msgstr ""
-
-#: blocks/stand-toggle/index.js:186
-msgid "CLOSED"
-msgstr ""
-
-#: blocks/stand-toggle/index.js:197
-msgid "The stand wasn’t updated. Reload the page and try again."
-msgstr ""
-
-#: blocks/stand-toggle/index.js:240
-msgid "Stand Quick Toggle"
-msgstr ""
-
-#: blocks/stand-toggle/index.js:252
-msgid "Loading stand status…"
-msgstr ""
-
-#: blocks/stand-toggle/index.js:258
-msgid "Couldn’t read whether this location is open. Check that it’s published, then reload the page."
-msgstr ""
-
-#: blocks/stand-toggle/index.js:278
-msgid "Stand is OPEN"
-msgstr ""
-
-#: blocks/stand-toggle/index.js:282
-msgid "Stand is CLOSED"
-msgstr ""
-
-#: blocks/stand-toggle/index.js:310
-msgid "Status message (optional)"
-msgstr ""
-
-#: blocks/stand-toggle/index.js:318
-msgid "e.g. \"Back at 2 PM\" or \"Sold out for today\""
-msgstr ""
-
-#: blocks/stand-toggle/index.js:336
-msgid "Update Stand Status"
 msgstr ""
 
 #: blocks/availability-badge/block.json
@@ -7329,6 +7317,36 @@ msgctxt "block description"
 msgid "Display a location with open/closed status, hours, address, and payment options."
 msgstr ""
 
+#: blocks/open-closed-banner/block.json
+msgctxt "block title"
+msgid "Open or Closed Banner"
+msgstr ""
+
+#: blocks/open-closed-banner/block.json
+msgctxt "block description"
+msgid "A banner saying whether a location is open now, with your message, its address, hours and payment link. It can refresh itself while the page is open."
+msgstr ""
+
+#: blocks/open-closed-switch/block.json
+msgctxt "block title"
+msgid "Open/Closed Switch"
+msgstr ""
+
+#: blocks/open-closed-switch/block.json
+msgctxt "block description"
+msgid "Open or close a location from the editor, with a message if you like. Visitors don't see this block."
+msgstr ""
+
+#: blocks/opening-hours/block.json
+msgctxt "block title"
+msgid "Opening Hours"
+msgstr ""
+
+#: blocks/opening-hours/block.json
+msgctxt "block description"
+msgid "A location's weekly hours, with today's picked out."
+msgstr ""
+
 #: blocks/preorder-form/block.json
 msgctxt "block title"
 msgid "Pre-Order Form"
@@ -7347,34 +7365,4 @@ msgstr ""
 #: blocks/product-card/block.json
 msgctxt "block description"
 msgid "Display a single product with its availability status and source info."
-msgstr ""
-
-#: blocks/stand-hours-schedule/block.json
-msgctxt "block title"
-msgid "Stand Hours Schedule"
-msgstr ""
-
-#: blocks/stand-hours-schedule/block.json
-msgctxt "block description"
-msgid "Display the stand's weekly schedule with visual indicators for today's hours. Reads from the stand's schedule meta."
-msgstr ""
-
-#: blocks/stand-status-banner/block.json
-msgctxt "block title"
-msgid "Stand Status Banner"
-msgstr ""
-
-#: blocks/stand-status-banner/block.json
-msgctxt "block description"
-msgid "A prominent banner showing the farm stand's current open/closed status, address, hours, payment link, and custom status message. Uses the Interactivity API for reactive updates."
-msgstr ""
-
-#: blocks/stand-toggle/block.json
-msgctxt "block title"
-msgid "Stand Quick Toggle"
-msgstr ""
-
-#: blocks/stand-toggle/block.json
-msgctxt "block description"
-msgid "A quick-toggle control panel that renders in the editor for switching stand status. Shows a live toggle + message field. Renders nothing on the front end (admin tool only)."
 msgstr ""

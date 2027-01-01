@@ -1,7 +1,7 @@
 {
 	"name": "producerkit",
 	"version": "2.12.0",
-	"description": "Products, sales locations, real-time availability, stand status, and events for small farms and farm stands.",
+	"description": "Products, sales locations, real-time availability, opening hours, and events for small independent producers.",
 	"private": true,
 	"scripts": {
 		"wp-env": "wp-env",

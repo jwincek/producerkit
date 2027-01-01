@@ -1,14 +1,14 @@
 /**
- * Stand Status Banner — Interactivity API view module.
+ * Open or Closed Banner — Interactivity API view module.
  *
- * Asks once a minute whether the stand is still open, when the block says to.
+ * Asks once a minute whether the location is still open, when the block says to.
  * The server sends the words along with the answer, so nothing here is
  * written in English.
  *
  * Registers into the shared producerkit store; see ../store.js.
  *
  * Context (per-block instance, set via data-wp-context in render.php):
- *   - locationId      (number)  — the stand's post ID
+ *   - locationId      (number)  — the location's post ID
  *   - isOpen          (boolean) — current open/closed state
  *   - inSeason        (boolean) — whether within season boundaries
  *   - statusLabel     (string)  — "Open Now" or "Closed"
@@ -32,7 +32,7 @@ store( NAMESPACE, {
 			}
 
 			const { ok, data } = yield request(
-				`/stand/${ ctx.locationId }/info`
+				`/locations/${ ctx.locationId }/info`
 			);
 
 			// What the page already says beats an error read as "Closed".
@@ -54,6 +54,6 @@ store( NAMESPACE, {
 // data-wp-init: WordPress 6.9 can set a block up before this file arrives, and
 // then it finds no callback and says nothing.
 setInterval(
-	() => window.dispatchEvent( new Event( 'pkit-stand-refresh' ) ),
+	() => window.dispatchEvent( new Event( 'pkit-location-refresh' ) ),
 	POLL_INTERVAL
 );

@@ -1,5 +1,5 @@
 /**
- * Stand Quick Toggle — editor-only control block (no-build IIFE).
+ * Open/Closed Switch — editor-only control block (no-build IIFE).
  *
  * Renders a toggle switch + message input that hit the REST API
  * directly from the editor. Renders nothing on the front end.
@@ -32,23 +32,19 @@
 
 	function getRestBase() {
 		return (
-			( window.pkitStandSettings || window.pkitSettings || {} )
-				.restBase || '/wp-json/producerkit/v1'
+			( window.pkitSettings || {} ).restBase || '/wp-json/producerkit/v1'
 		);
 	}
 
 	function getNonce() {
-		return (
-			( window.pkitStandSettings || window.pkitSettings || {} ).nonce ||
-			''
-		);
+		return ( window.pkitSettings || {} ).nonce || '';
 	}
 
 	/**
 	 * The body of an answer, unless it was a refusal.
 	 *
 	 * An error comes back as JSON too, and has no is_open in it. Read as an
-	 * answer, it said the stand was closed.
+	 * answer, it said the place was closed.
 	 *
 	 * @param {Response} r
 	 * @return {Promise<Object>} What the server sent.
@@ -60,8 +56,8 @@
 		return r.json();
 	}
 
-	registerBlockType( 'producerkit/stand-toggle', {
-		edit: function EditStandToggle( props ) {
+	registerBlockType( 'producerkit/open-closed-switch', {
+		edit: function EditSwitch( props ) {
 			const attributes = props.attributes;
 			const setAttributes = props.setAttributes;
 			const subject = controls.subjectOf(
@@ -71,7 +67,7 @@
 			);
 			const locationId = subject.id;
 			const blockProps = useBlockProps( {
-				className: 'pkit-stand-toggle',
+				className: 'pkit-open-closed-switch',
 			} );
 
 			const _state = useState( false );
@@ -117,7 +113,9 @@
 					}
 					setLoaded( false );
 					setUnknown( false );
-					fetch( getRestBase() + '/stand/' + locationId + '/info' )
+					fetch(
+						getRestBase() + '/locations/' + locationId + '/info'
+					)
 						.then( answerOf )
 						.then( function ( payload ) {
 							setIsOpen( !! payload.is_open );
@@ -142,20 +140,25 @@
 					}
 					setSaving( true );
 					setNotice( null );
-					fetch( getRestBase() + '/stand/' + locationId + '/status', {
-						method: 'PATCH',
-						headers: {
-							'Content-Type': 'application/json',
-							'X-WP-Nonce': getNonce(),
-						},
-						body: JSON.stringify( {
-							is_open: isOpen,
-							status_message: message,
-						} ),
-					} )
+					fetch(
+						getRestBase() + '/locations/' + locationId + '/status',
+						{
+							method: 'PATCH',
+							headers: {
+								'Content-Type': 'application/json',
+								'X-WP-Nonce': getNonce(),
+							},
+							body: JSON.stringify( {
+								is_open: isOpen,
+								status_message: message,
+							} ),
+						}
+					)
 						.then( answerOf )
 						.then( function ( payload ) {
 							const nowOpen = !! payload.is_open;
+							const named =
+								name || __( 'This location', 'producerkit' );
 							setSaving( false );
 							setSavedOpen( nowOpen );
 
@@ -178,13 +181,23 @@
 
 							setNotice( {
 								status: 'success',
-								text: sprintf(
-									/* translators: %s: OPEN or CLOSED. */
-									__( 'Stand is now %s.', 'producerkit' ),
-									nowOpen
-										? __( 'OPEN', 'producerkit' )
-										: __( 'CLOSED', 'producerkit' )
-								),
+								text: nowOpen
+									? sprintf(
+											/* translators: %s: name of a location. */
+											__(
+												'%s is now open.',
+												'producerkit'
+											),
+											named
+									  )
+									: sprintf(
+											/* translators: %s: name of a location. */
+											__(
+												'%s is now closed.',
+												'producerkit'
+											),
+											named
+									  ),
 							} );
 							setTimeout( function () {
 								setNotice( null );
@@ -195,13 +208,13 @@
 							setNotice( {
 								status: 'error',
 								text: __(
-									'The stand wasn’t updated. Reload the page and try again.',
+									'That wasn’t saved. Reload the page and try again.',
 									'producerkit'
 								),
 							} );
 						} );
 				},
-				[ locationId, isOpen, message ]
+				[ locationId, isOpen, message, name ]
 			);
 
 			function pick( id ) {
@@ -217,7 +230,7 @@
 					el(
 						PanelBody,
 						{
-							title: __( 'Stand Selection', 'producerkit' ),
+							title: __( 'Location', 'producerkit' ),
 							initialOpen: true,
 						},
 						el( controls.SubjectControl, {
@@ -238,7 +251,7 @@
 								context: props.context,
 								icon: 'controls-repeat',
 								label: __(
-									'Stand Quick Toggle',
+									'Open/Closed Switch',
 									'producerkit'
 								),
 								onChange: pick,
@@ -246,10 +259,12 @@
 						: ! loaded
 						? el(
 								'div',
-								{ className: 'pkit-stand-toggle__loading' },
+								{
+									className:
+										'pkit-open-closed-switch__loading',
+								},
 								el( Spinner ),
-								' ' +
-									__( 'Loading stand status…', 'producerkit' )
+								' ' + __( 'Loading…', 'producerkit' )
 						  )
 						: unknown
 						? el(
@@ -262,27 +277,24 @@
 						  )
 						: el(
 								'div',
-								{ className: 'pkit-stand-toggle__panel' },
+								{ className: 'pkit-open-closed-switch__panel' },
 								el(
 									'div',
-									{ className: 'pkit-stand-toggle__header' },
+									{
+										className:
+											'pkit-open-closed-switch__header',
+									},
 									el( 'span', {
 										className:
-											'pkit-stand-toggle__dot pkit-stand-toggle__dot--' +
+											'pkit-open-closed-switch__dot pkit-open-closed-switch__dot--' +
 											( savedOpen ? 'open' : 'closed' ),
 									} ),
 									el(
 										'strong',
 										null,
 										savedOpen
-											? __(
-													'Stand is OPEN',
-													'producerkit'
-											  )
-											: __(
-													'Stand is CLOSED',
-													'producerkit'
-											  )
+											? __( 'Open Now', 'producerkit' )
+											: __( 'Closed', 'producerkit' )
 									),
 									// Which one, since the button below changes
 									// it and nobody may have picked it.
@@ -291,7 +303,7 @@
 												'span',
 												{
 													className:
-														'pkit-stand-toggle__name',
+														'pkit-open-closed-switch__name',
 												},
 												name
 										  )
@@ -322,7 +334,10 @@
 								} ),
 								el(
 									'div',
-									{ className: 'pkit-stand-toggle__actions' },
+									{
+										className:
+											'pkit-open-closed-switch__actions',
+									},
 									el(
 										Button,
 										{
@@ -333,10 +348,7 @@
 										},
 										saving
 											? __( 'Saving…', 'producerkit' )
-											: __(
-													'Update Stand Status',
-													'producerkit'
-											  )
+											: __( 'Update', 'producerkit' )
 									)
 								),
 								notice

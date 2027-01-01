@@ -1,5 +1,5 @@
 /**
- * Stand Hours Schedule — editor block (no-build IIFE).
+ * Opening Hours — editor block (no-build IIFE).
  * @param blocks
  * @param element
  * @param blockEditor
@@ -36,8 +36,7 @@
 
 	function getRestBase() {
 		return (
-			( window.pkitStandSettings || window.pkitSettings || {} )
-				.restBase || '/wp-json/producerkit/v1'
+			( window.pkitSettings || {} ).restBase || '/wp-json/producerkit/v1'
 		);
 	}
 
@@ -79,7 +78,7 @@
 		return byDay;
 	}
 
-	registerBlockType( 'producerkit/stand-hours-schedule', {
+	registerBlockType( 'producerkit/opening-hours', {
 		edit: function EditSchedule( props ) {
 			const attributes = props.attributes;
 			const setAttributes = props.setAttributes;
@@ -91,10 +90,10 @@
 			const locationId = subject.id;
 			const highlightToday = attributes.highlightToday;
 
-			// Stand data from REST.
-			const _stand = useState( null );
-			const stand = _stand[ 0 ];
-			const setStand = _stand[ 1 ];
+			// The location, from REST.
+			const _place = useState( null );
+			const place = _place[ 0 ];
+			const setPlace = _place[ 1 ];
 
 			const _loading = useState( false );
 			const loading = _loading[ 0 ];
@@ -104,16 +103,18 @@
 			const error = _error[ 0 ];
 			const setError = _error[ 1 ];
 
-			// Fetch stand info when locationId changes.
+			// Fetch it when locationId changes.
 			useEffect(
 				function () {
 					if ( ! locationId ) {
-						setStand( null );
+						setPlace( null );
 						return;
 					}
 					setLoading( true );
 					setError( '' );
-					fetch( getRestBase() + '/stand/' + locationId + '/info' )
+					fetch(
+						getRestBase() + '/locations/' + locationId + '/info'
+					)
 						.then( function ( r ) {
 							if ( ! r.ok ) {
 								throw new Error(
@@ -123,7 +124,7 @@
 							return r.json();
 						} )
 						.then( function ( payload ) {
-							setStand( payload );
+							setPlace( payload );
 							setLoading( false );
 						} )
 						.catch( function () {
@@ -133,7 +134,7 @@
 									'producerkit'
 								)
 							);
-							setStand( null );
+							setPlace( null );
 							setLoading( false );
 						} );
 				},
@@ -141,7 +142,7 @@
 			);
 
 			const blockProps = useBlockProps( {
-				className: 'pkit-stand-schedule',
+				className: 'pkit-opening-hours',
 			} );
 			const today = new Date().getDay();
 
@@ -159,7 +160,7 @@
 							subject,
 							context: props.context,
 							icon: 'clock',
-							label: __( 'Stand Hours Schedule', 'producerkit' ),
+							label: __( 'Opening Hours', 'producerkit' ),
 							onChange: pick,
 						} )
 					)
@@ -177,7 +178,7 @@
 						blockProps,
 						el(
 							'div',
-							{ className: 'pkit-stand-schedule__loading' },
+							{ className: 'pkit-opening-hours__loading' },
 							el( Spinner ),
 							' Loading schedule\u2026'
 						)
@@ -186,7 +187,7 @@
 			}
 
 			// Error.
-			if ( error || ! stand ) {
+			if ( error || ! place ) {
 				return el(
 					Fragment,
 					null,
@@ -196,7 +197,7 @@
 						blockProps,
 						el( Placeholder, {
 							icon: 'warning',
-							label: __( 'Stand Hours Schedule', 'producerkit' ),
+							label: __( 'Opening Hours', 'producerkit' ),
 							instructions: controls.whyMissing(
 								'pkit_location',
 								subject,
@@ -212,7 +213,7 @@
 			}
 
 			// Parse schedule.
-			const byDay = buildScheduleByDay( stand.schedule );
+			const byDay = buildScheduleByDay( place.schedule );
 			const hasSchedule = Object.keys( byDay ).length > 0;
 
 			// No schedule — show fallback or empty message.
@@ -224,20 +225,20 @@
 					el(
 						'section',
 						blockProps,
-						stand.hours
+						place.hours
 							? el(
 									'p',
 									{
 										className:
-											'pkit-stand-schedule__fallback',
+											'pkit-opening-hours__fallback',
 									},
 									controls.icon( '\uD83D\uDD50' ),
 									' ',
-									stand.hours
+									place.hours
 							  )
 							: el(
 									'p',
-									{ className: 'pkit-stand-schedule__empty' },
+									{ className: 'pkit-opening-hours__empty' },
 									__( 'No schedule set yet.', 'producerkit' )
 							  )
 					)
@@ -255,7 +256,7 @@
 					el(
 						'table',
 						{
-							className: 'pkit-stand-schedule__table',
+							className: 'pkit-opening-hours__table',
 							role: 'table',
 						},
 						el(
@@ -264,14 +265,14 @@
 							DAY_NAMES.map( function ( dayName, d ) {
 								const isToday = highlightToday && d === today;
 								const hasHours = !! byDay[ d ];
-								let classes = 'pkit-stand-schedule__day';
+								let classes = 'pkit-opening-hours__day';
 								if ( isToday ) {
 									classes +=
-										' pkit-stand-schedule__day--today';
+										' pkit-opening-hours__day--today';
 								}
 								if ( ! hasHours ) {
 									classes +=
-										' pkit-stand-schedule__day--closed';
+										' pkit-opening-hours__day--closed';
 								}
 
 								return el(
@@ -285,7 +286,7 @@
 										{
 											scope: 'row',
 											className:
-												'pkit-stand-schedule__day-label',
+												'pkit-opening-hours__day-label',
 										},
 										dayName,
 										isToday
@@ -293,7 +294,7 @@
 													'span',
 													{
 														className:
-															'pkit-stand-schedule__today-badge',
+															'pkit-opening-hours__today-badge',
 													},
 													__( 'Today', 'producerkit' )
 											  )
@@ -303,7 +304,7 @@
 										'td',
 										{
 											className:
-												'pkit-stand-schedule__day-hours',
+												'pkit-opening-hours__day-hours',
 										},
 										hasHours
 											? byDay[ d ].join( ', ' )

@@ -8,7 +8,7 @@
  *   - 'pkit_notify_recipients'            → array of email addresses
  *   - 'pkit_notify_rsvp_added'            → bool, false to suppress
  *   - 'pkit_notify_rsvp_cancelled'        → bool, false to suppress
- *   - 'pkit_notify_stand_status_changed'  → bool, false to suppress
+ *   - 'pkit_notify_location_status_changed'  → bool, false to suppress
  *   - 'pkit_notify_availability_expired'  → bool, false to suppress (default: suppressed)
  */
 
@@ -347,19 +347,19 @@ add_action(
 );
 
 /* ───────────────────────────────────────────────
- * Stand Status Changed
+ * Location Status Changed
  * ─────────────────────────────────────────────── */
 
 add_action(
-	'pkit_stand_status_changed',
+	'pkit_location_status_changed',
 	function ( int $location_id, bool $is_open, string $status_message ): void {
-		if ( ! apply_filters( 'pkit_notify_stand_status_changed', true, $location_id, $is_open, $status_message ) ) {
+		if ( ! apply_filters( 'pkit_notify_location_status_changed', true, $location_id, $is_open, $status_message ) ) {
 			return;
 		}
 
-		// Rate limit: skip if this stand was already notified within 5 minutes.
+		// Rate limit: skip if this location was already notified within 5 minutes.
 		// Prevents email floods from repeated toggles (testing, accidents, etc.).
-		$transient_key = 'pkit_stand_notified_' . $location_id;
+		$transient_key = 'pkit_location_notified_' . $location_id;
 		if ( get_transient( $transient_key ) ) {
 			return;
 		}

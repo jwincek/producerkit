@@ -1,6 +1,6 @@
 <?php
 /**
- * Stand-status-specific meta extensions on pkit_location.
+ * Location status meta extensions on pkit_location.
  *
  * These extend the core location meta without duplicating it.
  *
@@ -12,7 +12,7 @@
 
 declare(strict_types=1);
 
-namespace ProducerKit\StandStatus\Meta;
+namespace ProducerKit\LocationStatus\Meta;
 
 defined( 'ABSPATH' ) || exit;
 

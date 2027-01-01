@@ -394,7 +394,7 @@ final class BlockTypeLimitsTest extends WP_UnitTestCase {
 		);
 		update_post_meta( $location, '_pkit_payment_methods', wp_slash( '[{"type":"venmo","value":"studio","label":""}]' ) );
 
-		foreach ( [ 'location-info', 'stand-status-banner' ] as $name ) {
+		foreach ( [ 'location-info', 'open-closed-banner' ] as $name ) {
 			$this->assertStringContainsString( 'venmo.com', self::block( $name ), $name );
 			$this->assertStringNotContainsString( 'venmo.com', self::block( $name, [ 'showPayments' => false ] ), $name );
 		}

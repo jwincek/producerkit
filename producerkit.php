@@ -108,7 +108,7 @@ function get_module_labels(): array {
 	return [
 		'core'               => __( 'Core Data Layer', 'producerkit' ),
 		'producer-profiles'  => __( 'Producer Profiles', 'producerkit' ),
-		'stand-status'       => __( 'Stand Status', 'producerkit' ),
+		'location-status'       => __( 'Location Status', 'producerkit' ),
 		'availability-board' => __( 'Availability Board', 'producerkit' ),
 		'event-manager'      => __( 'Event Manager', 'producerkit' ),
 		'notifications'      => __( 'Notifications', 'producerkit' ),
@@ -128,8 +128,8 @@ function get_registered_modules(): array {
 			'bootstrap' => PLUGIN_DIR . '/modules/producer-profiles/bootstrap.php',
 			'required'  => false,
 		],
-		'stand-status'       => [
-			'bootstrap' => PLUGIN_DIR . '/modules/stand-status/bootstrap.php',
+		'location-status'       => [
+			'bootstrap' => PLUGIN_DIR . '/modules/location-status/bootstrap.php',
 			'required'  => false,
 		],
 		'availability-board' => [
@@ -433,6 +433,14 @@ add_action(
 						'nonce'          => wp_create_nonce( 'wp_rest' ),
 						'pluginUrl'      => plugins_url( '', __FILE__ ),
 						'activeModules'  => get_active_modules(),
+						'locationTypes'  => array_map(
+							static fn ( string $type, string $name ): array => [
+								'value' => $type,
+								'label' => $name,
+							],
+							array_keys( Core\Locations\types() ),
+							Core\Locations\types()
+						),
 						// Distinct from the module being active: a site can have
 						// the module switched on with WooCommerce uninstalled,
 						// in which case its bootstrap returns early and any

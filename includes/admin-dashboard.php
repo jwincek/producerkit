@@ -5,7 +5,7 @@
  * A single admin page that shows:
  *  - Active/registered modules with status indicators
  *  - Content counts for each CPT
- *  - Stand status quick view (if stand-status module is active)
+ *  - Whether a location is open (if location-status module is active)
  *  - Quick links to relevant admin screens
  *
  * Hooked at the plugin root level, not inside a module,
@@ -104,33 +104,27 @@ function render_dashboard(): void {
 		];
 	}
 
-	// Stand status (if module active).
-	$stand_data = null;
-	if ( \ProducerKit\is_module_active( 'stand-status' ) ) {
-		$stands = get_posts(
+	// Whether a location is open (if module active).
+	$place_data = null;
+	if ( \ProducerKit\is_module_active( 'location-status' ) ) {
+		$places = \ProducerKit\Core\Locations\with_switch(
 			[
-				'post_type'   => 'pkit_location',
-				'post_status' => 'publish',
 				'numberposts' => 1,
-				'meta_query'  => [
-					[
-						'key'   => '_pkit_location_type',
-						'value' => 'stand',
-					],
-				],
+				'orderby'     => 'date',
+				'order'       => 'DESC',
 			]
 		);
-		if ( $stands ) {
-			$stand      = $stands[0];
-			$stand_data = [
-				'id'             => $stand->ID,
-				'title'          => $stand->post_title,
-				'is_open'        => \ProducerKit\Core\Locations\is_open( $stand->ID ),
-				'status_message' => get_post_meta( $stand->ID, '_pkit_status_message', true ),
-				'last_toggled'   => get_post_meta( $stand->ID, '_pkit_last_toggled', true ),
-				'season_start'   => get_post_meta( $stand->ID, '_pkit_season_start', true ),
-				'season_end'     => get_post_meta( $stand->ID, '_pkit_season_end', true ),
-				'edit_url'       => get_edit_post_link( $stand->ID, 'raw' ),
+		if ( $places ) {
+			$place      = $places[0];
+			$place_data = [
+				'id'             => $place->ID,
+				'title'          => $place->post_title,
+				'is_open'        => \ProducerKit\Core\Locations\is_open( $place->ID ),
+				'status_message' => get_post_meta( $place->ID, '_pkit_status_message', true ),
+				'last_toggled'   => get_post_meta( $place->ID, '_pkit_last_toggled', true ),
+				'season_start'   => get_post_meta( $place->ID, '_pkit_season_start', true ),
+				'season_end'     => get_post_meta( $place->ID, '_pkit_season_end', true ),
+				'edit_url'       => get_edit_post_link( $place->ID, 'raw' ),
 			];
 		}
 	}
@@ -148,34 +142,34 @@ function render_dashboard(): void {
 			<span class="pkit-dashboard__version">v<?php echo esc_html( \ProducerKit\VERSION ); ?></span>
 		</h1>
 
-		<!-- ── Stand Status (prominent if module active) ── -->
-		<?php if ( $stand_data ) : ?>
-			<div class="pkit-dashboard__stand-card pkit-dashboard__stand-card--<?php echo $stand_data['is_open'] ? 'open' : 'closed'; ?>">
-				<div class="pkit-dashboard__stand-header">
-					<span class="pkit-dashboard__stand-dot"></span>
+		<!-- ── Location Status (prominent if module active) ── -->
+		<?php if ( $place_data ) : ?>
+			<div class="pkit-dashboard__location-card pkit-dashboard__location-card--<?php echo $place_data['is_open'] ? 'open' : 'closed'; ?>">
+				<div class="pkit-dashboard__location-header">
+					<span class="pkit-dashboard__location-dot"></span>
 					<strong>
-						<?php echo esc_html( $stand_data['title'] ); ?>
+						<?php echo esc_html( $place_data['title'] ); ?>
 						— 
 						<?php
-						echo $stand_data['is_open']
+						echo $place_data['is_open']
 							? esc_html__( 'Open', 'producerkit' )
 							: esc_html__( 'Closed', 'producerkit' );
 						?>
 					</strong>
 				</div>
-				<?php if ( $stand_data['status_message'] ) : ?>
-					<p class="pkit-dashboard__stand-message">
-						<?php echo esc_html( $stand_data['status_message'] ); ?>
+				<?php if ( $place_data['status_message'] ) : ?>
+					<p class="pkit-dashboard__location-message">
+						<?php echo esc_html( $place_data['status_message'] ); ?>
 					</p>
 				<?php endif; ?>
-				<div class="pkit-dashboard__stand-meta">
+				<div class="pkit-dashboard__location-meta">
 					<?php
-					if ( $stand_data['last_toggled'] ) :
+					if ( $place_data['last_toggled'] ) :
 						// time(), not current_time( 'timestamp' ) — see the note in
-						// blocks/stand-status-banner/render.php. strtotime() returns a
+						// blocks/open-closed-banner/render.php. strtotime() returns a
 						// true epoch; current_time( 'timestamp' ) returns epoch plus
 						// gmt_offset, so mixing them skews by exactly that offset.
-						$ago = human_time_diff( strtotime( $stand_data['last_toggled'] ), time() );
+						$ago = human_time_diff( strtotime( $place_data['last_toggled'] ), time() );
 						?>
 						<span>
 						<?php
@@ -184,21 +178,21 @@ function render_dashboard(): void {
 						?>
 						</span>
 					<?php endif; ?>
-					<?php if ( $stand_data['season_start'] && $stand_data['season_end'] ) : ?>
+					<?php if ( $place_data['season_start'] && $place_data['season_end'] ) : ?>
 						<span>
 							<?php
 							printf(
 								/* translators: %1$s: season start date, %2$s: season end date. */
 								esc_html__( 'Season: %1$s – %2$s', 'producerkit' ),
-								esc_html( date_i18n( 'M j', strtotime( $stand_data['season_start'] ) ) ),
-								esc_html( date_i18n( 'M j', strtotime( $stand_data['season_end'] ) ) ),
+								esc_html( date_i18n( 'M j', strtotime( $place_data['season_start'] ) ) ),
+								esc_html( date_i18n( 'M j', strtotime( $place_data['season_end'] ) ) ),
 							);
 							?>
 						</span>
 					<?php endif; ?>
 				</div>
-				<a href="<?php echo esc_url( $stand_data['edit_url'] ); ?>" class="button">
-					<?php esc_html_e( 'Edit Stand', 'producerkit' ); ?>
+				<a href="<?php echo esc_url( $place_data['edit_url'] ); ?>" class="button">
+					<?php esc_html_e( 'Edit Location', 'producerkit' ); ?>
 				</a>
 			</div>
 		<?php endif; ?>
@@ -558,7 +552,7 @@ function get_content_gaps(): array {
 			'icon'     => '📍',
 			/* translators: %d: number of locations without an address. */
 			'label'    => sprintf( _n( '%d location without an address', '%d locations without addresses', $no_addr_count, 'producerkit' ), $no_addr_count ),
-			'detail'   => __( 'The address shows on location cards and the stand banner.', 'producerkit' ),
+			'detail'   => __( 'The address shows on location cards and the open or closed banner.', 'producerkit' ),
 			'severity' => 'warning',
 			'url'      => admin_url( 'edit.php?post_type=pkit_location' ),
 			'action'   => __( 'View Locations', 'producerkit' ),
@@ -677,8 +671,8 @@ function get_dashboard_css(): string {
         margin-bottom: 0;
     }
 
-    /* Stand card */
-    .pkit-dashboard__stand-card {
+    /* Location card */
+    .pkit-dashboard__location-card {
         margin-top: 1rem;
         padding: 1rem 1.25rem;
         border-left: 4px solid;
@@ -686,45 +680,45 @@ function get_dashboard_css(): string {
         background: #fff;
         box-shadow: 0 1px 1px rgba(0,0,0,0.04);
     }
-    .pkit-dashboard__stand-card--open {
+    .pkit-dashboard__location-card--open {
         border-left-color: #16a34a;
         background: #f0fdf4;
     }
-    .pkit-dashboard__stand-card--closed {
+    .pkit-dashboard__location-card--closed {
         border-left-color: #dc2626;
         background: #fef2f2;
     }
-    .pkit-dashboard__stand-header {
+    .pkit-dashboard__location-header {
         display: flex;
         align-items: center;
         gap: 0.5rem;
         font-size: 1rem;
     }
-    .pkit-dashboard__stand-dot {
+    .pkit-dashboard__location-dot {
         width: 10px;
         height: 10px;
         border-radius: 50%;
         flex-shrink: 0;
     }
-    .pkit-dashboard__stand-card--open .pkit-dashboard__stand-dot {
+    .pkit-dashboard__location-card--open .pkit-dashboard__location-dot {
         background: #16a34a;
     }
-    .pkit-dashboard__stand-card--closed .pkit-dashboard__stand-dot {
+    .pkit-dashboard__location-card--closed .pkit-dashboard__location-dot {
         background: #dc2626;
     }
-    .pkit-dashboard__stand-message {
+    .pkit-dashboard__location-message {
         margin: 0.35rem 0 0;
         font-style: italic;
         font-size: 0.9rem;
     }
-    .pkit-dashboard__stand-meta {
+    .pkit-dashboard__location-meta {
         display: flex;
         gap: 1rem;
         margin-top: 0.35rem;
         font-size: 0.8rem;
         color: #6b7280;
     }
-    .pkit-dashboard__stand-card .button {
+    .pkit-dashboard__location-card .button {
         margin-top: 0.75rem;
     }
 

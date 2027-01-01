@@ -596,14 +596,14 @@ class DefaultPagesTest extends WP_UnitTestCase {
 
 		$this->trade( 'visual-arts' );
 		$home = DefaultPages\definitions()['home']['content']();
-		$this->assertStringNotContainsString( 'stand-status-banner', $home );
+		$this->assertStringNotContainsString( 'open-closed-banner', $home );
 		$this->assertStringNotContainsString( 'availability-board', $home );
 		$this->assertStringContainsString( ProductGrid\VARIATION, $home );
 		$this->assertStringContainsString( 'event-list', $home );
 
 		$this->trade( 'pottery', 'farm' );
 		$home = DefaultPages\definitions()['home']['content']();
-		$this->assertStringContainsString( 'stand-status-banner', $home );
+		$this->assertStringContainsString( 'open-closed-banner', $home );
 		$this->assertStringContainsString( 'availability-board', $home );
 		$this->assertStringNotContainsString( ProductGrid\VARIATION, $home );
 	}

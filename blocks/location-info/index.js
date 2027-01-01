@@ -25,8 +25,7 @@
 
 	function getRestBase() {
 		return (
-			( window.pkitStandSettings || window.pkitSettings || {} )
-				.restBase || '/wp-json/producerkit/v1'
+			( window.pkitSettings || {} ).restBase || '/wp-json/producerkit/v1'
 		);
 	}
 
@@ -45,9 +44,9 @@
 			const showQR = attributes.showQR;
 
 			// Location data from REST.
-			const _stand = useState( null );
-			const stand = _stand[ 0 ];
-			const setStand = _stand[ 1 ];
+			const _place = useState( null );
+			const place = _place[ 0 ];
+			const setPlace = _place[ 1 ];
 
 			const _loading = useState( false );
 			const loading = _loading[ 0 ];
@@ -57,16 +56,18 @@
 			const error = _error[ 0 ];
 			const setError = _error[ 1 ];
 
-			// Fetch stand info when locationId changes.
+			// Fetch it when locationId changes.
 			useEffect(
 				function () {
 					if ( ! locationId ) {
-						setStand( null );
+						setPlace( null );
 						return;
 					}
 					setLoading( true );
 					setError( '' );
-					fetch( getRestBase() + '/stand/' + locationId + '/info' )
+					fetch(
+						getRestBase() + '/locations/' + locationId + '/info'
+					)
 						.then( function ( r ) {
 							if ( ! r.ok ) {
 								throw new Error(
@@ -76,7 +77,7 @@
 							return r.json();
 						} )
 						.then( function ( payload ) {
-							setStand( payload );
+							setPlace( payload );
 							setLoading( false );
 						} )
 						.catch( function () {
@@ -86,7 +87,7 @@
 									'producerkit'
 								)
 							);
-							setStand( null );
+							setPlace( null );
 							setLoading( false );
 						} );
 				},
@@ -97,8 +98,8 @@
 				className: 'pkit-location-info',
 			} );
 
-			// Payment methods come enriched from the stand info endpoint.
-			const payMethods = ( stand && stand.payment_methods ) || [];
+			// Payment methods come enriched from that route.
+			const payMethods = ( place && place.payment_methods ) || [];
 
 			// Nothing to show here yet.
 			if ( ! locationId ) {
@@ -141,7 +142,7 @@
 			}
 
 			// Error.
-			if ( error || ! stand ) {
+			if ( error || ! place ) {
 				return el(
 					Fragment,
 					null,
@@ -182,7 +183,7 @@
 						el(
 							'h3',
 							{ className: 'pkit-location-info__title' },
-							stand.name
+							place.name
 						),
 						showStatus
 							? el(
@@ -190,11 +191,11 @@
 									{
 										className:
 											'pkit-location-info__status pkit-location-info__status--' +
-											( stand.is_open
+											( place.is_open
 												? 'open'
 												: 'closed' ),
 									},
-									stand.is_open
+									place.is_open
 										? __( 'Open Now', 'producerkit' )
 										: __( 'Closed', 'producerkit' )
 							  )
@@ -202,30 +203,29 @@
 					),
 
 					// Location type.
-					stand.location_type
+					place.type_label
 						? el(
 								'span',
 								{ className: 'pkit-location-info__type' },
-								stand.location_type.charAt( 0 ).toUpperCase() +
-									stand.location_type.slice( 1 )
+								place.type_label
 						  )
 						: null,
 
 					// Address.
-					stand.address
+					place.address
 						? el(
 								'p',
 								{ className: 'pkit-location-info__address' },
-								stand.address
+								place.address
 						  )
 						: null,
 
 					// Hours.
-					stand.hours
+					place.hours
 						? el(
 								'p',
 								{ className: 'pkit-location-info__hours' },
-								stand.hours
+								place.hours
 						  )
 						: null,
 
@@ -377,7 +377,7 @@
 								setAttributes( { showQR: val } );
 							},
 							help: __(
-								'A scannable code for the first payment link \u2014 handy for signage at the stand.',
+								'A scannable code for the first payment link \u2014 handy for a sign on the counter.',
 								'producerkit'
 							),
 						} )

@@ -100,13 +100,13 @@ producerkit/
 │   │       ├── bulk-create.php        # The same for many, from the catalog list
 │   │       ├── make-list.php          # What paid shop orders still need made
 │   │       └── admin-make-list.php    # The Make List / Print List screen
-│   ├── stand-status/
+│   ├── location-status/
 │   │   ├── bootstrap.php
 │   │   └── includes/
 │   │       ├── meta-extensions.php    # seasonal/schedule meta on locations
-│   │       ├── rest-extensions.php    # /stand/{id}/status, /stand/{id}/info
+│   │       ├── rest-extensions.php    # /locations/{id}/status, /locations/{id}/info
 │   │       ├── admin-bar.php          # Admin bar quick-toggle
-│   │       └── abilities.php          # Stand-specific abilities
+│   │       └── abilities.php          # Abilities to open, close and ask about a location
 │   ├── availability-board/
 │   │   ├── bootstrap.php
 │   │   └── includes/
@@ -125,14 +125,14 @@ producerkit/
 │   └── notifications/
 │       ├── bootstrap.php
 │       └── includes/
-│           └── email-notifications.php # RSVP, stand, expiration emails
+│           └── email-notifications.php # RSVP, open/closed, expiration emails
 ├── blocks/                            # Flat directory, all blocks
 │   ├── product-card/                  # Single product display
 │   ├── availability-badge/            # Inline status badge
 │   ├── location-info/                 # Location card with payment options
-│   ├── stand-status-banner/           # Interactivity API, live polling
-│   ├── stand-toggle/                  # Editor-only admin control
-│   ├── stand-hours-schedule/          # Weekly schedule grid (semantic table)
+│   ├── open-closed-banner/            # Interactivity API, live polling
+│   ├── open-closed-switch/            # Editor-only admin control
+│   ├── opening-hours/                 # Weekly schedule grid (semantic table)
 │   ├── availability-board/            # Interactivity API, client-side filtering
 │   ├── event-list/                    # Interactivity API, inline RSVP
 │   ├── event-card/                    # Single event embed with RSVP
@@ -189,7 +189,7 @@ Cartless reservations for collection. A visitor picks products and a pickup date
 
 This module takes no money itself. It asks what a product costs up front through `pkit_preorder_terms`, and where an order's payment stands through `pkit_preorder_payment`, and the WooCommerce module answers. `PreOrder\Payments` is the only thing that reads those answers, so the form, the customer's page, the emails, the orders screen and the harvest list can't disagree. When nothing answers, every order is paid at pickup.
 
-Pickup dates are validated against data other modules already hold — the location's weekly schedule, its season dates, and its blackout dates — so the form cannot offer a day the stand is shut. The **Harvest List** aggregates active orders per pickup date into per-product totals: what to have ready, and how much. An order that hasn't paid the money that holds it is counted separately until it does, or until staff confirm it by hand.
+Pickup dates are validated against data other modules already hold — the location's weekly schedule, its season dates, and its blackout dates — so the form cannot offer a day the place is shut. The **Harvest List** aggregates active orders per pickup date into per-product totals: what to have ready, and how much. An order that hasn't paid the money that holds it is counted separately until it does, or until staff confirm it by hand.
 
 Orders hold a customer's name, email and phone, so the Pre-Orders screen, the harvest list and the staff routes and abilities ask for `PreOrder\Orders\manage_cap()`: `edit_others_posts` (Editor) unless the `pkit_preorder_manage_cap` filter says otherwise, as `pkit_commission_manage_cap` and `pkit_rsvp_manage_cap` do for their records. Taking a payment on an order also needs `edit_others_posts`, whatever the filter says.
 
@@ -228,7 +228,7 @@ No WooCommerce required. This module takes no money itself. It asks where a paym
 
 ### WooCommerce (optional)
 
-The compatibility layer. Everything else works with no store at all — a pre-order is paid at the stand, a commission is invoiced by the maker — and this module adds the option of settling either one through WooCommerce checkout instead.
+The compatibility layer. Everything else works with no store at all — a pre-order is paid at pickup, a commission is invoiced by the maker — and this module adds the option of settling either one through WooCommerce checkout instead.
 
 It is the one module that starts off. The owner switches it on from the dashboard's Modules table, whether or not WooCommerce was there first. The starting choice is stored in `pkit_disabled_modules` on the first request, before modules load. A site updating from 2.9.1 or earlier keeps the module on if it has already run there with WooCommerce, which `pkit_wc_settlement_db_version` records.
 
@@ -274,12 +274,12 @@ Both request tables gain columns for this, listed in `Settlement\columns()`. The
 
 Loading is gated on the `WooCommerce` class rather than `is_plugin_active()`, which needs an admin include, reads an option that lies on multisite, and would still be true during the request in which WooCommerce is being deactivated.
 
-### Stand Status
+### Location Status
 
-Real-time open/closed status for the roadside stand. Admin bar toggle, REST endpoints for status changes, and three blocks:
-- **Stand Status Banner** — front-end display with Interactivity API reactive updates and optional polling
-- **Stand Quick Toggle** — editor-only control panel for toggling status
-- **Stand Hours Schedule** — semantic `<table>` with today highlighted, `aria-current="date"`
+Real-time open/closed status for the places you open and close yourself: locations of the type Farm Stand or Studio or Workshop (`Locations\OPENED_BY_HAND`). Admin bar toggle, REST endpoints for status changes, and three blocks:
+- **Open or Closed Banner** — front-end display with Interactivity API reactive updates and optional polling
+- **Open/Closed Switch** — editor-only control panel for toggling status
+- **Opening Hours** — semantic `<table>` with today highlighted, `aria-current="date"`
 
 ### Availability Board
 
@@ -300,7 +300,7 @@ Email notifications to the site admin for key farm events. All notifications are
 - **RSVP added** — guest name, party size, headcount vs cap, "FULL" alert
 - **RSVP confirmed** — to the guest, if they left an address: when, where, and a link to cancel
 - **RSVP cancelled** — who dropped, updated headcount
-- **Stand status toggled** — styled OPEN/CLOSED confirmation with timestamp
+- **Location opened or closed** — styled OPEN/CLOSED confirmation with timestamp
 - **Availability expired** — daily summary of purged rows
 
 ## Editor Experience
@@ -351,7 +351,7 @@ A new catalog page ends with a button to the request form, and `producerkit/requ
 
 `includes/default-pages.php` lists the pages a site could have and creates the ones ticked, as drafts. A page it created carries its key in `_pkit_generated_page`, so it is still recognized after its title, its address or the site's trade changes. `pkit_offered_pages` holds the keys already offered: a page starts ticked only the first time it is possible. A page waiting for something, such as a location or a module, is listed with the reason.
 
-A profile that sets `'from_a_stand' => true` gets a starter home page about today: the stand banner and the availability board. Every other profile gets the section above.
+A profile that sets `'from_a_stand' => true` gets a starter home page about today: the open or closed banner and the availability board. Every other profile gets the section above.
 
 ### Styles
 
@@ -419,12 +419,12 @@ All under `producerkit/v1`. 30 custom endpoints plus standard WP REST for each C
 
 The token routes are POST rather than GET so a link preview or a mail client prefetching the URL cannot accept a quote on the customer's behalf.
 
-### Stand Status
+### Location Status
 | Method | Endpoint | Auth | Purpose |
 |--------|----------|------|---------|
-| PATCH | `/stand/{id}/status` | Editor+ | Toggle + set message |
-| GET | `/stand/{id}/info` | Public | Full stand info (polling) |
-| GET | `/stands` | Public | List all stand-type locations |
+| PATCH | `/locations/{id}/status` | Editor+ | Toggle + set message |
+| GET | `/locations/{id}/info` | Public | Everything about one location (polling) |
+| GET | `/locations/status` | Public | Whether each place you open and close yourself is open. `/locations` is WordPress's own route for the post type |
 
 ### Availability Board
 | Method | Endpoint | Auth | Purpose |

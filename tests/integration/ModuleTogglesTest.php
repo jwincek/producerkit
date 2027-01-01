@@ -197,7 +197,7 @@ class ModuleTogglesTest extends WP_UnitTestCase {
 			Modules\toggleable()
 		);
 
-		foreach ( [ 'core', 'producer-profiles', 'availability-board', 'event-manager', 'stand-status' ] as $slug ) {
+		foreach ( [ 'core', 'producer-profiles', 'availability-board', 'event-manager', 'location-status' ] as $slug ) {
 			$this->assertNotContains( $slug, Modules\toggleable(), "{$slug} must not be toggleable." );
 		}
 	}

@@ -22,7 +22,7 @@
  *
  * Exit code: 1 on bad input or if anything could not be written.
  *
- * @package Farm_Stand_Manager
+ * @package ProducerKit
  */
 
 declare( strict_types = 1 );

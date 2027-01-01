@@ -1,49 +1,27 @@
 {
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
-    "name": "producerkit/stand-status-banner",
+    "name": "producerkit/opening-hours",
     "version": "2.12.0",
-    "title": "Stand Status Banner",
+    "title": "Opening Hours",
     "category": "producerkit",
-    "icon": "store",
-    "description": "A prominent banner showing the farm stand's current open/closed status, address, hours, payment link, and custom status message. Uses the Interactivity API for reactive updates.",
+    "icon": "clock",
+    "description": "A location's weekly hours, with today's picked out.",
     "textdomain": "producerkit",
     "attributes": {
         "locationId": {
             "type": "number",
             "default": 0
         },
-        "showAddress": {
+        "highlightToday": {
             "type": "boolean",
             "default": true
-        },
-        "showHours": {
-            "type": "boolean",
-            "default": true
-        },
-        "showPayments": {
-            "type": "boolean",
-            "default": true
-        },
-        "showSeasonDates": {
-            "type": "boolean",
-            "default": true
-        },
-        "layout": {
-            "type": "string",
-            "default": "banner",
-            "enum": ["banner", "compact", "card"]
-        },
-        "pollingEnabled": {
-            "type": "boolean",
-            "default": false
         }
     },
     "usesContext": [ "postId", "postType" ],
     "supports": {
         "html": false,
-        "interactivity": true,
-        "align": ["wide", "full"],
+        "align": ["wide"],
         "color": {
             "background": true,
             "text": true
@@ -67,6 +45,5 @@
     },
     "editorScript": "file:./index.js",
     "render": "file:./render.php",
-    "style": [ "file:./style.css", "pkit-shared" ],
-    "viewScriptModule": "file:./view.js"
+    "style": [ "file:./style.css", "pkit-shared" ]
 }

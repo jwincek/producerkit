@@ -2,7 +2,7 @@
 /**
  * Pre-Orders admin screen.
  *
- * Submenu under the Farm Stand dashboard: list with status filter and
+ * Submenu under the ProducerKit dashboard: list with status filter and
  * one-click status transitions. Actions go through the plugin's own
  * REST endpoints with a wp_rest nonce (same pattern as Quick Entry).
  */

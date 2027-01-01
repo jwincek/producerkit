@@ -3,7 +3,7 @@
  *
  * Registers two sidebar panels:
  *   1. Location Details — address, type, hours, Venmo, coordinates
- *   2. Stand Schedule   — season dates, weekly schedule builder, auto-toggle
+ *   2. Opening Hours    — season dates, weekly schedule builder, auto-toggle
  *
  * Uses PluginDocumentSettingPanel + useEntityProp (no build step).
  */
@@ -59,23 +59,8 @@
 				__nextHasNoMarginBottom: true,
 				__next40pxDefaultSize: true,
 				label: __( 'Location Type', 'producerkit' ),
-				value: meta._pkit_location_type || 'stand',
-				options: [
-					{
-						label: __( 'Farm Stand', 'producerkit' ),
-						value: 'stand',
-					},
-					{
-						label: __( 'Farmers Market', 'producerkit' ),
-						value: 'market',
-					},
-					{ label: __( 'On-Farm', 'producerkit' ), value: 'on-farm' },
-					{
-						label: __( 'Retailer', 'producerkit' ),
-						value: 'retailer',
-					},
-					{ label: __( 'Other', 'producerkit' ), value: 'other' },
-				],
+				value: meta._pkit_location_type,
+				options: ( window.pkitSettings || {} ).locationTypes || [],
 				onChange( val ) {
 					updateMeta( '_pkit_location_type', val );
 				},
@@ -193,7 +178,7 @@
 	}
 
 	/* ─────────────────────────────────────────────
-	 * Panel 2: Stand Schedule & Season
+	 * Panel 2: Opening Hours & Season
 	 * ───────────────────────────────────────────── */
 
 	const DAY_LABELS = [
@@ -206,7 +191,7 @@
 		__( 'Saturday', 'producerkit' ),
 	];
 
-	function StandSchedulePanel() {
+	function OpeningHoursPanel() {
 		const postType = useSelect( function ( select ) {
 			return select( 'core/editor' ).getCurrentPostType();
 		}, [] );
@@ -294,7 +279,7 @@
 			PluginDocumentSettingPanel,
 			{
 				className: 'pkit-panel',
-				name: 'pkit-stand-schedule',
+				name: 'pkit-opening-hours',
 				title: __( 'Schedule & Season', 'producerkit' ),
 				initialOpen: false,
 				icon: 'clock',
@@ -735,7 +720,7 @@
 				: null,
 
 			// Offered only while this location has nothing set and another one
-			// does. It is a starting point, not a sync: what a stand takes and
+			// does. It is a starting point, not a sync: what one place takes and
 			// what a market booth takes genuinely differ, which is why these
 			// live per location in the first place. Copying into a list
 			// already being filled in would risk overwriting the work it is
@@ -882,8 +867,8 @@
 		icon: 'store',
 	} );
 
-	registerPlugin( 'pkit-stand-schedule', {
-		render: StandSchedulePanel,
+	registerPlugin( 'pkit-opening-hours', {
+		render: OpeningHoursPanel,
 		icon: 'clock',
 	} );
 

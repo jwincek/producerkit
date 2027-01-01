@@ -166,11 +166,11 @@ final class PublicExposureTest extends WP_UnitTestCase {
 			$this->assertStringNotContainsString( 'Cellar', $shown, "Given away by {$where}." );
 		}
 
-		$this->assertSame( 404, $this->get( "/stand/{$hidden['pkit_location']}/info" )->get_status() );
-		$this->assertSame( 200, $this->get( "/stand/{$open['pkit_location']}/info" )->get_status() );
+		$this->assertSame( 404, $this->get( "/locations/{$hidden['pkit_location']}/info" )->get_status() );
+		$this->assertSame( 200, $this->get( "/locations/{$open['pkit_location']}/info" )->get_status() );
 
 		if ( function_exists( 'wp_get_ability' ) ) {
-			$info = wp_get_ability( 'producerkit/get-stand-info' );
+			$info = wp_get_ability( 'producerkit/get-location-info' );
 			$this->assertStringNotContainsString( 'Cellar', (string) wp_json_encode( $info->execute( [ 'location_id' => $hidden['pkit_location'] ] ) ) );
 			$this->assertStringContainsString( 'Open Street', (string) wp_json_encode( $info->execute( [ 'location_id' => $open['pkit_location'] ] ) ) );
 		}
@@ -298,7 +298,7 @@ final class PublicExposureTest extends WP_UnitTestCase {
 			'what a location has'          => (string) wp_json_encode( ProducerKit\Core\Availability\get_for_location( $location ) ),
 		];
 
-		foreach ( [ '/events/upcoming', '/events/past', '/availability', '/board', '/stands' ] as $path ) {
+		foreach ( [ '/events/upcoming', '/events/past', '/availability', '/board', '/locations/status' ] as $path ) {
 			$lists[ $path ] = (string) wp_json_encode( $this->get( $path )->get_data() );
 		}
 

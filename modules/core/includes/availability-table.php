@@ -5,7 +5,7 @@
  * This is the shared, time-sensitive status layer. Each row represents:
  *   "Product X is [status] at Location Y as of [date]."
  *
- * Feature plugins (availability board, stand widget, pre-order builder)
+ * Feature plugins (availability board, open or closed banner, pre-order builder)
  * all read/write this same table instead of maintaining their own state.
  */
 
