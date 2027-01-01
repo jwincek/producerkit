@@ -488,6 +488,10 @@ plugin's — a stale template still loads and still translates, just without
 anything added since, so nothing looks broken until a translator asks where
 the new labels went.
 
+## Security
+
+Please report security problems privately. See [SECURITY.md](SECURITY.md).
+
 ## License
 
 GPL-2.0-or-later
