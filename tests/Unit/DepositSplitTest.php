@@ -9,12 +9,19 @@
 
 declare(strict_types=1);
 
+use function ProducerKit\Core\Deposits\money;
 use function ProducerKit\Core\Deposits\split_line;
 
 final class DepositSplitTest extends PHPUnit\Framework\TestCase {
 
 	private function policy( string $mode, string $kind = 'fixed', float $value = 0 ): array {
 		return compact( 'mode', 'kind', 'value' );
+	}
+
+	/** There is no WooCommerce in this suite, which is the case that lost its sign. */
+	public function test_an_amount_has_its_currency_sign_without_a_shop(): void {
+		$this->assertSame( '$90.00', money( 90.0 ) );
+		$this->assertSame( '$1,234.50', money( 1234.5 ) );
 	}
 
 	public function test_reserve_only_charges_nothing(): void {

@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.11.0] - 2026-12-31
+
+### Security
+
+- **A password keeps the details in too.** WordPress hides the words of a
+  password-protected product, event, location or source. The price, times and
+  address stayed on its page, in the page's data for search engines, in the
+  events list, the board, the pre-order form, and in the answers the site gives
+  to apps and AI agents. They now stay in until the password is given, and
+  nobody can RSVP to or order something they can't open. The title still shows
+  in WordPress's own lists, as it does for any post. A password on a repeating
+  event is now on each of its dates.
+
 ### Added
 
 - **Limited editions, numbered for you.** WooCommerce can count fifty prints
@@ -136,15 +149,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **A password keeps the details in too.** WordPress hides the words of a
-  password-protected product, event, location or source. The price, times and
-  address stayed on its page, in the page's data for search engines, in the
-  events list, the board, the pre-order form, and in the answers the site gives
-  to apps and AI agents. They now stay in until the password is given, and
-  nobody can RSVP to or order something they can't open. The title still shows
-  in WordPress's own lists, as it does for any post. A password on a repeating
-  event is now on each of its dates.
-
 - A summary WordPress makes from a page's words no longer runs on into the
   details below them, such as "Cost $10".
 
@@ -217,6 +221,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   any labels.
 
 - The Stand Hours Schedule has the line around it that it was meant to have.
+
+- Quoted prices and deposits have their currency sign on a site without
+  WooCommerce. A customer was offered a piece for "90.00". It is a dollar sign
+  unless you change it with the `pkit_currency_symbol` filter, which until now
+  only changed your requests screen.
   Its rounded corners were cutting it off.
 
 ## [2.10.0] - 2026-12-31
@@ -1661,7 +1670,8 @@ before updating any site that ran 1.1.0 or earlier.
 - **Modular architecture** — every feature module except the core data layer
   can be switched off through the `pkit_active_modules` filter.
 
-[Unreleased]: https://github.com/jwincek/producerkit/compare/v2.10.0...HEAD
+[Unreleased]: https://github.com/jwincek/producerkit/compare/v2.11.0...HEAD
+[2.11.0]: https://github.com/jwincek/producerkit/compare/v2.10.0...v2.11.0
 [2.10.0]: https://github.com/jwincek/producerkit/compare/v2.9.1...v2.10.0
 [2.9.1]: https://github.com/jwincek/producerkit/compare/v2.9.0...v2.9.1
 [2.9.0]: https://github.com/jwincek/producerkit/compare/v2.8.0...v2.9.0

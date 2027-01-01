@@ -1,6 +1,6 @@
 {
 	"name": "producerkit",
-	"version": "2.10.0",
+	"version": "2.11.0",
 	"description": "Products, sales locations, real-time availability, stand status, and events for small farms and farm stands.",
 	"private": true,
 	"scripts": {

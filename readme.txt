@@ -3,7 +3,7 @@ Contributors: jeromewincek
 Tags: availability, pre-orders, farmers market, artisan, events
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 2.10.0
+Stable tag: 2.11.0
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -151,6 +151,21 @@ They are generated in the visitor's browser by a bundled open-source library (qr
 
 == Changelog ==
 
+= 2.11.0 =
+* Security: the price, times and address of a password-protected product, event or location could be read without the password. They can't any more.
+* Added: limited editions. Each print the shop sells gets the next number, such as No. 12 of 50, with a certificate to sign. Needs WooCommerce.
+* Added: a list of what paid shop orders need made, added up by product, size and options. Needs WooCommerce.
+* Added: create a product's WooCommerce product with one button, or do your whole catalog at once.
+* Added: a style for the whole site. Choose the standard look or Professional.
+* Added: customers can send links and files with a request, and a quote can say what it covers.
+* Added: each quote can be with or without sales tax.
+* Added: an RSVP form on every event's own page, with a confirmation email and a link to cancel. You can require the email.
+* Fixed: the spam trap in Onsite Spam Guard now works on the request, pre-order and RSVP forms.
+* Fixed: the pages customers open from an email use your theme's header, menu and footer, and are never kept by a page cache.
+* Fixed: settings beside the editor ran into each other or off the side on WordPress 7.2.
+* Fixed: quoted prices have their currency sign on a site without WooCommerce.
+* [Everything that changed](https://github.com/jwincek/producerkit/blob/main/CHANGELOG.md)
+
 = 2.10.0 =
 * Security: draft events, the availability of unpublished products, and the address of an unpublished location could be read by anyone. They can't any more.
 * Added: a Visual Arts Studio profile, for photography, prints, illustration and graphic design.
@@ -282,6 +297,9 @@ They are generated in the visitor's browser by a bundled open-source library (qr
 * REST API and Abilities API coverage for all core operations.
 
 == Upgrade Notice ==
+
+= 2.11.0 =
+Recommended: a password on a product, event or location now hides its price, times and address too. Protected items no longer appear in ProducerKit's lists, even for you. Adds limited editions, a list of what to make, files with requests, and confirmation emails for RSVPs.
 
 = 2.10.0 =
 Recommended: closes a leak of unpublished events and addresses, and gives events their pages back. If you had hidden payment options, or changed which statuses an Availability Board starts with, set that again after updating. Blocks now use your theme's colors.
