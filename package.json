@@ -7,7 +7,7 @@
 		"wp-env": "wp-env",
 		"start": "wp-env start",
 		"stop": "wp-env stop",
-		"lint:js": "wp-scripts lint-js assets/js/ blocks/",
+		"lint:js": "wp-scripts lint-js assets/js/ blocks/ tests/e2e/",
 		"lint:css": "wp-scripts lint-style 'blocks/**/*.css' 'assets/css/**/*.css'",
 		"make:guide": "node bin/make-guide.js",
 		"make:guide:check": "node bin/make-guide.js --check"
