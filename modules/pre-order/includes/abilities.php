@@ -201,7 +201,7 @@ add_action(
 						'total'  => [ 'type' => 'integer' ],
 					],
 				],
-				'permission_callback' => fn () => current_user_can( 'edit_posts' ),
+				'permission_callback' => fn () => current_user_can( Orders\manage_cap() ),
 				'meta'                => [
 					'show_in_rest' => true,
 					'annotations'  => [ 'readonly' => true ],
@@ -265,7 +265,7 @@ add_action(
 						],
 					],
 				],
-				'permission_callback' => fn () => current_user_can( 'edit_posts' ),
+				'permission_callback' => fn () => current_user_can( Orders\manage_cap() ),
 				'meta'                => [
 					'show_in_rest' => true,
 					'annotations'  => [ 'readonly' => true ],
@@ -311,7 +311,7 @@ add_action(
 						'message' => [ 'type' => 'string' ],
 					],
 				],
-				'permission_callback' => fn () => current_user_can( 'edit_posts' ),
+				'permission_callback' => fn () => current_user_can( Orders\manage_cap() ),
 				'meta'                => [
 					'show_in_rest' => true,
 					'annotations'  => [ 'idempotent' => true ],

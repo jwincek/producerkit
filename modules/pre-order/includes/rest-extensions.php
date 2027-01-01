@@ -5,8 +5,9 @@
  *   POST   /preorders            — create (public, rate-limited)
  *   GET    /preorders/{token}    — look up by token (public; token is the secret)
  *   DELETE /preorders/{token}    — customer cancel (public; token is the secret)
- *   GET    /preorders            — list (staff, edit_posts)
- *   POST   /preorders/{id}/status — update status (staff, edit_posts)
+ *   GET    /preorders            — list (staff, Orders\manage_cap())
+ *   GET    /preorders/harvest    — harvest list (staff, Orders\manage_cap())
+ *   POST   /preorders/{id}/status — update status (staff, Orders\manage_cap())
  */
 
 declare(strict_types=1);
@@ -70,7 +71,7 @@ function register_routes(): void {
 			[
 				'methods'             => \WP_REST_Server::READABLE,
 				'callback'            => __NAMESPACE__ . '\\index',
-				'permission_callback' => fn () => current_user_can( 'edit_posts' ),
+				'permission_callback' => fn () => current_user_can( Orders\manage_cap() ),
 				'args'                => [
 					'status' => [
 						'type'    => 'string',
@@ -95,7 +96,7 @@ function register_routes(): void {
 		[
 			'methods'             => \WP_REST_Server::READABLE,
 			'callback'            => __NAMESPACE__ . '\\harvest',
-			'permission_callback' => fn () => current_user_can( 'edit_posts' ),
+			'permission_callback' => fn () => current_user_can( Orders\manage_cap() ),
 			'args'                => [
 				'date_from'   => [
 					'type'    => 'string',
@@ -136,7 +137,7 @@ function register_routes(): void {
 		[
 			'methods'             => \WP_REST_Server::CREATABLE,
 			'callback'            => __NAMESPACE__ . '\\update_status',
-			'permission_callback' => fn () => current_user_can( 'edit_posts' ),
+			'permission_callback' => fn () => current_user_can( Orders\manage_cap() ),
 			'args'                => [
 				'status' => [
 					'type'     => 'string',

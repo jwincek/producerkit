@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **Only Editors and above see pre-orders.** The Pre-Orders screen, the
+  harvest list, and the routes and abilities behind them asked only for
+  `edit_posts`, which Contributors and Authors have, so they could read each
+  customer's name, email and phone. They now ask for `edit_others_posts`, as
+  requests and guest lists already did. A site can change it with the
+  `pkit_preorder_manage_cap` filter. Taking a payment on an order still needs
+  Editor either way.
+
 ### Added
 
 - **Whole picture**, a look for the photos in the Product Grid. The grid crops

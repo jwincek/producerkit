@@ -191,6 +191,8 @@ This module takes no money itself. It asks what a product costs up front through
 
 Pickup dates are validated against data other modules already hold — the location's weekly schedule, its season dates, and its blackout dates — so the form cannot offer a day the stand is shut. The **Harvest List** aggregates active orders per pickup date into per-product totals: what to have ready, and how much. An order that hasn't paid the money that holds it is counted separately until it does, or until staff confirm it by hand.
 
+Orders hold a customer's name, email and phone, so the Pre-Orders screen, the harvest list and the staff routes and abilities ask for `PreOrder\Orders\manage_cap()`: `edit_others_posts` (Editor) unless the `pkit_preorder_manage_cap` filter says otherwise, as `pkit_commission_manage_cap` and `pkit_rsvp_manage_cap` do for their records. Taking a payment on an order also needs `edit_others_posts`, whatever the filter says.
+
 Shares the request substrate in `Core\Requests` with RSVPs and commissions: salted IP hashing, honeypot, rate limits, token issue, and the hand-off to a spam plugin.
 
 With [Onsite Spam Guard](https://github.com/jwincek/onsite-spam-guard) installed, all three forms carry its hidden fields, and `create_order()`, `add_rsvp()` and Commissions' `create()` each ask it before keeping anything. The rules are the same for all of them:
@@ -494,6 +496,10 @@ generated for another text domain, or declares a version other than the
 plugin's — a stale template still loads and still translates, just without
 anything added since, so nothing looks broken until a translator asks where
 the new labels went.
+
+## Security
+
+Please report security problems privately. See [SECURITY.md](SECURITY.md).
 
 ## License
 
