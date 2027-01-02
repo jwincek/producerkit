@@ -182,6 +182,7 @@ function pkit_uninstall(): void {
 	delete_option( 'pkit_offered_pages' );
 	delete_option( 'pkit_commission_deposit_percent' );
 	delete_option( 'pkit_commission_terms' );
+	delete_option( 'pkit_commission_budgets' );
 	delete_option( 'pkit_delete_data_on_uninstall' );
 }
 

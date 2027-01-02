@@ -177,21 +177,23 @@ function describe( array $policy ): string {
  * Defers to WooCommerce when it is present so the store's own currency and
  * separators are used, and falls back to the sign and two decimals when it is
  * not — a quote names a price whether or not a store exists.
+ *
+ * @param int|null $decimals How many to show. Null for as many as usual.
  */
-function money( float $amount ): string {
+function money( float $amount, ?int $decimals = null ): string {
 	if ( function_exists( 'wc_price' ) ) {
 		// wc_price() returns markup whose currency symbol is an entity —
 		// "&#36;400.00". Stripping the tags leaves the entity behind, which
 		// then reaches an order-item name and a plain-text email as literal
 		// "&#36;". Decode it back to the character it stands for.
 		return html_entity_decode(
-			wp_strip_all_tags( (string) wc_price( $amount ) ),
+			wp_strip_all_tags( (string) wc_price( $amount, null === $decimals ? [] : [ 'decimals' => $decimals ] ) ),
 			ENT_QUOTES,
 			'UTF-8'
 		);
 	}
 
-	return currency_symbol() . number_format_i18n( $amount, 2 );
+	return currency_symbol() . number_format_i18n( $amount, $decimals ?? 2 );
 }
 
 /**

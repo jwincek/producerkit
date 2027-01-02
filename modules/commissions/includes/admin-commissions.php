@@ -14,9 +14,11 @@ declare(strict_types=1);
 namespace ProducerKit\Commissions\Admin;
 
 use ProducerKit\AdminAssets;
+use ProducerKit\Commissions\Budgets;
 use ProducerKit\Commissions\Files;
 use ProducerKit\Commissions\Payments;
 use ProducerKit\Commissions\Portfolio;
+use ProducerKit\Commissions\Questions;
 use ProducerKit\Commissions\QuoteResponse;
 use ProducerKit\Commissions\Store;
 use ProducerKit\Commissions\Vocabulary;
@@ -234,7 +236,7 @@ function render_page(): void {
 						[
 							Store\term_label( (string) ( $c['product_type'] ?? '' ), 'pkit_product_type' ),
 							Store\term_label( (string) ( $c['material'] ?? '' ), 'pkit_material' ),
-							(string) ( Store\budget_ranges()[ $c['budget_range'] ?? '' ] ?? '' ),
+							Budgets\label( (string) ( $c['budget_range'] ?? '' ), (string) ( $c['product_type'] ?? '' ) ),
 						]
 					);
 					?>
@@ -246,6 +248,7 @@ function render_page(): void {
 								· <?php echo esc_html( (string) $c['phone'] ); ?>
 							<?php endif; ?>
 							<?php render_description( (string) $c['description'] ); ?>
+							<?php render_answers( $c ); ?>
 							<?php if ( $details ) : ?>
 								<p style="margin:.25em 0 0;color:#646970;font-size:12px;">
 									<?php echo esc_html( implode( ' · ', $details ) ); ?>
@@ -341,6 +344,8 @@ function render_page(): void {
 				</div>
 			<?php endif; ?>
 		<?php endif; ?>
+
+		<?php Budgets\render_settings(); ?>
 	</div>
 	<?php
 }
@@ -361,6 +366,31 @@ function render_description( string $text ): void {
 	}
 
 	echo '</div>';
+}
+
+/**
+ * What they said to the questions their kind of job has.
+ */
+function render_answers( array $commission ): void {
+	if ( ! $commission['answers'] ) {
+		return;
+	}
+
+	echo '<dl style="margin:.75em 0 0;">';
+	foreach ( $commission['answers'] as $said ) {
+		$answer = (string) $said['answer'];
+
+		echo '<dt style="color:#646970;font-size:12px;">' . esc_html( (string) $said['question'] ) . '</dt>';
+		echo '<dd style="margin:0 0 .5em;overflow-wrap:anywhere;">';
+		// The same care as with links: only one that goes where it says.
+		if ( str_starts_with( $answer, 'http' ) && Questions\address_in( $answer ) === $answer ) {
+			printf( '<a href="%s" target="_blank" rel="noopener noreferrer nofollow">%s</a>', esc_url( $answer, [ 'http', 'https' ] ), esc_html( $answer ) );
+		} else {
+			echo nl2br( esc_html( $answer ) );
+		}
+		echo '</dd>';
+	}
+	echo '</dl>';
 }
 
 /**

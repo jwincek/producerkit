@@ -36,6 +36,18 @@ const COMMISSION_SCHEMA = [
 		'email'          => [ 'type' => 'string' ],
 		'phone'          => [ 'type' => 'string' ],
 		'description'    => [ 'type' => 'string' ],
+		// What was said to the questions their kind of job has, as asked.
+		'answers'        => [
+			'type'  => 'array',
+			'items' => [
+				'type'       => 'object',
+				'properties' => [
+					'key'      => [ 'type' => 'string' ],
+					'question' => [ 'type' => 'string' ],
+					'answer'   => [ 'type' => 'string' ],
+				],
+			],
+		],
 		'product_type'   => [ 'type' => 'string' ],
 		'material'       => [ 'type' => 'string' ],
 		'budget_range'   => [ 'type' => 'string' ],

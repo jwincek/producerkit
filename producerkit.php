@@ -462,6 +462,11 @@ add_action(
 						'requestWords'   => function_exists( '\\ProducerKit\\Commissions\\Vocabulary\\words' )
 							? \ProducerKit\Commissions\Vocabulary\words()
 							: null,
+						// What the form asks about some types, since the
+						// form in the editor is only a summary of itself.
+						'typeQuestions'  => function_exists( '\\ProducerKit\\Commissions\\Questions\\for_editor' )
+							? \ProducerKit\Commissions\Questions\for_editor()
+							: [],
 						// Whether this is a draft of something made for a
 						// customer, who may not want it shown.
 						'askFirst'       => function_exists( '\\ProducerKit\\Commissions\\Portfolio\\needs_asking' )

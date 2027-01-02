@@ -25,7 +25,9 @@ declare(strict_types=1);
 
 namespace ProducerKit\Notifications\Commissions;
 
+use ProducerKit\Commissions\Budgets;
 use ProducerKit\Commissions\Payments;
+use ProducerKit\Commissions\Questions;
 use ProducerKit\Commissions\QuoteResponse;
 use ProducerKit\Commissions\Store;
 use ProducerKit\Commissions\Vocabulary;
@@ -92,7 +94,8 @@ function request_summary( array $commission ): string {
 				// Stored as slugs, which are nobody's words.
 				__( 'Type', 'producerkit' )     => Store\term_label( (string) ( $commission['product_type'] ?? '' ), 'pkit_product_type' ),
 				__( 'Material', 'producerkit' ) => Store\term_label( (string) ( $commission['material'] ?? '' ), 'pkit_material' ),
-				__( 'Budget', 'producerkit' )   => (string) ( Store\budget_ranges()[ $commission['budget_range'] ?? '' ] ?? '' ),
+				...Questions\rows( $commission ),
+				__( 'Budget', 'producerkit' )   => Budgets\label( (string) ( $commission['budget_range'] ?? '' ), (string) ( $commission['product_type'] ?? '' ) ),
 				__( 'Deadline', 'producerkit' ) => '' === $deadline ? '' : LocalTime\format( $deadline, (string) get_option( 'date_format' ) ),
 				__( 'Links', 'producerkit' )    => implode( "\n", (array) ( $commission['links'] ?? [] ) ),
 				// Their names only. Somebody has to be signed in to open one.

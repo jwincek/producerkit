@@ -80,6 +80,8 @@ producerkit/
 │   │   ├── bootstrap.php
 │   │   └── includes/
 │   │       ├── commissions-table.php  # Table, status machine, lifecycle
+│   │       ├── questions.php          # What some types are asked as well
+│   │       ├── budgets.php            # Budget ranges, and changing them
 │   │       ├── request-files.php      # What customers send: checks, storage, cleanup
 │   │       ├── payments.php           # What is owed, asked through a filter
 │   │       ├── portfolio.php          # From a finished request to a draft in the catalog
@@ -219,6 +221,8 @@ Kept as its own table rather than folded into pre-orders, because at submission 
 - **Guests, not accounts.** Accept and decline authenticate with the quote token alone, over POST rather than GET, so a link preview or mail-client prefetch cannot accept on the customer's behalf.
 
 - **Spam.** Onsite Spam Guard is asked as described under Pre-Orders. It sees links and file names along with the description.
+- **Questions by type.** A product type can have questions of its own, which the form asks once that type is chosen. They come in through `pkit_commission_questions`, from a profile's `asks_about`, keyed by the type's slug; the filter's docblock sets out the shape. A set can also carry its own budget amounts, and say that a material makes no sense for it. `answers` stores each answer with its key and the question as it was asked, so rewording a question or changing trade leaves what somebody said alone. Visual Arts Studio asks about `website`; a type the site doesn't have is never asked about.
+- **Budgets are amounts.** `Commissions\Budgets` turns amounts such as 50 and 100 into ranges, and the maker can change them under the request queue (`pkit_commission_budgets`, holding only what differs from the start). A range is stored as the amounts in it, `under-50`, `50-100` or `100-plus`, so an old one can be read whatever is offered now. `pkit_commission_budget_ranges` still has the last word, and is given the type.
 - **Files are a stranger's.** `Commissions\Files` takes them only with a request, only from a form that prints its key (the block's `showFiles`), and only as pictures or PDFs by content. They get random names in `uploads/producerkit-requests`, which has an `.htaccess` denying everything, with a rewrite rule for OpenLiteSpeed, which reads nothing else in one; on a server that ignores it, such as nginx, the names are what protects them, so add a rule for that folder. Staff open them through `admin-post.php`, and `to_public()` never says where they are. `pkit_request_file_limits` sets the count, size, total storage and days kept, and `pkit_request_file_types` the kinds.
 - **Terms in words.** `scope`, `revisions` and `usage_rights` say what the price covers. A null `revisions` means nothing was said; 0 means none are included.
 - **Terms in money.** A quote can ask for part of its price up front. The form takes a percentage or an amount, and `quoted_deposit` stores what it came to, because that is what the customer agrees to. Null means the whole price, and 0 means nothing until the piece is finished.
@@ -413,7 +417,7 @@ All under `producerkit/v1`. 29 custom endpoints plus standard WP REST for each C
 ### Commissions
 | Method | Endpoint | Auth | Purpose |
 |--------|----------|------|---------|
-| POST | `/commissions` | Public | Submit a request, with optional `links` (one to a line) and `files[]` |
+| POST | `/commissions` | Public | Submit a request, with optional `links` (one to a line), `files[]`, and `answers[key]` for a type with questions |
 | GET | `/commissions` | Editor+ | List, optionally by status |
 | GET | `/commissions/token/{token}` | Token | The customer's own view |
 | POST | `/commissions/quote/{token}/accept` | Token | Accept a quote |

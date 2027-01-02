@@ -41,6 +41,57 @@
 			say( text, 'error' );
 		}
 
+		const type = form.elements.product_type;
+		const budget = form.elements.budget_range;
+
+		/**
+		 * Ask what goes with the chosen type, and nothing that doesn't.
+		 *
+		 * What is hidden is disabled too, which is what keeps it out of what
+		 * is sent.
+		 */
+		function fit() {
+			const chosen = type.value;
+
+			form.querySelectorAll( '[data-for-type]' ).forEach( ( set ) => {
+				set.hidden = set.disabled = set.dataset.forType !== chosen;
+			} );
+
+			form.querySelectorAll( '[data-not-for-type]' ).forEach(
+				( field ) => {
+					const off = field.dataset.notForType
+						.split( ' ' )
+						.includes( chosen );
+					field.hidden = off;
+					field.querySelector( 'select' ).disabled = off;
+				}
+			);
+
+			if ( budget && budget.dataset.ranges ) {
+				const ranges = JSON.parse( budget.dataset.ranges );
+				const before = budget.value;
+
+				budget.replaceChildren(
+					budget.options[ 0 ],
+					...( ranges[ chosen ] || ranges[ '' ] ).map(
+						( [ value, label ] ) => new Option( label, value )
+					)
+				);
+				budget.value = before;
+				if ( -1 === budget.selectedIndex ) {
+					budget.selectedIndex = 0;
+				}
+			}
+		}
+
+		if ( type ) {
+			type.addEventListener( 'change', fit );
+			// A browser can bring back what was chosen before a reload, and
+			// does so after this has run.
+			window.addEventListener( 'pageshow', fit );
+			fit();
+		}
+
 		const box = form.querySelector( 'input[type="file"]' );
 
 		/**

@@ -17,6 +17,7 @@
 	const el = element.createElement;
 	const Fragment = element.Fragment;
 	const __ = i18n.__;
+	const sprintf = i18n.sprintf;
 	const registerBlockType = blocks.registerBlockType;
 	const InspectorControls = blockEditor.InspectorControls;
 	const useBlockProps = blockEditor.useBlockProps;
@@ -48,6 +49,10 @@
 				fields.push( __( 'Files', 'producerkit' ) );
 			}
 
+			const asked =
+				( window.pkitSettings && window.pkitSettings.typeQuestions ) ||
+				[];
+
 			return el(
 				Fragment,
 				null,
@@ -60,7 +65,7 @@
 						el( ToggleControl, {
 							label: __( 'Ask for a budget', 'producerkit' ),
 							help: __(
-								'A rough range helps you quote without a back-and-forth.',
+								'A rough range helps you quote without a back-and-forth. You can change the amounts below the list of requests, in the ProducerKit menu.',
 								'producerkit'
 							),
 							checked: !! attributes.showBudget,
@@ -147,7 +152,22 @@
 							fields.join( ' · ' ) +
 								' · ' +
 								__( 'What would you like made?', 'producerkit' )
-						)
+						),
+						asked.map( function ( about ) {
+							return el(
+								'p',
+								{
+									key: about.type,
+									style: { margin: 0, opacity: 0.75 },
+								},
+								sprintf(
+									/* translators: 1: a product type, e.g. "Website", 2: the questions it has. */
+									__( '%1$s also asks: %2$s', 'producerkit' ),
+									about.type,
+									about.questions.join( ' · ' )
+								)
+							);
+						} )
 					)
 				)
 			);

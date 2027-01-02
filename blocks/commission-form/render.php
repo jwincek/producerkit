@@ -11,6 +11,8 @@
  * The type and material selects are populated from the taxonomies the active
  * producer profile switched on, so a woodworker's customers pick a Wood
  * Species and a beekeeper's pick a Floral Source without any configuration.
+ * A type with questions of its own has them printed here and held back; the
+ * script brings them out when that type is chosen.
  *
  * @var array    $attributes
  * @var string   $content
@@ -19,7 +21,10 @@
 
 declare(strict_types=1);
 
+use ProducerKit\Commissions\Budgets;
 use ProducerKit\Commissions\Files;
+use ProducerKit\Commissions\Questions;
+use ProducerKit\Commissions\Vocabulary;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -67,6 +72,25 @@ $materials = $terms_for( 'pkit_material' );
 $material_label = $materials && taxonomy_exists( 'pkit_material' )
 	? get_taxonomy( 'pkit_material' )->labels->singular_name
 	: '';
+
+$sets = Questions\sets();
+// Types it makes no sense to ask about a material for.
+$no_material = array_keys( array_filter( $sets, static fn ( array $set ): bool => ! $set['material'] ) );
+
+// Each type's budget ranges, with the usual ones under ''. As pairs, because a
+// script reading an object puts keys that are numbers first.
+$ranges = [];
+if ( $budget ) {
+	$pairs = static fn ( array $of ): array => array_map( null, array_map( 'strval', array_keys( $of ) ), array_values( $of ) );
+
+	$ranges[''] = $pairs( Budgets\ranges() );
+	foreach ( array_keys( $sets ) as $type ) {
+		$own = $pairs( Budgets\ranges( $type ) );
+		if ( $own !== $ranges[''] ) {
+			$ranges[ $type ] = $own;
+		}
+	}
+}
 
 $limits = Files\limits();
 // Not on a server that has uploads switched off, whatever the block says.
@@ -135,7 +159,10 @@ $wrapper = get_block_wrapper_attributes( [ 'class' => 'pkit-commission-form' ] )
 		<?php if ( $types ) : ?>
 			<p class="pkit-commission-form__field">
 				<label for="<?php echo esc_attr( $uid ); ?>-type">
-					<?php echo esc_html( get_taxonomy( 'pkit_product_type' )->labels->singular_name ); ?>
+					<?php
+					/* translators: %s: this trade's word for a commission, lowercase singular, e.g. "project". */
+					echo esc_html( sprintf( __( 'Type of %s', 'producerkit' ), Vocabulary\singular_lower() ) );
+					?>
 				</label>
 				<select id="<?php echo esc_attr( $uid ); ?>-type" name="product_type">
 					<option value=""><?php esc_html_e( '— No preference —', 'producerkit' ); ?></option>
@@ -147,7 +174,7 @@ $wrapper = get_block_wrapper_attributes( [ 'class' => 'pkit-commission-form' ] )
 		<?php endif; ?>
 
 		<?php if ( $materials ) : ?>
-			<p class="pkit-commission-form__field">
+			<p class="pkit-commission-form__field"<?php echo $no_material ? ' data-not-for-type="' . esc_attr( implode( ' ', $no_material ) ) . '"' : ''; ?>>
 				<label for="<?php echo esc_attr( $uid ); ?>-material"><?php echo esc_html( $material_label ); ?></label>
 				<select id="<?php echo esc_attr( $uid ); ?>-material" name="material">
 					<option value=""><?php esc_html_e( '— No preference —', 'producerkit' ); ?></option>
@@ -157,6 +184,12 @@ $wrapper = get_block_wrapper_attributes( [ 'class' => 'pkit-commission-form' ] )
 				</select>
 			</p>
 		<?php endif; ?>
+
+		<?php
+		foreach ( $sets as $type => $set ) {
+			Questions\render( (string) $type, $set, $uid );
+		}
+		?>
 
 		<p class="pkit-commission-form__field">
 			<label for="<?php echo esc_attr( $uid ); ?>-description"><?php esc_html_e( 'What would you like made?', 'producerkit' ); ?> <span aria-hidden="true">*</span></label>
@@ -198,9 +231,9 @@ $wrapper = get_block_wrapper_attributes( [ 'class' => 'pkit-commission-form' ] )
 		<?php if ( $budget ) : ?>
 			<p class="pkit-commission-form__field">
 				<label for="<?php echo esc_attr( $uid ); ?>-budget"><?php esc_html_e( 'Budget', 'producerkit' ); ?></label>
-				<select id="<?php echo esc_attr( $uid ); ?>-budget" name="budget_range">
+				<select id="<?php echo esc_attr( $uid ); ?>-budget" name="budget_range"<?php echo count( $ranges ) > 1 ? ' data-ranges="' . esc_attr( (string) wp_json_encode( $ranges ) ) . '"' : ''; ?>>
 					<option value=""><?php esc_html_e( '— Prefer not to say —', 'producerkit' ); ?></option>
-					<?php foreach ( \ProducerKit\Commissions\Store\budget_ranges() as $value => $label ) : ?>
+					<?php foreach ( $ranges[''] as [ $value, $label ] ) : ?>
 						<option value="<?php echo esc_attr( $value ); ?>"><?php echo esc_html( $label ); ?></option>
 					<?php endforeach; ?>
 				</select>

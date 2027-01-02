@@ -95,6 +95,10 @@ foreach ( $pkit_e2e_works as $pkit_e2e_title => [ $pkit_e2e_type, $pkit_e2e_pric
 	);
 }
 
+// One of the trade's own types, which the first admin page would have added.
+// The request form has questions for it.
+wp_insert_term( 'Website', 'pkit_product_type' );
+
 /* ── Its calendar ───────────────────────────────────────── */
 
 foreach ( [

@@ -42,6 +42,50 @@ return [
 		'menu'     => __( 'Projects', 'producerkit' ),
 		'action'   => __( 'Start a project', 'producerkit' ),
 	],
+	// A website turns on how big it is and who builds it, neither of which
+	// "size, colors, how it will be used" would bring up. The questions are for
+	// designing one. Building it is another trade.
+	'asks_about'      => [
+		'website' => [
+			'heading'   => __( 'About the website', 'producerkit' ),
+			'questions' => [
+				'pages'   => [
+					'label' => __( 'Which pages do you need designed?', 'producerkit' ),
+					'kind'  => 'long',
+					'hint'  => __( 'For example: Home, About, Shop and Contact. A rough list is fine.', 'producerkit' ),
+				],
+				'stage'   => [
+					'label'   => __( 'Is this a new website, or a redesign?', 'producerkit' ),
+					'kind'    => 'one',
+					'options' => [
+						'new'      => __( 'A new website', 'producerkit' ),
+						'redesign' => __( 'A redesign of the one I have', 'producerkit' ),
+					],
+				],
+				'address' => [
+					'label' => __( 'The address of your website now, if you have one', 'producerkit' ),
+					'kind'  => 'address',
+				],
+				'builder' => [
+					'label' => __( 'Who will build it, and with what?', 'producerkit' ),
+					'kind'  => 'text',
+					'hint'  => __( 'For example: my developer, in WordPress. “Not sure yet” is fine too.', 'producerkit' ),
+				],
+				'brand'   => [
+					'label'   => __( 'What do you have already?', 'producerkit' ),
+					'kind'    => 'any',
+					'options' => [
+						'logo'   => __( 'Logo', 'producerkit' ),
+						'colors' => __( 'Colors', 'producerkit' ),
+						'fonts'  => __( 'Fonts', 'producerkit' ),
+					],
+				],
+			],
+			'budgets'   => [ 500, 1000, 2500, 5000 ],
+			// A website has no medium.
+			'material'  => false,
+		],
+	],
 	'make_names'      => [
 		'menu'    => __( 'Print List', 'producerkit' ),
 		'to_do'   => __( 'To print', 'producerkit' ),
@@ -85,7 +129,7 @@ return [
 		],
 	],
 	'terms'           => [
-		'pkit_product_type' => [ 'Photograph', 'Art Print', 'Poster', 'Illustration', 'Original', 'Card Set', 'Calendar', 'Sticker', 'Zine', 'Design Project' ],
+		'pkit_product_type' => [ 'Photograph', 'Art Print', 'Poster', 'Illustration', 'Original', 'Card Set', 'Calendar', 'Sticker', 'Zine', 'Website', 'Design Project' ],
 		'pkit_material'     => [ 'Photography', 'Digital Illustration', 'Graphic Design', 'Watercolor', 'Ink', 'Linocut', 'Screen Print', 'Letterpress', 'Risograph', 'Collage', 'Mixed Media' ],
 		'pkit_finish'       => [ 'Matte Paper', 'Luster Paper', 'Glossy Paper', 'Cotton Rag', 'Cardstock', 'Canvas', 'Metal', 'Wood Panel' ],
 		'pkit_component'    => [ 'Open Edition', 'Limited Edition', 'Signed & Numbered', 'Artist Proof', 'One of a Kind' ],

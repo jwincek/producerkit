@@ -129,6 +129,9 @@ function get( string $slug ): ?array {
 			// the rest. Not so for a trade whose requests are for more of what
 			// it sells, or for its time.
 			'request_is_work' => true,
+			// More to ask about some product types on the request form. What goes
+			// in each is set out at the pkit_commission_questions filter.
+			'asks_about'      => [],
 		]
 	);
 
@@ -177,6 +180,20 @@ function active_profiles(): array {
  */
 function any( string $question ): bool {
 	return [] !== array_filter( array_column( active_profiles(), $question ) );
+}
+
+/**
+ * What the site's trades ask about each product type. Where two ask about the
+ * same one, the first trade's questions are used.
+ *
+ * @return array<string, array>
+ */
+function asks_about(): array {
+	return array_reduce(
+		array_column( active_profiles(), 'asks_about' ),
+		static fn ( array $all, array $more ): array => $all + $more,
+		[]
+	);
 }
 
 /**
