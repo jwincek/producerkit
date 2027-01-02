@@ -1,0 +1,75 @@
+/**
+ * The Price Sheet, on screen and on paper.
+ */
+
+.pkit-price-sheet {
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 8px;
+	max-width: 46rem;
+	margin-top: 1rem;
+	padding: 2rem 2.5rem;
+}
+
+.pkit-price-sheet__header { text-align: center; margin-bottom: 1.5rem; }
+
+.pkit-price-sheet__site { font-size: 1.75rem; margin: 0 0 0.25rem; }
+
+.pkit-price-sheet__date { font-size: 1.05rem; margin: 0 0 0.25rem; }
+
+.pkit-price-sheet__hours,
+.pkit-price-sheet__address { color: #4b5563; margin: 0; }
+
+.pkit-price-sheet__group h3 {
+	border-bottom: 2px solid #111827;
+	padding-bottom: 0.25rem;
+	margin: 1.25rem 0 0.25rem;
+}
+
+.pkit-price-sheet__group table { width: 100%; border-collapse: collapse; }
+
+.pkit-price-sheet__group td { padding: 0.3rem 0.25rem; border-bottom: 1px solid #f3f4f6; }
+
+.pkit-price-sheet__product { font-weight: 600; }
+
+.pkit-price-sheet__price { text-align: end; vertical-align: top; white-space: nowrap; }
+
+.pkit-price-sheet__status { color: #4b5563; font-weight: 400; margin-inline-start: 0.5rem; }
+
+.pkit-price-sheet__status--limited { color: #92400e; }
+
+.pkit-price-sheet__footer {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1.5rem;
+	margin-top: 1.75rem;
+	border-top: 2px solid #111827;
+	padding-top: 1rem;
+}
+
+.pkit-price-sheet__footer h3 { margin: 0 0 0.25rem; }
+
+.pkit-price-sheet__qr { text-align: center; }
+
+.pkit-price-sheet__qr-code { width: 8rem; }
+
+.pkit-price-sheet__qr-code svg { display: block; width: 100%; height: auto; }
+
+.pkit-price-sheet__qr-caption { font-size: 0.8125rem; color: #4b5563; margin: 0.25rem 0 0; }
+
+/* The page's margin, not the sheet's padding, so that page two has one. */
+@page { margin: 0.5in; }
+
+@media print {
+
+	.pkit-price-sheet-admin > h1, .pkit-price-sheet__picker { display: none !important; }
+
+	.pkit-price-sheet { border: none; border-radius: 0; max-width: none; margin: 0; padding: 0; }
+
+	.pkit-price-sheet__qr-code { width: 11rem; }
+
+	.pkit-price-sheet__group h3 { break-after: avoid; }
+
+	.pkit-price-sheet tr, .pkit-price-sheet__footer { break-inside: avoid; }
+}

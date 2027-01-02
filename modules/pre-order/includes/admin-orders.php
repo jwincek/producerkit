@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace ProducerKit\PreOrder\Admin;
 
+use ProducerKit\AdminAssets;
 use ProducerKit\Core\PaymentParts;
 use ProducerKit\PreOrder\Orders;
 use ProducerKit\PreOrder\Payments;
@@ -20,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 add_action(
 	'admin_menu',
 	function (): void {
-		add_submenu_page(
+		$hook = add_submenu_page(
 			'producerkit',
 			__( 'Pre-Orders', 'producerkit' ),
 			__( 'Pre-Orders', 'producerkit' ),
@@ -28,6 +29,15 @@ add_action(
 			'producerkit-preorders',
 			__NAMESPACE__ . '\\render_page',
 		);
+
+		AdminAssets\script(
+			$hook,
+			'preorders',
+			static fn (): array => AdminAssets\rest() + [
+				'failed' => __( 'Could not update the pre-order.', 'producerkit' ),
+			]
+		);
+		PaymentParts\load_script( $hook );
 	}
 );
 
@@ -62,6 +72,10 @@ function status_label( string $status ): string {
  * ready, aggregated from active orders. Print-friendly.
  */
 function render_harvest_view(): void {
+	// Of the two views, only this one is for paper.
+	AdminAssets\add_style( 'print' );
+	AdminAssets\add_style( 'harvest' );
+
 	$groups = Orders\get_harvest_list();
 	?>
 	<div class="wrap pkit-harvest">
@@ -142,15 +156,6 @@ function render_harvest_view(): void {
 			</table>
 		<?php endforeach; ?>
 	</div>
-
-	<style>
-	@media print {
-		#adminmenumain, #wpadminbar, #wpfooter,
-		.pkit-harvest__back, .pkit-harvest__print, .notice { display: none !important; }
-		#wpcontent, #wpbody-content { margin: 0 !important; padding: 0 !important; }
-		.pkit-harvest table { border: 1px solid #000; }
-	}
-	</style>
 	<?php
 }
 
@@ -244,8 +249,6 @@ function render_page(): void {
 	// A column nobody could ever fill is left out.
 	$takes_payment = has_filter( 'pkit_preorder_payment' );
 
-	$rest_base = esc_url_raw( rest_url( 'producerkit/v1' ) );
-	$nonce     = wp_create_nonce( 'wp_rest' );
 	?>
 	<div class="wrap">
 		<h1>
@@ -346,43 +349,5 @@ function render_page(): void {
 			</tbody>
 		</table>
 	</div>
-
-	<script>
-	( function () {
-		var restBase = <?php echo wp_json_encode( $rest_base ); ?>;
-		var nonce    = <?php echo wp_json_encode( $nonce ); ?>;
-
-		var failed   = <?php echo wp_json_encode( __( 'Could not update the pre-order.', 'producerkit' ) ); ?>;
-
-		document.addEventListener( 'click', function ( event ) {
-			var button = event.target.closest( '.pkit-preorder-action' );
-			if ( ! button ) return;
-
-			button.disabled = true;
-			fetch( restBase + '/preorders/' + button.dataset.orderId + '/status', {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-					'X-WP-Nonce': nonce,
-				},
-				body: JSON.stringify( { status: button.dataset.nextStatus } ),
-			} )
-				.then( function ( r ) { return r.json().then( function ( d ) { return { ok: r.ok, data: d }; } ); } )
-				.then( function ( result ) {
-					if ( result.ok ) {
-						window.location.reload();
-					} else {
-						alert( result.data.message || failed );
-						button.disabled = false;
-					}
-				} )
-				.catch( function () {
-					alert( failed );
-					button.disabled = false;
-				} );
-		} );
-	} )();
-	</script>
 	<?php
-	PaymentParts\print_script();
 }

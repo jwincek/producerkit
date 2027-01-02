@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace ProducerKit\SampleData\Markers;
 
+use ProducerKit\AdminAssets;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -63,10 +65,18 @@ function mark_title( string $title, int $post_id = 0 ): string {
  * ─────────────────────────────────────────────── */
 
 add_action(
+	'wp_enqueue_scripts',
+	function (): void {
+		if ( current_user_can( 'edit_posts' ) ) {
+			AdminAssets\add_style( 'sample-banner' );
+		}
+	}
+);
+
+add_action(
 	'wp_footer',
 	function (): void {
-		// Only show to editors.
-		if ( ! is_user_logged_in() || ! current_user_can( 'edit_posts' ) ) {
+		if ( ! current_user_can( 'edit_posts' ) ) {
 			return;
 		}
 
@@ -89,53 +99,7 @@ add_action(
 );
 
 /* ───────────────────────────────────────────────
- * 3. Front-end + admin styles for sample markers.
- * ─────────────────────────────────────────────── */
-
-add_action( 'wp_head', __NAMESPACE__ . '\\output_styles' );
-add_action( 'admin_head', __NAMESPACE__ . '\\output_styles' );
-
-function output_styles(): void {
-	?>
-	<style>
-		/* Front-end banner for editors */
-		.pkit-sample-banner {
-			position: fixed;
-			bottom: 0;
-			left: 0;
-			right: 0;
-			z-index: 99999;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			gap: 0.5rem;
-			padding: 0.5rem 1rem;
-			background: #fef3c7;
-			border-top: 2px solid #fcd34d;
-			font-size: 0.85rem;
-			color: #92400e;
-			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-		}
-
-		.pkit-sample-banner__icon {
-			font-size: 1rem;
-		}
-
-		.pkit-sample-banner__link {
-			color: #92400e;
-			font-weight: 600;
-			text-decoration: underline;
-		}
-
-		.pkit-sample-banner__link:hover {
-			color: #78350f;
-		}
-	</style>
-	<?php
-}
-
-/* ───────────────────────────────────────────────
- * 4. Admin notice — persistent reminder on all
+ * 3. Admin notice — persistent reminder on all
  *    admin pages when sample data is loaded.
  * ─────────────────────────────────────────────── */
 

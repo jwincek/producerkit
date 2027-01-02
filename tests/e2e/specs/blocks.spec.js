@@ -124,6 +124,7 @@ const said = ( place ) =>
 				excerpt: words( 'excerpt' ),
 				cost: words( 'cost' ),
 				bring: words( 'bring' ),
+				pay: words( 'donate-link' ),
 				coming: words( 'rsvp-summary' ),
 				form: !! event.querySelector( 'input[type="email"]' ),
 			};
@@ -151,6 +152,7 @@ test( 'the editor says what the page says about an event', async ( {
 				_pkit_event_location_id: place.id,
 				_pkit_cost_note: '$25 a person',
 				_pkit_what_to_bring: 'An apron',
+				_pkit_donation_link: 'https://pay.example/class',
 				_pkit_rsvp_enabled: true,
 				...meta,
 			},
@@ -177,7 +179,7 @@ test( 'the editor says what the page says about an event', async ( {
 		[ 'Woodcut Class', false ],
 		[ 'Collage Class', false ],
 	] );
-	expect( Object.values( seen[ 0 ] ).filter( Boolean ) ).toHaveLength( 10 );
+	expect( Object.values( seen[ 0 ] ).filter( Boolean ) ).toHaveLength( 11 );
 
 	await page.goto( `/wp-admin/post.php?post=${ id }&action=edit` );
 	const blocksIn = ( await canvas( page ) ).locator( 'body' );

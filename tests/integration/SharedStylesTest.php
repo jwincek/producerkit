@@ -26,17 +26,26 @@ final class SharedStylesTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Every stylesheet that uses the settings, by its path in the plugin.
+	 * Every stylesheet, by its path in the plugin.
 	 *
 	 * @return array<string, string>
 	 */
-	private function sheets(): array {
+	private function all_sheets(): array {
 		$sheets = [];
 		foreach ( [ ...glob( $this->root() . '/blocks/*/*.css' ), ...glob( $this->root() . '/assets/css/*.css' ) ] as $path ) {
 			$sheets[ substr( $path, strlen( $this->root() ) + 1 ) ] = $this->read( $path );
 		}
 
 		return $sheets;
+	}
+
+	/**
+	 * Those that use the settings. WordPress's own screens have no theme.
+	 *
+	 * @return array<string, string>
+	 */
+	private function sheets(): array {
+		return array_filter( $this->all_sheets(), static fn ( string $path ): bool => ! str_starts_with( $path, 'assets/css/admin-' ), ARRAY_FILTER_USE_KEY );
 	}
 
 	/** @return array<string, string> Setting name => value. */
@@ -115,7 +124,7 @@ final class SharedStylesTest extends WP_UnitTestCase {
 	 */
 	public function test_no_rule_is_written_in_two_stylesheets(): void {
 		$written = [];
-		foreach ( $this->sheets() as $file => $css ) {
+		foreach ( $this->all_sheets() as $file => $css ) {
 			foreach ( $this->rules( $css ) as $rule ) {
 				$written[ $rule ][ $file ] = $file;
 			}

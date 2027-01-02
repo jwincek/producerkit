@@ -1,0 +1,36 @@
+/**
+ * The reminder that the site has sample data, seen on the site by its editors.
+ */
+
+/* Front-end banner for editors */
+.pkit-sample-banner {
+	position: fixed;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	z-index: 99999;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	padding: 0.5rem 1rem;
+	background: #fef3c7;
+	border-top: 2px solid #fcd34d;
+	font-size: 0.85rem;
+	color: #92400e;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.pkit-sample-banner__icon {
+	font-size: 1rem;
+}
+
+.pkit-sample-banner__link {
+	color: #92400e;
+	font-weight: 600;
+	text-decoration: underline;
+}
+
+.pkit-sample-banner__link:hover {
+	color: #78350f;
+}

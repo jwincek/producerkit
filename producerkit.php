@@ -108,7 +108,7 @@ function get_module_labels(): array {
 	return [
 		'core'               => __( 'Core Data Layer', 'producerkit' ),
 		'producer-profiles'  => __( 'Producer Profiles', 'producerkit' ),
-		'location-status'       => __( 'Location Status', 'producerkit' ),
+		'location-status'    => __( 'Location Status', 'producerkit' ),
 		'availability-board' => __( 'Availability Board', 'producerkit' ),
 		'event-manager'      => __( 'Event Manager', 'producerkit' ),
 		'notifications'      => __( 'Notifications', 'producerkit' ),
@@ -128,7 +128,7 @@ function get_registered_modules(): array {
 			'bootstrap' => PLUGIN_DIR . '/modules/producer-profiles/bootstrap.php',
 			'required'  => false,
 		],
-		'location-status'       => [
+		'location-status'    => [
 			'bootstrap' => PLUGIN_DIR . '/modules/location-status/bootstrap.php',
 			'required'  => false,
 		],
@@ -229,6 +229,7 @@ add_action( 'plugins_loaded', __NAMESPACE__ . '\\boot', 5 );
 //
 // Loading them in tests by some other path would be worse than not testing
 // them: the test would exercise a load order production never uses. See #70.
+require_once PLUGIN_DIR . '/includes/admin-assets.php';
 require_once PLUGIN_DIR . '/includes/admin-dashboard.php';
 require_once PLUGIN_DIR . '/includes/sample-data.php';
 require_once PLUGIN_DIR . '/includes/default-pages.php';

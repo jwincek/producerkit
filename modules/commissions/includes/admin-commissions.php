@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace ProducerKit\Commissions\Admin;
 
+use ProducerKit\AdminAssets;
 use ProducerKit\Commissions\Files;
 use ProducerKit\Commissions\Payments;
 use ProducerKit\Commissions\Portfolio;
@@ -34,7 +35,7 @@ function register_page(): void {
 		? sprintf( ' <span class="awaiting-mod"><span class="pending-count">%d</span></span>', $open )
 		: '';
 
-	add_submenu_page(
+	$hook = add_submenu_page(
 		'producerkit',
 		Vocabulary\menu(),
 		Vocabulary\menu() . $badge,
@@ -42,6 +43,30 @@ function register_page(): void {
 		'producerkit-commissions',
 		__NAMESPACE__ . '\\render_page'
 	);
+
+	AdminAssets\script( $hook, 'requests', __NAMESPACE__ . '\\script_settings' );
+	PaymentParts\load_script( $hook );
+}
+
+/** @return array<string, mixed> What the screen's script needs to know. */
+function script_settings(): array {
+	return AdminAssets\rest() + [
+		'money' => Deposits\currency_symbol(),
+		'i18n'  => [
+			'needPrice' => __( 'Enter a price before sending the quote.', 'producerkit' ),
+			'saving'    => __( 'Saving…', 'producerkit' ),
+			'saved'     => __( 'Saved.', 'producerkit' ),
+			'failed'    => __( 'Could not save:', 'producerkit' ),
+			/* translators: %s: amount of money. */
+			'allNow'    => __( '%s when they accept', 'producerkit' ),
+			/* translators: %s: amount of money. */
+			'allLater'  => __( '%s when the piece is finished', 'producerkit' ),
+			/* translators: 1: amount of money, 2: amount of money. */
+			'split'     => __( '%1$s when they accept, %2$s when the piece is finished', 'producerkit' ),
+			'tooMuch'   => __( 'That is more than the price.', 'producerkit' ),
+			'noUndo'    => __( 'Delete the files sent with this request? They cannot be brought back.', 'producerkit' ),
+		],
+	];
 }
 
 /**
@@ -318,8 +343,6 @@ function render_page(): void {
 		<?php endif; ?>
 	</div>
 	<?php
-	render_script();
-	PaymentParts\print_script();
 }
 
 /**
@@ -731,163 +754,4 @@ function can_add_to_portfolio( array $commission ): bool {
 		&& Portfolio\makes_work()
 		&& Portfolio\may_add()
 		&& null === Portfolio\work( $commission );
-}
-
-/**
- * Inline handler. Talks to the same REST routes a client would, so the
- * transition table is the single authority on what is allowed.
- */
-function render_script(): void {
-	$config = [
-		'root'  => esc_url_raw( rest_url( 'producerkit/v1/commissions' ) ),
-		'nonce' => wp_create_nonce( 'wp_rest' ),
-		'money' => Deposits\currency_symbol(),
-		'i18n'  => [
-			'needPrice' => __( 'Enter a price before sending the quote.', 'producerkit' ),
-			'saving'    => __( 'Saving…', 'producerkit' ),
-			'saved'     => __( 'Saved.', 'producerkit' ),
-			'failed'    => __( 'Could not save:', 'producerkit' ),
-			/* translators: %s: amount of money. */
-			'allNow'    => __( '%s when they accept', 'producerkit' ),
-			/* translators: %s: amount of money. */
-			'allLater'  => __( '%s when the piece is finished', 'producerkit' ),
-			/* translators: 1: amount of money, 2: amount of money. */
-			'split'     => __( '%1$s when they accept, %2$s when the piece is finished', 'producerkit' ),
-			'tooMuch'   => __( 'That is more than the price.', 'producerkit' ),
-			'noUndo'    => __( 'Delete the files sent with this request? They cannot be brought back.', 'producerkit' ),
-		],
-	];
-	?>
-	<script>
-	( function () {
-		var cfg = <?php echo wp_json_encode( $config ); ?>;
-		var out = document.getElementById( 'pkit-commission-status' );
-
-		function say( msg, isError ) {
-			out.textContent = msg;
-			out.style.color = isError ? '#d63638' : '#2271b1';
-		}
-
-		function post( url, body, done, method, failed ) {
-			say( cfg.i18n.saving, false );
-			fetch( url, {
-				method: method || 'POST',
-				credentials: 'same-origin',
-				headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.nonce },
-				body: JSON.stringify( body || {} )
-			} )
-				.then( function ( r ) {
-					return r.json().then( function ( data ) {
-						return { ok: r.ok, data: data };
-					} );
-				} )
-				.then( function ( res ) {
-					if ( ! res.ok ) {
-						say( cfg.i18n.failed + ' ' + ( res.data && res.data.message ? res.data.message : '' ), true );
-						if ( failed ) { failed(); }
-						return;
-					}
-					say( cfg.i18n.saved, false );
-					done( res.data );
-				} )
-				.catch( function () {
-					say( cfg.i18n.failed, true );
-					if ( failed ) { failed(); }
-				} );
-		}
-
-		// What the two boxes come to, so a slip shows before the customer sees it.
-		function showSplit( form ) {
-			var out = form.querySelector( '.pkit-split' );
-			var deposit = form.querySelector( '.pkit-deposit' ).value;
-			var percent = form.querySelector( '.pkit-deposit-kind' ).value === 'percent';
-			var total = Math.round( parseFloat( form.querySelector( '.pkit-price' ).value ) * 100 );
-			// In whole cents and in this order, as the server does it, so the two agree.
-			var now = '' === deposit ? total : Math.round( percent ? total * deposit / 100 : deposit * 100 );
-
-			function money( cents ) {
-				return cfg.money + ( cents / 100 ).toLocaleString( 'en-US', { minimumFractionDigits: 2 } );
-			}
-
-			if ( ! ( total > 0 ) || ! ( now >= 0 ) ) {
-				out.textContent = '';
-			} else if ( now > total ) {
-				out.textContent = cfg.i18n.tooMuch;
-			} else if ( now === total ) {
-				out.textContent = cfg.i18n.allNow.replace( '%s', money( total ) );
-			} else if ( now === 0 ) {
-				out.textContent = cfg.i18n.allLater.replace( '%s', money( total ) );
-			} else {
-				out.textContent = cfg.i18n.split.replace( '%1$s', money( now ) ).replace( '%2$s', money( total - now ) );
-			}
-			out.style.color = now > total ? '#d63638' : '';
-		}
-
-		document.querySelectorAll( '.pkit-quote-form' ).forEach( function ( form ) {
-			form.addEventListener( 'input', function () { showSplit( form ); } );
-			showSplit( form );
-		} );
-
-		document.addEventListener( 'click', function ( e ) {
-			var row = e.target.closest( '[data-commission]' );
-			if ( ! row ) { return; }
-			var id = row.getAttribute( 'data-commission' );
-
-			if ( e.target.classList.contains( 'pkit-send-quote' ) ) {
-				var price = row.querySelector( '.pkit-price' ).value;
-				var date = row.querySelector( '.pkit-date' ).value;
-				if ( ! price || parseFloat( price ) <= 0 ) {
-					say( cfg.i18n.needPrice, true );
-					return;
-				}
-				var rounds = row.querySelector( '.pkit-revisions' ).value;
-				var quote = {
-					price: price,
-					estimated_date: date,
-					scope: row.querySelector( '.pkit-scope' ).value,
-					revisions: '' === rounds ? null : parseInt( rounds, 10 ),
-					usage_rights: row.querySelector( '.pkit-usage' ).value,
-					maker_note: row.querySelector( '.pkit-note' ).value
-				};
-				// Only there in a shop that charges tax.
-				var tax = row.querySelector( '.pkit-charge-tax' );
-				if ( tax ) {
-					quote.charge_tax = tax.checked;
-				}
-				var deposit = row.querySelector( '.pkit-deposit' ).value;
-				if ( '' !== deposit ) {
-					quote.deposit = deposit;
-					quote.deposit_kind = row.querySelector( '.pkit-deposit-kind' ).value;
-				}
-				post( cfg.root + '/' + id + '/quote', quote, function () {
-					window.location.reload();
-				} );
-			}
-
-			if ( e.target.classList.contains( 'pkit-delete-files' ) && window.confirm( cfg.i18n.noUndo ) ) {
-				post( cfg.root + '/' + id + '/files', {}, function () {
-					window.location.reload();
-				}, 'DELETE' );
-			}
-
-			if ( e.target.classList.contains( 'pkit-add-work' ) ) {
-				// Pressed twice, it would start two drafts.
-				var button = e.target;
-				button.disabled = true;
-				post( cfg.root + '/' + id + '/product', {}, function ( work ) {
-					window.location.href = work.edit_url;
-				}, 'POST', function () {
-					button.disabled = false;
-				} );
-			}
-
-			if ( e.target.classList.contains( 'pkit-set-status' ) ) {
-				post( cfg.root + '/' + id + '/status', { status: e.target.getAttribute( 'data-status' ) }, function () {
-					window.location.reload();
-				} );
-			}
-		} );
-	} )();
-	</script>
-	<?php
 }

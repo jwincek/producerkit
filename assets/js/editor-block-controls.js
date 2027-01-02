@@ -497,6 +497,15 @@
 					  )
 					: null,
 
+				// A link with nowhere to go, or a click would leave the editor.
+				event.donation_link && ! event.cancelled
+					? el(
+							'a',
+							{ className: 'pkit-event-card__donate-link' },
+							__( 'Donate / Pay', 'producerkit' )
+					  )
+					: null,
+
 				// RSVP form, which can't be used here.
 				show.rsvp && rsvp && rsvp.enabled && ! event.cancelled
 					? rsvpPreview( rsvp )

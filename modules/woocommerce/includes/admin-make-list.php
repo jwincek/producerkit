@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace ProducerKit\WooCommerce\MakeListScreen;
 
+use ProducerKit\AdminAssets;
 use ProducerKit\WooCommerce\Certificates;
 use ProducerKit\WooCommerce\Editions;
 use ProducerKit\WooCommerce\MakeList;
@@ -30,7 +31,10 @@ add_action( 'admin_post_' . ACTION, __NAMESPACE__ . '\\handle' );
 function register_page(): void {
 	$name = MakeList\words()['menu'];
 
-	add_submenu_page( 'producerkit', $name, $name, CAPABILITY, PAGE_SLUG, __NAMESPACE__ . '\\render' );
+	$hook = add_submenu_page( 'producerkit', $name, $name, CAPABILITY, PAGE_SLUG, __NAMESPACE__ . '\\render' );
+
+	AdminAssets\style( $hook, 'print' );
+	AdminAssets\style( $hook, 'make-list' );
 }
 
 function url(): string {
@@ -177,34 +181,6 @@ function render(): void {
 
 		<?php render_left_off(); ?>
 	</div>
-
-	<style>
-	.pkit-make table { max-width: 70em; }
-	.pkit-make td { vertical-align: middle; }
-	.pkit-make__picture { width: 60px; }
-	.pkit-make__picture img { display: block; width: 60px; height: 60px; object-fit: cover; }
-	.pkit-make td.pkit-make__count { width: 5em; font-size: 1.4em; font-weight: 600; }
-	.pkit-make__name { font-size: 1.1em; font-weight: 600; }
-	.pkit-make__done { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-	.pkit-make__done input[type="number"] { width: 5em; }
-	.pkit-make__off { margin-top: 2em; }
-	.pkit-make__off form { display: inline; }
-	@media screen and (max-width: 782px) {
-		.pkit-make thead { display: none; }
-		.pkit-make tr { display: grid; grid-template-columns: 76px 1fr; }
-		.pkit-make td, .pkit-make td.pkit-make__count { width: auto; font-size: inherit; }
-		.pkit-make__count::before { content: attr(data-label) ": "; font-weight: 400; }
-		.pkit-make td:nth-child(n+3) { grid-column: 2; }
-	}
-	@media print {
-		#adminmenumain, #wpadminbar, #wpfooter, #screen-meta-links, .notice, .settings-error,
-		.pkit-make .page-title-action, .pkit-make__intro, .pkit-make__act, .pkit-make__made, .pkit-make__off, .pkit-make .button-link { display: none !important; }
-		#wpcontent, #wpbody-content { margin: 0 !important; padding: 0 !important; }
-		.pkit-make table { max-width: none; border: 1px solid #000; }
-		.pkit-make tr { break-inside: avoid; }
-		.pkit-make a { color: inherit; text-decoration: none; }
-	}
-	</style>
 	<?php
 }
 

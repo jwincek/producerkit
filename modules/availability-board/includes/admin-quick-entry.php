@@ -14,12 +14,15 @@ declare(strict_types=1);
 
 namespace ProducerKit\AvailabilityBoard\Admin;
 
+use ProducerKit\AdminAssets;
+use ProducerKit\Core\Availability;
+
 defined( 'ABSPATH' ) || exit;
 
 add_action( 'admin_menu', __NAMESPACE__ . '\\register_page' );
 
 function register_page(): void {
-	add_submenu_page(
+	$hook = add_submenu_page(
 		'producerkit',
 		__( 'Update Availability', 'producerkit' ),
 		__( 'Availability', 'producerkit' ),
@@ -27,6 +30,36 @@ function register_page(): void {
 		'producerkit-availability',
 		__NAMESPACE__ . '\\render_page',
 	);
+
+	AdminAssets\style( $hook, 'availability' );
+	AdminAssets\script( $hook, 'availability', __NAMESPACE__ . '\\settings', [ 'wp-i18n' ] );
+}
+
+/** The row that speaks for each product now, by the product's ID. */
+function current_rows(): array {
+	$rows = [];
+	foreach ( Availability\winners( Availability\get_all_current() ) as $row ) {
+		$rows[ (int) $row->product_id ] = $row;
+	}
+
+	return $rows;
+}
+
+/**
+ * What the screen's script needs to know. `lastWeek` is for Copy Last Week.
+ *
+ * @return array<string, mixed>
+ */
+function settings(): array {
+	$last_week = new \stdClass();
+	foreach ( current_rows() as $product_id => $row ) {
+		$last_week->$product_id = [
+			'status' => $row->status,
+			'note'   => $row->quantity_note ?? '',
+		];
+	}
+
+	return AdminAssets\rest() + [ 'lastWeek' => $last_week ];
 }
 
 function render_page(): void {
@@ -42,11 +75,7 @@ function render_page(): void {
 	);
 
 	// Get current availability: for each product, the row that speaks for it.
-	$current    = \ProducerKit\Core\Availability\winners( \ProducerKit\Core\Availability\get_all_current() );
-	$by_product = [];
-	foreach ( $current as $row ) {
-		$by_product[ (int) $row->product_id ] = $row;
-	}
+	$by_product = current_rows();
 
 	// Get locations for the location selector.
 	$locations = get_posts(
@@ -59,20 +88,8 @@ function render_page(): void {
 		]
 	);
 
-	$statuses  = \ProducerKit\Core\Availability\valid_statuses();
-	$today     = current_time( 'Y-m-d' );
-	$rest_base = esc_url_raw( rest_url( 'producerkit/v1' ) );
-	$nonce     = wp_create_nonce( 'wp_rest' );
-
-	// Build a JSON map of last-known statuses for the copy-last-week feature.
-	$last_week_data = [];
-	foreach ( $by_product as $pid => $row ) {
-		$last_week_data[ $pid ] = [
-			'status' => $row->status,
-			'note'   => $row->quantity_note ?? '',
-		];
-	}
-
+	$statuses = Availability\valid_statuses();
+	$today    = current_time( 'Y-m-d' );
 	?>
 	<div class="wrap pkit-quick-entry">
 		<h1><?php esc_html_e( 'Update Availability', 'producerkit' ); ?></h1>
@@ -164,7 +181,7 @@ function render_page(): void {
 										value="<?php echo esc_attr( $s ); ?>"
 										<?php selected( $existing->status ?? '', $s ); ?>
 									>
-										<?php echo esc_html( \ProducerKit\Core\Availability\status_label( (string) $s ) ); ?>
+										<?php echo esc_html( Availability\status_label( (string) $s ) ); ?>
 									</option>
 								<?php endforeach; ?>
 							</select>
@@ -181,7 +198,7 @@ function render_page(): void {
 						<td class="pkit-qe-col-current">
 							<?php if ( $existing ) : ?>
 								<span class="pkit-availability-badge pkit-availability-badge--<?php echo esc_attr( $existing->status ); ?>">
-									<?php echo esc_html( \ProducerKit\Core\Availability\status_label( (string) $existing->status ) ); ?>
+									<?php echo esc_html( Availability\status_label( (string) $existing->status ) ); ?>
 								</span>
 							<?php else : ?>
 								<span class="pkit-qe-not-listed"><?php esc_html_e( 'Not listed', 'producerkit' ); ?></span>
@@ -207,218 +224,5 @@ function render_page(): void {
 			</p>
 		<?php endif; ?>
 	</div>
-
-	<style>
-		.pkit-quick-entry__toolbar {
-			display: flex;
-			align-items: center;
-			gap: 0.75rem;
-			margin: 1rem 0;
-			padding: 0.75rem 1rem;
-			background: #fff;
-			border: 1px solid #dcdcde;
-			border-radius: 0.25rem;
-			flex-wrap: wrap;
-		}
-		.pkit-quick-entry__toolbar label { font-weight: 600; font-size: 0.85rem; }
-		.pkit-quick-entry__save-status { font-size: 0.85rem; color: #16a34a; font-weight: 600; }
-		.pkit-quick-entry__save-status.error { color: #dc2626; }
-
-		.pkit-quick-entry__table .pkit-qe-col-thumb { width: 48px; padding: 4px 8px; }
-		.pkit-qe-thumb {
-			width: 40px; height: 40px; object-fit: cover; border-radius: 4px;
-			display: block;
-		}
-		.pkit-qe-thumb-placeholder {
-			display: flex; align-items: center; justify-content: center;
-			width: 40px; height: 40px; background: #f3f4f6; border-radius: 4px;
-			font-size: 16px; opacity: 0.5;
-		}
-		.pkit-quick-entry__table .pkit-qe-col-product { min-width: 160px; }
-		.pkit-qe-price { display: block; font-size: 0.8rem; color: #6b7280; margin-top: 2px; }
-		.pkit-quick-entry__table .pkit-qe-col-type { min-width: 90px; }
-		.pkit-quick-entry__table .pkit-qe-col-status { min-width: 140px; }
-		.pkit-quick-entry__table .pkit-qe-col-note { min-width: 180px; }
-		.pkit-quick-entry__table .pkit-qe-col-note input { width: 100%; }
-		.pkit-qe-type-label { font-size: 0.8rem; color: #6b7280; }
-		.pkit-qe-not-listed { font-size: 0.8rem; color: #9ca3af; font-style: italic; }
-		.pkit-qe-row.pkit-qe-changed { background: #fffbeb !important; }
-		.pkit-qe-row.pkit-qe-saved { background: #f0fdf4 !important; }
-		.pkit-qe-row.pkit-qe-error { background: #fef2f2 !important; }
-
-		/* Larger touch targets for mobile */
-		.pkit-qe-status-select {
-			min-height: 36px; font-size: 14px; padding: 4px 8px;
-		}
-		.pkit-qe-note-input {
-			min-height: 36px; font-size: 14px; padding: 4px 8px;
-		}
-
-		.pkit-availability-badge {
-			display: inline-block; font-size: 0.7rem; font-weight: 600;
-			text-transform: uppercase; letter-spacing: 0.04em;
-			padding: 0.2rem 0.5rem; border-radius: 0.25rem;
-		}
-		.pkit-availability-badge--abundant   { background: #d1fae5; color: #065f46; }
-		.pkit-availability-badge--available  { background: #dbeafe; color: #1e40af; }
-		.pkit-availability-badge--limited    { background: #fef3c7; color: #92400e; }
-		.pkit-availability-badge--sold_out   { background: #fee2e2; color: #991b1b; }
-		.pkit-availability-badge--unavailable { background: #f3f4f6; color: #4b5563; }
-
-		@media (max-width: 782px) {
-			.pkit-qe-col-type, .pkit-qe-col-current { display: none; }
-			.pkit-qe-col-product { min-width: 120px; }
-		}
-	</style>
-
-	<script>
-	( function () {
-		'use strict';
-
-		var restBase    = <?php echo wp_json_encode( $rest_base ); ?>;
-		var nonce       = <?php echo wp_json_encode( $nonce ); ?>;
-		var lastWeek    = <?php echo wp_json_encode( $last_week_data ); ?>;
-		var saveBtn     = document.getElementById( 'pkit-qe-save-all' );
-		var copyBtn     = document.getElementById( 'pkit-qe-copy-last' );
-		var statusEl    = document.getElementById( 'pkit-qe-status' );
-		var rows        = document.querySelectorAll( '.pkit-qe-row' );
-
-		// Track changes.
-		rows.forEach( function ( row ) {
-			var select = row.querySelector( '.pkit-qe-status-select' );
-			var input  = row.querySelector( '.pkit-qe-note-input' );
-
-			function markChanged() {
-				var changed = select.value !== select.dataset.original ||
-								input.value !== input.dataset.original;
-				row.classList.toggle( 'pkit-qe-changed', changed );
-				row.classList.remove( 'pkit-qe-saved', 'pkit-qe-error' );
-				updateSaveBtn();
-			}
-
-			select.addEventListener( 'change', markChanged );
-			input.addEventListener( 'input', markChanged );
-		} );
-
-		function updateSaveBtn() {
-			var changed = document.querySelectorAll( '.pkit-qe-changed' );
-			saveBtn.disabled = changed.length === 0;
-			saveBtn.textContent = changed.length > 0
-				? 'Save ' + changed.length + ' Change' + ( changed.length > 1 ? 's' : '' )
-				: 'Save All Changes';
-		}
-
-		// Copy last week's values into the form.
-		copyBtn.addEventListener( 'click', function () {
-			var filled = 0;
-			rows.forEach( function ( row ) {
-				var pid    = row.dataset.productId;
-				var prev   = lastWeek[ pid ];
-				if ( ! prev ) return;
-
-				var select = row.querySelector( '.pkit-qe-status-select' );
-				var input  = row.querySelector( '.pkit-qe-note-input' );
-
-				if ( select.value !== prev.status || input.value !== prev.note ) {
-					select.value = prev.status;
-					input.value  = prev.note;
-					filled++;
-				}
-
-				var changed = select.value !== select.dataset.original ||
-								input.value !== input.dataset.original;
-				row.classList.toggle( 'pkit-qe-changed', changed );
-				row.classList.remove( 'pkit-qe-saved', 'pkit-qe-error' );
-			} );
-
-			updateSaveBtn();
-			statusEl.textContent = filled > 0
-				? 'Copied ' + filled + ' items from current availability. Review and save.'
-				: 'No changes — already matches current availability.';
-			statusEl.className = 'pkit-quick-entry__save-status';
-		} );
-
-		// Batch save.
-		saveBtn.addEventListener( 'click', function () {
-			var changedRows  = document.querySelectorAll( '.pkit-qe-changed' );
-			var locationId   = parseInt( document.getElementById( 'pkit-qe-location' ).value ) || 0;
-			var effectiveDate = document.getElementById( 'pkit-qe-date' ).value;
-			var total        = changedRows.length;
-			var completed    = 0;
-			var errors       = 0;
-
-			saveBtn.disabled = true;
-			statusEl.textContent = 'Saving…';
-			statusEl.className = 'pkit-quick-entry__save-status';
-
-			changedRows.forEach( function ( row ) {
-				var productId = parseInt( row.dataset.productId );
-				var status    = row.querySelector( '.pkit-qe-status-select' ).value;
-				var note      = row.querySelector( '.pkit-qe-note-input' ).value;
-
-				if ( ! status ) {
-					// Empty = skip (not listed).
-					row.classList.remove( 'pkit-qe-changed' );
-					row.classList.add( 'pkit-qe-saved' );
-					completed++;
-					checkDone();
-					return;
-				}
-
-				fetch( restBase + '/availability', {
-					method: 'POST',
-					headers: {
-						'Content-Type': 'application/json',
-						'X-WP-Nonce': nonce,
-					},
-					body: JSON.stringify( {
-						product_id: productId,
-						location_id: locationId,
-						status: status,
-						quantity_note: note,
-						effective_date: effectiveDate,
-					} ),
-				} )
-				.then( function ( r ) {
-					if ( ! r.ok ) throw new Error( 'Failed' );
-					return r.json();
-				} )
-				.then( function () {
-					row.classList.remove( 'pkit-qe-changed' );
-					row.classList.add( 'pkit-qe-saved' );
-
-					// Update "original" values so re-editing works.
-					var select = row.querySelector( '.pkit-qe-status-select' );
-					var input  = row.querySelector( '.pkit-qe-note-input' );
-					select.dataset.original = select.value;
-					input.dataset.original  = input.value;
-
-					completed++;
-					checkDone();
-				} )
-				.catch( function () {
-					row.classList.remove( 'pkit-qe-changed' );
-					row.classList.add( 'pkit-qe-error' );
-					errors++;
-					completed++;
-					checkDone();
-				} );
-			} );
-
-			function checkDone() {
-				if ( completed < total ) return;
-				updateSaveBtn();
-				if ( errors > 0 ) {
-					statusEl.textContent = errors + ' error(s). Some items may not have saved.';
-					statusEl.className = 'pkit-quick-entry__save-status error';
-				} else {
-					statusEl.textContent = 'All changes saved.';
-					statusEl.className = 'pkit-quick-entry__save-status';
-					setTimeout( function () { statusEl.textContent = ''; }, 4000 );
-				}
-			}
-		} );
-	} )();
-	</script>
 	<?php
 }

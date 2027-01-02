@@ -185,4 +185,14 @@ function linkIn( { message }, part ) {
 	return found;
 }
 
-module.exports = { test, expect, ADMIN, inDays, linkIn, unique };
+// One pixel, which is a real picture to whoever checks.
+const picture = {
+	name: 'sketch.png',
+	mimeType: 'image/png',
+	buffer: Buffer.from(
+		'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+		'base64'
+	),
+};
+
+module.exports = { test, expect, ADMIN, inDays, linkIn, picture, unique };

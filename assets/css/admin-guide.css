@@ -1,0 +1,22 @@
+/**
+ * The Getting Started guide, no wider than is comfortable to read.
+ */
+
+.pkit-guide__body { max-width: 46rem; }
+
+.pkit-guide__body h2 { margin-top: 2em; padding-top: .6em; border-top: 1px solid #dcdcde; }
+
+.pkit-guide__body h3 { margin-top: 1.6em; }
+
+.pkit-guide__body li { margin-bottom: .35em; }
+
+.pkit-guide__body table { border-collapse: collapse; margin: 1em 0; }
+
+.pkit-guide__body th,
+.pkit-guide__body td { border: 1px solid #dcdcde; padding: .4em .7em; text-align: left; }
+
+.pkit-guide__body th { background: #f6f7f7; }
+
+.pkit-guide__body code { padding: .1em .4em; background: #f0f0f1; border-radius: 3px; }
+
+.pkit-guide__body hr { margin: 2em 0; border: 0; border-top: 1px solid #dcdcde; }

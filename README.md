@@ -26,7 +26,8 @@ Single plugin, modular architecture. No build step required.
 producerkit/
 ├── producerkit.php                 # Bootstrap, module loader, block registration
 ├── includes/
-│   ├── admin-dashboard.php            # Admin dashboard with module status
+│   ├── admin-assets.php               # Loads each admin screen's script and stylesheet
+│   ├── admin-dashboard.php            # Admin dashboard, one function per section
 │   ├── default-pages.php              # The page checklist on the dashboard
 │   ├── styles.php                     # The site's style, chosen on the dashboard
 │   ├── sample-data.php                # Load/remove sample data toggle
@@ -36,10 +37,12 @@ producerkit/
 │   ├── single.css                     # Details on product, source, location, event pages
 │   ├── rsvp.css                       # The RSVP form, on a card or an event's own page
 │   ├── editor-panels.css              # Spacing of the settings panels beside the editor
+│   ├── admin-*.css                    # One per admin screen; admin-print.css for those meant for paper
 │   └── styles/                        # One file per style: settings from shared.css, no rules
 ├── assets/js/
 │   ├── store.js                       # Shared Interactivity store (one namespace)
-│   └── interactivity/                 # Feature modules; blocks import these
+│   ├── interactivity/                 # Feature modules; blocks import these
+│   ├── admin-*.js                     # One per admin screen; admin-bar.js for the top bar
 │   ├── editor-block-controls.js       # The item picker and placeholders blocks share
 │   ├── editor-location.js             # Location CPT sidebar panels
 │   ├── editor-product.js              # Product CPT sidebar panels
@@ -303,6 +306,10 @@ Email notifications to the site admin for key farm events. All notifications are
 - **RSVP cancelled** — who dropped, updated headcount
 - **Location opened or closed** — styled OPEN/CLOSED confirmation with timestamp
 - **Availability expired** — daily summary of purged rows
+
+## Admin Screens
+
+A screen says which script and stylesheet it needs where it's added to the menu, with `AdminAssets\style()` and `AdminAssets\script()` from `includes/admin-assets.php`. They're `assets/css/admin-{name}.css` and `assets/js/admin-{name}.js`, and load on that screen only. What the script needs to know, such as translated words and the REST nonce, is passed as settings and found in `window.pkitAdmin[ name ]`. No PHP file prints a `<script>` or `<style>`, and `AdminAssetsTest` fails if one does.
 
 ## Editor Experience
 

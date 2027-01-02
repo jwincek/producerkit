@@ -1,0 +1,10 @@
+/**
+ * A screen that is meant for paper: the list, with none of the admin around it.
+ */
+
+@media print {
+
+	#adminmenumain, #wpadminbar, #wpfooter, #screen-meta-links, .notice, .settings-error { display: none !important; }
+
+	#wpcontent, #wpbody-content { margin: 0 !important; padding: 0 !important; }
+}
