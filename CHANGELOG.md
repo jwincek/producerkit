@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Questions for a website project.** In the Visual Arts Studio trade, somebody
+  who chooses **Website** on the request form is also asked which pages they
+  need designed, whether it's new or a redesign, the address of the site they
+  have now, who will build it, and what they have already. They aren't asked
+  for a medium. The answers are on the request, in the email about it, and on
+  the customer's own page. Other types have the same form as before. Another
+  trade, or another plugin, can give its own types questions.
+- **Your own budget choices.** Type the amounts below the list of requests, and
+  the choices on the form follow. Websites have their own, which start higher.
+  A budget chosen before a change still reads as it did.
 - **Studio or Workshop, a new type of location.** You open and close it
   yourself, as you would a Farm Stand, so it gets a button in the top bar. New
   locations start as one, unless your trade sells from a stand.
@@ -90,6 +100,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The request form asks for the type of project**, or commission, inquiry or
+  special order, in your trade's own word. It said "Product Type".
 - **The Fresh Sheet is now the Price Sheet, and suits every trade.** It listed
   only what was marked available that day, which is how a stand works. A maker
   who prices a piece once and sells it until it's gone had a nearly empty page.

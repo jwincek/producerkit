@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace ProducerKit\Commissions\QuoteResponse;
 
 use ProducerKit\Commissions\Payments;
+use ProducerKit\Commissions\Questions;
 use ProducerKit\Commissions\Store;
 use ProducerKit\Commissions\Vocabulary;
 use ProducerKit\Core\LocalTime;
@@ -207,6 +208,7 @@ function render_details( array $commission ): void {
 		__( 'Estimated ready', 'producerkit' )    => estimated_date( $commission ),
 		...terms( $commission ),
 		__( 'What you asked for', 'producerkit' ) => (string) $commission['description'],
+		...Questions\rows( $commission ),
 		__( 'Links you sent', 'producerkit' )     => implode( "\n", (array) ( $commission['links'] ?? [] ) ),
 		__( 'Files you sent', 'producerkit' )     => file_names( $commission ),
 	];

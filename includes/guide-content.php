@@ -15,7 +15,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 return [
-	'source_hash' => '10bb9195f52587a4dab5eebf8dc9d67799beca99b498eefe7d51699fe0a39383',
+	'source_hash' => '47189a84125cdd7075179a3b33074d08e592883c8c28f808d1b6da1698c0649f',
 	'html'        => <<<'PKITGUIDE'
 <h1>Getting Started with ProducerKit</h1>
 <p>Welcome! This guide walks you through setting up your website's tools — your {{place_lower}} status, availability board, events, and more. You don't need to know how to code. Everything here happens through the WordPress admin.</p>
@@ -211,6 +211,8 @@ Milling Notes and the other reading Baking Notes.</p>
 <li><strong>Pre-Order Form</strong>: Visitors reserve products for a pickup date. See <em>Payments, QR Codes, and Pre-Orders</em> above.</li>
 <li><strong>Request Form</strong>: For things you make to order — a commission, an inquiry about bulk honey, a special order. Visitors describe what they want, you quote a price and a date, and they accept or decline from a link in their email. They can add links, and photos or PDFs if you switch on <strong>Let them send files</strong> in the block's settings. Needs the Commissions module. The form and its emails use your trade's own word for the job, so nobody is asked to &quot;commission a piece&quot; of honey.
 <ul>
+<li><strong>Some jobs need more than a description.</strong> In the Visual Arts Studio trade, a customer who chooses <strong>Website</strong> is also asked which pages they need, whether it's new or a redesign, who will build it, and what they have already. None of it is required. Their answers are with the request, and in the email you get about it. If you don't design websites, delete <strong>Website</strong> from your product types and it's no longer offered.</li>
+<li><strong>To change the budget choices</strong>, go to your list of requests in the ProducerKit menu and open <strong>Budget choices on your request form</strong>, at the bottom. Type the amounts where one choice ends and the next begins. Websites have their own amounts, which start higher.</li>
 <li><strong>To show a finished piece</strong>, press <strong>Add to</strong> your catalog, such as <strong>Add to Portfolio</strong>, beside the completed request. It starts a draft with the type and material filled in, and leaves out the customer's name, what they wrote, their files and the price. Add your pictures and a title, and ask the customer before you publish it. You'll see the button if yours is a trade where a request ends in a piece of work, rather than an order of bread or a booking.</li>
 </ul>
 </li>

@@ -51,7 +51,7 @@ ProducerKit gives small farms, makers, beekeepers and market gardeners a complet
 * **Ask, quote, agree** — a customer describes what they want, you quote a price and a date, and they accept or decline from a link in their email. The confirmation page shows the terms before anything is agreed.
 * **Deposits on quotes** — ask for the full price when a quote is accepted, or for part of it, or for nothing until the piece is finished. WooCommerce can collect both payments for you, and each quote can be with or without sales tax.
 * **Called what your trade calls it.** A potter takes commissions; a beekeeper asked about bulk honey, queens or wax answers an inquiry, and a grower takes a special order. The form, the emails, the confirmation page and the admin menu all follow your producer profile, so nobody's customer is asked to "commission a piece" of honey.
-* **A request form block** whose type and material options come from your producer profile. Customers can add links, and photos or PDFs if you let them.
+* **A request form block** whose type and material options come from your producer profile. Customers can add links, and photos or PDFs if you let them. You set the budget choices, and a customer who wants a website designed is asked about that website.
 * **Quotes that say what they cover** — what is included, how many rounds of changes, and how the work can be used.
 * **From finished to shown** — start a portfolio entry from a completed request in one click. The customer's name, words, files and price are left out, and you are reminded to ask them before you publish.
 * **An admin queue** with an enforced status flow, quotes that can be revised or reissued, and five emails.

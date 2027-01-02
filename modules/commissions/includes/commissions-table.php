@@ -23,14 +23,16 @@ declare(strict_types=1);
 
 namespace ProducerKit\Commissions\Store;
 
+use ProducerKit\Commissions\Budgets;
 use ProducerKit\Commissions\Files;
+use ProducerKit\Commissions\Questions;
 use ProducerKit\Core\Deposits;
 use ProducerKit\Core\Requests;
 
 defined( 'ABSPATH' ) || exit;
 
 /** Schema version; bumped to trigger the self-heal below. */
-const DB_VERSION = '1.4.0';
+const DB_VERSION = '1.5.0';
 
 /** Max commission requests from one IP per hour. */
 const RATE_LIMIT_PER_IP = 3;
@@ -115,6 +117,7 @@ function schema_sql( string $table ): string {
         email          VARCHAR(200)    NOT NULL DEFAULT '',
         phone          VARCHAR(50)     NOT NULL DEFAULT '',
         description    TEXT            NOT NULL,
+        answers        MEDIUMTEXT      DEFAULT NULL,
         product_type   VARCHAR(100)    NOT NULL DEFAULT '',
         material       VARCHAR(100)    NOT NULL DEFAULT '',
         budget_range   VARCHAR(40)     NOT NULL DEFAULT '',
@@ -201,32 +204,6 @@ function can_transition( string $from, string $to ): bool {
 	return in_array( $to, transitions()[ $from ] ?? [], true );
 }
 
-/**
- * Budget ranges offered on the request form.
- *
- * Values are stored, so they are stable identifiers; labels are translated
- * on the way out.
- *
- * @return array<string, string>
- */
-function budget_ranges(): array {
-	$ranges = [
-		'under-50'      => __( 'Under $50', 'producerkit' ),
-		'50-100'        => __( '$50 – $100', 'producerkit' ),
-		'100-200'       => __( '$100 – $200', 'producerkit' ),
-		'200-500'       => __( '$200 – $500', 'producerkit' ),
-		'500-plus'      => __( '$500+', 'producerkit' ),
-		'no-preference' => __( 'No preference', 'producerkit' ),
-	];
-
-	/**
-	 * Filters the budget ranges offered on the commission form.
-	 *
-	 * @param array<string, string> $ranges Value => label.
-	 */
-	return (array) apply_filters( 'pkit_commission_budget_ranges', $ranges );
-}
-
 /* ───────────────────────────────────────────────
  * Create
  * ─────────────────────────────────────────────── */
@@ -300,8 +277,14 @@ function create( array $data ): array|\WP_Error {
 		return $uploads;
 	}
 
+	// Stored as the slug the form submitted, but only when it names a real
+	// term — an unknown slug is dropped rather than kept to be displayed raw
+	// later. term_label() turns it back into words for output.
+	$type    = known_term_slug( $data['product_type'] ?? '', 'pkit_product_type' );
+	$answers = Questions\read( $type, $data['answers'] ?? [] );
+
 	$budget = sanitize_key( $data['budget_range'] ?? '' );
-	if ( '' !== $budget && ! isset( budget_ranges()[ $budget ] ) ) {
+	if ( '' === Budgets\label( $budget, $type ) ) {
 		$budget = '';
 	}
 
@@ -321,10 +304,10 @@ function create( array $data ): array|\WP_Error {
 		return new \WP_Error( 'rate_limited', __( 'Too many requests from this connection. Please try again later.', 'producerkit' ) );
 	}
 
-	// Links and the names of files go in with the message, so that the limit on
-	// links and the list of words cover them too. It has no way to look inside
-	// a file. Files\check() is all that does.
-	$wrote = implode( "\n", array_filter( [ trim( (string) $data['description'] ), ...$links, ...array_column( $uploads, 'name' ) ] ) );
+	// Answers, links and the names of files go in with the message, so that the
+	// limit on links and the list of words cover them too. It has no way to look
+	// inside a file. Files\check() is all that does.
+	$wrote = implode( "\n", array_filter( [ trim( (string) $data['description'] ), ...array_column( $answers, 'answer' ), ...$links, ...array_column( $uploads, 'name' ) ] ) );
 	$spam  = Requests\check_spam( Requests\spam_fields( $wrote, $data ), SPAM_CONTEXT );
 	if ( is_wp_error( $spam ) ) {
 		return $spam;
@@ -341,10 +324,8 @@ function create( array $data ): array|\WP_Error {
 		'email'        => $email,
 		'phone'        => sanitize_text_field( $data['phone'] ?? '' ),
 		'description'  => $description,
-		// Stored as the slug the form submitted, but only when it names a real
-		// term — an unknown slug is dropped rather than kept to be displayed
-		// raw later. term_label() turns it back into words for output.
-		'product_type' => known_term_slug( $data['product_type'] ?? '', 'pkit_product_type' ),
+		'answers'      => $answers ? wp_json_encode( $answers ) : null,
+		'product_type' => $type,
 		'material'     => known_term_slug( $data['material'] ?? '', 'pkit_material' ),
 		'budget_range' => $budget,
 		'links'        => $links ? wp_json_encode( $links ) : null,
@@ -912,6 +893,7 @@ function to_public( array $row, bool $with_quote_token = false ): array {
 		'email',
 		'phone',
 		'description',
+		'answers',
 		'product_type',
 		'material',
 		'budget_range',
@@ -941,6 +923,7 @@ function to_public( array $row, bool $with_quote_token = false ): array {
 
 	$row['id']         = (int) ( $row['id'] ?? 0 );
 	$row['product_id'] = (int) ( $row['product_id'] ?? 0 );
+	$row['answers']    = json_decode( (string) ( $row['answers'] ?? '' ), true ) ?: [];
 	$row['links']      = json_decode( (string) ( $row['links'] ?? '' ), true ) ?: [];
 	// What they are, and not where: this can reach the customer.
 	$row['files'] = array_map(

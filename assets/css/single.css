@@ -162,7 +162,7 @@
 /* A quote, a pre-order or a booking, as the same two columns. */
 .pkit-token-page dl {
 	display: grid;
-	grid-template-columns: minmax(120px, max-content) 1fr;
+	grid-template-columns: fit-content(40%) 1fr;
 	margin: 1.5rem 0;
 	border-top: var(--pkit-rule) solid var(--pkit-line);
 }
@@ -175,6 +175,8 @@
 }
 
 .pkit-token-page dt {
+	box-sizing: border-box;
+	min-width: 120px;
 	padding-inline-end: 1rem;
 	font-weight: var(--pkit-label-weight, 600);
 	font-size: 0.85rem;

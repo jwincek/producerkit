@@ -179,6 +179,8 @@ function create_args(): array {
 		],
 		'phone'        => [ 'type' => 'string' ],
 		'product_type' => [ 'type' => 'string' ],
+		// Question => answer, for a type with questions of its own.
+		'answers'      => [ 'type' => 'object' ],
 		'material'     => [ 'type' => 'string' ],
 		'budget_range' => [ 'type' => 'string' ],
 		'deadline'     => [ 'type' => 'string' ],
@@ -220,6 +222,7 @@ function create( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 		'description'  => (string) $request->get_param( 'description' ),
 		'phone'        => (string) $request->get_param( 'phone' ),
 		'product_type' => (string) $request->get_param( 'product_type' ),
+		'answers'      => $request->get_param( 'answers' ),
 		'material'     => (string) $request->get_param( 'material' ),
 		'budget_range' => (string) $request->get_param( 'budget_range' ),
 		'deadline'     => (string) $request->get_param( 'deadline' ),

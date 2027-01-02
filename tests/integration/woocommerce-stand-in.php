@@ -217,8 +217,8 @@ function wc_get_formatted_variation( WC_Product $variation, bool $flat, bool $in
 	return implode( ', ', $variation->get_attributes() );
 }
 
-function wc_price( float $price ): string {
-	return '<span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol">&#36;</span>' . number_format( $price, 2 ) . '</bdi></span>';
+function wc_price( float $price, array $args = [] ): string {
+	return '<span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol">&#36;</span>' . number_format( $price, $args['decimals'] ?? 2 ) . '</bdi></span>';
 }
 
 function wc_get_price_to_display( WC_Product $product ): float {

@@ -35,6 +35,7 @@ add_filter( 'pkit_taxonomy_default_terms', __NAMESPACE__ . '\\Taxonomies\\filter
 add_filter( 'pkit_should_seed_terms', static fn ( $seed ): bool => $seed && FirstRun\trade_settled() );
 add_filter( 'pkit_post_type_names', __NAMESPACE__ . '\\Taxonomies\\filter_post_type_names', 10, 2 );
 add_filter( 'pkit_commission_names', __NAMESPACE__ . '\\Taxonomies\\filter_commission_names' );
+add_filter( 'pkit_commission_questions', static fn ( $sets ): array => (array) $sets + Profiles\asks_about() );
 add_filter( 'pkit_make_list_names', __NAMESPACE__ . '\\Taxonomies\\filter_make_list_names' );
 add_filter( 'pkit_whole_pictures', static fn ( $whole ): bool => $whole || Profiles\any( 'whole_pictures' ) );
 add_filter( 'pkit_meta_labels', __NAMESPACE__ . '\\Taxonomies\\filter_meta_labels' );
