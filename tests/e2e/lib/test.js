@@ -34,6 +34,20 @@ function inDays( days, time = '18:00' ) {
 }
 
 /**
+ * Whether WebKit only says that a page was left while it was still asking the
+ * site for something, as the editor often is. It blames access control, which
+ * never applies to a page's own site.
+ *
+ * @param {string} said
+ */
+function onlyLeft( said ) {
+	return (
+		said.startsWith( `Fetch API cannot load ${ URL }/` ) &&
+		said.includes( ' due to access control checks.' )
+	);
+}
+
+/**
  * Keep a window off the internet, and write down what breaks in it.
  *
  * @param {import('@playwright/test').BrowserContext} context
@@ -46,9 +60,12 @@ async function watch( context, wrong ) {
 		( route ) => route.abort()
 	);
 
-	context.on( 'weberror', ( error ) =>
-		wrong.push( error.error().stack || String( error.error() ) )
-	);
+	context.on( 'weberror', ( error ) => {
+		const said = error.error().stack || String( error.error() );
+		if ( ! onlyLeft( said ) ) {
+			wrong.push( said );
+		}
+	} );
 	context.on( 'response', async ( response ) => {
 		if ( response.status() >= 500 ) {
 			const what = `${ response.status() } from ${ response.url() }`;
