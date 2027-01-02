@@ -16,7 +16,10 @@ declare(strict_types=1);
 
 namespace ProducerKit\Admin;
 
+use ProducerKit\AdminAssets;
 use ProducerKit\Core\Availability;
+use ProducerKit\Core\Locations;
+use ProducerKit\Modules;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -27,10 +30,9 @@ defined( 'ABSPATH' ) || exit;
 // Sources sitting at index 0, so clicking ProducerKit opened an empty Sources
 // list and the dashboard could not be reached from the menu at all.
 add_action( 'admin_menu', __NAMESPACE__ . '\\register_dashboard_page', 9 );
-add_action( 'admin_enqueue_scripts', __NAMESPACE__ . '\\enqueue_dashboard_styles' );
 
 function register_dashboard_page(): void {
-	add_menu_page(
+	$hook = add_menu_page(
 		__( 'ProducerKit', 'producerkit' ),
 		__( 'ProducerKit', 'producerkit' ),
 		'edit_posts',
@@ -45,6 +47,8 @@ function register_dashboard_page(): void {
 		25,
 	);
 
+	AdminAssets\style( $hook, 'dashboard' );
+
 	// add_menu_page() registers the page callback but no submenu entry for
 	// itself. Without this the dashboard is absent from $submenu entirely and
 	// only reachable by typing its URL.
@@ -58,22 +62,110 @@ function register_dashboard_page(): void {
 	);
 }
 
-function enqueue_dashboard_styles( string $hook ): void {
-	if ( $hook !== 'toplevel_page_producerkit' ) {
+function render_dashboard(): void {
+	?>
+	<div class="wrap pkit-dashboard">
+		<h1 class="pkit-dashboard__title">
+			<?php esc_html_e( 'ProducerKit', 'producerkit' ); ?>
+			<span class="pkit-dashboard__version">v<?php echo esc_html( \ProducerKit\VERSION ); ?></span>
+		</h1>
+		<?php
+		render_location();
+		render_content();
+		render_availability();
+		render_gaps();
+		render_modules();
+		render_platform();
+		\ProducerKit\DefaultPages\render_section();
+		\ProducerKit\Styles\render_section();
+		echo \ProducerKit\SampleData\get_dashboard_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_dashboard_html() escapes all output internally.
+		?>
+	</div>
+	<?php
+}
+
+/** Whether the newest location is open. First, because it changes by the day. */
+function render_location(): void {
+	if ( ! \ProducerKit\is_module_active( 'location-status' ) ) {
 		return;
 	}
 
-	wp_add_inline_style( 'wp-admin', get_dashboard_css() );
+	$places = Locations\with_switch(
+		[
+			'numberposts' => 1,
+			'orderby'     => 'date',
+			'order'       => 'DESC',
+		]
+	);
+	if ( ! $places ) {
+		return;
+	}
+
+	$place        = $places[0];
+	$is_open      = Locations\is_open( $place->ID );
+	$message      = get_post_meta( $place->ID, '_pkit_status_message', true );
+	$toggled      = get_post_meta( $place->ID, '_pkit_last_toggled', true );
+	$season_start = get_post_meta( $place->ID, '_pkit_season_start', true );
+	$season_end   = get_post_meta( $place->ID, '_pkit_season_end', true );
+	// Nothing, for somebody who may not edit it.
+	$edit_url = get_edit_post_link( $place->ID, 'raw' );
+	?>
+	<div class="pkit-dashboard__location-card pkit-dashboard__location-card--<?php echo $is_open ? 'open' : 'closed'; ?>">
+		<div class="pkit-dashboard__location-header">
+			<span class="pkit-dashboard__location-dot"></span>
+			<strong>
+				<?php echo esc_html( $place->post_title ); ?>
+				— 
+				<?php
+				echo $is_open
+					? esc_html__( 'Open', 'producerkit' )
+					: esc_html__( 'Closed', 'producerkit' );
+				?>
+			</strong>
+		</div>
+		<?php if ( $message ) : ?>
+			<p class="pkit-dashboard__location-message">
+				<?php echo esc_html( $message ); ?>
+			</p>
+		<?php endif; ?>
+		<div class="pkit-dashboard__location-meta">
+			<?php
+			if ( $toggled ) :
+				// Both true epochs. current_time( 'timestamp' ) has the offset added.
+				$ago = human_time_diff( strtotime( $toggled ), time() );
+				?>
+				<span>
+				<?php
+					/* translators: %s: human-readable time since the last update (e.g. "5 mins"). */
+					printf( esc_html__( 'Updated %s ago', 'producerkit' ), esc_html( $ago ) );
+				?>
+				</span>
+			<?php endif; ?>
+			<?php if ( $season_start && $season_end ) : ?>
+				<span>
+					<?php
+					printf(
+						/* translators: %1$s: season start date, %2$s: season end date. */
+						esc_html__( 'Season: %1$s – %2$s', 'producerkit' ),
+						esc_html( date_i18n( 'M j', strtotime( $season_start ) ) ),
+						esc_html( date_i18n( 'M j', strtotime( $season_end ) ) ),
+					);
+					?>
+				</span>
+			<?php endif; ?>
+		</div>
+		<?php if ( $edit_url ) : ?>
+			<a href="<?php echo esc_url( $edit_url ); ?>" class="button">
+				<?php esc_html_e( 'Edit Location', 'producerkit' ); ?>
+			</a>
+		<?php endif; ?>
+	</div>
+	<?php
 }
 
-function render_dashboard(): void {
-	$registered = \ProducerKit\get_registered_modules();
-	$labels     = \ProducerKit\get_module_labels();
-	$active     = \ProducerKit\get_active_modules();
-
-	// Content counts.
-	$cpt_counts = [];
-	$cpt_map    = [
+/** How many there are of each thing, with the ways in. */
+function render_content(): void {
+	$types = [
 		'pkit_product'  => [
 			'label' => __( 'Products', 'producerkit' ),
 			'icon'  => '🏷️',
@@ -91,349 +183,267 @@ function render_dashboard(): void {
 			'icon'  => '📅',
 		],
 	];
-
-	foreach ( $cpt_map as $post_type => $meta ) {
-		$counts                   = wp_count_posts( $post_type );
-		$cpt_counts[ $post_type ] = [
-			'label'     => $meta['label'],
-			'icon'      => $meta['icon'],
-			'published' => (int) ( $counts->publish ?? 0 ),
-			'draft'     => (int) ( $counts->draft ?? 0 ),
-			'edit_url'  => admin_url( 'edit.php?post_type=' . $post_type ),
-			'add_url'   => admin_url( 'post-new.php?post_type=' . $post_type ),
-		];
-	}
-
-	// Whether a location is open (if module active).
-	$place_data = null;
-	if ( \ProducerKit\is_module_active( 'location-status' ) ) {
-		$places = \ProducerKit\Core\Locations\with_switch(
-			[
-				'numberposts' => 1,
-				'orderby'     => 'date',
-				'order'       => 'DESC',
-			]
-		);
-		if ( $places ) {
-			$place      = $places[0];
-			$place_data = [
-				'id'             => $place->ID,
-				'title'          => $place->post_title,
-				'is_open'        => \ProducerKit\Core\Locations\is_open( $place->ID ),
-				'status_message' => get_post_meta( $place->ID, '_pkit_status_message', true ),
-				'last_toggled'   => get_post_meta( $place->ID, '_pkit_last_toggled', true ),
-				'season_start'   => get_post_meta( $place->ID, '_pkit_season_start', true ),
-				'season_end'     => get_post_meta( $place->ID, '_pkit_season_end', true ),
-				'edit_url'       => get_edit_post_link( $place->ID, 'raw' ),
-			];
-		}
-	}
-
-	// Availability counts (if table exists).
-	$availability_summary = get_availability_summary();
-
-	// Abilities check.
-	$abilities_available = function_exists( 'wp_register_ability' );
-
 	?>
-	<div class="wrap pkit-dashboard">
-		<h1 class="pkit-dashboard__title">
-			<?php esc_html_e( 'ProducerKit', 'producerkit' ); ?>
-			<span class="pkit-dashboard__version">v<?php echo esc_html( \ProducerKit\VERSION ); ?></span>
-		</h1>
-
-		<!-- ── Location Status (prominent if module active) ── -->
-		<?php if ( $place_data ) : ?>
-			<div class="pkit-dashboard__location-card pkit-dashboard__location-card--<?php echo $place_data['is_open'] ? 'open' : 'closed'; ?>">
-				<div class="pkit-dashboard__location-header">
-					<span class="pkit-dashboard__location-dot"></span>
-					<strong>
-						<?php echo esc_html( $place_data['title'] ); ?>
-						— 
-						<?php
-						echo $place_data['is_open']
-							? esc_html__( 'Open', 'producerkit' )
-							: esc_html__( 'Closed', 'producerkit' );
-						?>
-					</strong>
-				</div>
-				<?php if ( $place_data['status_message'] ) : ?>
-					<p class="pkit-dashboard__location-message">
-						<?php echo esc_html( $place_data['status_message'] ); ?>
-					</p>
-				<?php endif; ?>
-				<div class="pkit-dashboard__location-meta">
-					<?php
-					if ( $place_data['last_toggled'] ) :
-						// time(), not current_time( 'timestamp' ) — see the note in
-						// blocks/open-closed-banner/render.php. strtotime() returns a
-						// true epoch; current_time( 'timestamp' ) returns epoch plus
-						// gmt_offset, so mixing them skews by exactly that offset.
-						$ago = human_time_diff( strtotime( $place_data['last_toggled'] ), time() );
-						?>
-						<span>
-						<?php
-							/* translators: %s: human-readable time since the last update (e.g. "5 mins"). */
-							printf( esc_html__( 'Updated %s ago', 'producerkit' ), esc_html( $ago ) );
-						?>
-						</span>
-					<?php endif; ?>
-					<?php if ( $place_data['season_start'] && $place_data['season_end'] ) : ?>
-						<span>
-							<?php
-							printf(
-								/* translators: %1$s: season start date, %2$s: season end date. */
-								esc_html__( 'Season: %1$s – %2$s', 'producerkit' ),
-								esc_html( date_i18n( 'M j', strtotime( $place_data['season_start'] ) ) ),
-								esc_html( date_i18n( 'M j', strtotime( $place_data['season_end'] ) ) ),
-							);
-							?>
-						</span>
-					<?php endif; ?>
-				</div>
-				<a href="<?php echo esc_url( $place_data['edit_url'] ); ?>" class="button">
-					<?php esc_html_e( 'Edit Location', 'producerkit' ); ?>
-				</a>
-			</div>
-		<?php endif; ?>
-
-		<!-- ── Content Overview ── -->
-		<div class="pkit-dashboard__section">
-			<h2><?php esc_html_e( 'Content', 'producerkit' ); ?></h2>
-			<div class="pkit-dashboard__cards">
-				<?php foreach ( $cpt_counts as $post_type => $data ) : ?>
-					<div class="pkit-dashboard__card">
-						<span class="pkit-dashboard__card-icon"><?php echo esc_html( $data['icon'] ); ?></span>
-						<div class="pkit-dashboard__card-body">
-							<span class="pkit-dashboard__card-count"><?php echo (int) $data['published']; ?></span>
-							<span class="pkit-dashboard__card-label"><?php echo esc_html( $data['label'] ); ?></span>
-							<?php if ( $data['draft'] > 0 ) : ?>
-								<span class="pkit-dashboard__card-draft">
-									+<?php echo (int) $data['draft']; ?> <?php esc_html_e( 'drafts', 'producerkit' ); ?>
-								</span>
-							<?php endif; ?>
-						</div>
-						<div class="pkit-dashboard__card-actions">
-							<a href="<?php echo esc_url( $data['edit_url'] ); ?>"><?php esc_html_e( 'View', 'producerkit' ); ?></a>
-							<a href="<?php echo esc_url( $data['add_url'] ); ?>"><?php esc_html_e( 'Add New', 'producerkit' ); ?></a>
-						</div>
-					</div>
-				<?php endforeach; ?>
-			</div>
-		</div>
-
-		<!-- ── Availability Summary ── -->
-		<?php if ( $availability_summary ) : ?>
-			<div class="pkit-dashboard__section">
-				<h2><?php esc_html_e( 'Availability', 'producerkit' ); ?></h2>
-				<div class="pkit-dashboard__availability-bar">
-					<?php foreach ( $availability_summary as $status => $count ) : ?>
-						<span class="pkit-availability-badge pkit-availability-badge--<?php echo esc_attr( $status ); ?>">
-							<?php echo esc_html( \ProducerKit\Core\Availability\status_label( (string) $status ) ); ?>:
-							<?php echo (int) $count; ?>
-						</span>
-					<?php endforeach; ?>
-				</div>
-			</div>
-		<?php endif; ?>
-
-		<!-- ── What's Missing ── -->
-		<?php
-		$gaps = get_content_gaps();
-		if ( ! empty( $gaps ) ) :
-			?>
-			<div class="pkit-dashboard__section">
-				<h2><?php esc_html_e( 'Needs Attention', 'producerkit' ); ?></h2>
-				<div class="pkit-dashboard__gaps">
-					<?php foreach ( $gaps as $gap ) : ?>
-						<div class="pkit-dashboard__gap pkit-dashboard__gap--<?php echo esc_attr( $gap['severity'] ); ?>">
-							<span class="pkit-dashboard__gap-icon"><?php echo esc_html( $gap['icon'] ); ?></span>
-							<div class="pkit-dashboard__gap-body">
-								<strong><?php echo esc_html( $gap['label'] ); ?></strong>
-								<span class="pkit-dashboard__gap-detail"><?php echo esc_html( $gap['detail'] ); ?></span>
-							</div>
-							<?php if ( $gap['url'] ) : ?>
-								<a href="<?php echo esc_url( $gap['url'] ); ?>" class="button button-small">
-									<?php echo esc_html( $gap['action'] ); ?>
-								</a>
-							<?php endif; ?>
-						</div>
-					<?php endforeach; ?>
-				</div>
-			</div>
-		<?php endif; ?>
-
-		<!-- ── Modules ── -->
-		<div class="pkit-dashboard__section" id="pkit-modules">
-			<h2><?php esc_html_e( 'Modules', 'producerkit' ); ?></h2>
-
+	<div class="pkit-dashboard__section">
+		<h2><?php esc_html_e( 'Content', 'producerkit' ); ?></h2>
+		<div class="pkit-dashboard__cards">
 			<?php
-			// Display-only flags, set by our own redirect after the
-			// nonce-checked action in includes/modules.php already ran.
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$done = isset( $_GET['pkit_module_done'] ) ? sanitize_key( wp_unslash( $_GET['pkit_module_done'] ) ) : '';
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$now = isset( $_GET['pkit_module_now'] ) ? sanitize_key( wp_unslash( $_GET['pkit_module_now'] ) ) : '';
-			?>
-			<?php if ( $done ) : ?>
-				<div class="notice notice-success inline" style="margin-bottom:0.75rem;">
-					<p>
-						<?php
-						printf(
-							'off' === $now
-								/* translators: %s: module name. */
-								? esc_html__( '%s is switched off. Nothing was deleted — switching it back on restores everything.', 'producerkit' )
-								/* translators: %s: module name. */
-								: esc_html__( '%s is switched on.', 'producerkit' ),
-							'<strong>' . esc_html( $labels[ $done ] ?? $done ) . '</strong>'
-						);
-						?>
-					</p>
+			foreach ( $types as $post_type => [ 'label' => $label, 'icon' => $icon ] ) :
+				$counts = wp_count_posts( $post_type );
+				$drafts = (int) ( $counts->draft ?? 0 );
+				?>
+				<div class="pkit-dashboard__card">
+					<span class="pkit-dashboard__card-icon"><?php echo esc_html( $icon ); ?></span>
+					<div class="pkit-dashboard__card-body">
+						<span class="pkit-dashboard__card-count"><?php echo (int) ( $counts->publish ?? 0 ); ?></span>
+						<span class="pkit-dashboard__card-label"><?php echo esc_html( $label ); ?></span>
+						<?php if ( $drafts > 0 ) : ?>
+							<span class="pkit-dashboard__card-draft">
+								+<?php echo (int) $drafts; ?> <?php esc_html_e( 'drafts', 'producerkit' ); ?>
+							</span>
+						<?php endif; ?>
+					</div>
+					<div class="pkit-dashboard__card-actions">
+						<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . $post_type ) ); ?>"><?php esc_html_e( 'View', 'producerkit' ); ?></a>
+						<a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=' . $post_type ) ); ?>"><?php esc_html_e( 'Add New', 'producerkit' ); ?></a>
+					</div>
 				</div>
+			<?php endforeach; ?>
+		</div>
+	</div>
+	<?php
+}
+
+/** How many products are at each status. Nothing when none has one. */
+function render_availability(): void {
+	$summary = get_availability_summary();
+	if ( ! $summary ) {
+		return;
+	}
+	?>
+	<div class="pkit-dashboard__section">
+		<h2><?php esc_html_e( 'Availability', 'producerkit' ); ?></h2>
+		<div class="pkit-dashboard__availability-bar">
+			<?php foreach ( $summary as $status => $count ) : ?>
+				<span class="pkit-availability-badge pkit-availability-badge--<?php echo esc_attr( $status ); ?>">
+					<?php echo esc_html( Availability\status_label( (string) $status ) ); ?>:
+					<?php echo (int) $count; ?>
+				</span>
+			<?php endforeach; ?>
+		</div>
+	</div>
+	<?php
+}
+
+/** What is unfinished, each with the way to finish it. */
+function render_gaps(): void {
+	$gaps = get_content_gaps();
+	if ( ! $gaps ) {
+		return;
+	}
+	?>
+	<div class="pkit-dashboard__section">
+		<h2><?php esc_html_e( 'Needs Attention', 'producerkit' ); ?></h2>
+		<div class="pkit-dashboard__gaps">
+			<?php foreach ( $gaps as $gap ) : ?>
+				<div class="pkit-dashboard__gap pkit-dashboard__gap--<?php echo esc_attr( $gap['severity'] ); ?>">
+					<span class="pkit-dashboard__gap-icon"><?php echo esc_html( $gap['icon'] ); ?></span>
+					<div class="pkit-dashboard__gap-body">
+						<strong><?php echo esc_html( $gap['label'] ); ?></strong>
+						<span class="pkit-dashboard__gap-detail"><?php echo esc_html( $gap['detail'] ); ?></span>
+					</div>
+					<?php if ( $gap['url'] ) : ?>
+						<a href="<?php echo esc_url( $gap['url'] ); ?>" class="button button-small">
+							<?php echo esc_html( $gap['action'] ); ?>
+						</a>
+					<?php endif; ?>
+				</div>
+			<?php endforeach; ?>
+		</div>
+	</div>
+	<?php
+}
+
+function module_label( string $slug ): string {
+	return \ProducerKit\get_module_labels()[ $slug ] ?? $slug;
+}
+
+/** Every module, and the button that switches it. */
+function render_modules(): void {
+	?>
+	<div class="pkit-dashboard__section" id="pkit-modules">
+		<h2><?php esc_html_e( 'Modules', 'producerkit' ); ?></h2>
+
+		<?php render_module_notice(); ?>
+
+		<p class="description">
+			<?php esc_html_e( 'Switching a module off hides its screens and stops its features. It never deletes anything, and switching it back on restores everything.', 'producerkit' ); ?>
+		</p>
+
+		<table class="widefat pkit-dashboard__modules-table">
+			<thead>
+				<tr>
+					<th><?php esc_html_e( 'Module', 'producerkit' ); ?></th>
+					<th><?php esc_html_e( 'Status', 'producerkit' ); ?></th>
+					<th><?php esc_html_e( 'Type', 'producerkit' ); ?></th>
+					<th><?php esc_html_e( 'Action', 'producerkit' ); ?></th>
+				</tr>
+			</thead>
+			<tbody>
+				<?php
+				foreach ( \ProducerKit\get_registered_modules() as $slug => $config ) {
+					render_module( $slug, $config['required'] );
+				}
+				?>
+			</tbody>
+		</table>
+	</div>
+	<?php
+}
+
+/** What the last switch did, after the redirect. */
+function render_module_notice(): void {
+	// Display-only flags, set by our own redirect after the
+	// nonce-checked action in includes/modules.php already ran.
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$done = isset( $_GET['pkit_module_done'] ) ? sanitize_key( wp_unslash( $_GET['pkit_module_done'] ) ) : '';
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$now = isset( $_GET['pkit_module_now'] ) ? sanitize_key( wp_unslash( $_GET['pkit_module_now'] ) ) : '';
+
+	if ( '' === $done ) {
+		return;
+	}
+	?>
+	<div class="notice notice-success inline" style="margin-bottom:0.75rem;">
+		<p>
+			<?php
+			printf(
+				'off' === $now
+					/* translators: %s: module name. */
+					? esc_html__( '%s is switched off. Nothing was deleted — switching it back on restores everything.', 'producerkit' )
+					/* translators: %s: module name. */
+					: esc_html__( '%s is switched on.', 'producerkit' ),
+				'<strong>' . esc_html( module_label( $done ) ) . '</strong>'
+			);
+			?>
+		</p>
+	</div>
+	<?php
+}
+
+/** One row of the table. */
+function render_module( string $slug, bool $required ): void {
+	$is_active  = \ProducerKit\is_module_active( $slug );
+	$can_toggle = in_array( $slug, Modules\toggleable(), true );
+	$offer      = $is_active ? '' : Modules\offer( $slug );
+	$usage      = $is_active && $can_toggle
+		? Modules\usage( $slug )
+		: [
+			'lines'      => [],
+			'holds_data' => false,
+		];
+	?>
+	<tr>
+		<td>
+			<strong><?php echo esc_html( module_label( $slug ) ); ?></strong>
+			<code class="pkit-dashboard__module-slug"><?php echo esc_html( $slug ); ?></code>
+			<?php foreach ( $usage['lines'] as $line ) : ?>
+				<p class="description pkit-dashboard__module-usage"><?php echo esc_html( $line ); ?></p>
+			<?php endforeach; ?>
+			<?php if ( '' !== $offer ) : ?>
+				<p class="description pkit-dashboard__module-usage"><?php echo esc_html( $offer ); ?></p>
 			<?php endif; ?>
+		</td>
+		<td>
+			<span class="pkit-dashboard__module-status pkit-dashboard__module-status--<?php echo $is_active ? 'active' : 'inactive'; ?>">
+				<?php
+				echo $is_active
+					? esc_html__( 'Active', 'producerkit' )
+					: esc_html__( 'Off', 'producerkit' );
+				?>
+			</span>
+		</td>
+		<td>
+			<?php
+			echo $required
+				? esc_html__( 'Required', 'producerkit' )
+				: esc_html__( 'Optional', 'producerkit' );
+			?>
+		</td>
+		<td>
+			<?php if ( ! $can_toggle ) : ?>
+				<span class="description">&mdash;</span>
+			<?php else : ?>
+				<?php
+				// Confirm only when something would actually be
+				// stranded — the same rule Clear everything
+				// follows in staying disabled until it would do
+				// something.
+				$confirm = '';
 
-			<p class="description">
-				<?php esc_html_e( 'Switching a module off hides its screens and stops its features. It never deletes anything, and switching it back on restores everything.', 'producerkit' ); ?>
-			</p>
-
-			<table class="widefat pkit-dashboard__modules-table">
-				<thead>
-					<tr>
-						<th><?php esc_html_e( 'Module', 'producerkit' ); ?></th>
-						<th><?php esc_html_e( 'Status', 'producerkit' ); ?></th>
-						<th><?php esc_html_e( 'Type', 'producerkit' ); ?></th>
-						<th><?php esc_html_e( 'Action', 'producerkit' ); ?></th>
-					</tr>
-				</thead>
-				<tbody>
+				if ( $is_active && ( $usage['holds_data'] || $usage['lines'] ) ) {
+					$confirm = sprintf(
+						/* translators: %s: what the module is currently holding. */
+						__( "Switch this off?\n\n%s\n\nNothing is deleted, and switching it back on restores everything.", 'producerkit' ),
+						implode( "\n", $usage['lines'] )
+					);
+				}
+				?>
+				<a
+					href="<?php echo esc_url( Modules\toggle_url( $slug ) ); ?>"
+					class="button<?php echo $is_active ? '' : ' button-primary'; ?>"
+					<?php if ( '' !== $confirm ) : ?>
+						onclick="return confirm( <?php echo esc_attr( wp_json_encode( $confirm ) ); ?> );"
+					<?php endif; ?>
+				>
 					<?php
-					$toggleable = \ProducerKit\Modules\toggleable();
-
-					foreach ( $registered as $slug => $config ) :
-						$is_active    = in_array( $slug, $active, true );
-						$can_toggle   = in_array( $slug, $toggleable, true );
-						$module_usage = $is_active && $can_toggle
-							? \ProducerKit\Modules\usage( $slug )
-							: [
-								'lines'      => [],
-								'holds_data' => false,
-							];
-						$module_offer = $is_active ? '' : \ProducerKit\Modules\offer( $slug );
-						?>
-						<tr>
-							<td>
-								<strong><?php echo esc_html( $labels[ $slug ] ?? $slug ); ?></strong>
-								<code class="pkit-dashboard__module-slug"><?php echo esc_html( $slug ); ?></code>
-								<?php foreach ( $module_usage['lines'] as $line ) : ?>
-									<p class="description pkit-dashboard__module-usage"><?php echo esc_html( $line ); ?></p>
-								<?php endforeach; ?>
-								<?php if ( '' !== $module_offer ) : ?>
-									<p class="description pkit-dashboard__module-usage"><?php echo esc_html( $module_offer ); ?></p>
-								<?php endif; ?>
-							</td>
-							<td>
-								<span class="pkit-dashboard__module-status pkit-dashboard__module-status--<?php echo $is_active ? 'active' : 'inactive'; ?>">
-									<?php
-									echo $is_active
-										? esc_html__( 'Active', 'producerkit' )
-										: esc_html__( 'Off', 'producerkit' );
-									?>
-								</span>
-							</td>
-							<td>
-								<?php
-								echo $config['required']
-									? esc_html__( 'Required', 'producerkit' )
-									: esc_html__( 'Optional', 'producerkit' );
-								?>
-							</td>
-							<td>
-								<?php if ( ! $can_toggle ) : ?>
-									<span class="description">&mdash;</span>
-								<?php else : ?>
-									<?php
-									// Confirm only when something would actually be
-									// stranded — the same rule Clear everything
-									// follows in staying disabled until it would do
-									// something.
-									$confirm = '';
-
-									if ( $is_active && ( $module_usage['holds_data'] || $module_usage['lines'] ) ) {
-										$confirm = sprintf(
-											/* translators: %s: what the module is currently holding. */
-											__( "Switch this off?\n\n%s\n\nNothing is deleted, and switching it back on restores everything.", 'producerkit' ),
-											implode( "\n", $module_usage['lines'] )
-										);
-									}
-									?>
-									<a
-										href="<?php echo esc_url( \ProducerKit\Modules\toggle_url( $slug ) ); ?>"
-										class="button<?php echo $is_active ? '' : ' button-primary'; ?>"
-										<?php if ( '' !== $confirm ) : ?>
-											onclick="return confirm( <?php echo esc_attr( wp_json_encode( $confirm ) ); ?> );"
-										<?php endif; ?>
-									>
-										<?php
-										echo $is_active
-											? esc_html__( 'Switch off', 'producerkit' )
-											: esc_html__( 'Switch on', 'producerkit' );
-										?>
-									</a>
-								<?php endif; ?>
-							</td>
-						</tr>
-					<?php endforeach; ?>
-				</tbody>
-			</table>
-		</div>
-
-		<!-- ── Platform Info ── -->
-		<div class="pkit-dashboard__section">
-			<h2><?php esc_html_e( 'Platform', 'producerkit' ); ?></h2>
-			<ul class="pkit-dashboard__platform-list">
-				<li>
-					<?php
-					/* translators: %s: WordPress version number. */
-					printf( esc_html__( 'WordPress %s', 'producerkit' ), esc_html( get_bloginfo( 'version' ) ) );
+					echo $is_active
+						? esc_html__( 'Switch off', 'producerkit' )
+						: esc_html__( 'Switch on', 'producerkit' );
 					?>
-				</li>
-				<li>
+				</a>
+			<?php endif; ?>
+		</td>
+	</tr>
+	<?php
+}
+
+/** What this site runs on, for a support request. */
+function render_platform(): void {
+	$abilities_available = function_exists( 'wp_register_ability' );
+	?>
+	<div class="pkit-dashboard__section">
+		<h2><?php esc_html_e( 'Platform', 'producerkit' ); ?></h2>
+		<ul class="pkit-dashboard__platform-list">
+			<li>
+				<?php
+				/* translators: %s: WordPress version number. */
+				printf( esc_html__( 'WordPress %s', 'producerkit' ), esc_html( get_bloginfo( 'version' ) ) );
+				?>
+			</li>
+			<li>
+				<?php
+				/* translators: %s: PHP version number. */
+				printf( esc_html__( 'PHP %s', 'producerkit' ), esc_html( PHP_VERSION ) );
+				?>
+			</li>
+			<li>
+				<?php esc_html_e( 'Interactivity API:', 'producerkit' ); ?>
+				<span class="pkit-dashboard__check pkit-dashboard__check--yes">
+					<?php esc_html_e( 'Available', 'producerkit' ); ?>
+				</span>
+			</li>
+			<li>
+				<?php esc_html_e( 'Abilities API:', 'producerkit' ); ?>
+				<span class="pkit-dashboard__check pkit-dashboard__check--<?php echo $abilities_available ? 'yes' : 'no'; ?>">
 					<?php
-					/* translators: %s: PHP version number. */
-					printf( esc_html__( 'PHP %s', 'producerkit' ), esc_html( PHP_VERSION ) );
+					echo $abilities_available
+						? esc_html__( 'Available', 'producerkit' )
+						: esc_html__( 'Not available (requires WP 6.9+)', 'producerkit' );
 					?>
-				</li>
-				<li>
-					<?php esc_html_e( 'Interactivity API:', 'producerkit' ); ?>
-					<span class="pkit-dashboard__check pkit-dashboard__check--yes">
-						<?php esc_html_e( 'Available', 'producerkit' ); ?>
-					</span>
-				</li>
-				<li>
-					<?php esc_html_e( 'Abilities API:', 'producerkit' ); ?>
-					<span class="pkit-dashboard__check pkit-dashboard__check--<?php echo $abilities_available ? 'yes' : 'no'; ?>">
-						<?php
-						echo $abilities_available
-							? esc_html__( 'Available', 'producerkit' )
-							: esc_html__( 'Not available (requires WP 6.9+)', 'producerkit' );
-						?>
-					</span>
-				</li>
-			</ul>
-		</div>
-
-		<!-- ── Pages ── -->
-		<?php \ProducerKit\DefaultPages\render_section(); ?>
-
-		<!-- ── Style ── -->
-		<?php \ProducerKit\Styles\render_section(); ?>
-
-		<!-- ── Sample Data ── -->
-		<?php
-		if ( function_exists( 'ProducerKit\\SampleData\\get_dashboard_html' ) ) {
-			echo \ProducerKit\SampleData\get_dashboard_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_dashboard_html() escapes all output internally.
-		}
-		?>
+				</span>
+			</li>
+		</ul>
 	</div>
 	<?php
 }
@@ -619,275 +629,4 @@ function get_availability_summary(): array {
 	$counts = array_count_values( array_column( Availability\winners( Availability\get_all_current() ), 'status' ) );
 
 	return array_intersect_key( array_replace( array_flip( Availability\valid_statuses() ), $counts ), $counts );
-}
-
-function get_dashboard_css(): string {
-	return <<<'CSS'
-    .pkit-dashboard__title {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-    }
-    .pkit-dashboard__version {
-        font-size: 0.7rem;
-        font-weight: 400;
-        background: #f0f0f1;
-        padding: 0.15rem 0.5rem;
-        border-radius: 9999px;
-        color: #50575e;
-    }
-    .pkit-dashboard__section {
-        margin-top: 1.5rem;
-    }
-    .pkit-dashboard__section h2 {
-        font-size: 1.1rem;
-        margin-bottom: 0.75rem;
-    }
-
-    /* Style */
-    .pkit-dashboard__styles {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-        gap: 1.5rem;
-        max-width: 880px;
-        margin-top: 1rem;
-    }
-    .pkit-style-preview {
-        margin-top: 0.75rem;
-        padding: 1rem;
-        background: #fff;
-        border: 1px solid #dcdcde;
-        color: #1d2327;
-        font-size: 15px;
-        line-height: 1.5;
-    }
-    .pkit-style-preview p {
-        font-size: inherit;
-    }
-    .pkit-style-preview .pkit-product-card {
-        margin-bottom: 0.75rem;
-    }
-    .pkit-style-preview .pkit-event-card {
-        margin-bottom: 0;
-    }
-
-    /* Location card */
-    .pkit-dashboard__location-card {
-        margin-top: 1rem;
-        padding: 1rem 1.25rem;
-        border-left: 4px solid;
-        border-radius: 0.25rem;
-        background: #fff;
-        box-shadow: 0 1px 1px rgba(0,0,0,0.04);
-    }
-    .pkit-dashboard__location-card--open {
-        border-left-color: #16a34a;
-        background: #f0fdf4;
-    }
-    .pkit-dashboard__location-card--closed {
-        border-left-color: #dc2626;
-        background: #fef2f2;
-    }
-    .pkit-dashboard__location-header {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        font-size: 1rem;
-    }
-    .pkit-dashboard__location-dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        flex-shrink: 0;
-    }
-    .pkit-dashboard__location-card--open .pkit-dashboard__location-dot {
-        background: #16a34a;
-    }
-    .pkit-dashboard__location-card--closed .pkit-dashboard__location-dot {
-        background: #dc2626;
-    }
-    .pkit-dashboard__location-message {
-        margin: 0.35rem 0 0;
-        font-style: italic;
-        font-size: 0.9rem;
-    }
-    .pkit-dashboard__location-meta {
-        display: flex;
-        gap: 1rem;
-        margin-top: 0.35rem;
-        font-size: 0.8rem;
-        color: #6b7280;
-    }
-    .pkit-dashboard__location-card .button {
-        margin-top: 0.75rem;
-    }
-
-    /* Content cards */
-    .pkit-dashboard__cards {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-        gap: 0.75rem;
-    }
-    .pkit-dashboard__card {
-        background: #fff;
-        border: 1px solid #dcdcde;
-        border-radius: 0.375rem;
-        padding: 1rem;
-        display: flex;
-        flex-direction: column;
-        gap: 0.35rem;
-    }
-    .pkit-dashboard__card-icon {
-        font-size: 1.5rem;
-        line-height: 1;
-    }
-    .pkit-dashboard__card-count {
-        font-size: 1.75rem;
-        font-weight: 700;
-        line-height: 1;
-    }
-    .pkit-dashboard__card-label {
-        font-size: 0.85rem;
-        color: #50575e;
-    }
-    .pkit-dashboard__card-draft {
-        font-size: 0.75rem;
-        color: #9ca3af;
-    }
-    .pkit-dashboard__card-actions {
-        margin-top: 0.5rem;
-        display: flex;
-        gap: 0.75rem;
-        font-size: 0.8rem;
-    }
-
-    /* Availability bar */
-    .pkit-dashboard__availability-bar {
-        display: flex;
-        gap: 0.5rem;
-        flex-wrap: wrap;
-    }
-
-    /* Needs Attention gaps */
-    .pkit-dashboard__gaps {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-    }
-    .pkit-dashboard__gap {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        padding: 0.65rem 1rem;
-        border-radius: 0.375rem;
-        border-left: 3px solid;
-        background: #fff;
-    }
-    .pkit-dashboard__gap--warning {
-        border-left-color: #f59e0b;
-        background: #fffbeb;
-    }
-    .pkit-dashboard__gap--info {
-        border-left-color: #3b82f6;
-        background: #eff6ff;
-    }
-    .pkit-dashboard__gap-icon {
-        font-size: 1.25rem;
-        flex-shrink: 0;
-    }
-    .pkit-dashboard__gap-body {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        gap: 0.1rem;
-    }
-    .pkit-dashboard__gap-body strong {
-        font-size: 0.85rem;
-    }
-    .pkit-dashboard__gap-detail {
-        font-size: 0.8rem;
-        color: #6b7280;
-    }
-    .pkit-dashboard__gap .button {
-        flex-shrink: 0;
-    }
-
-    /* Modules table */
-    .pkit-dashboard__modules-table {
-        max-width: 600px;
-    }
-    .pkit-dashboard__module-slug {
-        display: block;
-        font-size: 0.75rem;
-        color: #9ca3af;
-        margin-top: 0.15rem;
-    }
-    .pkit-dashboard__module-status {
-        font-size: 0.8rem;
-        font-weight: 600;
-        padding: 0.15rem 0.5rem;
-        border-radius: 9999px;
-    }
-    .pkit-dashboard__module-status--active {
-        background: #d1fae5;
-        color: #065f46;
-    }
-    .pkit-dashboard__module-status--inactive {
-        background: #f3f4f6;
-        color: #6b7280;
-    }
-
-    /* Page checklist */
-    .pkit-dashboard__pages-table {
-        max-width: 760px;
-        margin-top: 0.75rem;
-    }
-    .pkit-dashboard__pages-table .check-column {
-        width: 2.2em;
-    }
-    .pkit-dashboard__pages-table tbody .check-column {
-        padding: 10px 0 0 3px;
-    }
-    .pkit-dashboard__pages-table td .description {
-        margin: 0.15rem 0 0;
-    }
-    .pkit-dashboard__pages-table td a + a {
-        margin-left: 0.75rem;
-    }
-    .pkit-dashboard__pages-result {
-        margin: 0 0 0.75rem;
-    }
-
-    /* Platform list */
-    .pkit-dashboard__platform-list {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-    }
-    .pkit-dashboard__platform-list li {
-        padding: 0.35rem 0;
-        font-size: 0.9rem;
-        border-bottom: 1px solid #f3f4f6;
-    }
-    .pkit-dashboard__check {
-        font-weight: 600;
-        font-size: 0.8rem;
-    }
-    .pkit-dashboard__check--yes { color: #16a34a; }
-    .pkit-dashboard__check--no  { color: #9ca3af; }
-
-    /* Reuse availability badge styles from blocks */
-    .pkit-availability-badge {
-        display: inline-block;
-        font-size: 0.75rem;
-        font-weight: 600;
-        padding: 0.2rem 0.6rem;
-        border-radius: 0.25rem;
-    }
-    .pkit-availability-badge--abundant   { background: #d1fae5; color: #065f46; }
-    .pkit-availability-badge--available  { background: #dbeafe; color: #1e40af; }
-    .pkit-availability-badge--limited    { background: #fef3c7; color: #92400e; }
-    .pkit-availability-badge--sold_out   { background: #fee2e2; color: #991b1b; }
-    .pkit-availability-badge--unavailable { background: #f3f4f6; color: #6b7280; }
-CSS;
 }

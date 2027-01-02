@@ -43,6 +43,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   type no longer vanish when you sort by those columns either.
 - The RSVPs screen lists events latest first, as it was meant to, and includes
   those without a date.
+- **You can cancel a guest's RSVP.** The Cancel button on the RSVPs screen has
+  never worked. It only said "Could not cancel that."
+- The editor's preview of an event shows the Donate / Pay button visitors see.
+- Someone who may not edit a location no longer gets an empty "Edit Location"
+  button for it on the dashboard and in the top bar.
 - **Products sort by price, not by spelling.** "$120" came before "$45". The
   column now goes by what each price comes to, and by the shop's price for a
   product sold there, which is the one it shows.
@@ -106,6 +111,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   | `pkit_stand_status_changed` action | `pkit_location_status_changed` |
   | `pkit_notify_stand_status_changed` filter | `pkit_notify_location_status_changed` |
 
+- The scripts and styles of ProducerKit's own screens are files, loaded only
+  where they're used, instead of being printed into the page. The messages on
+  the Update Availability screen can now be translated.
 - Tested with WooCommerce 11.4 and PHP 8.6. Every change is now checked
   against the real WooCommerce, versions 8.2 and 11.4, on WordPress 6.9 and
   7.2, and on PHP 8.1 and 8.6.

@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace ProducerKit\EventManager\Admin;
 
+use ProducerKit\AdminAssets;
 use ProducerKit\EventManager\RSVP;
 
 use function ProducerKit\Core\AdminColumns\sorted_by;
@@ -31,13 +32,25 @@ add_action( 'admin_menu', __NAMESPACE__ . '\\register_page' );
 add_action( 'admin_post_pkit_export_rsvps', __NAMESPACE__ . '\\export_csv' );
 
 function register_page(): void {
-	add_submenu_page(
+	$hook = add_submenu_page(
 		'producerkit',
 		__( 'RSVPs', 'producerkit' ),
 		__( 'RSVPs', 'producerkit' ),
 		RSVP\manage_cap(),
 		PAGE_SLUG,
 		__NAMESPACE__ . '\\render_page'
+	);
+
+	AdminAssets\script(
+		$hook,
+		'rsvps',
+		static fn (): array => AdminAssets\rest() + [
+			'i18n' => [
+				'confirm' => __( 'Cancel this RSVP? Their place goes back into the count.', 'producerkit' ),
+				'working' => __( 'Cancelling…', 'producerkit' ),
+				'failed'  => __( 'Could not cancel that.', 'producerkit' ),
+			],
+		]
 	);
 }
 
@@ -163,55 +176,6 @@ function render_page(): void {
 			</table>
 		<?php endif; ?>
 	</div>
-	<?php
-	render_script();
-}
-
-/**
- * Cancelling goes through the same REST route the guest's own link uses, so
- * the cap arithmetic and the pkit_rsvp_cancelled action fire once, in one
- * place, however the cancellation was made.
- */
-function render_script(): void {
-	$config = [
-		'root'  => esc_url_raw( rest_url( 'producerkit/v1/rsvp' ) ),
-		'nonce' => wp_create_nonce( 'wp_rest' ),
-		'i18n'  => [
-			'confirm' => __( 'Cancel this RSVP? Their place goes back into the count.', 'producerkit' ),
-			'working' => __( 'Cancelling…', 'producerkit' ),
-			'failed'  => __( 'Could not cancel that.', 'producerkit' ),
-		],
-	];
-	?>
-	<script>
-	( function () {
-		var cfg = <?php echo wp_json_encode( $config ); ?>;
-		var out = document.getElementById( 'pkit-rsvp-status' );
-
-		document.addEventListener( 'click', function ( e ) {
-			if ( ! e.target.classList.contains( 'pkit-cancel-rsvp' ) ) { return; }
-
-			var row = e.target.closest( '[data-token]' );
-			if ( ! row || ! window.confirm( cfg.i18n.confirm ) ) { return; }
-
-			out.textContent = cfg.i18n.working;
-
-			fetch( cfg.root + '/' + encodeURIComponent( row.getAttribute( 'data-token' ) ), {
-				method: 'DELETE',
-				credentials: 'same-origin',
-				headers: { 'X-WP-Nonce': cfg.nonce }
-			} )
-				.then( function ( r ) {
-					if ( ! r.ok ) { throw new Error( 'failed' ); }
-					window.location.reload();
-				} )
-				.catch( function () {
-					out.textContent = cfg.i18n.failed;
-					out.style.color = '#d63638';
-				} );
-		} );
-	} )();
-	</script>
 	<?php
 }
 

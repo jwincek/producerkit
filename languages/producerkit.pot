@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2027-01-01T22:47:46+00:00\n"
+"POT-Creation-Date: 2027-01-02T00:06:17+00:00\n"
 "Project-Id-Version: ProducerKit 2.12.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -16,10 +16,10 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: producerkit.php:3
-#: producerkit.php:411
-#: includes/admin-dashboard.php:34
-#: includes/admin-dashboard.php:35
-#: includes/admin-dashboard.php:141
+#: producerkit.php:412
+#: includes/admin-dashboard.php:36
+#: includes/admin-dashboard.php:37
+#: includes/admin-dashboard.php:69
 #: modules/core/includes/admin-producer-field.php:33
 #: modules/core/includes/product-grid.php:338
 msgid "ProducerKit"
@@ -123,8 +123,8 @@ msgid "Show these"
 msgstr ""
 
 #: blocks/availability-board/render.php:289
-#: includes/admin-dashboard.php:304
-#: modules/availability-board/includes/admin-quick-entry.php:116
+#: includes/admin-dashboard.php:288
+#: modules/availability-board/includes/admin-quick-entry.php:133
 #: modules/core/includes/admin-columns.php:344
 #: modules/core/includes/single-content.php:154
 #: modules/core/includes/single-content.php:347
@@ -138,8 +138,8 @@ msgid "Filter by product type"
 msgstr ""
 
 #: blocks/availability-board/render.php:300
-#: modules/commissions/includes/admin-commissions.php:126
-#: modules/pre-order/includes/admin-orders.php:262
+#: modules/commissions/includes/admin-commissions.php:151
+#: modules/pre-order/includes/admin-orders.php:265
 msgid "All"
 msgstr ""
 
@@ -195,14 +195,14 @@ msgstr ""
 
 #: blocks/commission-form/render.php:120
 #: modules/event-manager/includes/render-helpers.php:201
-#: assets/js/editor-block-controls.js:547
+#: assets/js/editor-block-controls.js:556
 msgid "Your name"
 msgstr ""
 
 #: blocks/commission-form/render.php:125
-#: modules/event-manager/includes/admin-rsvps.php:128
+#: modules/event-manager/includes/admin-rsvps.php:141
 #: modules/event-manager/includes/render-helpers.php:213
-#: assets/js/editor-block-controls.js:550
+#: assets/js/editor-block-controls.js:559
 #: blocks/commission-form/index.js:36
 msgid "Email"
 msgstr ""
@@ -307,8 +307,8 @@ msgstr ""
 
 #: blocks/location-info/render.php:58
 #: blocks/opening-hours/render.php:124
-#: includes/admin-dashboard.php:156
-#: modules/commissions/includes/admin-commissions.php:276
+#: includes/admin-dashboard.php:122
+#: modules/commissions/includes/admin-commissions.php:301
 #: modules/core/includes/single-content.php:340
 #: modules/location-status/includes/rest-extensions.php:210
 #: blocks/location-info/index.js:200
@@ -358,14 +358,14 @@ msgstr ""
 
 #. translators: %s: payment method label.
 #: blocks/location-info/render.php:154
-#: modules/availability-board/includes/price-sheet.php:259
+#: modules/availability-board/includes/price-sheet.php:263
 #, php-format
 msgid "QR code: pay with %s"
 msgstr ""
 
 #. translators: %s: payment method label.
 #: blocks/location-info/render.php:164
-#: modules/availability-board/includes/price-sheet.php:269
+#: modules/availability-board/includes/price-sheet.php:273
 #, php-format
 msgid "Scan to pay with %s"
 msgstr ""
@@ -381,7 +381,7 @@ msgstr ""
 #. translators: %1$s: season start date, %2$s: season end date.
 #. translators: 1: season start date, 2: season end date.
 #: blocks/open-closed-banner/render.php:73
-#: includes/admin-dashboard.php:186
+#: includes/admin-dashboard.php:149
 #: blocks/open-closed-banner/index.js:323
 #, js-format,php-format
 msgid "Season: %1$s – %2$s"
@@ -506,7 +506,7 @@ msgid "Limited"
 msgstr ""
 
 #: blocks/preorder-form/render.php:137
-#: modules/event-manager/includes/admin-rsvps.php:126
+#: modules/event-manager/includes/admin-rsvps.php:139
 #: blocks/commission-form/index.js:35
 msgid "Name"
 msgstr ""
@@ -574,79 +574,79 @@ msgstr ""
 msgid "Sourced from:"
 msgstr ""
 
-#: includes/admin-dashboard.php:53
+#: includes/admin-dashboard.php:57
 msgid "ProducerKit Dashboard"
 msgstr ""
 
-#: includes/admin-dashboard.php:54
+#: includes/admin-dashboard.php:58
 msgid "Dashboard"
 msgstr ""
 
-#: includes/admin-dashboard.php:78
-#: includes/guide.php:47
-#: modules/core/includes/post-types.php:173
-msgid "Products"
-msgstr ""
-
-#: includes/admin-dashboard.php:82
-#: modules/core/includes/post-types.php:204
-#: modules/core/includes/post-types.php:213
-#: assets/js/editor-product.js:301
-msgid "Sources"
-msgstr ""
-
-#: includes/admin-dashboard.php:86
-#: modules/core/includes/post-types.php:242
-#: modules/core/includes/post-types.php:251
-msgid "Locations"
-msgstr ""
-
-#: includes/admin-dashboard.php:90
-#: includes/default-pages.php:111
-#: includes/guide.php:49
-#: modules/core/includes/post-types.php:282
-msgid "Events"
-msgstr ""
-
-#: includes/admin-dashboard.php:155
+#: includes/admin-dashboard.php:121
 #: assets/js/editor-location.js:392
 #: blocks/open-closed-switch/index.js:314
 msgid "Open"
 msgstr ""
 
 #. translators: %s: human-readable time since the last update (e.g. "5 mins").
-#: includes/admin-dashboard.php:177
+#: includes/admin-dashboard.php:140
 #: modules/location-status/includes/rest-extensions.php:218
 #, php-format
 msgid "Updated %s ago"
 msgstr ""
 
-#: includes/admin-dashboard.php:195
+#: includes/admin-dashboard.php:159
 #: modules/core/includes/post-types.php:245
 #: modules/location-status/includes/admin-bar.php:149
 msgid "Edit Location"
 msgstr ""
 
-#: includes/admin-dashboard.php:202
+#: includes/admin-dashboard.php:170
+#: includes/guide.php:47
+#: modules/core/includes/post-types.php:173
+msgid "Products"
+msgstr ""
+
+#: includes/admin-dashboard.php:174
+#: modules/core/includes/post-types.php:204
+#: modules/core/includes/post-types.php:213
+#: assets/js/editor-product.js:301
+msgid "Sources"
+msgstr ""
+
+#: includes/admin-dashboard.php:178
+#: modules/core/includes/post-types.php:242
+#: modules/core/includes/post-types.php:251
+msgid "Locations"
+msgstr ""
+
+#: includes/admin-dashboard.php:182
+#: includes/default-pages.php:111
+#: includes/guide.php:49
+#: modules/core/includes/post-types.php:282
+msgid "Events"
+msgstr ""
+
+#: includes/admin-dashboard.php:188
 msgid "Content"
 msgstr ""
 
-#: includes/admin-dashboard.php:212
+#: includes/admin-dashboard.php:202
 msgid "drafts"
 msgstr ""
 
-#: includes/admin-dashboard.php:217
+#: includes/admin-dashboard.php:207
 #: includes/default-pages.php:772
-#: modules/core/includes/payment-parts.php:164
+#: modules/core/includes/payment-parts.php:166
 msgid "View"
 msgstr ""
 
-#: includes/admin-dashboard.php:218
+#: includes/admin-dashboard.php:208
 msgid "Add New"
 msgstr ""
 
-#: includes/admin-dashboard.php:228
-#: modules/availability-board/includes/admin-quick-entry.php:25
+#: includes/admin-dashboard.php:225
+#: modules/availability-board/includes/admin-quick-entry.php:28
 #: modules/core/includes/admin-columns.php:150
 #: modules/core/includes/product-fields.php:48
 #: modules/core/includes/single-content.php:217
@@ -657,63 +657,63 @@ msgstr ""
 msgid "Needs Attention"
 msgstr ""
 
-#: includes/admin-dashboard.php:268
+#: includes/admin-dashboard.php:275
 msgid "Modules"
 msgstr ""
 
-#: includes/admin-dashboard.php:285
-#, php-format
-msgid "%s is switched off. Nothing was deleted — switching it back on restores everything."
-msgstr ""
-
-#: includes/admin-dashboard.php:287
-#, php-format
-msgid "%s is switched on."
-msgstr ""
-
-#: includes/admin-dashboard.php:296
+#: includes/admin-dashboard.php:280
 msgid "Switching a module off hides its screens and stops its features. It never deletes anything, and switching it back on restores everything."
 msgstr ""
 
-#: includes/admin-dashboard.php:302
+#: includes/admin-dashboard.php:286
 msgid "Module"
 msgstr ""
 
-#: includes/admin-dashboard.php:303
+#: includes/admin-dashboard.php:287
 #: includes/default-pages.php:686
-#: modules/availability-board/includes/admin-quick-entry.php:117
-#: modules/commissions/includes/admin-commissions.php:189
+#: modules/availability-board/includes/admin-quick-entry.php:134
+#: modules/commissions/includes/admin-commissions.php:214
 #: modules/core/includes/admin-columns.php:345
 #: modules/core/includes/single-content.php:337
-#: modules/pre-order/includes/admin-orders.php:290
+#: modules/pre-order/includes/admin-orders.php:293
 #: modules/pre-order/includes/order-response.php:139
 msgid "Status"
 msgstr ""
 
-#: includes/admin-dashboard.php:305
+#: includes/admin-dashboard.php:289
 #: includes/default-pages.php:687
 msgid "Action"
 msgstr ""
 
-#: includes/admin-dashboard.php:338
+#: includes/admin-dashboard.php:323
+#, php-format
+msgid "%s is switched off. Nothing was deleted — switching it back on restores everything."
+msgstr ""
+
+#: includes/admin-dashboard.php:325
+#, php-format
+msgid "%s is switched on."
+msgstr ""
+
+#: includes/admin-dashboard.php:361
 msgid "Active"
 msgstr ""
 
-#: includes/admin-dashboard.php:339
+#: includes/admin-dashboard.php:362
 msgid "Off"
 msgstr ""
 
-#: includes/admin-dashboard.php:346
-#: modules/core/includes/product-import-export.php:539
+#: includes/admin-dashboard.php:369
+#: modules/core/includes/product-import-export.php:543
 msgid "Required"
 msgstr ""
 
-#: includes/admin-dashboard.php:347
+#: includes/admin-dashboard.php:370
 msgid "Optional"
 msgstr ""
 
 #. translators: %s: what the module is currently holding.
-#: includes/admin-dashboard.php:364
+#: includes/admin-dashboard.php:387
 #, php-format
 msgid ""
 "Switch this off?\n"
@@ -723,161 +723,161 @@ msgid ""
 "Nothing is deleted, and switching it back on restores everything."
 msgstr ""
 
-#: includes/admin-dashboard.php:378
+#: includes/admin-dashboard.php:401
 msgid "Switch off"
 msgstr ""
 
-#: includes/admin-dashboard.php:379
+#: includes/admin-dashboard.php:402
 msgid "Switch on"
 msgstr ""
 
-#: includes/admin-dashboard.php:392
+#: includes/admin-dashboard.php:416
 msgid "Platform"
 msgstr ""
 
 #. translators: %s: WordPress version number.
-#: includes/admin-dashboard.php:397
+#: includes/admin-dashboard.php:421
 #, php-format
 msgid "WordPress %s"
 msgstr ""
 
 #. translators: %s: PHP version number.
-#: includes/admin-dashboard.php:403
+#: includes/admin-dashboard.php:427
 #, php-format
 msgid "PHP %s"
 msgstr ""
 
-#: includes/admin-dashboard.php:407
+#: includes/admin-dashboard.php:431
 msgid "Interactivity API:"
 msgstr ""
 
-#: includes/admin-dashboard.php:409
-#: includes/admin-dashboard.php:417
+#: includes/admin-dashboard.php:433
+#: includes/admin-dashboard.php:441
 #: modules/core/includes/availability-table.php:121
 #: blocks/availability-board/index.js:43
 #: blocks/product-card/index.js:44
 msgid "Available"
 msgstr ""
 
-#: includes/admin-dashboard.php:413
+#: includes/admin-dashboard.php:437
 msgid "Abilities API:"
 msgstr ""
 
-#: includes/admin-dashboard.php:418
+#: includes/admin-dashboard.php:442
 msgid "Not available (requires WP 6.9+)"
 msgstr ""
 
-#: includes/admin-dashboard.php:462
+#: includes/admin-dashboard.php:472
 msgid "No pages yet"
 msgstr ""
 
-#: includes/admin-dashboard.php:463
+#: includes/admin-dashboard.php:473
 msgid "Visitors see your work, events and forms on the pages you choose."
 msgstr ""
 
-#: includes/admin-dashboard.php:466
+#: includes/admin-dashboard.php:476
 msgid "Choose pages"
 msgstr ""
 
 #. translators: %d: number of products without a featured photo.
-#: includes/admin-dashboard.php:490
+#: includes/admin-dashboard.php:500
 #, php-format
 msgid "%d product without a photo"
 msgid_plural "%d products without photos"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:491
+#: includes/admin-dashboard.php:501
 msgid "Products look better on the availability board with images."
 msgstr ""
 
-#: includes/admin-dashboard.php:494
-#: includes/admin-dashboard.php:520
+#: includes/admin-dashboard.php:504
+#: includes/admin-dashboard.php:530
 msgid "View Products"
 msgstr ""
 
 #. translators: %d: number of products without a price.
-#: includes/admin-dashboard.php:516
+#: includes/admin-dashboard.php:526
 #, php-format
 msgid "%d product without a price"
 msgid_plural "%d products without prices"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:517
+#: includes/admin-dashboard.php:527
 msgid "Visitors see the price on the availability board and product pages."
 msgstr ""
 
 #. translators: %d: number of events without a start date.
-#: includes/admin-dashboard.php:535
+#: includes/admin-dashboard.php:545
 #, php-format
 msgid "%d event without a start date"
 msgid_plural "%d events without start dates"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:536
+#: includes/admin-dashboard.php:546
 msgid "Events need a start date to appear in the event list."
 msgstr ""
 
-#: includes/admin-dashboard.php:539
+#: includes/admin-dashboard.php:549
 msgid "View Events"
 msgstr ""
 
 #. translators: %d: number of locations without an address.
-#: includes/admin-dashboard.php:554
+#: includes/admin-dashboard.php:564
 #, php-format
 msgid "%d location without an address"
 msgid_plural "%d locations without addresses"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:555
+#: includes/admin-dashboard.php:565
 msgid "The address shows on location cards and the open or closed banner."
 msgstr ""
 
-#: includes/admin-dashboard.php:558
+#: includes/admin-dashboard.php:568
 msgid "View Locations"
 msgstr ""
 
 #. translators: %d: number of products with availability over a week old.
-#: includes/admin-dashboard.php:576
+#: includes/admin-dashboard.php:586
 #, php-format
 msgid "%d product with availability over a week old"
 msgid_plural "%d products with availability over a week old"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:577
+#: includes/admin-dashboard.php:587
 msgid "Consider refreshing the availability board."
 msgstr ""
 
-#: includes/admin-dashboard.php:580
-#: includes/admin-dashboard.php:595
-#: modules/availability-board/includes/admin-quick-entry.php:24
-#: modules/availability-board/includes/admin-quick-entry.php:78
+#: includes/admin-dashboard.php:590
+#: includes/admin-dashboard.php:605
+#: modules/availability-board/includes/admin-quick-entry.php:27
+#: modules/availability-board/includes/admin-quick-entry.php:95
 msgid "Update Availability"
 msgstr ""
 
 #. translators: %d: number of products not on the availability board.
-#: includes/admin-dashboard.php:591
+#: includes/admin-dashboard.php:601
 #, php-format
 msgid "%d product not on the availability board"
 msgid_plural "%d products not on the availability board"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin-dashboard.php:592
+#: includes/admin-dashboard.php:602
 msgid "These products won't show up for visitors until you set their status."
 msgstr ""
 
-#: includes/admin-guide.php:32
 #: includes/admin-guide.php:33
-#: includes/admin-guide.php:47
+#: includes/admin-guide.php:34
+#: includes/admin-guide.php:50
 msgid "Getting Started"
 msgstr ""
 
-#: includes/admin-guide.php:51
+#: includes/admin-guide.php:54
 msgid "The guide could not be loaded. Reinstalling the plugin should restore it."
 msgstr ""
 
@@ -1038,16 +1038,16 @@ msgid "Farm"
 msgstr ""
 
 #: includes/guide.php:48
-#: modules/availability-board/includes/admin-quick-entry.php:115
+#: modules/availability-board/includes/admin-quick-entry.php:132
 #: modules/core/includes/post-types.php:172
-#: modules/pre-order/includes/admin-orders.php:128
+#: modules/pre-order/includes/admin-orders.php:142
 #: assets/js/editor-block-controls.js:32
 msgid "Product"
 msgstr ""
 
 #: includes/guide.php:50
 #: modules/core/includes/post-types.php:281
-#: modules/event-manager/includes/admin-rsvps.php:89
+#: modules/event-manager/includes/admin-rsvps.php:102
 #: modules/event-manager/includes/rsvp-response.php:107
 #: assets/js/editor-block-controls.js:52
 msgid "Event"
@@ -1135,16 +1135,16 @@ msgid_plural "%d published pages use its block, and would render nothing there."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/sample-data-markers.php:81
+#: includes/sample-data-markers.php:91
 msgid "Sample data is active. Content marked \"Sample\" is test data."
 msgstr ""
 
-#: includes/sample-data-markers.php:84
-#: includes/sample-data-markers.php:164
+#: includes/sample-data-markers.php:94
+#: includes/sample-data-markers.php:128
 msgid "Remove sample data →"
 msgstr ""
 
-#: includes/sample-data-markers.php:162
+#: includes/sample-data-markers.php:126
 msgid "ProducerKit sample data is loaded. Remember to remove it before going live."
 msgstr ""
 
@@ -1333,86 +1333,87 @@ msgstr ""
 msgid "Retrieve the full availability board with products grouped by type, including thumbnails, prices, and status badges. Optionally filter by status, product type, or location."
 msgstr ""
 
-#: modules/availability-board/includes/admin-quick-entry.php:80
+#: modules/availability-board/includes/admin-quick-entry.php:97
 msgid "Set what's available this week. Changes take effect immediately on the site."
 msgstr ""
 
-#: modules/availability-board/includes/admin-quick-entry.php:85
-#: modules/availability-board/includes/price-sheet.php:184
+#: modules/availability-board/includes/admin-quick-entry.php:102
+#: modules/availability-board/includes/price-sheet.php:188
 #: modules/event-manager/includes/render-helpers.php:105
 msgid "Location:"
 msgstr ""
 
-#: modules/availability-board/includes/admin-quick-entry.php:88
+#: modules/availability-board/includes/admin-quick-entry.php:105
 #: blocks/availability-board/index.js:512
 msgid "All locations"
 msgstr ""
 
-#: modules/availability-board/includes/admin-quick-entry.php:97
+#: modules/availability-board/includes/admin-quick-entry.php:114
 msgid "Effective date:"
 msgstr ""
 
-#: modules/availability-board/includes/admin-quick-entry.php:102
+#: modules/availability-board/includes/admin-quick-entry.php:119
 msgid "Copy Last Week"
 msgstr ""
 
-#: modules/availability-board/includes/admin-quick-entry.php:106
+#: modules/availability-board/includes/admin-quick-entry.php:123
+#: assets/js/admin-availability.js:52
 msgid "Save All Changes"
 msgstr ""
 
-#: modules/availability-board/includes/admin-quick-entry.php:118
+#: modules/availability-board/includes/admin-quick-entry.php:135
 msgid "Quantity Note"
 msgstr ""
 
-#: modules/availability-board/includes/admin-quick-entry.php:119
+#: modules/availability-board/includes/admin-quick-entry.php:136
 msgid "Current"
 msgstr ""
 
-#: modules/availability-board/includes/admin-quick-entry.php:161
+#: modules/availability-board/includes/admin-quick-entry.php:178
 msgid "— Not listed —"
 msgstr ""
 
-#: modules/availability-board/includes/admin-quick-entry.php:178
+#: modules/availability-board/includes/admin-quick-entry.php:195
 msgid "e.g. ~3 bunches left"
 msgstr ""
 
-#: modules/availability-board/includes/admin-quick-entry.php:187
+#: modules/availability-board/includes/admin-quick-entry.php:204
 msgid "Not listed"
 msgstr ""
 
 #. translators: %s: URL of the "Add New Product" admin screen.
-#: modules/availability-board/includes/admin-quick-entry.php:201
+#: modules/availability-board/includes/admin-quick-entry.php:218
 #, php-format
 msgid "No products found. <a href=\"%s\">Add your first product</a> to get started."
 msgstr ""
 
-#: modules/availability-board/includes/price-sheet.php:26
 #: modules/availability-board/includes/price-sheet.php:27
-#: modules/availability-board/includes/price-sheet.php:175
+#: modules/availability-board/includes/price-sheet.php:28
+#: modules/availability-board/includes/price-sheet.php:179
 msgid "Price Sheet"
 msgstr ""
 
-#: modules/availability-board/includes/price-sheet.php:117
+#: modules/availability-board/includes/price-sheet.php:121
 #: modules/availability-board/includes/rest-extensions.php:246
 #: modules/core/includes/locations.php:108
 msgid "Other"
 msgstr ""
 
-#: modules/availability-board/includes/price-sheet.php:177
-#: modules/pre-order/includes/admin-orders.php:74
-#: modules/woocommerce/includes/certificates.php:226
+#: modules/availability-board/includes/price-sheet.php:181
+#: modules/pre-order/includes/admin-orders.php:88
+#: modules/woocommerce/includes/certificates.php:205
 msgid "Print"
 msgstr ""
 
-#: modules/availability-board/includes/price-sheet.php:213
+#: modules/availability-board/includes/price-sheet.php:217
 msgid "Nothing for sale has a price yet. Add one to each piece, and it will be listed here until it sells."
 msgstr ""
 
-#: modules/availability-board/includes/price-sheet.php:215
+#: modules/availability-board/includes/price-sheet.php:219
 msgid "Nothing is marked available here right now. Update that first, under ProducerKit → Availability."
 msgstr ""
 
-#: modules/availability-board/includes/price-sheet.php:245
+#: modules/availability-board/includes/price-sheet.php:249
 msgid "We accept"
 msgstr ""
 
@@ -1459,101 +1460,146 @@ msgstr ""
 msgid "Move a commission along: accepted, in_progress, complete, declined or cancelled. The transition table is enforced, so an illegal move is refused with a reason rather than applied. Quoting is not available here — it needs a price, so use Send Commission Quote. Staff only."
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:52
+#: modules/commissions/includes/admin-commissions.php:56
+msgid "Enter a price before sending the quote."
+msgstr ""
+
+#: modules/commissions/includes/admin-commissions.php:57
+#: assets/js/admin-availability.js:162
+#: blocks/open-closed-switch/index.js:350
+msgid "Saving…"
+msgstr ""
+
+#: modules/commissions/includes/admin-commissions.php:58
+#: modules/producer-profiles/includes/admin-settings.php:144
+msgid "Saved."
+msgstr ""
+
+#: modules/commissions/includes/admin-commissions.php:59
+msgid "Could not save:"
+msgstr ""
+
+#. translators: %s: amount of money.
+#: modules/commissions/includes/admin-commissions.php:61
+#, php-format
+msgid "%s when they accept"
+msgstr ""
+
+#. translators: %s: amount of money.
+#: modules/commissions/includes/admin-commissions.php:63
+#, php-format
+msgid "%s when the piece is finished"
+msgstr ""
+
+#. translators: 1: amount of money, 2: amount of money.
+#: modules/commissions/includes/admin-commissions.php:65
+#, php-format
+msgid "%1$s when they accept, %2$s when the piece is finished"
+msgstr ""
+
+#: modules/commissions/includes/admin-commissions.php:66
+msgid "That is more than the price."
+msgstr ""
+
+#: modules/commissions/includes/admin-commissions.php:67
+msgid "Delete the files sent with this request? They cannot be brought back."
+msgstr ""
+
+#: modules/commissions/includes/admin-commissions.php:77
 msgid "New"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:53
+#: modules/commissions/includes/admin-commissions.php:78
 msgid "Quoted"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:54
+#: modules/commissions/includes/admin-commissions.php:79
 msgid "Accepted"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:55
+#: modules/commissions/includes/admin-commissions.php:80
 msgid "In progress"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:56
+#: modules/commissions/includes/admin-commissions.php:81
 #: modules/notifications/includes/commission-notifications.php:181
 msgid "Complete"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:57
+#: modules/commissions/includes/admin-commissions.php:82
 msgid "Declined"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:58
+#: modules/commissions/includes/admin-commissions.php:83
 #: modules/event-manager/includes/render-helpers.php:36
 #: modules/event-manager/includes/render-helpers.php:78
-#: modules/pre-order/includes/admin-orders.php:55
+#: modules/pre-order/includes/admin-orders.php:65
 #: modules/pre-order/includes/order-response.php:217
 #: assets/js/editor-block-controls.js:396
 msgid "Cancelled"
 msgstr ""
 
 #. translators: %s: this trade's word for commissions, lowercase plural.
-#: modules/commissions/includes/admin-commissions.php:86
+#: modules/commissions/includes/admin-commissions.php:111
 #, php-format
 msgid "You do not have permission to view %s."
 msgstr ""
 
 #. translators: %s: a size, e.g. "1 GB".
-#: modules/commissions/includes/admin-commissions.php:156
+#: modules/commissions/includes/admin-commissions.php:181
 #, php-format
 msgid "The files sent with your requests have almost filled the %s set aside for them. Delete the ones you no longer need, or customers will be asked to send links instead."
 msgstr ""
 
 #. translators: %s: this trade's word for commissions, lowercase plural.
-#: modules/commissions/includes/admin-commissions.php:168
+#: modules/commissions/includes/admin-commissions.php:193
 #, php-format
 msgid "No %s yet. Add the request form to a page so customers can send one."
 msgstr ""
 
 #. translators: %s: what the button says, e.g. "Add to Portfolio".
-#: modules/commissions/includes/admin-commissions.php:179
+#: modules/commissions/includes/admin-commissions.php:204
 #, php-format
 msgid "“%s” starts a draft for you to add pictures to. The customer’s name and what they wrote are left out."
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:188
+#: modules/commissions/includes/admin-commissions.php:213
 #: modules/producer-profiles/profiles/author.php:29
 #: modules/producer-profiles/profiles/comics.php:40
 msgid "Request"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:190
+#: modules/commissions/includes/admin-commissions.php:215
 msgid "Quote"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:191
-#: modules/event-manager/includes/admin-rsvps.php:131
-#: modules/pre-order/includes/admin-orders.php:291
-#: modules/woocommerce/includes/admin-make-list.php:248
+#: modules/commissions/includes/admin-commissions.php:216
+#: modules/event-manager/includes/admin-rsvps.php:144
+#: modules/pre-order/includes/admin-orders.php:294
+#: modules/woocommerce/includes/admin-make-list.php:224
 msgid "Actions"
 msgstr ""
 
 #. translators: %s: date the customer needs the piece by.
-#: modules/commissions/includes/admin-commissions.php:234
+#: modules/commissions/includes/admin-commissions.php:259
 #, php-format
 msgid "Needed by %s"
 msgstr ""
 
 #. translators: %d: number of commissions.
-#: modules/commissions/includes/admin-commissions.php:296
+#: modules/commissions/includes/admin-commissions.php:321
 #, php-format
 msgid "%d item"
 msgid_plural "%d items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/commissions/includes/admin-commissions.php:385
+#: modules/commissions/includes/admin-commissions.php:408
 msgid "Delete files"
 msgstr ""
 
 #. translators: %d: number of days.
-#: modules/commissions/includes/admin-commissions.php:392
+#: modules/commissions/includes/admin-commissions.php:415
 #, php-format
 msgid "Deleted %d day after this is finished or goes quiet"
 msgid_plural "Deleted %d days after this is finished or goes quiet"
@@ -1561,163 +1607,119 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: currency symbol.
-#: modules/commissions/includes/admin-commissions.php:416
+#: modules/commissions/includes/admin-commissions.php:439
 #, php-format
 msgid "Price (%s)"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:428
+#: modules/commissions/includes/admin-commissions.php:451
 msgid "Charge sales tax"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:432
+#: modules/commissions/includes/admin-commissions.php:455
 msgid "Up front"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:438
+#: modules/commissions/includes/admin-commissions.php:461
 msgid "Up front, as a percentage or an amount"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:445
+#: modules/commissions/includes/admin-commissions.php:468
 #: modules/commissions/includes/quote-response.php:207
 #: modules/notifications/includes/commission-notifications.php:111
 msgid "Estimated ready"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:458
+#: modules/commissions/includes/admin-commissions.php:481
 msgid "Re-quote"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:459
+#: modules/commissions/includes/admin-commissions.php:482
 msgid "Send quote"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:477
+#: modules/commissions/includes/admin-commissions.php:500
 msgid "What the price covers (optional)"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:480
+#: modules/commissions/includes/admin-commissions.php:503
 #: modules/commissions/includes/quote-response.php:242
 msgid "What is included"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:482
+#: modules/commissions/includes/admin-commissions.php:505
 msgid "What they get, how many, and in what form."
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:485
+#: modules/commissions/includes/admin-commissions.php:508
 msgid "Rounds of changes"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:490
+#: modules/commissions/includes/admin-commissions.php:513
 #: modules/commissions/includes/quote-response.php:244
 msgid "How it can be used"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:492
+#: modules/commissions/includes/admin-commissions.php:515
 msgid "For example: on your website and menus, but not on things you sell."
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:495
+#: modules/commissions/includes/admin-commissions.php:518
 msgid "Note to them"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:529
+#: modules/commissions/includes/admin-commissions.php:552
 #: modules/event-manager/includes/rsvp-response.php:117
 msgid "Your note"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:536
+#: modules/commissions/includes/admin-commissions.php:559
 msgid "What the price covers"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:585
+#: modules/commissions/includes/admin-commissions.php:608
 msgid "No sales tax"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:604
+#: modules/commissions/includes/admin-commissions.php:627
 #, php-format
 msgid "%s up front"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:605
+#: modules/commissions/includes/admin-commissions.php:628
 msgid "Nothing up front"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:634
+#: modules/commissions/includes/admin-commissions.php:657
 msgid "due when finished"
 msgstr ""
 
 #. translators: 1: amount of money, 2: how it stands, such as "not paid" or "paid online".
-#: modules/commissions/includes/admin-commissions.php:641
+#: modules/commissions/includes/admin-commissions.php:664
 #, php-format
 msgid "Payment of %1$s: %2$s"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:654
-#: modules/pre-order/includes/admin-orders.php:171
+#: modules/commissions/includes/admin-commissions.php:677
+#: modules/pre-order/includes/admin-orders.php:176
 msgid "Not asked for online:"
 msgstr ""
 
 #. translators: %s: what this trade calls its catalog, e.g. "Portfolio".
-#: modules/commissions/includes/admin-commissions.php:669
+#: modules/commissions/includes/admin-commissions.php:692
 #, php-format
 msgid "Add to %s"
 msgstr ""
 
-#: modules/commissions/includes/admin-commissions.php:685
+#: modules/commissions/includes/admin-commissions.php:708
 #: assets/js/editor-location.js:608
 msgid "(no title)"
 msgstr ""
 
 #. translators: %s: what this trade calls its catalog, e.g. "Portfolio".
-#: modules/commissions/includes/admin-commissions.php:693
+#: modules/commissions/includes/admin-commissions.php:716
 #, php-format
 msgid "In your %s:"
-msgstr ""
-
-#: modules/commissions/includes/admin-commissions.php:746
-msgid "Enter a price before sending the quote."
-msgstr ""
-
-#: modules/commissions/includes/admin-commissions.php:747
-#: blocks/open-closed-switch/index.js:350
-msgid "Saving…"
-msgstr ""
-
-#: modules/commissions/includes/admin-commissions.php:748
-#: modules/producer-profiles/includes/admin-settings.php:144
-msgid "Saved."
-msgstr ""
-
-#: modules/commissions/includes/admin-commissions.php:749
-msgid "Could not save:"
-msgstr ""
-
-#. translators: %s: amount of money.
-#: modules/commissions/includes/admin-commissions.php:751
-#, php-format
-msgid "%s when they accept"
-msgstr ""
-
-#. translators: %s: amount of money.
-#: modules/commissions/includes/admin-commissions.php:753
-#, php-format
-msgid "%s when the piece is finished"
-msgstr ""
-
-#. translators: 1: amount of money, 2: amount of money.
-#: modules/commissions/includes/admin-commissions.php:755
-#, php-format
-msgid "%1$s when they accept, %2$s when the piece is finished"
-msgstr ""
-
-#: modules/commissions/includes/admin-commissions.php:756
-msgid "That is more than the price."
-msgstr ""
-
-#: modules/commissions/includes/admin-commissions.php:757
-msgid "Delete the files sent with this request? They cannot be brought back."
 msgstr ""
 
 #: modules/commissions/includes/commissions-table.php:79
@@ -1995,7 +1997,7 @@ msgstr ""
 #: modules/commissions/includes/quote-response.php:206
 #: modules/core/includes/single-content.php:368
 #: modules/core/includes/single-content.php:598
-#: modules/pre-order/includes/admin-orders.php:288
+#: modules/pre-order/includes/admin-orders.php:291
 #: modules/pre-order/includes/order-response.php:143
 msgid "Payment"
 msgstr ""
@@ -2195,7 +2197,7 @@ msgstr ""
 #: modules/core/includes/meta-labels.php:49
 #: modules/core/includes/post-types.php:243
 #: modules/core/includes/single-content.php:515
-#: modules/pre-order/includes/admin-orders.php:286
+#: modules/pre-order/includes/admin-orders.php:289
 #: assets/js/editor-block-controls.js:72
 #: assets/js/editor-event.js:273
 #: assets/js/editor-source.js:139
@@ -2205,9 +2207,9 @@ msgid "Location"
 msgstr ""
 
 #: modules/core/includes/admin-columns.php:238
-#: modules/event-manager/includes/admin-rsvps.php:36
 #: modules/event-manager/includes/admin-rsvps.php:37
-#: modules/event-manager/includes/admin-rsvps.php:75
+#: modules/event-manager/includes/admin-rsvps.php:38
+#: modules/event-manager/includes/admin-rsvps.php:88
 msgid "RSVPs"
 msgstr ""
 
@@ -2404,82 +2406,82 @@ msgid "Where tickets are sold. This plugin does not sell them."
 msgstr ""
 
 #. translators: %s: amount of money.
-#: modules/core/includes/payment-parts.php:100
+#: modules/core/includes/payment-parts.php:102
 #, php-format
 msgid "Pay %s"
 msgstr ""
 
 #. translators: %s: amount of money.
-#: modules/core/includes/payment-parts.php:120
+#: modules/core/includes/payment-parts.php:122
 #, php-format
 msgid "We are waiting for your payment of %s to arrive."
 msgstr ""
 
-#: modules/core/includes/payment-parts.php:123
+#: modules/core/includes/payment-parts.php:125
 #, php-format
 msgid "You have paid the balance of %s."
 msgstr ""
 
-#: modules/core/includes/payment-parts.php:125
+#: modules/core/includes/payment-parts.php:127
 #, php-format
 msgid "You have paid %s."
 msgstr ""
 
 #. translators: %s: amount of money.
-#: modules/core/includes/payment-parts.php:127
+#: modules/core/includes/payment-parts.php:129
 #, php-format
 msgid "Your payment of %s was cancelled or refunded."
 msgstr ""
 
-#: modules/core/includes/payment-parts.php:137
+#: modules/core/includes/payment-parts.php:139
 msgid "paid in person"
 msgstr ""
 
-#: modules/core/includes/payment-parts.php:137
+#: modules/core/includes/payment-parts.php:139
 msgid "paid online"
 msgstr ""
 
-#: modules/core/includes/payment-parts.php:138
+#: modules/core/includes/payment-parts.php:140
 msgid "waiting for it to arrive"
 msgstr ""
 
-#: modules/core/includes/payment-parts.php:139
+#: modules/core/includes/payment-parts.php:141
 msgid "cancelled or refunded in WooCommerce"
 msgstr ""
 
-#: modules/core/includes/payment-parts.php:140
+#: modules/core/includes/payment-parts.php:142
 msgid "not paid"
 msgstr ""
 
-#: modules/core/includes/payment-parts.php:152
+#: modules/core/includes/payment-parts.php:154
 #, php-format
 msgid "%s up front:"
 msgstr ""
 
-#: modules/core/includes/payment-parts.php:154
+#: modules/core/includes/payment-parts.php:156
 #, php-format
 msgid "%s balance:"
 msgstr ""
 
 #. translators: %s: amount of money.
-#: modules/core/includes/payment-parts.php:182
+#: modules/core/includes/payment-parts.php:184
 #, php-format
 msgid "Record that %s was paid in person? Any payment link you have sent will stop working."
 msgstr ""
 
-#: modules/core/includes/payment-parts.php:188
+#: modules/core/includes/payment-parts.php:190
 msgid "Email payment link"
 msgstr ""
 
-#: modules/core/includes/payment-parts.php:188
+#: modules/core/includes/payment-parts.php:190
 msgid "Get payment link"
 msgstr ""
 
-#: modules/core/includes/payment-parts.php:192
+#: modules/core/includes/payment-parts.php:194
 msgid "Paid in person"
 msgstr ""
 
-#: modules/core/includes/payment-parts.php:206
+#: modules/core/includes/payment-parts.php:211
 msgid "That did not work. Please reload the page and try again."
 msgstr ""
 
@@ -2715,64 +2717,64 @@ msgstr ""
 msgid "shop"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:44
+#: modules/core/includes/product-import-export.php:46
 msgid "Import / Export Products"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:45
+#: modules/core/includes/product-import-export.php:47
 msgid "Product Import"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:184
+#: modules/core/includes/product-import-export.php:188
 msgid "No file uploaded or upload error."
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:196
+#: modules/core/includes/product-import-export.php:200
 msgid "CSV file is empty or could not be parsed."
 msgstr ""
 
 #. translators: %d: CSV row number.
-#: modules/core/includes/product-import-export.php:310
+#: modules/core/includes/product-import-export.php:314
 #, php-format
 msgid "Row %d: missing title, skipped."
 msgstr ""
 
 #. translators: %1$d: CSV row number, %2$s: product title.
-#: modules/core/includes/product-import-export.php:334
+#: modules/core/includes/product-import-export.php:338
 #, php-format
 msgid "Row %1$d: you can’t edit \"%2$s\", so it was left as it is."
 msgstr ""
 
 #. translators: %1$d: CSV row number, %2$s: what the status column says, %3$s: product title.
-#: modules/core/includes/product-import-export.php:344
+#: modules/core/includes/product-import-export.php:348
 #, php-format
 msgid "Row %1$d: the status \"%2$s\" isn’t publish, draft or pending, so the status of \"%3$s\" was left as it is."
 msgstr ""
 
 #. translators: %1$d: CSV row number, %2$s: what the status column says, %3$s: product title.
-#: modules/core/includes/product-import-export.php:348
+#: modules/core/includes/product-import-export.php:352
 #, php-format
 msgid "Row %1$d: the status \"%2$s\" isn’t publish, draft or pending, so \"%3$s\" was saved as a draft."
 msgstr ""
 
 #. translators: %1$d: CSV row number, %2$s: product title, %3$s: error message.
-#: modules/core/includes/product-import-export.php:366
+#: modules/core/includes/product-import-export.php:370
 #, php-format
 msgid "Row %1$d: failed to update \"%2$s\" — %3$s"
 msgstr ""
 
 #. translators: %1$d: CSV row number, %2$s: product title, %3$s: error message.
-#: modules/core/includes/product-import-export.php:374
+#: modules/core/includes/product-import-export.php:378
 #, php-format
 msgid "Row %1$d: failed to create \"%2$s\" — %3$s"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:455
+#: modules/core/includes/product-import-export.php:459
 msgid "Product Import / Export"
 msgstr ""
 
 #. translators: %d: number of products created.
-#: modules/core/includes/product-import-export.php:464
+#: modules/core/includes/product-import-export.php:468
 #, php-format
 msgid "%d product created"
 msgid_plural "%d products created"
@@ -2780,91 +2782,91 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of products updated.
-#: modules/core/includes/product-import-export.php:468
+#: modules/core/includes/product-import-export.php:472
 #, php-format
 msgid "%d product updated"
 msgid_plural "%d products updated"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/core/includes/product-import-export.php:470
+#: modules/core/includes/product-import-export.php:474
 msgid "No changes made."
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:476
+#: modules/core/includes/product-import-export.php:480
 msgid "Some rows had issues:"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:489
+#: modules/core/includes/product-import-export.php:493
 msgid "Export"
 msgstr ""
 
 #. translators: %d: number of products, published and draft.
-#: modules/core/includes/product-import-export.php:494
+#: modules/core/includes/product-import-export.php:498
 #, php-format
 msgid "Download %d product as a CSV file, drafts included. Edit it in a spreadsheet, then upload it here to make the changes."
 msgid_plural "Download %d products as a CSV file, drafts included. Edit it in a spreadsheet, then upload it here to make the changes."
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/core/includes/product-import-export.php:499
+#: modules/core/includes/product-import-export.php:503
 msgid "This isn't a backup. It leaves out each product's full description, the details your trade adds, its shop link and how it takes pre-order payment. To keep a copy of everything, back up the whole site."
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:505
-#: modules/event-manager/includes/admin-rsvps.php:102
+#: modules/core/includes/product-import-export.php:509
+#: modules/event-manager/includes/admin-rsvps.php:115
 msgid "Download CSV"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:511
+#: modules/core/includes/product-import-export.php:515
 msgid "Import"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:512
+#: modules/core/includes/product-import-export.php:516
 msgid "Upload a CSV to create or update products in bulk. Products are matched by title — if a product with the same name exists, it will be updated. Leave a column out to keep what each product already has."
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:524
+#: modules/core/includes/product-import-export.php:528
 msgid "Upload & Import"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:531
+#: modules/core/includes/product-import-export.php:535
 msgid "CSV format reference"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:534
+#: modules/core/includes/product-import-export.php:538
 msgid "The CSV should have these columns (in any order):"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:538
+#: modules/core/includes/product-import-export.php:542
 msgid "Column"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:540
+#: modules/core/includes/product-import-export.php:544
 msgid "Example"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:544
+#: modules/core/includes/product-import-export.php:548
 msgid "Yes"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:545
-#: modules/core/includes/product-import-export.php:546
-#: modules/core/includes/product-import-export.php:547
-#: modules/core/includes/product-import-export.php:548
 #: modules/core/includes/product-import-export.php:549
 #: modules/core/includes/product-import-export.php:550
 #: modules/core/includes/product-import-export.php:551
 #: modules/core/includes/product-import-export.php:552
 #: modules/core/includes/product-import-export.php:553
+#: modules/core/includes/product-import-export.php:554
+#: modules/core/includes/product-import-export.php:555
+#: modules/core/includes/product-import-export.php:556
+#: modules/core/includes/product-import-export.php:557
 msgid "No"
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:557
+#: modules/core/includes/product-import-export.php:561
 msgid "Use pipes (|) to separate multiple values in product_types, seasons, and sources."
 msgstr ""
 
-#: modules/core/includes/product-import-export.php:559
+#: modules/core/includes/product-import-export.php:563
 msgid "Tip: export your existing products first to see the format, then edit the CSV and re-import."
 msgstr ""
 
@@ -2966,6 +2968,7 @@ msgstr ""
 
 #: modules/core/includes/single-content.php:601
 #: modules/event-manager/includes/render-helpers.php:141
+#: assets/js/editor-block-controls.js:505
 msgid "Donate / Pay"
 msgstr ""
 
@@ -3057,56 +3060,56 @@ msgstr ""
 msgid "Could not cancel that booking."
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:63
+#: modules/event-manager/includes/admin-rsvps.php:49
+msgid "Cancel this RSVP? Their place goes back into the count."
+msgstr ""
+
+#: modules/event-manager/includes/admin-rsvps.php:50
+msgid "Cancelling…"
+msgstr ""
+
+#: modules/event-manager/includes/admin-rsvps.php:51
+msgid "Could not cancel that."
+msgstr ""
+
+#: modules/event-manager/includes/admin-rsvps.php:76
 msgid "You do not have permission to view RSVPs."
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:79
+#: modules/event-manager/includes/admin-rsvps.php:92
 msgid "No events have RSVPs turned on yet. Edit an event and enable RSVPs to start taking bookings."
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:97
+#: modules/event-manager/includes/admin-rsvps.php:110
 #: modules/producer-profiles/profiles/musician.php:30
 msgid "Show"
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:111
+#: modules/event-manager/includes/admin-rsvps.php:124
 msgid "Full"
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:120
+#: modules/event-manager/includes/admin-rsvps.php:133
 msgid "Nobody has RSVP'd to this event yet."
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:127
+#: modules/event-manager/includes/admin-rsvps.php:140
 msgid "Party"
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:129
+#: modules/event-manager/includes/admin-rsvps.php:142
 msgid "Note"
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:130
+#: modules/event-manager/includes/admin-rsvps.php:143
 msgid "Booked"
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:157
+#: modules/event-manager/includes/admin-rsvps.php:170
 msgid "Cancel"
 msgstr ""
 
-#: modules/event-manager/includes/admin-rsvps.php:180
-msgid "Cancel this RSVP? Their place goes back into the count."
-msgstr ""
-
-#: modules/event-manager/includes/admin-rsvps.php:181
-msgid "Cancelling…"
-msgstr ""
-
-#: modules/event-manager/includes/admin-rsvps.php:182
-msgid "Could not cancel that."
-msgstr ""
-
-#: modules/event-manager/includes/admin-rsvps.php:224
+#: modules/event-manager/includes/admin-rsvps.php:188
 msgid "You do not have permission to export RSVPs."
 msgstr ""
 
@@ -3207,33 +3210,33 @@ msgid "RSVP for %s"
 msgstr ""
 
 #: modules/event-manager/includes/render-helpers.php:213
-#: assets/js/editor-block-controls.js:551
+#: assets/js/editor-block-controls.js:560
 msgid "Email (optional)"
 msgstr ""
 
 #: modules/event-manager/includes/render-helpers.php:228
-#: modules/woocommerce/includes/admin-make-list.php:348
-#: assets/js/editor-block-controls.js:556
+#: modules/woocommerce/includes/admin-make-list.php:324
+#: assets/js/editor-block-controls.js:565
 msgid "How many"
 msgstr ""
 
 #: modules/event-manager/includes/render-helpers.php:267
-#: assets/js/editor-block-controls.js:575
+#: assets/js/editor-block-controls.js:584
 msgid "We’ll send a confirmation and a link to cancel."
 msgstr ""
 
 #: modules/event-manager/includes/render-helpers.php:268
-#: assets/js/editor-block-controls.js:579
+#: assets/js/editor-block-controls.js:588
 msgid "Leave your email for a confirmation and a link to cancel."
 msgstr ""
 
 #: modules/event-manager/includes/render-helpers.php:280
-#: assets/js/editor-block-controls.js:535
+#: assets/js/editor-block-controls.js:544
 msgid "This event is full!"
 msgstr ""
 
 #: modules/event-manager/includes/render-helpers.php:284
-#: assets/js/editor-block-controls.js:541
+#: assets/js/editor-block-controls.js:550
 msgid "RSVPs are closed."
 msgstr ""
 
@@ -3351,7 +3354,7 @@ msgid "Could not save RSVP."
 msgstr ""
 
 #. translators: %s: number of people coming to an event.
-#: modules/event-manager/includes/rsvp-table.php:508
+#: modules/event-manager/includes/rsvp-table.php:511
 #, php-format
 msgid "%s person coming"
 msgid_plural "%s people coming"
@@ -3359,14 +3362,14 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of places left at an event.
-#: modules/event-manager/includes/rsvp-table.php:523
+#: modules/event-manager/includes/rsvp-table.php:526
 #, php-format
 msgid "%s spot left"
 msgid_plural "%s spots left"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/event-manager/includes/rsvp-table.php:532
+#: modules/event-manager/includes/rsvp-table.php:535
 msgid "I'm coming!"
 msgstr ""
 
@@ -3430,59 +3433,59 @@ msgstr ""
 msgid "Retrieve the current status, schedule, season dates, address, hours, and Venmo handle for a location."
 msgstr ""
 
-#: modules/location-status/includes/admin-bar.php:128
+#: modules/location-status/includes/admin-bar.php:127
 msgid "Status message"
 msgstr ""
 
-#: modules/location-status/includes/admin-bar.php:129
+#: modules/location-status/includes/admin-bar.php:128
 msgid "Status message…"
 msgstr ""
 
-#: modules/location-status/includes/admin-bar.php:131
-#: modules/location-status/includes/admin-bar.php:298
+#: modules/location-status/includes/admin-bar.php:130
+#: modules/location-status/includes/admin-bar.php:175
 #: modules/producer-profiles/includes/admin-settings.php:271
 msgid "Save"
 msgstr ""
 
 #. translators: %s: name of a location.
-#: modules/location-status/includes/admin-bar.php:288
+#: modules/location-status/includes/admin-bar.php:165
 #, php-format
 msgid "%s: open"
 msgstr ""
 
 #. translators: %s: name of a location.
-#: modules/location-status/includes/admin-bar.php:290
+#: modules/location-status/includes/admin-bar.php:167
 #, php-format
 msgid "%s: closed"
 msgstr ""
 
-#: modules/location-status/includes/admin-bar.php:291
+#: modules/location-status/includes/admin-bar.php:168
 msgid "Mark as open"
 msgstr ""
 
-#: modules/location-status/includes/admin-bar.php:292
+#: modules/location-status/includes/admin-bar.php:169
 msgid "Mark as closed"
 msgstr ""
 
 #. translators: %1$d: number of open locations, %2$d: total number of locations.
-#: modules/location-status/includes/admin-bar.php:294
+#: modules/location-status/includes/admin-bar.php:171
 #, php-format
 msgid "Locations (%1$d/%2$d open)"
 msgstr ""
 
-#: modules/location-status/includes/admin-bar.php:295
+#: modules/location-status/includes/admin-bar.php:172
 msgid "Updating…"
 msgstr ""
 
-#: modules/location-status/includes/admin-bar.php:296
+#: modules/location-status/includes/admin-bar.php:173
 msgid "Its schedule or season decides this"
 msgstr ""
 
-#: modules/location-status/includes/admin-bar.php:297
+#: modules/location-status/includes/admin-bar.php:174
 msgid "Not updated. Reload and try again."
 msgstr ""
 
-#: modules/location-status/includes/admin-bar.php:299
+#: modules/location-status/includes/admin-bar.php:176
 msgid "Not saved"
 msgstr ""
 
@@ -3842,52 +3845,56 @@ msgstr ""
 msgid "Move a pre-order through its lifecycle: pending → confirmed → ready → picked_up, or cancelled. Staff only."
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:25
 #: modules/pre-order/includes/admin-orders.php:26
-#: modules/pre-order/includes/admin-orders.php:252
+#: modules/pre-order/includes/admin-orders.php:27
+#: modules/pre-order/includes/admin-orders.php:255
 #: producerkit.php:115
 msgid "Pre-Orders"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:51
+#: modules/pre-order/includes/admin-orders.php:37
+msgid "Could not update the pre-order."
+msgstr ""
+
+#: modules/pre-order/includes/admin-orders.php:61
 msgid "Pending"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:52
+#: modules/pre-order/includes/admin-orders.php:62
 #: modules/pre-order/includes/order-response.php:214
 msgid "Confirmed"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:53
+#: modules/pre-order/includes/admin-orders.php:63
 msgid "Ready for pickup"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:54
+#: modules/pre-order/includes/admin-orders.php:64
 msgid "Picked up"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:69
-#: modules/pre-order/includes/admin-orders.php:254
-#: modules/woocommerce/includes/admin-make-list.php:223
+#: modules/pre-order/includes/admin-orders.php:83
+#: modules/pre-order/includes/admin-orders.php:257
+#: modules/woocommerce/includes/admin-make-list.php:199
 msgid "Harvest List"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:71
+#: modules/pre-order/includes/admin-orders.php:85
 msgid "All Pre-Orders"
 msgstr ""
 
 #. translators: %s: today's date.
-#: modules/pre-order/includes/admin-orders.php:81
+#: modules/pre-order/includes/admin-orders.php:95
 #, php-format
 msgid "Active pre-orders (pending, confirmed, ready) as of %s."
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:88
+#: modules/pre-order/includes/admin-orders.php:102
 msgid "Nothing to harvest — no active pre-orders."
 msgstr ""
 
 #. translators: %d: number of orders.
-#: modules/pre-order/includes/admin-orders.php:103
+#: modules/pre-order/includes/admin-orders.php:117
 #, php-format
 msgid "(%d order)"
 msgid_plural "(%d orders)"
@@ -3895,59 +3902,55 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of orders.
-#: modules/pre-order/includes/admin-orders.php:114
+#: modules/pre-order/includes/admin-orders.php:128
 #, php-format
 msgid "Not counting %d order still waiting for payment. Confirm it to include it."
 msgid_plural "Not counting %d orders still waiting for payment. Confirm them to include them."
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/pre-order/includes/admin-orders.php:129
-#: modules/woocommerce/includes/admin-make-list.php:246
-#: modules/woocommerce/includes/admin-make-list.php:267
+#: modules/pre-order/includes/admin-orders.php:143
+#: modules/woocommerce/includes/admin-make-list.php:222
+#: modules/woocommerce/includes/admin-make-list.php:243
 msgid "Quantity"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:130
-#: modules/woocommerce/includes/admin-make-list.php:247
+#: modules/pre-order/includes/admin-orders.php:144
+#: modules/woocommerce/includes/admin-make-list.php:223
 msgid "Orders"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:164
+#: modules/pre-order/includes/admin-orders.php:169
 msgid "At pickup"
 msgstr ""
 
 #. translators: %s: comma-separated list of products.
-#: modules/pre-order/includes/admin-orders.php:190
+#: modules/pre-order/includes/admin-orders.php:195
 #, php-format
 msgid "Not included, as they have no set price: %s"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:283
+#: modules/pre-order/includes/admin-orders.php:286
 #: modules/pre-order/includes/order-response.php:125
 msgid "Pickup"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:284
+#: modules/pre-order/includes/admin-orders.php:287
 msgid "Customer"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:285
+#: modules/pre-order/includes/admin-orders.php:288
 msgid "Items"
 msgstr ""
 
-#: modules/pre-order/includes/admin-orders.php:296
+#: modules/pre-order/includes/admin-orders.php:299
 msgid "No pre-orders yet."
 msgstr ""
 
 #. translators: 1: quantity, 2: product title, 3: unit.
-#: modules/pre-order/includes/admin-orders.php:315
+#: modules/pre-order/includes/admin-orders.php:318
 #, php-format
 msgid "%1$d × %2$s %3$s"
-msgstr ""
-
-#: modules/pre-order/includes/admin-orders.php:355
-msgid "Could not update the pre-order."
 msgstr ""
 
 #: modules/pre-order/includes/order-response.php:67
@@ -5413,7 +5416,7 @@ msgid "order #%s, since deleted"
 msgstr ""
 
 #: modules/woocommerce/includes/admin-editions.php:212
-#: modules/woocommerce/includes/admin-make-list.php:306
+#: modules/woocommerce/includes/admin-make-list.php:282
 msgid "Print certificate"
 msgid_plural "Print certificates"
 msgstr[0] ""
@@ -5435,97 +5438,97 @@ msgstr[1] ""
 msgid "Then press Update to save the order."
 msgstr ""
 
-#: modules/woocommerce/includes/admin-make-list.php:44
+#: modules/woocommerce/includes/admin-make-list.php:48
 msgid "You are not allowed to change this list."
 msgstr ""
 
-#: modules/woocommerce/includes/admin-make-list.php:76
+#: modules/woocommerce/includes/admin-make-list.php:80
 msgid "That product no longer exists."
 msgstr ""
 
-#: modules/woocommerce/includes/admin-make-list.php:82
+#: modules/woocommerce/includes/admin-make-list.php:86
 #, php-format
 msgid "%s is left off this list from now on. You can put it back at the bottom of the page."
 msgstr ""
 
-#: modules/woocommerce/includes/admin-make-list.php:84
+#: modules/woocommerce/includes/admin-make-list.php:88
 #, php-format
 msgid "%s is back on this list."
 msgstr ""
 
-#: modules/woocommerce/includes/admin-make-list.php:90
+#: modules/woocommerce/includes/admin-make-list.php:94
 msgid "Nothing was saved."
 msgstr ""
 
 #. translators: 1: "Printed" or "To print", 2: how many, 3: what.
-#: modules/woocommerce/includes/admin-make-list.php:108
+#: modules/woocommerce/includes/admin-make-list.php:112
 #, php-format
 msgid "%1$s: %2$d × %3$s"
 msgstr ""
 
-#: modules/woocommerce/includes/admin-make-list.php:128
+#: modules/woocommerce/includes/admin-make-list.php:132
 msgid "Print this page"
 msgstr ""
 
-#: modules/woocommerce/includes/admin-make-list.php:135
+#: modules/woocommerce/includes/admin-make-list.php:139
 msgid "Everything in your paid WooCommerce orders, added up. An order leaves this page when you mark it Completed in WooCommerce."
 msgstr ""
 
 #. translators: 1: number of orders read, 2: number of orders not read.
-#: modules/woocommerce/includes/admin-make-list.php:144
+#: modules/woocommerce/includes/admin-make-list.php:148
 #, php-format
 msgid "This counts your %1$s oldest open orders. %2$s newer ones are not included."
 msgstr ""
 
-#: modules/woocommerce/includes/admin-make-list.php:168
+#: modules/woocommerce/includes/admin-make-list.php:172
 msgid "Ready to send:"
 msgstr ""
 
-#: modules/woocommerce/includes/admin-make-list.php:221
+#: modules/woocommerce/includes/admin-make-list.php:197
 msgid "Pre-orders for pickup are on a list of their own:"
 msgstr ""
 
-#: modules/woocommerce/includes/admin-make-list.php:244
+#: modules/woocommerce/includes/admin-make-list.php:220
 msgid "Picture"
 msgstr ""
 
-#: modules/woocommerce/includes/admin-make-list.php:245
+#: modules/woocommerce/includes/admin-make-list.php:221
 msgid "Item"
 msgstr ""
 
-#: modules/woocommerce/includes/admin-make-list.php:263
+#: modules/woocommerce/includes/admin-make-list.php:239
 msgid "Leave off this list"
 msgstr ""
 
 #. translators: %s: a date.
-#: modules/woocommerce/includes/admin-make-list.php:276
+#: modules/woocommerce/includes/admin-make-list.php:252
 #, php-format
 msgid "Waiting since %s"
 msgstr ""
 
 #. translators: %s: order number.
-#: modules/woocommerce/includes/admin-make-list.php:323
+#: modules/woocommerce/includes/admin-make-list.php:299
 #, php-format
 msgid "#%s"
 msgstr ""
 
 #. translators: %s: number of items.
-#: modules/woocommerce/includes/admin-make-list.php:377
+#: modules/woocommerce/includes/admin-make-list.php:353
 #, php-format
 msgid "Not counting %s item in an order that is on hold until it’s paid:"
 msgid_plural "Not counting %s items in orders that are on hold until they’re paid:"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/woocommerce/includes/admin-make-list.php:394
+#: modules/woocommerce/includes/admin-make-list.php:370
 msgid "Left off this list"
 msgstr ""
 
-#: modules/woocommerce/includes/admin-make-list.php:395
+#: modules/woocommerce/includes/admin-make-list.php:371
 msgid "Orders for these are still in WooCommerce. They are not counted here."
 msgstr ""
 
-#: modules/woocommerce/includes/admin-make-list.php:400
+#: modules/woocommerce/includes/admin-make-list.php:376
 msgid "Put back"
 msgstr ""
 
@@ -5607,52 +5610,52 @@ msgstr ""
 msgid "In the shop"
 msgstr ""
 
-#: modules/woocommerce/includes/certificates.php:51
+#: modules/woocommerce/includes/certificates.php:52
 msgid "You are not allowed to print these."
 msgstr ""
 
-#: modules/woocommerce/includes/certificates.php:62
+#: modules/woocommerce/includes/certificates.php:63
 msgid "Those numbers aren’t in an edition, or haven’t been sold yet."
 msgstr ""
 
-#: modules/woocommerce/includes/certificates.php:101
+#: modules/woocommerce/includes/certificates.php:102
 msgid "Also made as"
 msgstr ""
 
-#: modules/woocommerce/includes/certificates.php:156
+#: modules/woocommerce/includes/certificates.php:157
 msgid "Size or type"
 msgstr ""
 
-#: modules/woocommerce/includes/certificates.php:180
+#: modules/woocommerce/includes/certificates.php:181
 #, php-format
 msgid "%1$s, edition of %2$s"
 msgstr ""
 
-#: modules/woocommerce/includes/certificates.php:182
+#: modules/woocommerce/includes/certificates.php:183
 #, php-format
 msgid "%s, open edition"
 msgstr ""
 
-#: modules/woocommerce/includes/certificates.php:197
-#: modules/woocommerce/includes/certificates.php:229
+#: modules/woocommerce/includes/certificates.php:198
+#: modules/woocommerce/includes/certificates.php:208
 msgid "Certificate of authenticity"
 msgstr ""
 
 #. translators: %s: how many are in the edition.
-#: modules/woocommerce/includes/certificates.php:248
+#: modules/woocommerce/includes/certificates.php:227
 #, php-format
 msgid "This is one of a limited edition of %s. No more will be made in this edition."
 msgstr ""
 
-#: modules/woocommerce/includes/certificates.php:254
+#: modules/woocommerce/includes/certificates.php:233
 msgid "Signature"
 msgstr ""
 
-#: modules/woocommerce/includes/certificates.php:255
+#: modules/woocommerce/includes/certificates.php:234
 msgid "Year made"
 msgstr ""
 
-#: modules/woocommerce/includes/certificates.php:256
+#: modules/woocommerce/includes/certificates.php:235
 msgid "Date signed"
 msgstr ""
 
@@ -6073,6 +6076,38 @@ msgstr ""
 
 #: producerkit.php:117
 msgid "WooCommerce Settlement"
+msgstr ""
+
+#. translators: %d: number of products changed on the screen.
+#: assets/js/admin-availability.js:44
+#, js-format
+msgid "Save %d Change"
+msgid_plural "Save %d Changes"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of products.
+#: assets/js/admin-availability.js:90
+#, js-format
+msgid "Copied %d item from current availability. Review and save."
+msgid_plural "Copied %d items from current availability. Review and save."
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/admin-availability.js:98
+msgid "No changes — already matches current availability."
+msgstr ""
+
+#. translators: %d: number of products that were not saved.
+#: assets/js/admin-availability.js:174
+#, js-format
+msgid "%d error. Some items may not have saved."
+msgid_plural "%d errors. Some items may not have saved."
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/admin-availability.js:187
+msgid "All changes saved."
 msgstr ""
 
 #: assets/js/editor-block-controls.js:33

@@ -1,0 +1,10 @@
+/**
+ * The Harvest List on paper, beside admin-print.css.
+ */
+
+@media print {
+
+	.pkit-harvest__back, .pkit-harvest__print { display: none !important; }
+
+	.pkit-harvest table { border: 1px solid #000; }
+}

@@ -2,17 +2,7 @@
  * A client asks for a piece of work, and sends a picture with the request.
  */
 
-const { test, expect, ADMIN, unique } = require( '../lib/test.js' );
-
-// One pixel, which is a real picture to whoever checks.
-const picture = {
-	name: 'sketch.png',
-	mimeType: 'image/png',
-	buffer: Buffer.from(
-		'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-		'base64'
-	),
-};
+const { test, expect, ADMIN, picture, unique } = require( '../lib/test.js' );
 
 test( 'a client sends a picture that only the owner can open', async ( {
 	page,

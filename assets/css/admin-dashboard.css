@@ -1,0 +1,295 @@
+/**
+ * The ProducerKit dashboard.
+ */
+
+.pkit-dashboard__title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.pkit-dashboard__version {
+    font-size: 0.7rem;
+    font-weight: 400;
+    background: #f0f0f1;
+    padding: 0.15rem 0.5rem;
+    border-radius: 9999px;
+    color: #50575e;
+}
+
+.pkit-dashboard__section {
+    margin-top: 1.5rem;
+}
+
+.pkit-dashboard__section h2 {
+    font-size: 1.1rem;
+    margin-bottom: 0.75rem;
+}
+
+/* Style */
+.pkit-dashboard__styles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+    max-width: 880px;
+    margin-top: 1rem;
+}
+
+.pkit-style-preview {
+    margin-top: 0.75rem;
+    padding: 1rem;
+    background: #fff;
+    border: 1px solid #dcdcde;
+    color: #1d2327;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.pkit-style-preview p {
+    font-size: inherit;
+}
+
+.pkit-style-preview .pkit-product-card {
+    margin-bottom: 0.75rem;
+}
+
+.pkit-style-preview .pkit-event-card {
+    margin-bottom: 0;
+}
+
+/* Location card */
+.pkit-dashboard__location-card {
+    margin-top: 1rem;
+    padding: 1rem 1.25rem;
+    border-left: 4px solid;
+    border-radius: 0.25rem;
+    background: #fff;
+    box-shadow: 0 1px 1px rgba(0,0,0,0.04);
+}
+
+.pkit-dashboard__location-card--open {
+    border-left-color: #16a34a;
+    background: #f0fdf4;
+}
+
+.pkit-dashboard__location-card--closed {
+    border-left-color: #dc2626;
+    background: #fef2f2;
+}
+
+.pkit-dashboard__location-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1rem;
+}
+
+.pkit-dashboard__location-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.pkit-dashboard__location-card--open .pkit-dashboard__location-dot {
+    background: #16a34a;
+}
+
+.pkit-dashboard__location-card--closed .pkit-dashboard__location-dot {
+    background: #dc2626;
+}
+
+.pkit-dashboard__location-message {
+    margin: 0.35rem 0 0;
+    font-style: italic;
+    font-size: 0.9rem;
+}
+
+.pkit-dashboard__location-meta {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.35rem;
+    font-size: 0.8rem;
+    color: #6b7280;
+}
+
+/* Content cards */
+.pkit-dashboard__cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.75rem;
+}
+
+.pkit-dashboard__card {
+    background: #fff;
+    border: 1px solid #dcdcde;
+    border-radius: 0.375rem;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.pkit-dashboard__card-icon {
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.pkit-dashboard__card-count {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.pkit-dashboard__card-label {
+    font-size: 0.85rem;
+    color: #50575e;
+}
+
+.pkit-dashboard__card-draft {
+    font-size: 0.75rem;
+    color: #9ca3af;
+}
+
+.pkit-dashboard__card-actions {
+    margin-top: 0.5rem;
+    display: flex;
+    gap: 0.75rem;
+    font-size: 0.8rem;
+}
+
+/* Availability bar */
+.pkit-dashboard__availability-bar {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+/* Needs Attention gaps */
+.pkit-dashboard__gaps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.pkit-dashboard__gap {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 1rem;
+    border-radius: 0.375rem;
+    border-left: 3px solid;
+    background: #fff;
+}
+
+.pkit-dashboard__gap--warning {
+    border-left-color: #f59e0b;
+    background: #fffbeb;
+}
+
+.pkit-dashboard__gap--info {
+    border-left-color: #3b82f6;
+    background: #eff6ff;
+}
+
+.pkit-dashboard__gap-icon {
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.pkit-dashboard__gap-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
+.pkit-dashboard__gap-body strong {
+    font-size: 0.85rem;
+}
+
+.pkit-dashboard__gap-detail {
+    font-size: 0.8rem;
+    color: #6b7280;
+}
+
+.pkit-dashboard__gap .button {
+    flex-shrink: 0;
+}
+
+/* Modules table */
+.pkit-dashboard__modules-table {
+    max-width: 600px;
+}
+
+.pkit-dashboard__module-slug {
+    display: block;
+    font-size: 0.75rem;
+    color: #9ca3af;
+    margin-top: 0.15rem;
+}
+
+.pkit-dashboard__module-status {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.15rem 0.5rem;
+    border-radius: 9999px;
+}
+
+.pkit-dashboard__module-status--active {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.pkit-dashboard__module-status--inactive {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+/* Page checklist */
+.pkit-dashboard__pages-table {
+    max-width: 760px;
+    margin-top: 0.75rem;
+}
+
+.pkit-dashboard__pages-table .check-column {
+    width: 2.2em;
+}
+
+.pkit-dashboard__pages-table tbody .check-column {
+    padding: 10px 0 0 3px;
+}
+
+.pkit-dashboard__pages-table td .description {
+    margin: 0.15rem 0 0;
+}
+
+.pkit-dashboard__pages-table td a + a {
+    margin-left: 0.75rem;
+}
+
+.pkit-dashboard__pages-result {
+    margin: 0 0 0.75rem;
+}
+
+/* Platform list */
+.pkit-dashboard__platform-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.pkit-dashboard__platform-list li {
+    padding: 0.35rem 0;
+    font-size: 0.9rem;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.pkit-dashboard__check {
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+.pkit-dashboard__check--yes { color: #16a34a; }
+
+.pkit-dashboard__check--no  { color: #9ca3af; }

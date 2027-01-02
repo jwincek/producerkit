@@ -468,6 +468,33 @@ final class RsvpLoopTest extends WP_UnitTestCase {
 		$this->assertContains( 'Johnny', $names );
 	}
 
+	/** Cancelling takes the guest's token, and nothing else may pass it on. */
+	public function test_only_the_screen_gets_the_token_that_cancels(): void {
+		$event = $this->an_event();
+		$token = RSVP\add_rsvp(
+			[
+				'event_id' => $event,
+				'name'     => 'Jimmy',
+			]
+		)['token'];
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
+
+		$_GET['event'] = (string) $event;
+		$screen        = get_echo( 'ProducerKit\EventManager\Admin\render_page' );
+		unset( $_GET['event'] );
+
+		$this->assertStringContainsString( 'data-token="' . $token . '"', $screen );
+
+		$list  = rest_do_request( new WP_REST_Request( 'GET', "/producerkit/v1/events/{$event}/rsvps" ) )->get_data();
+		$agent = wp_get_ability( 'producerkit/list-event-rsvps' )->execute( [ 'event_id' => $event ] );
+
+		foreach ( [ $list, $agent ] as $answer ) {
+			$said = (string) wp_json_encode( $answer );
+			$this->assertStringContainsString( 'Jimmy', $said );
+			$this->assertStringNotContainsString( $token, $said );
+		}
+	}
+
 	/**
 	 * A guest list is names and email addresses; Contributor is too low a bar.
 	 */

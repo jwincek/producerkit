@@ -476,6 +476,9 @@ function get_rsvp_count( int $event_id ): int {
 /**
  * Get all RSVPs for an event (admin view).
  *
+ * Each has its token, for the button that cancels it. Take that off before
+ * handing the list to anybody: it is the guest's own.
+ *
  * @return object[]
  */
 function get_event_rsvps( int $event_id ): array {
@@ -484,7 +487,7 @@ function get_event_rsvps( int $event_id ): array {
 	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is a $wpdb->prefix identifier, not user input; identifiers cannot be parameterized. Disabled rather than ignored because the interpolation sits inside a multi-line string.
 	return $wpdb->get_results(
 		$wpdb->prepare(
-			"SELECT id, name, email, party_size, note, created_at
+			"SELECT id, name, email, party_size, note, token, created_at
          FROM {$table}
          WHERE event_id = %d
          ORDER BY created_at ASC",

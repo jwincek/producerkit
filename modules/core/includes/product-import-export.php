@@ -19,6 +19,8 @@ declare(strict_types=1);
 
 namespace ProducerKit\Core\ProductIO;
 
+use ProducerKit\AdminAssets;
+
 defined( 'ABSPATH' ) || exit;
 
 add_action( 'admin_menu', __NAMESPACE__ . '\\register_page' );
@@ -39,7 +41,7 @@ function manage_cap(): string {
 }
 
 function register_page(): void {
-	add_submenu_page(
+	$hook = add_submenu_page(
 		'producerkit',
 		__( 'Import / Export Products', 'producerkit' ),
 		__( 'Product Import', 'producerkit' ),
@@ -47,6 +49,8 @@ function register_page(): void {
 		'producerkit-product-io',
 		__NAMESPACE__ . '\\render_page',
 	);
+
+	AdminAssets\style( $hook, 'product-import' );
 }
 
 /* ───────────────────────────────────────────────
@@ -562,24 +566,5 @@ function render_page(): void {
 			</div>
 		</div>
 	</div>
-
-	<style>
-		.pkit-product-io__panels {
-			display: grid;
-			grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
-			gap: 1.5rem;
-			margin-top: 1rem;
-		}
-		.pkit-product-io__panel {
-			background: #fff;
-			border: 1px solid #dcdcde;
-			border-radius: 0.375rem;
-			padding: 1.25rem 1.5rem;
-		}
-		.pkit-product-io__panel h2 {
-			margin-top: 0;
-			font-size: 1.1rem;
-		}
-	</style>
 	<?php
 }

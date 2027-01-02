@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace ProducerKit\Guide\Admin;
 
+use ProducerKit\AdminAssets;
 use ProducerKit\Guide;
 
 defined( 'ABSPATH' ) || exit;
@@ -27,7 +28,7 @@ add_action( 'admin_menu', __NAMESPACE__ . '\\register_page', 11 );
  * open the dashboard at all. See #67.
  */
 function register_page(): void {
-	add_submenu_page(
+	$hook = add_submenu_page(
 		'producerkit',
 		__( 'Getting Started', 'producerkit' ),
 		__( 'Getting Started', 'producerkit' ),
@@ -35,6 +36,8 @@ function register_page(): void {
 		'producerkit-guide',
 		__NAMESPACE__ . '\\render_page'
 	);
+
+	AdminAssets\style( $hook, 'guide' );
 }
 
 /**
@@ -67,32 +70,3 @@ function render_page(): void {
 	</div>
 	<?php
 }
-
-/**
- * Keep the guide readable: WordPress admin pages are full-width, and a 200
- * character line of prose is not something anyone reads.
- */
-add_action(
-	'admin_head',
-	function (): void {
-		$screen = get_current_screen();
-
-		if ( ! $screen instanceof \WP_Screen || ! str_contains( (string) $screen->id, 'producerkit-guide' ) ) {
-			return;
-		}
-		?>
-		<style>
-			.pkit-guide__body { max-width: 46rem; }
-			.pkit-guide__body h2 { margin-top: 2em; padding-top: .6em; border-top: 1px solid #dcdcde; }
-			.pkit-guide__body h3 { margin-top: 1.6em; }
-			.pkit-guide__body li { margin-bottom: .35em; }
-			.pkit-guide__body table { border-collapse: collapse; margin: 1em 0; }
-			.pkit-guide__body th,
-			.pkit-guide__body td { border: 1px solid #dcdcde; padding: .4em .7em; text-align: left; }
-			.pkit-guide__body th { background: #f6f7f7; }
-			.pkit-guide__body code { padding: .1em .4em; background: #f0f0f1; border-radius: 3px; }
-			.pkit-guide__body hr { margin: 2em 0; border: 0; border-top: 1px solid #dcdcde; }
-		</style>
-		<?php
-	}
-);

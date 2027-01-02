@@ -1,0 +1,51 @@
+/**
+ * Certificates of authenticity. A document of its own, with none of
+ * WordPress's styles around it.
+ */
+
+* { box-sizing: border-box; }
+
+body { margin: 0; background: #e8e8e8; color: #1a1a1a; font: 16px/1.5 Georgia, "Times New Roman", serif; }
+
+.bar { padding: 16px; text-align: center; font-family: system-ui, sans-serif; }
+
+.bar button { padding: 8px 20px; font: inherit; cursor: pointer; }
+
+.sheet { display: flex; flex-direction: column; width: 100%; max-width: 7.5in; min-height: 9.5in; margin: 0 auto 24px; padding: 0.6in; background: #fff; }
+
+.kind { margin: 0 0 0.35in; text-align: center; font-size: 0.8rem; font-weight: 400; letter-spacing: 0.18em; text-transform: uppercase; }
+
+.picture { margin: 0 0 0.35in; text-align: center; }
+
+.picture img { display: inline-block; width: auto; max-width: 100%; height: auto; max-height: 3.2in; }
+
+.title { margin: 0; text-align: center; font-size: 1.9rem; font-weight: 400; line-height: 1.2; }
+
+.maker { margin: 0.3em 0 0; text-align: center; font-size: 1.1rem; }
+
+.number { margin: 0.3in 0; text-align: center; font-size: 1.5rem; }
+
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; width: fit-content; max-width: 100%; margin: 0 auto 0.3in; }
+
+.facts dt { color: #555; }
+
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+
+.promise { max-width: 32em; margin: 0 auto; text-align: center; text-wrap: balance; }
+
+.sign { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 24px; margin-top: auto; padding-top: 0.6in; }
+
+.sign span { border-top: 1px solid #1a1a1a; padding-top: 6px; font-size: 0.85rem; }
+
+@media print {
+
+	@page { margin: 0.5in; }
+
+	body { background: none; }
+
+	.bar { display: none; }
+
+	.sheet { max-width: none; min-height: 0; height: 9.4in; margin: 0; padding: 0.2in; break-after: page; }
+
+	.sheet:last-child { break-after: auto; }
+}

@@ -15,6 +15,14 @@
 				"color-no-hex": null,
 				"function-disallowed-list": null
 			}
+		},
+		{
+			"files": [ "assets/css/admin-*.css" ],
+			"rules": {
+				"color-no-hex": null,
+				"color-named": null,
+				"function-disallowed-list": null
+			}
 		}
 	]
 }

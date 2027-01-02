@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace ProducerKit\Core\PaymentParts;
 
+use ProducerKit\AdminAssets;
+
 defined( 'ABSPATH' ) || exit;
 
 /** Nothing has been paid. */
@@ -197,54 +199,16 @@ function render_actions( array $part, string $route, string $email, array $args 
 }
 
 /**
- * What makes the buttons work. Once per screen that has any.
+ * What makes the buttons work, for a screen that has any.
+ *
+ * @param string|false $hook What add_submenu_page() returned.
  */
-function print_script(): void {
-	$config = [
-		'root'   => esc_url_raw( rest_url( 'producerkit/v1/' ) ),
-		'nonce'  => wp_create_nonce( 'wp_rest' ),
-		'failed' => __( 'That did not work. Please reload the page and try again.', 'producerkit' ),
-	];
-	?>
-	<script>
-	( function () {
-		var cfg = <?php echo wp_json_encode( $config ); ?>;
-
-		document.addEventListener( 'click', function ( event ) {
-			var button = event.target.closest( '.pkit-payment-action' );
-			if ( ! button || ( button.dataset.confirm && ! window.confirm( button.dataset.confirm ) ) ) return;
-
-			var actions = button.closest( '.pkit-payment-actions' );
-			var message = button.closest( 'td' ).querySelector( '.pkit-payment-message' );
-			button.disabled = true;
-			message.textContent = '';
-
-			fetch( cfg.root + actions.dataset.route, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.nonce },
-				body: JSON.stringify( Object.assign( { action: button.dataset.action }, JSON.parse( actions.dataset.args ) ) ),
-			} )
-				.then( function ( r ) { return r.json().then( function ( d ) { return { ok: r.ok, data: d }; } ); } )
-				.then( function ( result ) {
-					if ( result.ok && button.dataset.action === 'in_person' ) {
-						window.location.reload();
-						return;
-					}
-
-					message.textContent = result.data.message || cfg.failed;
-					if ( result.ok && ! result.data.emailed ) {
-						var link = document.createElement( 'a' );
-						link.href = link.textContent = result.data.pay_url;
-						message.append( ' ', link );
-					}
-					button.disabled = false;
-				} )
-				.catch( function () {
-					message.textContent = cfg.failed;
-					button.disabled = false;
-				} );
-		} );
-	} )();
-	</script>
-	<?php
+function load_script( string|false $hook ): void {
+	AdminAssets\script(
+		$hook,
+		'payments',
+		static fn (): array => AdminAssets\rest() + [
+			'failed' => __( 'That did not work. Please reload the page and try again.', 'producerkit' ),
+		]
+	);
 }
