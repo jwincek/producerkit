@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Sizes and prices are copied only from the same type.** When nothing of a
+  product's type was in the shop yet, **Create shop product** suggested the
+  newest product of any type, so a print could be offered a bag's colors and
+  straps. **Create shop products** went ahead and copied them. Now nothing is
+  suggested, you can still choose one yourself, and a product made in bulk gets
+  its own price and says so.
 - **Forms and filters work in every theme.** In a theme without WordPress's own
   menu block, RSVPs, pre-orders, the filters on the Event List and the
   Availability Board, and the banner's updates did nothing at all. They relied

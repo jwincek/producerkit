@@ -361,10 +361,25 @@ final class CreateShopProductTest extends WP_UnitTestCase {
 		}
 
 		$this->assertSame( $newer, CreateProduct\suggested( $this->work( type: 'Art Print' ) )->get_id() );
-		$this->assertSame( $cards, CreateProduct\suggested( $this->work( type: 'Zine' ) )->get_id(), 'Nothing of that type, so the newest there is.' );
+		$this->assertNull( CreateProduct\suggested( $this->work( type: 'Zine' ) ), 'A zine doesn’t come in the sizes of cards.' );
 
 		// Gone since, so the one before it.
 		wp_trash_post( $newer );
+		$this->assertSame( $print, CreateProduct\suggested( $this->work( type: 'Art Print' ) )->get_id() );
+	}
+
+	public function test_those_with_no_type_go_by_each_other(): void {
+		$plain = $this->shop( [ 'name' => 'Plain' ] );
+		$print = $this->shop( [ 'name' => 'Print' ] );
+		$typed = $this->work( type: 'Art Print' );
+		$bare  = $this->work( type: '' );
+		update_post_meta( $typed, ShopLink\META, $print );
+
+		$this->assertNull( CreateProduct\suggested( $this->work( type: '' ) ), 'There is no telling whether it is a print.' );
+
+		// Somebody who never fills types in still gets the last one they set up.
+		update_post_meta( $bare, ShopLink\META, $plain );
+		$this->assertSame( $plain, CreateProduct\suggested( $this->work( type: '' ) )->get_id() );
 		$this->assertSame( $print, CreateProduct\suggested( $this->work( type: 'Art Print' ) )->get_id() );
 	}
 
@@ -411,6 +426,30 @@ final class CreateShopProductTest extends WP_UnitTestCase {
 		$this->assertSame( "{$heron},{$cards}", $result['from'] );
 	}
 
+	public function test_one_of_a_new_type_gets_its_own_price_and_no_sizes(): void {
+		$this->log_in();
+		$heron = $this->heron();
+		update_post_meta( $this->work( type: 'Art Print' ), ShopLink\META, $heron );
+		$print = $this->work( type: 'Art Print' );
+		$bag   = $this->work( type: 'Bag' );
+		$free  = $this->work( type: 'Zine' );
+		update_post_meta( $bag, '_pkit_price', '$48' );
+		delete_post_meta( $free, '_pkit_price' );
+
+		$result = BulkCreate\make( [ $print, $bag, $free ], 60 );
+
+		$this->assertSame( [ 2, 1, 1 ], [ $result['made'], $result['plain'], $result['bare'] ] );
+		$this->assertSame( (string) $heron, $result['from'] );
+
+		$made = wc_get_product( (int) get_post_meta( $bag, ShopLink\META, true ) );
+		$this->assertSame( 'simple', $made->get_type() );
+		$this->assertSame( '48.00', $made->get_regular_price() );
+
+		$said = implode( ' ', BulkCreate\say( array_map( 'intval', $result ), [ wc_get_product( $heron ) ] ) );
+		$this->assertStringContainsString( '1 has only its own price', $said );
+		$this->assertStringContainsString( 'no shop product of the same type to copy', $said );
+	}
+
 	public function test_those_that_cannot_be_made_are_counted_by_reason(): void {
 		$this->log_in();
 		$linked = $this->work();
@@ -424,6 +463,7 @@ final class CreateShopProductTest extends WP_UnitTestCase {
 		$this->assertSame(
 			[
 				'made'    => 1,
+				'plain'   => 1,
 				'linked'  => 1,
 				'unnamed' => 1,
 				'bare'    => 2,
