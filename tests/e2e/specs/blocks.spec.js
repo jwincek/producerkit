@@ -111,6 +111,10 @@ const said = ( place ) =>
 				found
 					?.querySelectorAll( '.screen-reader-text' )
 					.forEach( ( extra ) => extra.remove() );
+				// WordPress swaps an icon this computer can't draw for a picture.
+				found
+					?.querySelectorAll( 'img.emoji' )
+					.forEach( ( icon ) => icon.replaceWith( icon.alt ) );
 				return found?.textContent.replace( /\s+/g, ' ' ).trim();
 			};
 
