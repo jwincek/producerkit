@@ -43,6 +43,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   type no longer vanish when you sort by those columns either.
 - The RSVPs screen lists events latest first, as it was meant to, and includes
   those without a date.
+- **You can cancel a guest's RSVP.** The Cancel button on the RSVPs screen has
+  never worked. It only said "Could not cancel that."
 - **Products sort by price, not by spelling.** "$120" came before "$45". The
   column now goes by what each price comes to, and by the shop's price for a
   product sold there, which is the one it shows.

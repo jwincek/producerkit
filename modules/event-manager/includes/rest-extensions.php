@@ -323,6 +323,10 @@ function get_event_rsvps( \WP_REST_Request $request ): \WP_REST_Response {
 	$rsvps   = RSVP\get_event_rsvps( $event_id );
 	$summary = RSVP\get_event_rsvp_summary( $event_id );
 
+	foreach ( $rsvps as $rsvp ) {
+		unset( $rsvp->token );
+	}
+
 	return new \WP_REST_Response(
 		[
 			'rsvps'   => $rsvps,
