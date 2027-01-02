@@ -126,8 +126,11 @@ test( 'a finished piece goes in the portfolio, and the files go', async ( {
 
 	await page.goto( screen( 'commissions' ) );
 	const row = rowOf( page, name );
+	// Each of these loads the page again, and nothing works until it has.
+	const press = ( button ) =>
+		Promise.all( [ page.waitForEvent( 'load' ), button.click() ] );
 	await row.getByLabel( 'Price ($)' ).fill( '90' );
-	await row.getByRole( 'button', { name: 'Send quote' } ).click();
+	await press( row.getByRole( 'button', { name: 'Send quote' } ) );
 
 	const link = linkIn( await emailTo( email ), 'pkit_quote=' );
 	const token = new URL( link ).searchParams.get( 'pkit_quote' );
@@ -136,9 +139,7 @@ test( 'a finished piece goes in the portfolio, and the files go', async ( {
 	);
 	expect( accepted.ok(), await accepted.text() ).toBe( true );
 
-	// Each of these loads the page again, and nothing works until it has.
-	const press = ( button ) =>
-		Promise.all( [ page.waitForEvent( 'load' ), button.click() ] );
+	// To see that they accepted.
 	await page.reload();
 	await press( row.getByRole( 'button', { name: 'In progress' } ) );
 	await press( row.getByRole( 'button', { name: 'Complete' } ) );
