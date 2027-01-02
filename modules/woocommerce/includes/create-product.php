@@ -348,48 +348,42 @@ function for_editor(): array {
 }
 
 /**
- * The shop product most likely to have the right sizes.
+ * The shop product most likely to have the right sizes, if any does.
  *
  * The newest one sold from an entry of the same type, since prints come in
- * print sizes and cards don't. Failing that, the newest from any.
+ * print sizes and bags in colors. Entries with no type go by each other, for
+ * somebody who never fills it in. Otherwise nothing: a wrong guess has to be
+ * noticed and undone, and the maker can still choose one.
  */
 function suggested( int $work_id ): ?\WC_Product {
 	$types = wp_get_object_terms( $work_id, 'pkit_product_type', [ 'fields' => 'ids' ] );
-	$query = [
-		'post_type'   => 'pkit_product',
-		'post_status' => 'any',
-		'exclude'     => [ $work_id ],
-		'numberposts' => 10,
-		'fields'      => 'ids',
-		'meta_key'    => ShopLink\META,
-		// A higher number is a newer product.
-		'orderby'     => 'meta_value_num',
-		'order'       => 'DESC',
-	];
+	$typed = is_array( $types ) && $types;
 
-	$tries = [ $query ];
+	$others = get_posts(
+		[
+			'post_type'   => 'pkit_product',
+			'post_status' => 'any',
+			'exclude'     => [ $work_id ],
+			'numberposts' => 10,
+			'fields'      => 'ids',
+			'meta_key'    => ShopLink\META,
+			// A higher number is a newer product.
+			'orderby'     => 'meta_value_num',
+			'order'       => 'DESC',
+			'tax_query'   => [
+				[
+					'taxonomy' => 'pkit_product_type',
+					'operator' => $typed ? 'IN' : 'NOT EXISTS',
+				] + ( $typed ? [ 'terms' => $types ] : [] ),
+			],
+		]
+	);
 
-	if ( is_array( $types ) && $types ) {
-		array_unshift(
-			$tries,
-			$query + [
-				'tax_query' => [
-					[
-						'taxonomy' => 'pkit_product_type',
-						'terms'    => $types,
-					],
-				],
-			]
-		);
-	}
+	foreach ( $others as $other ) {
+		$source = source( (int) get_post_meta( $other, ShopLink\META, true ) );
 
-	foreach ( $tries as $try ) {
-		foreach ( get_posts( $try ) as $other ) {
-			$source = source( (int) get_post_meta( $other, ShopLink\META, true ) );
-
-			if ( $source ) {
-				return $source;
-			}
+		if ( $source ) {
+			return $source;
 		}
 	}
 

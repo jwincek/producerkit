@@ -253,7 +253,7 @@ Both request tables gain columns for this, listed in `Settlement\columns()`. The
 
 **Creating the shop product.** `POST producerkit/v1/products/{id}/shop-product` drafts one from the catalog entry and links the two. It is what the **Create shop product** button calls, and it takes the right to add products in WooCommerce as well as to edit the entry.
 
-- **There is no list of usual sizes.** That would be a second place for prices to live. `copy_from` names a shop product to take them from, and the editor suggests the newest one linked from an entry of the same type.
+- **There is no list of usual sizes.** That would be a second place for prices to live. `copy_from` names a shop product to take them from, and the editor suggests the newest one linked from an entry of the same type. With none of that type in the shop, it suggests nothing.
 - **What is copied is a list of what may be**, `CreateProduct\COPIED`, not everything with the wrong parts cleared. Another print's picture, download or stock count would reach a customer looking perfectly normal. Where stock is counted, the count starts at 0, except for a limited edition, which starts with all of it.
 - **Simple and variable products only.** A subscription or a bundle has parts this knows nothing about.
 - **Many at once** is a bulk action on the catalog list. What each is copied from is settled before any are made, or the second would be copied from the first draft. It stops after 15 seconds and says how many are left, because many hosts end a page at 30. An entry with no price and nothing to copy is left out rather than drafted empty.

@@ -71,7 +71,7 @@ function handle( mixed $url, mixed $action, mixed $ids ): mixed {
  */
 function make( array $work_ids, float $seconds ): array {
 	$until   = microtime( true ) + $seconds;
-	$result  = array_fill_keys( [ 'made', 'linked', 'unnamed', 'bare', 'failed', 'later' ], 0 );
+	$result  = array_fill_keys( [ 'made', 'plain', 'linked', 'unnamed', 'bare', 'failed', 'later' ], 0 );
 	$sources = [];
 	$copied  = [];
 
@@ -104,7 +104,8 @@ function make( array $work_ids, float $seconds ): array {
 
 		if ( ! is_wp_error( $made ) ) {
 			++$result['made'];
-			$copied[] = $source;
+			$result['plain'] += $source ? 0 : 1;
+			$copied[]         = $source;
 			continue;
 		}
 
@@ -159,7 +160,7 @@ function render_result(): void {
  * @return string[] Plain text, a paragraph each.
  */
 function say( array $counts, array $from ): array {
-	$counts += array_fill_keys( [ 'made', 'linked', 'unnamed', 'bare', 'failed', 'later' ], 0 );
+	$counts += array_fill_keys( [ 'made', 'plain', 'linked', 'unnamed', 'bare', 'failed', 'later' ], 0 );
 	$lines   = [];
 
 	if ( $counts['made'] > 0 ) {
@@ -169,6 +170,11 @@ function say( array $counts, array $from ): array {
 		if ( $from ) {
 			/* translators: %l: names of products, such as "Heron Linocut and Card Set". */
 			$made[] = wp_sprintf( __( 'Sizes and prices were copied from %l.', 'producerkit' ), array_map( static fn ( \WC_Product $source ): string => ShopLink\plain( $source->get_name() ), $from ) );
+		}
+
+		if ( $counts['plain'] > 0 ) {
+			/* translators: %s: how many of the drafts. */
+			$made[] = sprintf( _n( '%s has only its own price, because there is no shop product of the same type to copy sizes from.', '%s have only their own price, because there is no shop product of the same type to copy sizes from.', $counts['plain'], 'producerkit' ), number_format_i18n( $counts['plain'] ) );
 		}
 
 		$made[]  = __( 'Check them in WooCommerce, then publish them to put them on sale.', 'producerkit' );
@@ -190,7 +196,7 @@ function say( array $counts, array $from ): array {
 
 	if ( $counts['bare'] > 0 ) {
 		/* translators: %s: how many. */
-		$lines[] = sprintf( _n( '%s was left out, because it has no price and there is no shop product to copy one from. Set up your first one in WooCommerce, and link it in the Online Shop panel.', '%s were left out, because they have no price and there is no shop product to copy one from. Set up your first one in WooCommerce, and link it in the Online Shop panel.', $counts['bare'], 'producerkit' ), number_format_i18n( $counts['bare'] ) );
+		$lines[] = sprintf( _n( '%s was left out, because it has no price and there is no shop product of the same type to copy one from. Set one up in WooCommerce, and link it in the Online Shop panel.', '%s were left out, because they have no price and there is no shop product of the same type to copy one from. Set one up in WooCommerce, and link it in the Online Shop panel.', $counts['bare'], 'producerkit' ), number_format_i18n( $counts['bare'] ) );
 	}
 
 	if ( $counts['unnamed'] > 0 ) {

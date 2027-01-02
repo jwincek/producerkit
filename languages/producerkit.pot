@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2027-01-02T00:06:17+00:00\n"
+"POT-Creation-Date: 2027-01-02T02:53:23+00:00\n"
 "Project-Id-Version: ProducerKit 2.12.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/producerkit\n"
 "X-Domain: producerkit\n"
@@ -5536,12 +5536,12 @@ msgstr ""
 msgid "Create shop products"
 msgstr ""
 
-#: modules/woocommerce/includes/bulk-create.php:143
+#: modules/woocommerce/includes/bulk-create.php:144
 msgid "See the drafts in WooCommerce"
 msgstr ""
 
 #. translators: %s: how many.
-#: modules/woocommerce/includes/bulk-create.php:167
+#: modules/woocommerce/includes/bulk-create.php:168
 #, php-format
 msgid "%s shop product drafted."
 msgid_plural "%s shop products drafted."
@@ -5549,16 +5549,24 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %l: names of products, such as "Heron Linocut and Card Set".
-#: modules/woocommerce/includes/bulk-create.php:171
+#: modules/woocommerce/includes/bulk-create.php:172
 msgid "Sizes and prices were copied from %l."
 msgstr ""
 
-#: modules/woocommerce/includes/bulk-create.php:174
+#. translators: %s: how many of the drafts.
+#: modules/woocommerce/includes/bulk-create.php:177
+#, php-format
+msgid "%s has only its own price, because there is no shop product of the same type to copy sizes from."
+msgid_plural "%s have only their own price, because there is no shop product of the same type to copy sizes from."
+msgstr[0] ""
+msgstr[1] ""
+
+#: modules/woocommerce/includes/bulk-create.php:180
 msgid "Check them in WooCommerce, then publish them to put them on sale."
 msgstr ""
 
 #. translators: %s: how many.
-#: modules/woocommerce/includes/bulk-create.php:183
+#: modules/woocommerce/includes/bulk-create.php:189
 #, php-format
 msgid "There wasn’t time for %s more. Select it again and repeat this."
 msgid_plural "There wasn’t time for %s more. Select them again and repeat this. Those that are done will be passed over."
@@ -5566,7 +5574,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: how many.
-#: modules/woocommerce/includes/bulk-create.php:188
+#: modules/woocommerce/includes/bulk-create.php:194
 #, php-format
 msgid "%s already had a shop product."
 msgid_plural "%s already had a shop product each."
@@ -5574,15 +5582,15 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: how many.
-#: modules/woocommerce/includes/bulk-create.php:193
+#: modules/woocommerce/includes/bulk-create.php:199
 #, php-format
-msgid "%s was left out, because it has no price and there is no shop product to copy one from. Set up your first one in WooCommerce, and link it in the Online Shop panel."
-msgid_plural "%s were left out, because they have no price and there is no shop product to copy one from. Set up your first one in WooCommerce, and link it in the Online Shop panel."
+msgid "%s was left out, because it has no price and there is no shop product of the same type to copy one from. Set one up in WooCommerce, and link it in the Online Shop panel."
+msgid_plural "%s were left out, because they have no price and there is no shop product of the same type to copy one from. Set one up in WooCommerce, and link it in the Online Shop panel."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: how many.
-#: modules/woocommerce/includes/bulk-create.php:198
+#: modules/woocommerce/includes/bulk-create.php:204
 #, php-format
 msgid "%s was left out, because it has no name yet."
 msgid_plural "%s were left out, because they have no name yet."
@@ -5590,23 +5598,23 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: how many.
-#: modules/woocommerce/includes/bulk-create.php:203
+#: modules/woocommerce/includes/bulk-create.php:209
 #, php-format
 msgid "%s could not be created. Try it on its own, from its Online Shop panel."
 msgid_plural "%s could not be created. Try them one at a time, from the Online Shop panel."
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/woocommerce/includes/bulk-create.php:218
-#: modules/woocommerce/includes/bulk-create.php:222
+#: modules/woocommerce/includes/bulk-create.php:224
+#: modules/woocommerce/includes/bulk-create.php:228
 msgid "Online shop"
 msgstr ""
 
-#: modules/woocommerce/includes/bulk-create.php:231
+#: modules/woocommerce/includes/bulk-create.php:237
 msgid "Not in the shop"
 msgstr ""
 
-#: modules/woocommerce/includes/bulk-create.php:237
+#: modules/woocommerce/includes/bulk-create.php:243
 msgid "In the shop"
 msgstr ""
 
