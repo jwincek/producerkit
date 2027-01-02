@@ -74,7 +74,7 @@ function to_plain_text( string $html ): string {
  * One paragraph of an email, from plain text.
  */
 function paragraph( string $text ): string {
-	return '<p>' . esc_html( $text ) . '</p>';
+	return '<p>' . str_replace( "\n", '<br>', esc_html( $text ) ) . '</p>';
 }
 
 /**

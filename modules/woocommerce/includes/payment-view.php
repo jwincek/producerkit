@@ -29,6 +29,7 @@ function show( ?array $half, bool $taxed = true ): ?array {
 	$order = $half['order'];
 
 	return [
+		'name'      => $half['name'] ?? '',
 		'status'    => $half['status'],
 		// Once there is an order, its total is what is really charged, tax
 		// included.
@@ -40,28 +41,25 @@ function show( ?array $half, bool $taxed = true ): ?array {
 }
 
 /**
- * Both halves as the pages and emails read them.
+ * Every part as the pages and emails read them.
  *
  * Nobody owes anything on a request that was called off. What was already paid
  * still matters, because somebody has to decide about giving it back.
  *
  * @param array|null $standing From Checkout\standing().
- * @return array{now: ?array, later: ?array}|null Null when that leaves nothing to say.
+ * @return array{now: ?array, stages: array<string, array>, later: ?array}|null Null when that leaves nothing to say.
  */
-function both( ?array $standing, bool $called_off, bool $taxed = true ): ?array {
+function parts( ?array $standing, bool $called_off, bool $taxed = true ): ?array {
+	$show  = static fn ( ?array $part ): ?array => $called_off && PaymentParts\DUE === ( $part['status'] ?? '' )
+		? null
+		: show( $part, $taxed );
 	$parts = [
-		'now'   => show( $standing['now'] ?? null, $taxed ),
-		'later' => show( $standing['later'] ?? null, $taxed ),
+		'now'    => $show( $standing['now'] ?? null ),
+		'stages' => array_filter( array_map( $show, $standing['stages'] ?? [] ) ),
+		'later'  => $show( $standing['later'] ?? null ),
 	];
 
-	if ( $called_off ) {
-		$parts = array_map(
-			static fn ( ?array $part ): ?array => $part && PaymentParts\DUE !== $part['status'] ? $part : null,
-			$parts
-		);
-	}
-
-	return null === $standing || ( $called_off && ! array_filter( $parts ) ) ? null : $parts;
+	return null === $standing || ( $called_off && ! PaymentParts\parts( $parts ) ) ? null : $parts;
 }
 
 function order_total( \WC_Order $order ): string {

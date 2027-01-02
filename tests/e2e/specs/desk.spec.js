@@ -105,6 +105,83 @@ test( 'a quote shows what it comes to, and is sent', async ( {
 	expect( ( await emailTo( email ) ).message ).toContain( '$90.00' );
 } );
 
+test( 'a quote is split into more than two payments', async ( {
+	page,
+	somebodyElse,
+	emailTo,
+} ) => {
+	const name = `Ash Wood ${ unique() }`;
+	const email = `ash-${ unique() }@example.test`;
+	const visitor = await somebodyElse();
+	for ( const who of [ `Next ${ name }`, name ] ) {
+		await sendIn( visitor, 'commissions', {
+			name: who,
+			email,
+			description: 'A website for our gallery.',
+		} );
+	}
+	await page.goto( screen( 'commissions' ) );
+	const row = rowOf( page, `^${ name }` );
+	const add = row.getByRole( 'button', { name: 'Add a payment in between' } );
+	const between = row.getByRole( 'group', { name: 'Payment in between' } );
+	const due = ( stage ) => stage.getByLabel( 'When it is due' );
+	const amount = ( stage ) => stage.getByLabel( 'How much' );
+
+	await row.getByLabel( 'Price ($)' ).fill( '1000' );
+	await row.getByLabel( 'Up front', { exact: true } ).fill( '50' );
+	await add.click();
+	await expect( due( between ) ).toBeFocused();
+	await due( between ).fill( 'When the design is approved' );
+	await amount( between ).fill( '25' );
+	const comesTo = row.locator( '.pkit-split' );
+	await expect( comesTo ).toHaveText(
+		'$500.00 when they accept\n$250.00: When the design is approved\n$250.00 when the piece is finished',
+		{ useInnerText: true }
+	);
+
+	// Four at most, and too much is said before it is sent.
+	await add.click();
+	await amount( between.nth( 1 ) ).fill( '30' );
+	await expect( comesTo ).toHaveText( 'That is more than the price.' );
+	await add.click();
+	await add.click();
+	await expect( add ).toBeHidden();
+	for ( const left of [ 3, 2, 1 ] ) {
+		await between
+			.nth( left )
+			.getByRole( 'button', { name: 'Remove' } )
+			.click();
+		await expect( between ).toHaveCount( left );
+	}
+	await expect( add ).toBeFocused();
+
+	// Money instead of percent, for all of them.
+	await row.getByLabel( 'Up front, as' ).selectOption( 'fixed' );
+	await expect( comesTo ).toContainText( '$925.00 when the piece' );
+	await row.getByLabel( 'Up front, as' ).selectOption( 'percent' );
+
+	await Promise.all( [
+		page.waitForEvent( 'load' ),
+		row.getByRole( 'button', { name: 'Send quote' } ).click(),
+	] );
+	const said = ( await emailTo( email ) ).message;
+	expect( said ).toContain( 'Up front: $500.00' );
+	expect( said ).toContain( 'When the design is approved: $250.00' );
+
+	// Quoting again starts from the same, and the next job can have it too.
+	await expect( due( between ) ).toHaveValue( 'When the design is approved' );
+	await expect( amount( between ) ).toHaveValue( '25' );
+	const next = rowOf( page, `^Next ${ name }` );
+	await expect( next.getByLabel( 'When it is due' ) ).toHaveCount( 0 );
+	await next
+		.getByRole( 'button', { name: 'Add a payment in between' } )
+		.click();
+	await expect( next.getByLabel( 'When it is due' ) ).toHaveValue(
+		'When the design is approved'
+	);
+	await expect( next.getByLabel( 'How much' ) ).toHaveValue( '25' );
+} );
+
 test( 'a finished piece goes in the portfolio, and the files go', async ( {
 	page,
 	somebodyElse,

@@ -48,7 +48,7 @@ function on_paid( int $order_id ): void {
 	// settled once. Routing it through mark_settled() would find settled_at
 	// already stamped, return false, and drop the payment on the floor — the
 	// customer would have paid the balance with nothing recording it.
-	if ( Settlement\LEG_BALANCE === ( $request['leg'] ?? Settlement\LEG_DEPOSIT ) ) {
+	if ( Settlement\LEG_BALANCE === $request['leg'] ) {
 		if ( ! Settlement\mark_balance_settled( $request['type'], $request['id'], Settlement\VIA_WC ) ) {
 			return;
 		}
@@ -61,6 +61,24 @@ function on_paid( int $order_id ): void {
 		 * @param int    $order_id WooCommerce order id of the balance order, or 0 when it was paid in person.
 		 */
 		do_action( 'pkit_request_balance_settled', $request['type'], $request['id'], $order_id );
+
+		return;
+	}
+
+	if ( Settlement\LEG_DEPOSIT !== $request['leg'] ) {
+		if ( ! Settlement\mark_stage_settled( $request['type'], $request['id'], $request['leg'], Settlement\VIA_WC ) ) {
+			return;
+		}
+
+		/**
+		 * Fires when a payment between the first and the last has been made.
+		 *
+		 * @param string $type     'commission'. Nothing else has any.
+		 * @param int    $id       Request id.
+		 * @param int    $order_id WooCommerce order id, or 0 when it was paid in person.
+		 * @param string $which    Which one: 'stage-1', 'stage-2' and so on.
+		 */
+		do_action( 'pkit_request_stage_settled', $request['type'], $request['id'], $order_id, $request['leg'] );
 
 		return;
 	}

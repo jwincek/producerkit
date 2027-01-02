@@ -576,7 +576,8 @@ final class CommissionPaymentsTest extends WP_UnitTestCase {
 		$quote = $this->quoted( [], $deposit, $kind );
 
 		$this->assertSame( $stored, $quote['quoted_deposit'] );
-		$this->assertSame( 185.0, array_sum( Payments\split_price( $quote ) ), 'The two always make the price.' );
+		$split = Payments\split_price( $quote );
+		$this->assertSame( 185.0, $split['now'] + $split['later'], 'The two always make the price.' );
 	}
 
 	public static function asked_up_front(): array {
@@ -659,10 +660,11 @@ final class CommissionPaymentsTest extends WP_UnitTestCase {
 
 		$this->assertSame(
 			[
-				'value' => $value,
-				'kind'  => $as,
+				'kind'   => $as,
+				'value'  => $value,
+				'stages' => [],
 			],
-			ProducerKit\Commissions\Admin\usual_deposit( $quote )
+			ProducerKit\Commissions\Stages\typed( $quote )
 		);
 	}
 
@@ -681,11 +683,11 @@ final class CommissionPaymentsTest extends WP_UnitTestCase {
 			'status'       => 'new',
 			'quoted_price' => null,
 		];
-		$this->assertSame( 100.0, ProducerKit\Commissions\Admin\usual_deposit( $new )['value'] );
+		$this->assertSame( 100.0, ProducerKit\Commissions\Stages\typed( $new )['value'] );
 		update_option( 'pkit_commission_deposit_percent', 30.0 );
-		$this->assertSame( 30.0, ProducerKit\Commissions\Admin\usual_deposit( $new )['value'] );
+		$this->assertSame( 30.0, ProducerKit\Commissions\Stages\typed( $new )['value'] );
 		update_option( 'pkit_commission_deposit_percent', 0.0 );
-		$this->assertSame( 0.0, ProducerKit\Commissions\Admin\usual_deposit( $new )['value'] );
+		$this->assertSame( 0.0, ProducerKit\Commissions\Stages\typed( $new )['value'] );
 	}
 
 	/* ── When it can't be asked for ───────────────────────────── */

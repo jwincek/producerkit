@@ -26,6 +26,7 @@ namespace ProducerKit\Commissions\REST;
 
 use ProducerKit\Commissions\Files;
 use ProducerKit\Commissions\Payments;
+use ProducerKit\Commissions\Stages;
 use ProducerKit\Commissions\Portfolio;
 use ProducerKit\Commissions\Store;
 use ProducerKit\Core\Requests;
@@ -92,6 +93,10 @@ function register_routes(): void {
 					'type'              => 'string',
 					'enum'              => [ 'percent', 'fixed' ],
 					'default'           => 'percent',
+					'validate_callback' => 'rest_validate_request_arg',
+				],
+				'stages'       => Stages\schema() + [
+					'default'           => [],
 					'validate_callback' => 'rest_validate_request_arg',
 				],
 				// Left out, the shop's sales tax applies as usual.
@@ -307,6 +312,7 @@ function quote( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 		'revisions'    => null === $rounds ? null : (int) $rounds,
 		'usage_rights' => (string) $request->get_param( 'usage_rights' ),
 		'charge_tax'   => (bool) $request->get_param( 'charge_tax' ),
+		'stages'       => (array) $request->get_param( 'stages' ),
 	];
 	$result  = Store\send_quote(
 		(int) $request->get_param( 'id' ),
@@ -329,16 +335,21 @@ function quote( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 		update_option( Store\USUAL_DEPOSIT_OPTION, (float) $deposit );
 	}
 
-	// So are these two, by and large. What is included is different every time.
+	// So are these, by and large. What is included is different every time.
+	$usual = (array) get_option( Store\USUAL_TERMS_OPTION, [] );
+
 	if ( $request->has_param( 'revisions' ) || $request->has_param( 'usage_rights' ) ) {
-		update_option(
-			Store\USUAL_TERMS_OPTION,
-			[
-				'revisions'    => $result['revisions'],
-				'usage_rights' => $result['usage_rights'],
-			],
-			false
-		);
+		$usual['revisions']    = $result['revisions'];
+		$usual['usage_rights'] = $result['usage_rights'];
+	}
+
+	// A job without any says nothing about the next one that needs them.
+	if ( $terms['stages'] ) {
+		$usual['stages'] = Stages\to_remember( $result['quoted_stages'], $terms['stages'], $kind );
+	}
+
+	if ( $usual ) {
+		update_option( Store\USUAL_TERMS_OPTION, $usual, false );
 	}
 
 	return new \WP_REST_Response( $result );

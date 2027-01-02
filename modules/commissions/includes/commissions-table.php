@@ -26,13 +26,14 @@ namespace ProducerKit\Commissions\Store;
 use ProducerKit\Commissions\Budgets;
 use ProducerKit\Commissions\Files;
 use ProducerKit\Commissions\Questions;
+use ProducerKit\Commissions\Stages;
 use ProducerKit\Core\Deposits;
 use ProducerKit\Core\Requests;
 
 defined( 'ABSPATH' ) || exit;
 
 /** Schema version; bumped to trigger the self-heal below. */
-const DB_VERSION = '1.5.0';
+const DB_VERSION = '1.6.0';
 
 /** Max commission requests from one IP per hour. */
 const RATE_LIMIT_PER_IP = 3;
@@ -61,7 +62,7 @@ const QUOTE_TTL_DAYS = 30;
 /** The share of a price last asked for up front, which the next quote starts at. */
 const USUAL_DEPOSIT_OPTION = 'pkit_commission_deposit_percent';
 
-/** The changes and the use last allowed for, which the next quote starts at. */
+/** The changes, the use and the payments in between last allowed for, for the next quote. */
 const USUAL_TERMS_OPTION = 'pkit_commission_terms';
 
 /** Longest accepted free-text description. */
@@ -127,6 +128,7 @@ function schema_sql( string $table ): string {
         status         VARCHAR(20)     NOT NULL DEFAULT 'new',
         quoted_price   DECIMAL(10,2)   DEFAULT NULL,
         quoted_deposit DECIMAL(10,2)   DEFAULT NULL,
+        quoted_stages  TEXT            DEFAULT NULL,
         charge_tax     TINYINT(1)      NOT NULL DEFAULT 1,
         estimated_date DATE            DEFAULT NULL,
         scope          TEXT            DEFAULT NULL,
@@ -592,12 +594,14 @@ function count_by_status(): array {
  *                                 is accepted, leaving the rest until the piece is
  *                                 finished. Null for all of it, 0 for none.
  * @param string     $deposit_kind 'percent' or 'fixed', as Deposits\split_line() takes it.
- * @param array{scope?: string, revisions?: int|null, usage_rights?: string, charge_tax?: bool} $terms
+ * @param array{scope?: string, revisions?: int|null, usage_rights?: string, charge_tax?: bool, stages?: array} $terms
  *                                 What the price covers: what they get, how many
  *                                 rounds of changes, and what they may do with it.
  *                                 Any left out is not mentioned, which is not the
  *                                 same as 0 rounds. And whether the shop's sales
  *                                 tax applies to it, which it does unless this is false.
+ *                                 And any payments between the first and the last:
+ *                                 see Stages\read().
  * @return array|\WP_Error The updated commission, including quote_token.
  */
 function send_quote( int $id, float $price, string $estimated_date = '', string $maker_note = '', ?float $deposit = null, string $deposit_kind = 'percent', array $terms = [] ): array|\WP_Error {
@@ -620,9 +624,12 @@ function send_quote( int $id, float $price, string $estimated_date = '', string 
 		return new \WP_Error( 'invalid_price', __( 'A quote needs a price greater than zero.', 'producerkit' ) );
 	}
 
+	$stages  = Stages\read( $price, $deposit, $deposit_kind, $terms['stages'] ?? [] );
 	$deposit = deposit_amount( $price, $deposit, $deposit_kind );
-	if ( is_wp_error( $deposit ) ) {
-		return $deposit;
+	foreach ( [ $deposit, $stages ] as $read ) {
+		if ( is_wp_error( $read ) ) {
+			return $read;
+		}
 	}
 
 	if ( '' !== $estimated_date && ! valid_date( $estimated_date ) ) {
@@ -643,6 +650,7 @@ function send_quote( int $id, float $price, string $estimated_date = '', string 
 			'status'         => 'quoted',
 			'quoted_price'   => number_format( $price, 2, '.', '' ),
 			'quoted_deposit' => null === $deposit ? null : number_format( $deposit, 2, '.', '' ),
+			'quoted_stages'  => $stages ? wp_json_encode( $stages ) : null,
 			'charge_tax'     => (int) charges_tax( $terms ),
 			'estimated_date' => '' !== $estimated_date ? $estimated_date : null,
 			'scope'          => sanitize_textarea_field( $terms['scope'] ?? '' ),
@@ -653,7 +661,7 @@ function send_quote( int $id, float $price, string $estimated_date = '', string 
 			'quote_expires'  => $expires,
 		],
 		[ 'id' => $id ],
-		[ '%s', '%s', '%s', '%d', '%s', '%s', '%d', '%s', '%s', '%s', '%s' ],
+		[ '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%d', '%s', '%s', '%s', '%s' ],
 		[ '%d' ]
 	);
 
@@ -903,6 +911,7 @@ function to_public( array $row, bool $with_quote_token = false ): array {
 		'status',
 		'quoted_price',
 		'quoted_deposit',
+		'quoted_stages',
 		'charge_tax',
 		'estimated_date',
 		'scope',
@@ -935,6 +944,8 @@ function to_public( array $row, bool $with_quote_token = false ): array {
 	$row['usage_rights'] = (string) ( $row['usage_rights'] ?? '' );
 	$row['revisions']    = isset( $row['revisions'] ) ? (int) $row['revisions'] : null;
 	$row['charge_tax']   = charges_tax( $row );
+
+	$row['quoted_stages'] = Stages\of( $row );
 
 	foreach ( [ 'quoted_price', 'quoted_deposit' ] as $money ) {
 		if ( isset( $row[ $money ] ) ) {

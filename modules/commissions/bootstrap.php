@@ -25,6 +25,7 @@ require_once __DIR__ . '/includes/budgets.php';
 require_once __DIR__ . '/includes/commissions-table.php';
 require_once __DIR__ . '/includes/request-files.php';
 require_once __DIR__ . '/includes/payments.php';
+require_once __DIR__ . '/includes/stages.php';
 require_once __DIR__ . '/includes/portfolio.php';
 require_once __DIR__ . '/includes/rest-extensions.php';
 require_once __DIR__ . '/includes/quote-response.php';

@@ -64,39 +64,121 @@
 		);
 	}
 
-	// What the two boxes come to, so a slip shows before the customer sees it.
+	// The payments between the first and the last, leaving out empty rows.
+	function stagesIn( form ) {
+		return Array.from( form.querySelectorAll( '.pkit-stage' ) )
+			.map( function ( row ) {
+				return {
+					name: row.querySelector( '.pkit-stage-name' ).value.trim(),
+					amount:
+						parseFloat(
+							row.querySelector( '.pkit-stage-amount' ).value
+						) || 0,
+				};
+			} )
+			.filter( function ( stage ) {
+				return stage.name || stage.amount;
+			} );
+	}
+
+	// What the boxes come to, so a slip shows before the customer sees it.
 	function showSplit( form ) {
 		const out = form.querySelector( '.pkit-split' );
 		const deposit = form.querySelector( '.pkit-deposit' ).value;
-		const percent =
-			form.querySelector( '.pkit-deposit-kind' ).value === 'percent';
+		const kind = form.querySelector( '.pkit-deposit-kind' );
+		const percent = kind.value === 'percent';
+		const stages = stagesIn( form );
 		const total = Math.round(
 			parseFloat( form.querySelector( '.pkit-price' ).value ) * 100
 		);
-		// In whole cents and in this order, as the server does it, so the two agree.
-		let now = total;
-		if ( '' !== deposit ) {
-			now = Math.round(
-				percent ? ( total * deposit ) / 100 : deposit * 100
+
+		form.querySelectorAll( '.pkit-stage-kind' ).forEach( function ( unit ) {
+			unit.textContent = kind.selectedOptions[ 0 ].textContent;
+		} );
+
+		// In whole cents and as a running total, as the server does it, so
+		// the two agree.
+		let typed = parseFloat( '' === deposit ? 'NaN' : deposit );
+		const upTo = function () {
+			const sum = Math.round( typed * 1e6 ) / 1e6;
+			return Math.round( percent ? ( total * sum ) / 100 : sum * 100 );
+		};
+		const now = '' === deposit ? total : upTo();
+		let soFar = now;
+		const lines = stages.map( function ( stage ) {
+			typed += stage.amount;
+			const amount = ( '' === deposit ? total + 1 : upTo() ) - soFar;
+			soFar += amount;
+			return i18n.stage
+				.replace( '%1$s', () => money( amount ) )
+				.replace( '%2$s', () => stage.name || '…' );
+		} );
+
+		const split = now > 0 && soFar < total && ! stages.length;
+		if ( split ) {
+			lines.push(
+				i18n.split
+					.replace( '%1$s', () => money( now ) )
+					.replace( '%2$s', () => money( total - now ) )
 			);
+		} else {
+			if ( now > 0 ) {
+				lines.unshift(
+					i18n.allNow.replace( '%s', () => money( now ) )
+				);
+			}
+			if ( soFar < total ) {
+				lines.push(
+					i18n.allLater.replace( '%s', () => money( total - soFar ) )
+				);
+			}
 		}
 
 		if ( ! ( total > 0 ) || ! ( now >= 0 ) ) {
 			out.textContent = '';
-		} else if ( now > total ) {
+		} else if ( soFar > total ) {
 			out.textContent = i18n.tooMuch;
-		} else if ( now === total ) {
-			out.textContent = i18n.allNow.replace( '%s', () => money( total ) );
-		} else if ( now === 0 ) {
-			out.textContent = i18n.allLater.replace( '%s', () =>
-				money( total )
-			);
 		} else {
-			out.textContent = i18n.split
-				.replace( '%1$s', () => money( now ) )
-				.replace( '%2$s', () => money( total - now ) );
+			out.textContent = lines.join( '\n' );
 		}
-		out.style.color = now > total ? '#d63638' : '';
+		out.style.color = soFar > total ? '#d63638' : '';
+	}
+
+	// A new row starts as the last quote's did, where that one had as many.
+	function addStage( form ) {
+		const box = form.querySelector( '.pkit-stages' );
+		const button = box.querySelector( '.pkit-add-stage' );
+		const before = box.querySelectorAll( '.pkit-stage' ).length;
+		const usual = JSON.parse( box.dataset.usual )[ before ];
+
+		button.before(
+			box.querySelector( 'template' ).content.cloneNode( true )
+		);
+
+		const row = box.querySelectorAll( '.pkit-stage' )[ before ];
+		if ( usual ) {
+			row.querySelector( '.pkit-stage-name' ).value = usual.name;
+			if (
+				'percent' === form.querySelector( '.pkit-deposit-kind' ).value
+			) {
+				row.querySelector( '.pkit-stage-amount' ).value = usual.amount;
+			}
+		}
+		row.querySelector( '.pkit-stage-name' ).focus();
+		showStages( form );
+	}
+
+	// There is a most, and the button goes once it is reached. The admin's own
+	// styles for a button are stronger than its hidden attribute.
+	function showStages( form ) {
+		const box = form.querySelector( '.pkit-stages' );
+		const full =
+			box.querySelectorAll( '.pkit-stage' ).length >=
+			Number( box.dataset.most );
+		box.querySelector( '.pkit-add-stage' ).style.display = full
+			? 'none'
+			: '';
+		showSplit( form );
 	}
 
 	function quoteIn( row ) {
@@ -119,9 +201,9 @@
 		const deposit = row.querySelector( '.pkit-deposit' ).value;
 		if ( '' !== deposit ) {
 			quote.deposit = deposit;
-			quote.deposit_kind =
-				row.querySelector( '.pkit-deposit-kind' ).value;
 		}
+		quote.deposit_kind = row.querySelector( '.pkit-deposit-kind' ).value;
+		quote.stages = stagesIn( row );
 
 		return quote;
 	}
@@ -130,7 +212,7 @@
 		form.addEventListener( 'input', function () {
 			showSplit( form );
 		} );
-		showSplit( form );
+		showStages( form );
 	} );
 
 	document.addEventListener( 'click', function ( e ) {
@@ -141,6 +223,17 @@
 
 		const button = e.target;
 		const url = root + 'commissions/' + row.dataset.commission;
+
+		if ( button.classList.contains( 'pkit-add-stage' ) ) {
+			addStage( button.closest( '.pkit-quote-form' ) );
+		}
+
+		if ( button.classList.contains( 'pkit-remove-stage' ) ) {
+			const form = button.closest( '.pkit-quote-form' );
+			button.closest( '.pkit-stage' ).remove();
+			showStages( form );
+			form.querySelector( '.pkit-add-stage' ).focus();
+		}
 
 		if ( button.classList.contains( 'pkit-send-quote' ) ) {
 			const quote = quoteIn( row );

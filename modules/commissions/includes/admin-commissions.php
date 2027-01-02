@@ -20,6 +20,7 @@ use ProducerKit\Commissions\Payments;
 use ProducerKit\Commissions\Portfolio;
 use ProducerKit\Commissions\Questions;
 use ProducerKit\Commissions\QuoteResponse;
+use ProducerKit\Commissions\Stages;
 use ProducerKit\Commissions\Store;
 use ProducerKit\Commissions\Vocabulary;
 use ProducerKit\Core\Deposits;
@@ -65,6 +66,8 @@ function script_settings(): array {
 			'allLater'  => __( '%s when the piece is finished', 'producerkit' ),
 			/* translators: 1: amount of money, 2: amount of money. */
 			'split'     => __( '%1$s when they accept, %2$s when the piece is finished', 'producerkit' ),
+			/* translators: 1: amount of money, 2: when a payment is due, such as "When the design is approved". */
+			'stage'     => __( '%1$s: %2$s', 'producerkit' ),
 			'tooMuch'   => __( 'That is more than the price.', 'producerkit' ),
 			'noUndo'    => __( 'Delete the files sent with this request? They cannot be brought back.', 'producerkit' ),
 		],
@@ -460,7 +463,7 @@ function render_enclosures( array $commission ): void {
  */
 function render_quote_form( array $commission, string $money ): void {
 	$id      = (int) $commission['id'];
-	$deposit = usual_deposit( $commission );
+	$deposit = Stages\typed( $commission );
 	?>
 	<div class="pkit-quote-form" style="display:grid;grid-template-columns:max-content 1fr;gap:6px 8px;align-items:center;margin-bottom:8px;">
 		<label for="pkit-price-<?php echo esc_attr( (string) $id ); ?>">
@@ -493,7 +496,8 @@ function render_quote_form( array $commission, string $money ): void {
 				<option value="fixed" <?php selected( $deposit['kind'], 'fixed' ); ?>><?php echo esc_html( $money ); ?></option>
 			</select>
 		</span>
-		<p class="pkit-split description" id="pkit-split-<?php echo esc_attr( (string) $id ); ?>" style="grid-column:1/-1;margin:0;"></p>
+		<?php Stages\render_fields( $deposit['stages'] ); ?>
+		<p class="pkit-split description" id="pkit-split-<?php echo esc_attr( (string) $id ); ?>" style="grid-column:1/-1;margin:0;white-space:pre-line;"></p>
 
 		<label for="pkit-date-<?php echo esc_attr( (string) $id ); ?>"><?php esc_html_e( 'Estimated ready', 'producerkit' ); ?></label>
 		<span>
@@ -594,34 +598,6 @@ function render_agreed( array $commission ): void {
 }
 
 /**
- * What the form should offer to ask for up front.
- *
- * For a commission already quoted, what that quote asked for: as a percentage
- * where a whole one gives the same amount, and as money where none does.
- *
- * @return array{value: float, kind: string}
- */
-function usual_deposit( array $commission ): array {
-	$price = (float) ( $commission['quoted_price'] ?? 0 );
-
-	if ( $price <= 0 ) {
-		return [
-			'value' => (float) get_option( Store\USUAL_DEPOSIT_OPTION, 100 ),
-			'kind'  => 'percent',
-		];
-	}
-
-	$now     = Payments\split_price( $commission )['now'];
-	$percent = round( $now / $price * 100 );
-	$same    = abs( round( $price * $percent / 100, 2 ) - $now ) < 0.005;
-
-	return [
-		'value' => $same ? $percent : $now,
-		'kind'  => $same ? 'percent' : 'fixed',
-	];
-}
-
-/**
  * Whether quotes are paid for in a shop that charges tax, so that there is a
  * choice to make.
  */
@@ -645,7 +621,15 @@ function render_untaxed( array $commission ): void {
 function render_terms( array $commission ): void {
 	$split = Payments\split_price( $commission );
 
-	if ( $split['later'] <= 0 || ( 'quoted' !== $commission['status'] && null !== Payments\state( $commission ) ) ) {
+	if ( ( $split['later'] <= 0 && ! $split['stages'] ) || ( 'quoted' !== $commission['status'] && null !== Payments\state( $commission ) ) ) {
+		return;
+	}
+
+	if ( $split['stages'] ) {
+		printf(
+			'<br><span style="color:#646970;font-size:12px;">%s</span>',
+			nl2br( esc_html( Payments\in_stages( Payments\terms_of( $commission ), '', '' ) ) )
+		);
 		return;
 	}
 
@@ -671,20 +655,16 @@ function render_payment( array $commission ): void {
 		return;
 	}
 
-	$parts = array_filter(
-		[
-			'now'   => $state['now'],
-			'later' => $state['later'],
-		]
-	);
+	$parts = PaymentParts\parts( $state );
 	$which = PaymentParts\outstanding( $state );
 	?>
 	<div style="margin-top:.4em;font-size:12px;">
 		<?php
 		foreach ( $parts as $name => $part ) {
 			// "Not paid" would read as a debt while the piece is being made.
-			$waits = 'later' === $name && PaymentParts\DUE === $part['status'] && '' === $part['pay_url'] && 'complete' !== $commission['status'];
-			$label = $waits ? __( 'due when finished', 'producerkit' ) : PaymentParts\staff_label( $part );
+			$waits = 'now' !== $name && PaymentParts\DUE === $part['status'] && '' === $part['pay_url'] && 'complete' !== $commission['status'];
+			$later = 'later' === $name ? __( 'due when finished', 'producerkit' ) : __( 'not asked for yet', 'producerkit' );
+			$label = $waits ? $later : PaymentParts\staff_label( $part );
 
 			echo esc_html(
 				count( $parts ) > 1
@@ -709,7 +689,7 @@ function render_payment( array $commission ): void {
 				);
 			}
 
-			PaymentParts\render_actions( $state[ $which ], "commissions/{$commission['id']}/payment", (string) $commission['email'], [ 'which' => $which ] );
+			PaymentParts\render_actions( $parts[ $which ], "commissions/{$commission['id']}/payment", (string) $commission['email'], [ 'which' => $which ] );
 		}
 		?>
 	</div>

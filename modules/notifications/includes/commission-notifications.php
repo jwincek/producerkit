@@ -176,6 +176,18 @@ function staff_payment_html( array $commission ): string {
 		);
 	}
 
+	foreach ( $state['stages'] as $stage ) {
+		$html .= paragraph(
+			sprintf(
+				/* translators: 1: when a payment is due, such as "When the design is approved", 2: amount of money, 3: the name of a button. */
+				__( '%1$s: %2$s. They are asked for it when you press %3$s beside their request.', 'producerkit' ),
+				$stage['name'],
+				$stage['amount'],
+				__( 'Email payment link', 'producerkit' )
+			)
+		);
+	}
+
 	return null === $state['later'] ? $html : $html . paragraph(
 		sprintf(
 			/* translators: 1: amount of money, 2: the name of a button. */

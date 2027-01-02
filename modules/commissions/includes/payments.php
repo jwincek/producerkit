@@ -8,13 +8,15 @@
  * commission is what it has always been: the maker arranges payment.
  *
  * A quote can ask for all of its price when it is accepted, or part of it, or
- * none. Whatever is left is due when the piece is finished.
+ * none. Whatever is left is due when the piece is finished, apart from any
+ * payments in between, which are in stages.php.
  */
 
 declare(strict_types=1);
 
 namespace ProducerKit\Commissions\Payments;
 
+use ProducerKit\Commissions\Stages;
 use ProducerKit\Core\Deposits;
 use ProducerKit\Core\PaymentParts;
 
@@ -23,18 +25,51 @@ use const ProducerKit\Core\PaymentParts\DUE;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * What a quote asks for up front, and what it leaves until the piece is finished.
+ * What a quote asks for up front and in between, and what it leaves until the
+ * piece is finished.
  *
- * @param array $commission Public-safe commission data.
- * @return array{now: float, later: float} Both 0 before there is a price.
+ * @param array $commission Public-safe commission data, or a row.
+ * @return array{now: float, stages: array<int, array{name: string, amount: float}>, later: float} All 0 before there is a price.
  */
 function split_price( array $commission ): array {
-	$price = round( (float) ( $commission['quoted_price'] ?? 0 ), 2 );
-	$now   = min( $price, (float) ( $commission['quoted_deposit'] ?? $price ) );
+	$price  = round( (float) ( $commission['quoted_price'] ?? 0 ), 2 );
+	$now    = min( $price, (float) ( $commission['quoted_deposit'] ?? $price ) );
+	$stages = Stages\of( $commission );
 
 	return [
-		'now'   => $now,
-		'later' => round( $price - $now, 2 ),
+		'now'    => $now,
+		'stages' => $stages,
+		'later'  => round( $price - $now - array_sum( array_column( $stages, 'amount' ) ), 2 ),
+	];
+}
+
+/**
+ * The same as parts to show, for somewhere that only has a quote to go by.
+ *
+ * @param callable|null $show Turns an amount into text. The usual way when null.
+ * @return array{now: ?array, stages: array<string, array>, later: ?array}
+ */
+function terms_of( array $commission, ?callable $show = null ): array {
+	$show ??= Deposits\money( ... );
+	$split  = split_price( $commission );
+	$part   = static fn ( float $amount, string $name = '' ): ?array => $amount > 0
+		? PaymentParts\part(
+			[
+				'name'   => $name,
+				'amount' => $show( $amount ),
+			]
+		)
+		: null;
+	$stages = [];
+
+	foreach ( $split['stages'] as $i => $stage ) {
+		$stages[ 'stage-' . ( $i + 1 ) ] = $part( $stage['amount'], $stage['name'] );
+	}
+
+	return [
+		'now'    => $part( $split['now'] ),
+		'stages' => $stages,
+		'later'  => $part( $split['later'] ),
 	];
 }
 
@@ -48,14 +83,15 @@ function split_price( array $commission ): array {
  * staff: why money that should have been asked for was not.
  *
  * @param array $commission Public-safe commission data.
- * @return array{now: ?array, later: ?array, price: string, problem: string}|null
+ * @return array{now: ?array, stages: array<string, array>, later: ?array, price: string, problem: string}|null
  */
 function state( array $commission ): ?array {
 	/**
 	 * Filters where a commission's payment stands.
 	 *
-	 * @param array|null $state      Null when nothing is collected online. See PaymentParts\PART for `now` and `later`.
-	 * @param array      $commission Public-safe commission data, including id, status, quoted_price and quoted_deposit.
+	 * @param array|null $state      Null when nothing is collected online. See PaymentParts\PART for `now`, `later`, and each
+	 *                               of `stages`, which are the payments in between and are keyed `stage-1`, `stage-2` and so on.
+	 * @param array      $commission Public-safe commission data, including id, status, quoted_price, quoted_deposit and quoted_stages.
 	 */
 	$state = apply_filters( 'pkit_commission_payment', null, $commission );
 
@@ -65,6 +101,7 @@ function state( array $commission ): ?array {
 
 	return [
 		'now'     => PaymentParts\part( $state['now'] ?? null ),
+		'stages'  => array_filter( array_map( PaymentParts\part( ... ), (array) ( $state['stages'] ?? [] ) ) ),
 		'later'   => PaymentParts\part( $state['later'] ?? null ),
 		'price'   => (string) ( $state['price'] ?? '' ),
 		'problem' => (string) ( $state['problem'] ?? '' ),
@@ -83,6 +120,8 @@ function price( array $commission ): string {
 
 /**
  * What to tell the customer about paying, or '' when there is nothing to say.
+ *
+ * Plain text, with a line for each payment when there are more than two.
  */
 function sentence( array $commission ): string {
 	$state  = state( $commission );
@@ -92,12 +131,16 @@ function sentence( array $commission ): string {
 		return sentence_without_a_shop( $commission );
 	}
 
-	if ( 'quoted' === $status ) {
-		return sentence_for_a_quote( $state );
-	}
-
 	if ( 'cancelled' === $status && PaymentParts\has_paid( $state ) ) {
 		return __( 'You had already made a payment for this, so we will be in touch about it.', 'producerkit' );
+	}
+
+	if ( $state['stages'] ) {
+		return in_stages( $state, $status );
+	}
+
+	if ( 'quoted' === $status ) {
+		return sentence_for_a_quote( $state );
 	}
 
 	// Without a way to pay the first part, talk of the second only confuses.
@@ -115,6 +158,88 @@ function sentence( array $commission ): string {
 	}
 
 	return implode( ' ', array_filter( $said ) );
+}
+
+/**
+ * The same for a price paid in stages: what to do next, and then a list of
+ * every payment and how it stands, one to a line.
+ *
+ * @param array  $state From state(), or terms_of() where there is no shop.
+ * @param string $next  What to do next, when it is not for the shop to say.
+ */
+function in_stages( array $state, string $status, ?string $next = null ): string {
+	$parts = PaymentParts\parts( $state );
+	$lines = [];
+
+	foreach ( $parts as $which => $part ) {
+		$lines[] = sprintf(
+			/* translators: 1: when a payment is due, such as "Up front" or "When the design is approved", 2: amount of money. */
+			__( '%1$s: %2$s', 'producerkit' ),
+			match ( $which ) {
+				'now'   => __( 'Up front', 'producerkit' ),
+				'later' => __( 'When it is finished', 'producerkit' ),
+				default => $part['name'],
+			},
+			stands( $part )
+		);
+	}
+
+	return implode( "\n", array_filter( [ $next ?? next_step( $state, $status ), ...$lines ] ) );
+}
+
+/**
+ * An amount and how it stands, as the customer reads it in a list.
+ *
+ * One that is not asked for yet has nothing said about it. Its name already
+ * says when it will be.
+ */
+function stands( array $part ): string {
+	return match ( $part['status'] ) {
+		/* translators: %s: amount of money. */
+		PaymentParts\PAID     => sprintf( __( '%s, paid', 'producerkit' ), $part['amount'] ),
+		/* translators: %s: amount of money. */
+		PaymentParts\WAITING  => sprintf( __( '%s, on its way', 'producerkit' ), $part['amount'] ),
+		/* translators: %s: amount of money. */
+		PaymentParts\REVERSED => sprintf( __( '%s, cancelled or refunded', 'producerkit' ), $part['amount'] ),
+		default               => '' === $part['pay_url']
+			? $part['amount']
+			/* translators: %s: amount of money. */
+			: sprintf( __( '%s, due now', 'producerkit' ), $part['amount'] ),
+	};
+}
+
+/**
+ * What a customer paying in stages should do, or can expect.
+ */
+function next_step( array $state, string $status ): string {
+	$parts = PaymentParts\parts( $state );
+	$which = PaymentParts\outstanding( $state );
+
+	if ( 'quoted' === $status ) {
+		return $state['now']
+			/* translators: %s: amount of money. */
+			? sprintf( __( 'If you accept, you go on to pay %s online.', 'producerkit' ), $state['now']['amount'] )
+			: __( 'Nothing is due when you accept.', 'producerkit' );
+	}
+
+	if ( '' === $which ) {
+		return PaymentParts\has_paid( $state ) ? __( 'Nothing is left to pay.', 'producerkit' ) : '';
+	}
+
+	if ( PaymentParts\WAITING === $parts[ $which ]['status'] ) {
+		return PaymentParts\sentence( $parts[ $which ] );
+	}
+
+	if ( '' !== $parts[ $which ]['pay_url'] ) {
+		/* translators: %s: amount of money. */
+		return sprintf( __( 'Please pay %s online.', 'producerkit' ), $parts[ $which ]['amount'] );
+	}
+
+	// The first is asked for as soon as they accept, and everything is once
+	// it is finished, so then something got in the way.
+	return 'now' === $which || 'complete' === $status
+		? __( 'We will be in touch about payment.', 'producerkit' )
+		: __( 'Nothing is due right now.', 'producerkit' );
 }
 
 /**
@@ -150,7 +275,9 @@ function sentence_without_a_shop( array $commission ): string {
 		return '';
 	}
 
-	if ( $split['later'] > 0 ) {
+	if ( $split['stages'] ) {
+		$said[] = in_stages( terms_of( $commission ), $status, __( 'This is how it is paid:', 'producerkit' ) );
+	} elseif ( $split['later'] > 0 ) {
 		$said[] = $split['now'] > 0
 			? sprintf(
 				/* translators: 1: amount of money, 2: amount of money. */
@@ -165,7 +292,7 @@ function sentence_without_a_shop( array $commission ): string {
 		$said[] = __( 'We will be in touch about payment and timing.', 'producerkit' );
 	}
 
-	return implode( ' ', $said );
+	return implode( $split['stages'] ? "\n" : ' ', $said );
 }
 
 /**
