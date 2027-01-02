@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace ProducerKit\Commissions\Abilities;
 
+use ProducerKit\Commissions\Stages;
 use ProducerKit\Commissions\Store;
 
 defined( 'ABSPATH' ) || exit;
@@ -71,6 +72,17 @@ const COMMISSION_SCHEMA = [
 		'status'         => [ 'type' => 'string' ],
 		'quoted_price'   => [ 'type' => [ 'number', 'null' ] ],
 		'quoted_deposit' => [ 'type' => [ 'number', 'null' ] ],
+		// The payments between the first and the last, as money.
+		'quoted_stages'  => [
+			'type'  => 'array',
+			'items' => [
+				'type'       => 'object',
+				'properties' => [
+					'name'   => [ 'type' => 'string' ],
+					'amount' => [ 'type' => 'number' ],
+				],
+			],
+		],
 		'charge_tax'     => [ 'type' => 'boolean' ],
 		'estimated_date' => [ 'type' => [ 'string', 'null' ] ],
 		'scope'          => [ 'type' => 'string' ],
@@ -207,7 +219,7 @@ add_action(
 						(string) ( $input['maker_note'] ?? '' ),
 						isset( $input['deposit'] ) ? (float) $input['deposit'] : null,
 						(string) ( $input['deposit_kind'] ?? 'percent' ),
-						array_intersect_key( $input, array_flip( [ 'scope', 'revisions', 'usage_rights', 'charge_tax' ] ) )
+						array_intersect_key( $input, array_flip( [ 'scope', 'revisions', 'usage_rights', 'charge_tax', 'stages' ] ) )
 					);
 
 					if ( is_wp_error( $result ) ) {
@@ -246,9 +258,10 @@ add_action(
 						],
 						'deposit_kind'   => [
 							'type'        => 'string',
-							'description' => 'Whether deposit is a percentage of the price (percent, the default) or an amount of money (fixed).',
+							'description' => 'Whether deposit, and the amount of each of the stages, is a percentage of the price (percent, the default) or an amount of money (fixed).',
 							'enum'        => [ 'percent', 'fixed' ],
 						],
+						'stages'         => Stages\schema(),
 						'charge_tax'     => [
 							'type'        => 'boolean',
 							'description' => 'Whether the shop\'s sales tax applies to this job. Leave it out unless staff have said that the job is not taxed. A revised quote does not keep the last answer, so say false again.',

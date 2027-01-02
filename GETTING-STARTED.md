@@ -33,11 +33,13 @@ The customer goes on to the payment page as they order, and gets the link by ema
 
 **Quotes**: when you send a quote, **Up front** says how much of the price you want when it's accepted. Put 100% for the full price, 50% for half, 0 for nothing until the piece is finished, or choose an amount instead of a percentage. The line below shows what that comes to, and the customer sees the same terms before they accept.
 
+For a longer job, press **Add a payment in between**. Say when it's due, such as "When the design is approved", and how much it is. You can add up to four, and whatever they leave is due when the piece is finished. Ask for each one when it's time, with **Email payment link** on the request. The next time you press the button, it offers what you typed last.
+
 If your WooCommerce shop charges tax, each quote has a **Charge sales tax** box. Untick it for a job that isn't taxed, and the customer pays exactly what the quote says. Which jobs are taxed depends on where you sell, so ask your state or an accountant.
 
 Open **What the price covers** to add what is included, how many rounds of changes, how the work can be used, and a note. All of it is optional. The customer sees it before accepting, and it stays on the request for both of you.
 
-With **WooCommerce Settlement** switched on, somebody who accepts goes on to pay that amount, and gets the link by email too. Paying moves the request to **In progress**. When you press **Complete**, they are emailed a link for the rest. What they have paid is on the same screen where you send quotes, with the same two buttons. If the customer said yes on the phone, press **Accepted** yourself, then **Email payment link**. Without WooCommerce, the customer is told the terms and that you will be in touch about payment.
+With **WooCommerce Settlement** switched on, somebody who accepts goes on to pay that amount, and gets the link by email too. Paying moves the request to **In progress**. When you press **Complete**, they are emailed a link for everything they still owe. What they have paid is on the same screen where you send quotes, with the same two buttons. If the customer said yes on the phone, press **Accepted** yourself, then **Email payment link**. Without WooCommerce, the customer is told the terms and that you will be in touch about payment.
 
 **Selling online**: pre-orders are for pickup. To sell something you ship, or that comes in sizes, set it up as a WooCommerce product first, with its sizes, prices, stock and shipping. With **WooCommerce Settlement** switched on, edit the product in ProducerKit, open the **Online Shop** panel and choose the WooCommerce product under **Sold as**. Its page then shows the shop's price and a **Buy online** button, and "Sold out online" once it's gone. Change the price in WooCommerce and it changes everywhere.
 

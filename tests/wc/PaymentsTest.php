@@ -46,6 +46,44 @@ final class PaymentsTest extends StoreTestCase {
 		$this->assertSame( 'processing', $this->order_for( 'commission', $id, 'later' )->get_status() );
 	}
 
+	public function test_a_commission_is_paid_in_stages(): void {
+		$id = $this->commission( 1000.0, 50.0, true, [ 'When the design is approved' => 25.0 ] );
+		$this->order_for( 'commission', $id, 'now' )->payment_complete();
+		$this->assertSame( [], $this->payable( 'commission', $id ), 'Nobody has asked for the next one.' );
+
+		$this->assertIsArray( Checkout\part_checkout( 'commission', $id, 'stage-1' ) );
+		$stage = $this->order_for( 'commission', $id, 'stage-1' );
+		$items = $stage->get_items();
+		$this->assertSame( '250.00', $stage->get_total() );
+		$this->assertStringStartsWith( 'When the design is approved — ', reset( $items )->get_name() );
+		$this->assertSame( (int) Store\get( $id )['wc_product_id'], reset( $items )->get_product_id() );
+		$this->assertSame( [ $stage->get_id() ], $this->payable( 'commission', $id ) );
+
+		$stage->payment_complete();
+		$this->assertNotNull( Settlement\get_split( 'commission', $id )['stages']['stage-1']['settled_at'] );
+
+		Store\set_status( $id, 'complete' );
+		$last = $this->order_for( 'commission', $id, 'later' );
+		$this->assertSame( '250.00', $last->get_total() );
+		$this->assertSame( [ $last->get_id() ], $this->payable( 'commission', $id ) );
+
+		$last->payment_complete();
+		$statuses = array_map( fn ( string $which ): string => $this->order_for( 'commission', $id, $which )->get_status(), [ 'now', 'stage-1', 'later' ] );
+		$this->assertSame( [ 'completed', 'completed', 'processing' ], $statuses, 'One order to finish, not three.' );
+		$this->assertCount( 3, $this->orders_for( 'commission', $id ) );
+	}
+
+	public function test_finishing_early_asks_once_for_every_part_still_owed(): void {
+		$id = $this->commission( 1000.0, 50.0, true, [ 'When the design is approved' => 25.0 ] );
+		$this->order_for( 'commission', $id, 'now' )->payment_complete();
+		Checkout\part_checkout( 'commission', $id, 'stage-1' );
+		Store\set_status( $id, 'complete' );
+
+		$this->assertSame( 'cancelled', $this->order_for( 'commission', $id, 'stage-1' )->get_status() );
+		$this->assertSame( '500.00', $this->order_for( 'commission', $id, 'later' )->get_total() );
+		$this->assertCount( 1, $this->payable( 'commission', $id ) );
+	}
+
 	public function test_the_product_it_is_paid_through_is_private(): void {
 		$id      = $this->commission();
 		$product = wc_get_product( (int) Store\get( $id )['wc_product_id'] );
@@ -152,6 +190,38 @@ final class PaymentsTest extends StoreTestCase {
 		$orders = [ $this->order_for( 'commission', $id, 'now' ), $this->order_for( 'commission', $id, 'later' ) ];
 		$this->assertEqualsWithDelta( $total, $orders[0]->get_total() + $orders[1]->get_total(), 0.001 );
 		$this->assertEqualsWithDelta( $tax, $orders[0]->get_total_tax() + $orders[1]->get_total_tax(), 0.011 );
+	}
+
+	/**
+	 * @dataProvider taxes
+	 */
+	public function test_four_payments_come_to_the_price( string $rate, bool $included, bool $taxed, float $total, float $tax ): void {
+		$this->charge_tax( $rate, $included );
+
+		$parts = [ 'now', 'stage-1', 'stage-2', 'later' ];
+		$id    = $this->commission(
+			33.33,
+			25.0,
+			$taxed,
+			[
+				'A' => 25.0,
+				'B' => 25.0,
+			]
+		);
+		foreach ( $parts as $which ) {
+			if ( 'later' === $which ) {
+				Store\set_status( $id, 'complete' );
+			} elseif ( 'now' !== $which ) {
+				Checkout\part_checkout( 'commission', $id, $which );
+			}
+			$this->order_for( 'commission', $id, $which )->payment_complete();
+		}
+
+		$orders = array_map( fn ( string $which ): WC_Order => $this->order_for( 'commission', $id, $which ), $parts );
+		$sum    = static fn ( string $what ): float => array_sum( array_map( static fn ( WC_Order $order ): float => (float) $order->$what(), $orders ) );
+		// Each order rounds its own tax, so four can be two cents off one.
+		$this->assertEqualsWithDelta( $total, $sum( 'get_total' ), $included || ! $taxed ? 0.001 : 0.021 );
+		$this->assertEqualsWithDelta( $tax, $sum( 'get_total_tax' ), 0.021 );
 	}
 
 	/** @return array<string, array{0: string, 1: bool, 2: bool, 3: float, 4: float}> */

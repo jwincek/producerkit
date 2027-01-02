@@ -98,7 +98,7 @@ function terms( mixed $terms, int $product_id ): mixed {
  */
 function state( mixed $state, array $order ): mixed {
 	$standing = Checkout\standing( TYPE, (int) ( $order['id'] ?? 0 ) );
-	$parts    = PaymentView\both( $standing, 'cancelled' === ( $order['status'] ?? '' ) );
+	$parts    = PaymentView\parts( $standing, 'cancelled' === ( $order['status'] ?? '' ) );
 
 	if ( null === $parts ) {
 		return $state;

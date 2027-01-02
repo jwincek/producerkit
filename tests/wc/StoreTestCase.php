@@ -24,7 +24,7 @@ abstract class StoreTestCase extends WP_UnitTestCase {
 
 	/** The order paying one part of a request, or null. */
 	protected function order_for( string $type, int $id, string $which ): ?WC_Order {
-		$order = wc_get_order( Settlement\get_split( $type, $id )[ 'now' === $which ? 'order_id' : 'balance_order_id' ] );
+		$order = wc_get_order( Settlement\order_id_for( Settlement\get_split( $type, $id ), $which ) );
 
 		return $order instanceof WC_Order ? $order : null;
 	}
@@ -70,8 +70,12 @@ abstract class StoreTestCase extends WP_UnitTestCase {
 		WC_Cache_Helper::invalidate_cache_group( 'taxes' );
 	}
 
-	/** An accepted commission, with this much of its price asked for up front. */
-	protected function commission( float $price = 185.0, float $up_front = 50.0, bool $taxed = true ): int {
+	/**
+	 * An accepted commission, with this much of its price asked for up front.
+	 *
+	 * @param array<string, float> $stages And this much of it in between, by name.
+	 */
+	protected function commission( float $price = 185.0, float $up_front = 50.0, bool $taxed = true, array $stages = [] ): int {
 		$c = Store\create(
 			[
 				'name'        => 'Dana Rivers',
@@ -80,7 +84,16 @@ abstract class StoreTestCase extends WP_UnitTestCase {
 			]
 		);
 		$this->assertIsArray( $c );
-		$this->assertIsArray( Store\send_quote( $c['id'], $price, '', '', $up_front, 'percent', [ 'charge_tax' => $taxed ] ) );
+
+		$terms = [
+			'charge_tax' => $taxed,
+			'stages'     => array_map(
+				static fn ( string $name, float $amount ): array => compact( 'name', 'amount' ),
+				array_keys( $stages ),
+				$stages
+			),
+		];
+		$this->assertIsArray( Store\send_quote( $c['id'], $price, '', '', $up_front, 'percent', $terms ) );
 		$this->assertIsArray( Store\set_status( $c['id'], 'accepted', true ) );
 
 		return (int) $c['id'];

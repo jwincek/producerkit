@@ -16,6 +16,7 @@ namespace ProducerKit\WooCommerce\Checkout;
 
 use ProducerKit\Commissions\Store as Commissions;
 use ProducerKit\Core\Deposits;
+use ProducerKit\Core\PaymentParts;
 use ProducerKit\WooCommerce\Settlement;
 
 use const ProducerKit\Core\PaymentParts\{ DUE, PAID, REVERSED, WAITING };
@@ -473,7 +474,7 @@ function bill_to( \WC_Order $order, array $customer ): void {
 /**
  * The whole flow for an accepted commission: product, order, pay link.
  *
- * For what its quote asks for up front. balance_checkout() does the rest.
+ * For what its quote asks for up front. part_checkout() does the rest.
  *
  * @return array{order_id: int, pay_url: string}|\WP_Error
  */
@@ -632,39 +633,46 @@ function checkout_for_preorder( array $order ): array|null|\WP_Error {
  * ─────────────────────────────────────────────── */
 
 /**
- * Both halves of a request's payment, worked out from its row and its orders.
+ * Every part of a request's payment, worked out from its row and its orders.
  *
- * Each half is null, or its status, the amount as the customer was told it,
- * the WooCommerce order if there is one, and whether it was paid in person.
+ * Each is null, or its status, the amount as the customer was told it, the
+ * WooCommerce order if there is one, and whether it was paid in person. Those
+ * in between are in `stages`, and have a name too.
  *
  * An unpaid order that somebody cancelled or deleted in WooCommerce leaves
  * nothing to pay online, but the money is still owed. For a pre-order it moves
  * to `later`, to be settled at pickup. For a commission it stays where it is
  * until there is a new link, unless the piece is finished: nothing is "up
- * front" any more by then, so it joins the rest.
+ * front" or "in between" any more by then, so it joins the rest.
  *
- * @return array{now: ?array, later: ?array, problem: string}|null Null when nothing was ever asked for.
+ * @return array{now: ?array, stages: array<string, array>, later: ?array, problem: string}|null Null when nothing was ever asked for.
  */
 function standing( string $type, int $id ): ?array {
 	$row = Settlement\get_split( $type, $id );
 
-	if ( null === $row || ( $row['deposit_due'] <= 0 && $row['balance_due'] <= 0 && '' === $row['problem'] ) ) {
+	if ( null === $row || ( $row['deposit_due'] <= 0 && $row['balance_due'] <= 0 && ! $row['stages'] && '' === $row['problem'] ) ) {
 		return null;
 	}
 
-	$now   = half( $row['deposit_due'], $row['order_id'], $row['settled_at'], Settlement\DIRECT === $row['settlement'] );
-	$owing = $row['balance_due'];
+	$now    = half( $row['deposit_due'], $row['order_id'], $row['settled_at'], Settlement\DIRECT === $row['settlement'] );
+	$stages = [];
+	$owing  = $row['balance_due'];
 
-	$joins = 'preorder' === $type || 'complete' === $row['status'];
+	foreach ( $row['stages'] as $which => $stage ) {
+		$stages[ $which ] = half( $stage['amount'], $stage['order'], $stage['settled_at'], Settlement\DIRECT === $stage['method'] ) + [ 'name' => $stage['name'] ];
+	}
 
-	if ( $joins && $now && DUE === $now['status'] && ! $now['order'] ) {
-		$owing = round( $owing + $now['amount'], 2 );
-		$now   = null;
+	if ( 'preorder' === $type || 'complete' === $row['status'] ) {
+		$joins  = static fn ( ?array $part ): bool => $part && DUE === $part['status'] && ! $part['order'];
+		$owing += array_sum( array_column( array_filter( [ $now, ...array_values( $stages ) ], $joins ), 'amount' ) );
+		$now    = $joins( $now ) ? null : $now;
+		$stages = array_filter( $stages, static fn ( array $stage ): bool => ! $joins( $stage ) );
 	}
 
 	return [
 		'now'     => $now,
-		'later'   => half( $owing, $row['balance_order_id'], $row['balance_settled_at'], Settlement\DIRECT === $row['balance_method'] ),
+		'stages'  => $stages,
+		'later'   => half( round( $owing, 2 ), $row['balance_order_id'], $row['balance_settled_at'], Settlement\DIRECT === $row['balance_method'] ),
 		'problem' => $row['problem'],
 	];
 }
@@ -707,31 +715,43 @@ function half( float $amount, int $order_id, ?string $settled_at, bool $in_perso
 }
 
 /**
- * The link for paying a request's balance, raising an order for it if needed.
- *
- * For a pre-order this is the producer's choice, made per order rather than
- * baked into the product: some customers are standing at the table with a card,
- * some want a link the night before. take_in_person() is the other half of the
- * same decision. For a commission, finishing the piece asks for it.
- *
- * Asked twice, it hands back the same link, because two live links for one
- * balance is how a customer pays twice. That holds for two people asking at
- * once: both may make an order, but only the first to be attached is kept.
+ * The link for paying a request's balance. See part_checkout().
  *
  * @param array{name?: string, email?: string} $customer
  * @return array{order_id: int, pay_url: string}|\WP_Error
  */
 function balance_checkout( string $type, int $id, array $customer = [] ): array|\WP_Error {
-	// Read first, so that an order attached after this is one it cannot replace.
-	$replaces = Settlement\get_split( $type, $id )['balance_order_id'] ?? 0;
-	$standing = standing( $type, $id );
-	$balance  = $standing['later'] ?? null;
+	return part_checkout( $type, $id, 'later', $customer );
+}
 
-	if ( null === $balance ) {
+/**
+ * The link for paying any part but the first, raising an order for it if needed.
+ *
+ * For a pre-order this is the producer's choice, made per order rather than
+ * baked into the product: some customers are standing at the table with a card,
+ * some want a link the night before. take_in_person() is the other half of the
+ * same decision. For a commission, finishing the piece asks for the rest, and
+ * the maker asks for a payment in between when it is time.
+ *
+ * Asked twice, it hands back the same link, because two live links for one
+ * payment is how a customer pays twice. That holds for two people asking at
+ * once: both may make an order, but only the first to be attached is kept.
+ *
+ * @param string                               $which    'later', or one such as 'stage-1'.
+ * @param array{name?: string, email?: string} $customer
+ * @return array{order_id: int, pay_url: string}|\WP_Error
+ */
+function part_checkout( string $type, int $id, string $which, array $customer = [] ): array|\WP_Error {
+	// Read first, so that an order attached after this is one it cannot replace.
+	$replaces = Settlement\order_id_for( Settlement\get_split( $type, $id ), $which );
+	$standing = standing( $type, $id );
+	$part     = PaymentParts\parts( $standing )[ $which ] ?? null;
+
+	if ( null === $part ) {
 		return new \WP_Error( 'nothing_due', __( 'There is no balance outstanding on this.', 'producerkit' ) );
 	}
 
-	$answer = answer( $balance );
+	$answer = answer( $part );
 	if ( null !== $answer ) {
 		return $answer;
 	}
@@ -744,7 +764,7 @@ function balance_checkout( string $type, int $id, array $customer = [] ): array|
 		return no_payment_method();
 	}
 
-	$items = 'commission' === $type ? commission_balance_lines( $id, $balance['amount'] ) : balance_lines( $standing, $balance['amount'] );
+	$items = 'commission' === $type ? commission_lines( $id, $part ) : balance_lines( $standing, $part['amount'] );
 	if ( is_wp_error( $items ) ) {
 		return $items;
 	}
@@ -760,15 +780,24 @@ function balance_checkout( string $type, int $id, array $customer = [] ): array|
 
 	bill_to( $order, $customer );
 
-	$order->update_meta_data( REQUEST_META, $type . ':' . $id . ':balance' );
+	$order->update_meta_data( REQUEST_META, $type . ':' . $id . ':' . ( 'later' === $which ? 'balance' : $which ) );
 	$order->calculate_totals();
-	$order->set_status( 'pending', __( 'Awaiting the balance on a ProducerKit request.', 'producerkit' ) );
+	$order->set_status(
+		'pending',
+		'later' === $which
+			? __( 'Awaiting the balance on a ProducerKit request.', 'producerkit' )
+			: __( 'Awaiting payment for a ProducerKit request.', 'producerkit' )
+	);
 	$order->save();
 
-	if ( ! Settlement\attach_balance_order( $type, $id, (int) $order->get_id(), $replaces ) ) {
+	$attached = 'later' === $which
+		? Settlement\attach_balance_order( $type, $id, (int) $order->get_id(), $replaces )
+		: Settlement\attach_stage_order( $type, $id, $which, (int) $order->get_id(), $replaces );
+
+	if ( ! $attached ) {
 		$order->delete( true );
 
-		return answer( standing( $type, $id )['later'] ?? null ) ?? not_linked();
+		return answer( PaymentParts\parts( standing( $type, $id ) )[ $which ] ?? null ) ?? not_linked();
 	}
 
 	return link_to( $order );
@@ -822,25 +851,36 @@ function balance_name( string $title, float $amount, float $full ): string {
 }
 
 /**
- * What to put on a commission's balance order: one line for the piece.
+ * What to put on a commission's later orders: one line for the piece.
  *
  * It names the hidden product, unlike a pre-order's. That product has no stock
  * to take twice, and it is something still to be sent, so WooCommerce leaves
  * the paid order for the maker to finish instead of finishing it itself and
  * telling the customer their piece is on its way.
  *
+ * @param array $part From standing(). One in between is called by its name.
  * @return \WC_Order_Item_Product[]|\WP_Error
  */
-function commission_balance_lines( int $commission_id, float $amount ): array|\WP_Error {
+function commission_lines( int $commission_id, array $part ): array|\WP_Error {
 	$product_id = product_for_commission( $commission_id );
 	if ( is_wp_error( $product_id ) ) {
 		return $product_id;
 	}
 
 	$commission = (array) Commissions\get( $commission_id );
-	$name       = balance_name( commission_title( $commission ), $amount, (float) $commission['quoted_price'] );
+	$title      = commission_title( $commission );
+	$full       = (float) $commission['quoted_price'];
+	$name       = isset( $part['name'] )
+		? sprintf(
+			/* translators: 1: when a payment is due, such as "When the design is approved", 2: what it is for, 3: the full price. */
+			__( '%1$s — %2$s (of %3$s)', 'producerkit' ),
+			$part['name'],
+			$title,
+			Deposits\money( $full )
+		)
+		: balance_name( $title, $part['amount'], $full );
 
-	return [ order_line( $name, 1, $amount, wc_get_product( $product_id ) ?: null, quoted_tax_class( $commission ) ) ];
+	return [ order_line( $name, 1, $part['amount'], wc_get_product( $product_id ) ?: null, quoted_tax_class( $commission ) ) ];
 }
 
 /**
@@ -854,11 +894,12 @@ function commission_balance_lines( int $commission_id, float $amount ): array|\W
  * Any payment link already sent is switched off, or the customer could pay
  * for the same thing again.
  *
- * @param string $which 'now' or 'later', so a screen left open cannot settle
- *                      something other than what it was showing.
+ * @param string $which 'now', 'later' or one such as 'stage-1', so a screen
+ *                      left open cannot settle something other than what it
+ *                      was showing.
  */
 function take_in_person( string $type, int $id, string $which ): bool|\WP_Error {
-	$half = standing( $type, $id )[ $which ] ?? null;
+	$half = PaymentParts\parts( standing( $type, $id ) )[ $which ] ?? null;
 
 	if ( null === $half ) {
 		return new \WP_Error( 'nothing_due', __( 'There is nothing outstanding on this.', 'producerkit' ) );
@@ -868,9 +909,11 @@ function take_in_person( string $type, int $id, string $which ): bool|\WP_Error 
 		return new \WP_Error( 'already_paid', __( 'That has already been paid.', 'producerkit' ) );
 	}
 
-	$recorded = 'now' === $which
-		? Settlement\mark_settled( $type, $id, Settlement\DIRECT )
-		: Settlement\mark_balance_settled( $type, $id, Settlement\DIRECT );
+	$recorded = match ( $which ) {
+		'now'   => Settlement\mark_settled( $type, $id, Settlement\DIRECT ),
+		'later' => Settlement\mark_balance_settled( $type, $id, Settlement\DIRECT ),
+		default => Settlement\mark_stage_settled( $type, $id, $which, Settlement\DIRECT ),
+	};
 
 	if ( ! $recorded ) {
 		return new \WP_Error( 'not_recorded', __( 'Could not record that payment. Please reload and try again.', 'producerkit' ) );
@@ -878,18 +921,19 @@ function take_in_person( string $type, int $id, string $which ): bool|\WP_Error 
 
 	// Looked up again, because a link may have been made since. None can be
 	// from here on.
-	$row   = Settlement\get_split( $type, $id );
-	$order = find_order( $row[ 'now' === $which ? 'order_id' : 'balance_order_id' ] ?? 0 );
+	$order = find_order( Settlement\order_id_for( Settlement\get_split( $type, $id ), $which ) );
 
 	if ( $order ) {
 		withdraw( $order, __( 'Paid in person instead.', 'producerkit' ) );
 	}
 
-	// The same two events as a paid order, by a different route.
+	// The same events as a paid order, by a different route.
 	if ( 'now' === $which ) {
 		do_action( 'pkit_request_settled', $type, $id, 0 );
-	} else {
+	} elseif ( 'later' === $which ) {
 		do_action( 'pkit_request_balance_settled', $type, $id, 0 );
+	} else {
+		do_action( 'pkit_request_stage_settled', $type, $id, 0, $which );
 	}
 
 	return true;
@@ -902,11 +946,9 @@ function take_in_person( string $type, int $id, string $which ): bool|\WP_Error 
  * decision, and WooCommerce is where they would do it.
  */
 function withdraw_unpaid( string $type, int $id, string $why ): void {
-	$standing = standing( $type, $id );
-
-	foreach ( [ 'now', 'later' ] as $which ) {
-		if ( $standing[ $which ]['order'] ?? null ) {
-			withdraw( $standing[ $which ]['order'], $why );
+	foreach ( PaymentParts\parts( standing( $type, $id ) ) as $part ) {
+		if ( $part['order'] ) {
+			withdraw( $part['order'], $why );
 		}
 	}
 }

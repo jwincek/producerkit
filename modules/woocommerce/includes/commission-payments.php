@@ -5,7 +5,9 @@
  * The commissions module asks where a payment stands, and this answers. It
  * raises a WooCommerce order the moment a quote is accepted, whoever records
  * that, so the customer can go straight on to pay. When the quote left some of
- * the price for later, a second order asks for that once the piece is finished.
+ * the price for later, another order asks for that once the piece is finished.
+ * Any payment in between has an order of its own, raised when the maker asks
+ * for it.
  *
  * The link is always read from the order. It used to be kept on its own for a
  * week, on the maker's screen and nowhere else, so a customer who had said yes
@@ -38,6 +40,7 @@ function listen(): void {
 	add_action( 'pkit_commission_complete', __NAMESPACE__ . '\\on_finished', 5 );
 	add_action( 'pkit_commission_cancelled', __NAMESPACE__ . '\\withdraw_unpaid' );
 	add_action( 'pkit_request_settled', __NAMESPACE__ . '\\on_settled', 10, 2 );
+	add_action( 'pkit_request_stage_settled', __NAMESPACE__ . '\\on_stage_settled', 10, 4 );
 	add_action( 'pkit_request_balance_settled', __NAMESPACE__ . '\\on_balance_settled', 10, 3 );
 	add_filter( 'woocommerce_email_enabled_customer_completed_order', __NAMESPACE__ . '\\not_for_a_deposit', 10, 2 );
 	add_action( 'rest_api_init', __NAMESPACE__ . '\\register_route' );
@@ -58,16 +61,13 @@ function state( mixed $state, array $commission ): mixed {
 
 	// Not agreed yet, so there is no order. Say what accepting would ask for.
 	if ( 'quoted' === $status ) {
-		$asked = array_map(
-			static fn ( float $amount ): ?array => $amount > 0 ? [ 'amount' => PaymentView\before_tax( $amount, $taxed ) ] : null,
-			Payments\split_price( $commission )
-		);
+		$asked = Payments\terms_of( $commission, static fn ( float $amount ): string => PaymentView\before_tax( $amount, $taxed ) );
 
-		return array_filter( $asked ) && Checkout\can_take_payment() ? $asked + [ 'price' => $price ] : $state;
+		return PaymentParts\parts( $asked ) && Checkout\can_take_payment() ? $asked + [ 'price' => $price ] : $state;
 	}
 
 	$standing = Checkout\standing( TYPE, (int) ( $commission['id'] ?? 0 ) );
-	$parts    = PaymentView\both( $standing, 'cancelled' === $status, $taxed );
+	$parts    = PaymentView\parts( $standing, 'cancelled' === $status, $taxed );
 
 	return null === $parts ? $state : $parts + [
 		'price'   => $price,
@@ -90,6 +90,7 @@ function raise( array $commission ): ?\WP_Error {
 	$split = Payments\split_price( $commission );
 
 	Settlement\record_split( TYPE, $id, $split['now'], $split['later'] );
+	Settlement\record_stages( TYPE, $id, $split['stages'] );
 
 	if ( $split['now'] <= 0 ) {
 		return null;
@@ -99,10 +100,12 @@ function raise( array $commission ): ?\WP_Error {
 }
 
 /**
- * Raise the order for whatever is still to be asked for.
+ * Raise the order for a part that was left until later.
+ *
+ * @param string $which 'later', or one in between, such as 'stage-1'.
  */
-function raise_the_rest( array $commission ): ?\WP_Error {
-	return note_problem( $commission['id'], Checkout\balance_checkout( TYPE, $commission['id'], $commission ) );
+function raise_part( array $commission, string $which ): ?\WP_Error {
+	return note_problem( $commission['id'], Checkout\part_checkout( TYPE, $commission['id'], $which, $commission ) );
 }
 
 /**
@@ -125,23 +128,32 @@ function note_problem( int $id, array|\WP_Error $raised ): ?\WP_Error {
  *
  * A deposit nobody paid is not one any more, and asking for it and then for
  * the balance would be two payments on the same day. Its order is withdrawn,
- * and what it was for joins the rest. One that is on its way is left to
- * arrive, or the customer would be asked for that money twice.
+ * and what it was for joins the rest. So does any payment in between. When
+ * only one is owed and the customer has a link for it, that link stays good.
+ *
+ * One that is on its way is left to arrive, or the customer would be asked for
+ * that money twice.
  *
  * @param array $commission Public-safe commission data.
  */
 function on_finished( array $commission ): void {
-	$standing = Checkout\standing( TYPE, $commission['id'] );
+	$owed = array_filter( PaymentParts\parts( Checkout\standing( TYPE, $commission['id'] ) ), PaymentParts\is_owed( ... ) );
 
-	if ( PaymentParts\DUE !== ( $standing['later']['status'] ?? '' ) || PaymentParts\WAITING === ( $standing['now']['status'] ?? '' ) ) {
+	if ( ! $owed || in_array( PaymentParts\WAITING, array_column( $owed, 'status' ), true ) ) {
 		return;
 	}
 
-	if ( PaymentParts\DUE === ( $standing['now']['status'] ?? '' ) && $standing['now']['order'] ) {
-		Checkout\withdraw( $standing['now']['order'], __( 'The piece was finished first, so the full price is due instead.', 'producerkit' ) );
+	$asked = array_filter( array_column( $owed, 'order' ) );
+
+	if ( 1 === count( $owed ) && $asked ) {
+		return;
 	}
 
-	raise_the_rest( $commission );
+	foreach ( $asked as $order ) {
+		Checkout\withdraw( $order, __( 'The piece was finished first, so everything still owed is due together instead.', 'producerkit' ) );
+	}
+
+	raise_part( $commission, 'later' );
 }
 
 /**
@@ -167,26 +179,47 @@ function on_settled( string $type, int $id ): void {
 }
 
 /**
- * The rest was paid online, so the deposit's order has nothing left to do.
+ * A payment in between means the work is under way too, which it need not
+ * have been when nothing was asked for up front.
+ */
+function on_stage_settled( string $type, int $id, int $order_id, string $which ): void {
+	on_settled( $type, $id );
+	close_earlier( $type, $id, $order_id, $which );
+}
+
+function on_balance_settled( string $type, int $id, int $order_id ): void {
+	close_earlier( $type, $id, $order_id, 'later' );
+}
+
+/**
+ * A later part was paid online, so the orders before it have nothing left to do.
  *
- * Both name the piece, and the maker has only one to send. The second order is
+ * They all name the piece, and the maker has only one to send. The newest is
  * left for them to finish when they do.
  */
-function on_balance_settled( string $type, int $id, int $order_id ): void {
-	$deposit = TYPE === $type && $order_id > 0 ? Checkout\standing( TYPE, $id )['now']['order'] ?? null : null;
+function close_earlier( string $type, int $id, int $order_id, string $which ): void {
+	if ( TYPE !== $type || $order_id < 1 ) {
+		return;
+	}
 
-	if ( $deposit && $deposit->has_status( 'processing' ) ) {
-		$deposit->update_status(
-			'completed',
-			/* translators: %d: order number. */
-			sprintf( __( 'The rest was paid with order %d, which is the one to finish when the piece is sent.', 'producerkit' ), $order_id )
-		);
+	foreach ( PaymentParts\parts( Checkout\standing( TYPE, $id ) ) as $name => $part ) {
+		if ( $name === $which ) {
+			return;
+		}
+
+		if ( $part['order'] && $part['order']->has_status( 'processing' ) ) {
+			$part['order']->update_status(
+				'completed',
+				/* translators: %d: order number. */
+				sprintf( __( 'A later payment was made with order %d. The last one is the one to finish when the piece is sent.', 'producerkit' ), $order_id )
+			);
+		}
 	}
 }
 
 /**
- * Don't send "Your order is on its way!" when it is only the deposit's order
- * being closed.
+ * Don't send "Your order is on its way!" when it is only an earlier payment's
+ * order being closed.
  *
  * @param mixed $enabled
  * @param mixed $order   The order, or nothing when WooCommerce is listing its emails.
@@ -194,13 +227,20 @@ function on_balance_settled( string $type, int $id, int $order_id ): void {
 function not_for_a_deposit( mixed $enabled, mixed $order ): mixed {
 	$request = $order instanceof \WC_Order ? Settlement\find_by_order( (int) $order->get_id() ) : null;
 
-	if ( ! $request || TYPE !== $request['type'] || Settlement\LEG_DEPOSIT !== ( $request['leg'] ?? Settlement\LEG_DEPOSIT ) ) {
+	if ( ! $request || TYPE !== $request['type'] ) {
 		return $enabled;
 	}
 
-	$rest = Checkout\standing( TYPE, $request['id'] )['later'] ?? null;
+	$parts = PaymentParts\parts( Checkout\standing( TYPE, $request['id'] ) );
+	$which = [
+		Settlement\LEG_DEPOSIT => 'now',
+		Settlement\LEG_BALANCE => 'later',
+	][ $request['leg'] ] ?? $request['leg'];
+	$at    = array_search( $which, array_keys( $parts ), true );
+	$later = false === $at ? [] : array_slice( $parts, $at + 1 );
+	$paid  = array_filter( $later, static fn ( array $part ): bool => $part['order'] && PaymentParts\PAID === $part['status'] );
 
-	return $rest && $rest['order'] && PaymentParts\PAID === $rest['status'] ? false : $enabled;
+	return $paid ? false : $enabled;
 }
 
 /* ───────────────────────────────────────────────
@@ -231,7 +271,7 @@ function register_route(): void {
 				'which'  => [
 					'type'     => 'string',
 					'required' => true,
-					'enum'     => [ 'now', 'later' ],
+					'pattern'  => '^(now|later|stage-[1-9])$',
 				],
 			],
 		]
@@ -266,10 +306,10 @@ function act( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 
 /**
  * @param array  $commission Public-safe commission data.
- * @param string $which      The part to ask for: 'now' or 'later'.
+ * @param string $which      The part to ask for, as PaymentParts\parts() names it.
  */
 function send_link( array $commission, string $which ): \WP_REST_Response|\WP_Error {
-	$part = Payments\state( $commission )[ $which ];
+	$part = PaymentParts\parts( Payments\state( $commission ) )[ $which ];
 
 	if ( PaymentParts\DUE !== $part['status'] ) {
 		return PaymentView\not_payable();
@@ -277,7 +317,7 @@ function send_link( array $commission, string $which ): \WP_REST_Response|\WP_Er
 
 	// None was ever raised, or it was cancelled in WooCommerce since.
 	if ( '' === $part['pay_url'] ) {
-		$problem = 'now' === $which ? raise( $commission ) : raise_the_rest( $commission );
+		$problem = 'now' === $which ? raise( $commission ) : raise_part( $commission, $which );
 
 		if ( $problem ) {
 			return PaymentView\conflict( $problem );

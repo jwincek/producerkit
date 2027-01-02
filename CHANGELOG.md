@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Quotes in more than two payments.** Between what's due up front and what's
+  due at the end, a quote can ask for up to four more, each with a name that
+  says when: half to start, a quarter **When the design is approved**, and a
+  quarter when it's finished. Press **Add a payment in between** on the quote,
+  and **Email payment link** when it's time to ask for the next one. The
+  customer sees the whole list before accepting, and what is paid and what is
+  left afterwards. Finish early, and everything still owed is asked for
+  together. The next long job is offered the same names and percentages. It
+  works without WooCommerce too, where the list is what you both agreed.
 - **Questions for a website project.** In the Visual Arts Studio trade, somebody
   who chooses **Website** on the request form is also asked which pages they
   need designed, whether it's new or a redesign, the address of the site they
